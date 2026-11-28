@@ -2,15 +2,11 @@
 --========================================================
 -- STELLAR ODYSSEY - SUMMON CONFIG
 -- ReplicatedStorage > StellarOdyssey > SummonConfig
--- AssetCatalog V2 - SIN MODIFICAR EL CATALOGO
 --
--- STELLAR I + II:
--- SAME CommonFiveStar CHARACTER POOL
--- GLOBAL RANDOM ROTATION MANAGED BY SUMMON SERVER
---
--- ETERNAL:
--- SAME CommonFiveStar CHARACTER POOL
--- INDEPENDENT RANDOM ROTATION
+-- 8 BANNERS
+-- SHARED ASSET CATALOG
+-- EXACTLY 3 FOUR-STAR REWARDS PER BANNER
+-- CLIENT PREVIEW AND SERVER REWARDS USE THE SAME POOL
 --========================================================
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -115,6 +111,39 @@ local function GetWeaponPool(poolName)
 end
 
 --========================================================
+-- FOUR-STAR SELECTION
+--
+-- Every banner receives exactly the first three valid
+-- entries from its corresponding four-star library.
+--
+-- The lists are sorted before selection, so the client
+-- and server receive the same three entries.
+--========================================================
+
+local FOUR_STAR_REWARD_COUNT = 3
+
+local function GetFirstThreeFourStars(pool)
+	local result = {}
+	local seen = {}
+
+	if type(pool) ~= "table" then
+		return result
+	end
+
+	for _, item in ipairs(pool) do
+		if type(item) == "string"
+			and not seen[item]
+			and #result < FOUR_STAR_REWARD_COUNT then
+
+			seen[item] = true
+			table.insert(result, item)
+		end
+	end
+
+	return result
+end
+
+--========================================================
 -- AUTOMATIC THREE STAR WEAPON DETECTION
 --
 -- Only uses weapons registered in:
@@ -148,10 +177,9 @@ Config.ThreeStarWeapons = GetThreeStarWeapons()
 --========================================================
 -- GLOBAL FOUR STAR LIBRARIES FROM ASSET CATALOG
 --
--- Character banners use every registered 4-star character.
--- Weapon banners use every registered 4-star weapon.
--- Banner category does not restrict these two pools.
--- Entries must exist in both the Info and Art libraries.
+-- Character banners use registered 4-star characters.
+-- Weapon banners use registered 4-star weapons.
+-- Entries must exist in both Info and Art libraries.
 --========================================================
 
 local function GetAllFourStarCharacters()
@@ -217,8 +245,6 @@ Config.Banners = {
 		Category = "Permanent",
 		RotationSeconds = Config.Rotations.Eternal,
 
-		-- Same source pool as both Stellar banners.
-		-- Its rotation is independent.
 		FeaturedRotation = GetCharacterPool("CommonFiveStar"),
 
 		FiveStarPool = "CommonFiveStar",
@@ -234,8 +260,6 @@ Config.Banners = {
 		Category = "Promotional",
 		RotationSeconds = Config.Rotations.Stellar,
 
-		-- Shared source pool with Stellar2.
-		-- SummonServer controls the no-repeat rules.
 		FeaturedRotation = GetCharacterPool("CommonFiveStar"),
 
 		FiveStarPool = "CommonFiveStar",
@@ -253,9 +277,6 @@ Config.Banners = {
 		Category = "Promotional",
 		RotationSeconds = Config.Rotations.Stellar2,
 
-		-- Same pool as Stellar I.
-		-- Cannot match Stellar I or repeat its own
-		-- immediately previous featured character.
 		FeaturedRotation = GetCharacterPool("CommonFiveStar"),
 
 		FiveStarPool = "CommonFiveStar",
@@ -368,6 +389,7 @@ for bannerKey, banner in pairs(Config.Banners) do
 
 	if isWeapon then
 		fiveStarPool = GetWeaponPool(banner.FiveStarPool)
+
 		fourStarPool = type(banner.FourStarPool) == "table"
 			and CopyPool(banner.FourStarPool)
 			or GetWeaponPool(banner.FourStarPool)
@@ -379,6 +401,7 @@ for bannerKey, banner in pairs(Config.Banners) do
 		end
 	else
 		fiveStarPool = GetCharacterPool(banner.FiveStarPool)
+
 		fourStarPool = type(banner.FourStarPool) == "table"
 			and CopyPool(banner.FourStarPool)
 			or GetCharacterPool(banner.FourStarPool)
@@ -389,6 +412,11 @@ for bannerKey, banner in pairs(Config.Banners) do
 			)
 		end
 	end
+
+	-- IMPORTANT:
+	-- The preview and the server reward system both read
+	-- this exact same three-item list.
+	fourStarPool = GetFirstThreeFourStars(fourStarPool)
 
 	Config.RewardPools[bannerKey] = {
 		FiveStar = fiveStarPool,
