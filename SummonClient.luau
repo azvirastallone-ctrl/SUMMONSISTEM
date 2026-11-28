@@ -475,11 +475,11 @@ local function GetBannerConfig(key)
 end
 
 --========================================================
--- BANNER IMAGE ROUTES - ASSET CATALOG V3
+-- BANNER IMAGE ROUTES - ASSET CATALOG V4
 --========================================================
 
 local function GetBannerImage(key, featuredOverride)
-	-- BANNER ART ONLY: used by banner-list thumbnails.
+
 	local featured = featuredOverride or GetFeaturedItem(key)
 	local image = ""
 
@@ -495,6 +495,7 @@ local function GetBannerImage(key, featuredOverride)
 		local success, result = pcall(function()
 			return AssetCatalog.GetBannerArt(key, "Banner", featured)
 		end)
+
 		if success then
 			image = NormalizeImage(result)
 		end
@@ -504,8 +505,7 @@ local function GetBannerImage(key, featuredOverride)
 end
 
 local function GetBackgroundImage(key, featuredOverride)
-	-- BACKGROUND ART ONLY: used by the full-screen backdrop.
-	-- Deliberately never falls back to Banner, Summon, or Portrait.
+
 	local featured = featuredOverride or GetFeaturedItem(key)
 	local image = ""
 
@@ -521,12 +521,53 @@ local function GetBackgroundImage(key, featuredOverride)
 		local success, result = pcall(function()
 			return AssetCatalog.GetBannerArt(key, "Background", featured)
 		end)
+
 		if success then
 			image = NormalizeImage(result)
 		end
 	end
 
 	return image or ""
+end
+
+--========================================================
+-- SIDE BANNER BACKGROUND
+--========================================================
+
+local function GetSideBannerBackground(key, featuredOverride)
+
+	local success, result = pcall(function()
+		return AssetCatalog.GetSideBannerBackground(
+			key,
+			featuredOverride
+		)
+	end)
+
+	if success then
+		return NormalizeImage(result)
+	end
+
+	return GetBannerImage(key, featuredOverride)
+end
+
+--========================================================
+-- SIDE BANNER FOREGROUND
+--========================================================
+
+local function GetSideBannerForeground(key, featuredOverride)
+
+	local success, result = pcall(function()
+		return AssetCatalog.GetSideBannerForeground(
+			key,
+			featuredOverride
+		)
+	end)
+
+	if success then
+		return NormalizeImage(result)
+	end
+
+	return GetBannerImage(key, featuredOverride)
 end
 
 --========================================================
@@ -679,11 +720,14 @@ BannerListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(
 )
 
 local BannerButtons = {}
+
+local BannerBackgrounds = {}
+local BannerForegrounds = {}
+
 local BannerShades = {}
 local BannerStrokes = {}
 local BannerTags = {}
 local BannerNames = {}
-
 --========================================================
 -- MAIN BANNER
 --========================================================
@@ -1418,6 +1462,7 @@ local function SelectBanner(key)
 		.. "Use Azuras to obtain characters and weapons."
 
 	for bannerKey, button in pairs(BannerButtons) do
+
 		local isSelected = bannerKey == key
 
 		button.BackgroundColor3 =
@@ -1425,87 +1470,299 @@ local function SelectBanner(key)
 			and Color3.fromRGB(65, 90, 125)
 			or Colors.Panel2
 
+		-- CARD SIZE
+
 		TweenService:Create(
 			button,
-			TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			TweenInfo.new(
+				0.22,
+				Enum.EasingStyle.Quint,
+				Enum.EasingDirection.Out
+			),
 			{
-				Size = UDim2.new(1, -16, 0, isSelected and 104 or 82),
-				ImageTransparency = isSelected and 0 or 0.12,
+				Size = UDim2.new(
+					1,
+					-16,
+					0,
+					isSelected and 104 or 82
+				),
 			}
 		):Play()
+
+		-- BACKGROUND IMAGE
+
+		local sideBackground = BannerBackgrounds[bannerKey]
+
+		if sideBackground then
+
+			TweenService:Create(
+				sideBackground,
+				TweenInfo.new(
+					0.28,
+					Enum.EasingStyle.Quint,
+					Enum.EasingDirection.Out
+				),
+				{
+					Position = isSelected
+						and UDim2.new(0, -4, 0, -3)
+						or UDim2.fromOffset(0, 0),
+
+					Size = isSelected
+						and UDim2.new(1, 8, 1, 6)
+						or UDim2.fromScale(1, 1),
+
+					ImageTransparency = isSelected and 0 or 0.08,
+				}
+			):Play()
+
+		end
+
+		-- CHARACTER / WEAPON FOREGROUND
+
+		local sideForeground = BannerForegrounds[bannerKey]
+
+		if sideForeground then
+
+			TweenService:Create(
+				sideForeground,
+				TweenInfo.new(
+					0.28,
+					Enum.EasingStyle.Back,
+					Enum.EasingDirection.Out
+				),
+				{
+					Position = isSelected
+						and UDim2.new(1, 3, 0.5, 0)
+						or UDim2.new(1, -1, 0.5, 0),
+
+					Size = isSelected
+						and UDim2.new(0.67, 0, 1.42, 0)
+						or UDim2.new(0.56, 0, 1.22, 0),
+				}
+			):Play()
+
+		end
+
+		-- DARK OVERLAY
 
 		local shade = BannerShades[bannerKey]
 
 		if shade then
-			TweenService:Create(shade, TweenInfo.new(0.22), {
-				BackgroundTransparency = isSelected and 1 or 0.38,
-			}):Play()
+
+			TweenService:Create(
+				shade,
+				TweenInfo.new(0.22),
+				{
+					BackgroundTransparency = isSelected and 1 or 0.38,
+				}
+			):Play()
+
 		end
+
+		-- OUTLINE
 
 		local stroke = BannerStrokes[bannerKey]
 
 		if stroke then
+
 			TweenService:Create(
 				stroke,
-				TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+				TweenInfo.new(
+					0.22,
+					Enum.EasingStyle.Quint,
+					Enum.EasingDirection.Out
+				),
 				{
-					Color = isSelected and Colors.NeonWhite or Colors.Muted,
+					Color = isSelected
+						and Colors.NeonWhite
+						or Colors.Muted,
+
 					Thickness = isSelected and 2.5 or 1,
+
 					Transparency = isSelected and 0 or 0.5,
 				}
 			):Play()
-		end
-	end
-	task.defer(UpdateBannerCanvas)
 
-	if RefreshData then
-		RefreshData()
+		end
+
 	end
 end
 
 --========================================================
 -- CREATE BANNER BUTTONS
 --========================================================
+--========================================================
+-- CREATE BANNER BUTTONS - LAYERED ART V4
+--========================================================
 
 for index, info in ipairs(BannerInfo) do
+
+	-- MAIN CARD
+
 	local button = Create("ImageButton", {
-		-- UIPadding supplies a safe inset on both sides.
+
 		Size = UDim2.new(1, -16, 0, 82),
+
 		BackgroundColor3 = Color3.fromRGB(8, 10, 14),
-		BackgroundTransparency = 0.25,
-		Image = GetBannerImage(info.Key),
-		ImageTransparency = 0.12,
+		BackgroundTransparency = 0.18,
+
+		Image = "",
+		ImageTransparency = 1,
+
 		ScaleType = Enum.ScaleType.Crop,
+
 		LayoutOrder = index,
+
 		AutoButtonColor = false,
+
+		ClipsDescendants = false,
+
 		ZIndex = 4,
+
 	}, BannerList)
 
 	Corner(button, 8)
 
-	local bannerStroke = Border(button, Colors.Muted, 1, 0.5)
-	BannerStrokes[info.Key] = bannerStroke
+	--====================================================
+	-- SIDE BACKGROUND
+	--====================================================
+
+	local sideBackground = Create("ImageLabel", {
+
+		Name = "SideBannerBackground",
+
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.fromScale(1, 1),
+
+		BackgroundColor3 = Color3.fromRGB(8, 10, 14),
+		BackgroundTransparency = 1,
+
+		BorderSizePixel = 0,
+
+		Image = GetSideBannerBackground(info.Key),
+		ImageTransparency = 0.08,
+
+		ScaleType = Enum.ScaleType.Crop,
+
+		ClipsDescendants = false,
+
+		ZIndex = 5,
+
+	}, button)
+
+	Corner(sideBackground, 8)
+
+	BannerBackgrounds[info.Key] = sideBackground
+
+	--====================================================
+	-- DARK OVERLAY
+	--====================================================
 
 	local imageShade = Create("Frame", {
+
 		Size = UDim2.fromScale(1, 1),
+
 		BackgroundColor3 = Color3.fromRGB(5, 7, 12),
 		BackgroundTransparency = 0.38,
+
 		BorderSizePixel = 0,
-		ZIndex = 5,
+
+		ZIndex = 6,
+
 	}, button)
 
 	Corner(imageShade, 8)
+
 	BannerShades[info.Key] = imageShade
 
-	local tagImage = Create("ImageLabel", {
-		Name = "BannerCategoryTag",
-		AnchorPoint = Vector2.new(0, 0),
-		Position = UDim2.new(0, -13, 0, 5),
-		Size = UDim2.fromOffset(88, 26),
+	--====================================================
+	-- SIDE FOREGROUND
+	-- Character / Weapon render
+	--====================================================
+
+	local sideForeground = Create("ImageLabel", {
+
+		Name = "SideBannerForeground",
+
+		AnchorPoint = Vector2.new(1, 0.5),
+
+		Position = UDim2.new(1, -1, 0.5, 0),
+
+		Size = UDim2.new(0.56, 0, 1.22, 0),
+
 		BackgroundTransparency = 1,
-		Image = GetAsset({"BannerTags", info.TagAsset or "Event"}),
+
+		BorderSizePixel = 0,
+
+		Image = GetSideBannerForeground(info.Key),
+
+		ImageTransparency = 0,
+
 		ScaleType = Enum.ScaleType.Fit,
-		ZIndex = 6,
+
+		ClipsDescendants = false,
+
+		-- Above the outline so the artwork crosses its edge.
+		ZIndex = 8,
+
+	}, button)
+
+	BannerForegrounds[info.Key] = sideForeground
+
+	--====================================================
+	-- OUTLINE
+	--====================================================
+
+	local outlineFrame = Create("Frame", {
+
+		Name = "BannerOutline",
+
+		Size = UDim2.fromScale(1, 1),
+
+		BackgroundTransparency = 1,
+
+		BorderSizePixel = 0,
+
+		ZIndex = 7,
+
+	}, button)
+
+	Corner(outlineFrame, 8)
+
+	local bannerStroke = Border(
+		outlineFrame,
+		Colors.Muted,
+		1,
+		0.5
+	)
+
+	BannerStrokes[info.Key] = bannerStroke
+
+	--====================================================
+	-- CATEGORY TAG
+	--====================================================
+
+	local tagImage = Create("ImageLabel", {
+
+		Name = "BannerCategoryTag",
+
+		AnchorPoint = Vector2.new(0, 0),
+
+		Position = UDim2.new(0, -13, 0, 5),
+
+		Size = UDim2.fromOffset(88, 26),
+
+		BackgroundTransparency = 1,
+
+		Image = GetAsset({
+			"BannerTags",
+			info.TagAsset or "Event"
+		}),
+
+		ScaleType = Enum.ScaleType.Fit,
+
+		ZIndex = 9,
+
 	}, button)
 
 	local tag = MakeText(
@@ -1515,12 +1772,20 @@ for index, info in ipairs(BannerInfo) do
 		Colors.White,
 		Enum.Font.GothamBold
 	)
+
 	tag.Size = UDim2.fromScale(1, 1)
 	tag.Position = UDim2.fromScale(0, 0)
+
 	tag.TextXAlignment = Enum.TextXAlignment.Center
 	tag.TextYAlignment = Enum.TextYAlignment.Center
-	tag.ZIndex = 7
+
+	tag.ZIndex = 10
+
 	BannerTags[info.Key] = tag
+
+	--====================================================
+	-- BANNER NAME
+	--====================================================
 
 	local bannerName = MakeText(
 		button,
@@ -1531,16 +1796,28 @@ for index, info in ipairs(BannerInfo) do
 	)
 
 	bannerName.Position = UDim2.fromScale(0.04, 0.48)
+
 	bannerName.Size = UDim2.fromScale(0.92, 0.44)
-	bannerName.ZIndex = 6
+
+	bannerName.ZIndex = 10
+
 	BannerNames[info.Key] = bannerName
+
+	--====================================================
+	-- REGISTER BUTTON
+	--====================================================
 
 	BannerButtons[info.Key] = button
 
 	button.MouseButton1Click:Connect(function()
+
 		SelectBanner(info.Key)
+
 	end)
+
 end
+
+UpdateBannerCanvas()
 UpdateBannerCanvas()
 
 --========================================================
@@ -1660,32 +1937,43 @@ RefreshData = function()
 			end
 		end
 
-		-- Refresh every banner thumbnail from its own live featured item.
+		--========================================================
+		-- REFRESH SIDE BANNER ART FROM LIVE FEATURED ITEMS
+		--========================================================
+
 		for bannerKey, liveBanner in pairs(data.Banners or {}) do
+
 			local button = BannerButtons[bannerKey]
+
 			if button then
-				local liveImage = GetBannerImage(bannerKey, liveBanner.Featured)
-				if liveImage ~= "" then
-					button.Image = liveImage
+
+				local liveBackground = GetSideBannerBackground(
+					bannerKey,
+					liveBanner.Featured
+				)
+
+				local liveForeground = GetSideBannerForeground(
+					bannerKey,
+					liveBanner.Featured
+				)
+
+				local backgroundObject = BannerBackgrounds[bannerKey]
+				local foregroundObject = BannerForegrounds[bannerKey]
+
+				if backgroundObject and liveBackground ~= "" then
+
+					backgroundObject.Image = liveBackground
+
 				end
-			end
-		end
 
-		if bannerData.RemainingFormatted then
-			Timer.Text = "◷ Remaining: " .. tostring(bannerData.RemainingFormatted)
+				if foregroundObject and liveForeground ~= "" then
 
-		elseif tonumber(bannerData.Remaining) then
-			if tonumber(bannerData.Remaining) > 0 then
-				Timer.Text = "◷ Remaining: " .. FormatTime(bannerData.Remaining)
-			else
-				Timer.Text = "◷ Rotation pending"
+					foregroundObject.Image = liveForeground
+
+				end
+
 			end
 
-		elseif bannerData.RotationSeconds then
-			Timer.Text = "◷ Remaining: " .. FormatTime(bannerData.RotationSeconds)
-
-		else
-			Timer.Text = "◷ Permanent Banner"
 		end
 	else
 		Timer.Text = "◷ Permanent Banner"
@@ -2187,16 +2475,52 @@ local CloseSummon = Create("ImageButton", {
 
 
 
+--========================================================
+-- CLOSE BUTTON HOVER ANIMATION
+--========================================================
+
+local CloseNormalSize = UDim2.fromOffset(34, 34)
+
+local CloseHoverSize = UDim2.fromOffset(41, 41)
+
 CloseSummon.MouseEnter:Connect(function()
-	TweenService:Create(CloseSummon, TweenInfo.new(0.15), {
-		BackgroundColor3 = Color3.fromRGB(150, 45, 55)
-	}):Play()
+
+	TweenService:Create(
+		CloseSummon,
+
+		TweenInfo.new(
+			0.18,
+			Enum.EasingStyle.Back,
+			Enum.EasingDirection.Out
+		),
+
+		{
+			Size = CloseHoverSize,
+			Rotation = 4,
+		}
+
+	):Play()
+
 end)
 
 CloseSummon.MouseLeave:Connect(function()
-	TweenService:Create(CloseSummon, TweenInfo.new(0.15), {
-		BackgroundColor3 = Color3.fromRGB(15, 18, 27)
-	}):Play()
+
+	TweenService:Create(
+		CloseSummon,
+
+		TweenInfo.new(
+			0.16,
+			Enum.EasingStyle.Quint,
+			Enum.EasingDirection.Out
+		),
+
+		{
+			Size = CloseNormalSize,
+			Rotation = 0,
+		}
+
+	):Play()
+
 end)
 
 CloseSummon.MouseButton1Click:Connect(function()
