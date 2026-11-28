@@ -1,0 +1,556 @@
+
+--========================================================
+-- STELLAR ODYSSEY - PLAYER DATA
+-- ServerScriptService > StellarServer > PlayerData
+-- EXPANDED BANNER DATA + LEGACY MIGRATION
+--========================================================
+
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+
+local Store = DataStoreService:GetDataStore("StellarOdyssey_V4")
+
+local PlayerData = {}
+local Cache = {}
+
+--========================================================
+-- BANNER IDENTIFIERS
+--========================================================
+
+local BannerKeys = {
+	"Eternal",
+	"Stellar",
+	"StellarII",
+	"Event",
+	"EternalArmament",
+	"Armament",
+	"ArmamentII",
+	"EventArmament",
+}
+
+--========================================================
+-- DEFAULT DATA
+--========================================================
+
+local DEFAULT_DATA = {
+	Azuras = 100000000000,
+
+	Characters = {},
+	Weapons = {},
+	Inventory = {},
+
+	Pity = {},
+	FourPity = {},
+	Guaranteed = {},
+	HistoryByBanner = {},
+
+	Loaded = false,
+}
+
+for _, bannerKey in ipairs(BannerKeys) do
+	DEFAULT_DATA.Pity[bannerKey] = 0
+	DEFAULT_DATA.FourPity[bannerKey] = 0
+	DEFAULT_DATA.Guaranteed[bannerKey] = false
+	DEFAULT_DATA.HistoryByBanner[bannerKey] = {}
+end
+
+--========================================================
+-- DEEP COPY
+--========================================================
+
+local function DeepCopy(original)
+	if type(original) ~= "table" then
+		return original
+	end
+
+	local copy = {}
+
+	for key, value in pairs(original) do
+		copy[key] = DeepCopy(value)
+	end
+
+	return copy
+end
+
+--========================================================
+-- SAFE NUMBER
+--========================================================
+
+local function SafeNumber(value, fallback)
+	local number = tonumber(value)
+
+	if not number then
+		return fallback or 0
+	end
+
+	return math.max(0, number)
+end
+
+--========================================================
+-- HISTORY MIGRATION
+--========================================================
+
+local function MigrateHistory(data)
+
+	if type(data.HistoryByBanner) ~= "table" then
+		data.HistoryByBanner = {}
+	end
+
+	for _, bannerKey in ipairs(BannerKeys) do
+		if type(data.HistoryByBanner[bannerKey]) ~= "table" then
+			data.HistoryByBanner[bannerKey] = {}
+		end
+	end
+
+	-- LEGACY CORE ARMAMENT
+
+	if type(data.HistoryByBanner.CoreArmament) == "table" then
+		for _, entry in ipairs(data.HistoryByBanner.CoreArmament) do
+			if type(entry) == "table" then
+				table.insert(
+					data.HistoryByBanner.Armament,
+					DeepCopy(entry)
+				)
+			end
+		end
+	end
+
+	-- LEGACY GLOBAL HISTORY
+
+	if type(data.History) == "table" then
+
+		for _, entry in ipairs(data.History) do
+
+			if type(entry) == "table" then
+
+				local bannerKey = entry.Banner
+
+				if bannerKey == "CoreArmament" then
+					bannerKey = "Armament"
+				end
+
+				if data.HistoryByBanner[bannerKey] then
+
+					local exists = false
+
+					for _, savedEntry in ipairs(
+						data.HistoryByBanner[bannerKey]
+						) do
+
+						if savedEntry.Name == entry.Name
+							and (savedEntry.Time or savedEntry.Timestamp)
+							== (entry.Time or entry.Timestamp) then
+
+							exists = true
+							break
+						end
+
+					end
+
+					if not exists then
+
+						local migrated = DeepCopy(entry)
+						migrated.Banner = bannerKey
+
+						table.insert(
+							data.HistoryByBanner[bannerKey],
+							migrated
+						)
+
+					end
+
+				end
+
+			end
+
+		end
+
+	end
+
+	data.History = nil
+	data.HistoryByBanner.CoreArmament = nil
+
+end
+
+--========================================================
+-- LEGACY BANNER MIGRATION
+--========================================================
+
+local function MigrateLegacyData(data)
+
+	-- Old Stellar remains Stellar.
+	-- Old Armament remains Armament.
+
+	if data.Pity.CoreArmament ~= nil
+		and data.Pity.Armament == nil then
+
+		data.Pity.Armament = data.Pity.CoreArmament
+
+	end
+
+	if data.FourPity.CoreArmament ~= nil
+		and data.FourPity.Armament == nil then
+
+		data.FourPity.Armament = data.FourPity.CoreArmament
+
+	end
+
+	data.Pity.CoreArmament = nil
+	data.FourPity.CoreArmament = nil
+
+	-- Existing Stellar guarantee is preserved.
+
+	if data.Guaranteed.Stellar == nil then
+		data.Guaranteed.Stellar = false
+	end
+
+end
+
+--========================================================
+-- MERGE DEFAULTS
+--========================================================
+
+local function MergeDefaults(data)
+
+	if type(data) ~= "table" then
+		data = {}
+	end
+
+	for key, value in pairs(DEFAULT_DATA) do
+		if data[key] == nil then
+			data[key] = DeepCopy(value)
+		end
+	end
+
+	if type(data.Characters) ~= "table" then
+		data.Characters = {}
+	end
+
+	if type(data.Weapons) ~= "table" then
+		data.Weapons = {}
+	end
+
+	if type(data.Inventory) ~= "table" then
+		data.Inventory = {}
+	end
+
+	if type(data.Pity) ~= "table" then
+		data.Pity = {}
+	end
+
+	if type(data.FourPity) ~= "table" then
+		data.FourPity = {}
+	end
+
+	if type(data.Guaranteed) ~= "table" then
+		data.Guaranteed = {}
+	end
+
+	MigrateLegacyData(data)
+
+	-- Ensure all new banners have independent progress.
+
+	for _, bannerKey in ipairs(BannerKeys) do
+
+		data.Pity[bannerKey] =
+			SafeNumber(data.Pity[bannerKey], 0)
+
+		data.FourPity[bannerKey] =
+			SafeNumber(data.FourPity[bannerKey], 0)
+
+		if data.Guaranteed[bannerKey] == nil then
+			data.Guaranteed[bannerKey] = false
+		else
+			data.Guaranteed[bannerKey] =
+				data.Guaranteed[bannerKey] == true
+		end
+
+	end
+
+	MigrateHistory(data)
+
+	data.Azuras = SafeNumber(data.Azuras, 0)
+
+	return data
+
+end
+
+--========================================================
+-- LEADERSTATS
+--========================================================
+
+local function UpdateLeaderstats(player, data)
+
+	local leaderstats = player:FindFirstChild("leaderstats")
+
+	if not leaderstats then
+		leaderstats = Instance.new("Folder")
+		leaderstats.Name = "leaderstats"
+		leaderstats.Parent = player
+	end
+
+	local azuras = leaderstats:FindFirstChild("Azuras")
+
+	if not azuras then
+		azuras = Instance.new("NumberValue")
+		azuras.Name = "Azuras"
+		azuras.Parent = leaderstats
+	end
+
+	azuras.Value = data.Azuras or 0
+
+end
+
+--========================================================
+-- LOAD
+--========================================================
+
+function PlayerData.Load(player)
+
+	if Cache[player.UserId] then
+		return true
+	end
+
+	local key = "Player_" .. player.UserId
+
+	local success, data = pcall(function()
+		return Store:GetAsync(key)
+	end)
+
+	if not success then
+
+		warn(
+			"[Stellar Odyssey] Failed to load data for "
+				.. player.Name
+		)
+
+		return false
+
+	end
+
+	if data == nil then
+		data = DeepCopy(DEFAULT_DATA)
+	end
+
+	data = MergeDefaults(data)
+	data.Loaded = true
+
+	Cache[player.UserId] = data
+
+	UpdateLeaderstats(player, data)
+
+	print(
+		"[Stellar Odyssey] Data loaded for "
+			.. player.Name
+	)
+
+	return true
+
+end
+
+--========================================================
+-- GET PLAYER DATA
+--========================================================
+
+function PlayerData.Get(player)
+	return Cache[player.UserId]
+end
+
+--========================================================
+-- GET ALL PLAYER DATA
+--========================================================
+
+function PlayerData.GetAll(player)
+
+	local data = Cache[player.UserId]
+
+	if not data then
+		return nil
+	end
+
+	return DeepCopy(data)
+
+end
+
+--========================================================
+-- SAVE
+--========================================================
+
+function PlayerData.Save(player)
+
+	local data = Cache[player.UserId]
+
+	if not data or not data.Loaded then
+
+		warn(
+			"[Stellar Odyssey] Save prevented: data not loaded for "
+				.. player.Name
+		)
+
+		return false
+
+	end
+
+	local key = "Player_" .. player.UserId
+
+	local saveData = DeepCopy(data)
+	saveData.Loaded = nil
+
+	local success, errorMessage = pcall(function()
+
+		Store:UpdateAsync(key, function()
+			return saveData
+		end)
+
+	end)
+
+	if not success then
+
+		warn(
+			"[Stellar Odyssey] Save error for "
+				.. player.Name
+				.. ": "
+				.. tostring(errorMessage)
+		)
+
+		return false
+
+	end
+
+	print(
+		"[Stellar Odyssey] Data saved for "
+			.. player.Name
+	)
+
+	return true
+
+end
+
+--========================================================
+-- ADD AZURAS
+--========================================================
+
+function PlayerData.AddAzuras(player, amount)
+
+	local data = Cache[player.UserId]
+
+	if not data or not data.Loaded then
+		return false
+	end
+
+	amount = tonumber(amount)
+
+	if not amount or amount <= 0 then
+		return false
+	end
+
+	data.Azuras += amount
+
+	UpdateLeaderstats(player, data)
+
+	PlayerData.Save(player)
+
+	return true
+
+end
+
+--========================================================
+-- REMOVE AZURAS
+--========================================================
+
+function PlayerData.RemoveAzuras(player, amount)
+
+	local data = Cache[player.UserId]
+
+	if not data or not data.Loaded then
+		return false
+	end
+
+	amount = tonumber(amount)
+
+	if not amount or amount <= 0 then
+		return false
+	end
+
+	if data.Azuras < amount then
+		return false
+	end
+
+	data.Azuras -= amount
+
+	UpdateLeaderstats(player, data)
+
+	PlayerData.Save(player)
+
+	return true
+
+end
+
+--========================================================
+-- REMOVE CACHE
+--========================================================
+
+function PlayerData.Remove(player)
+
+	if not player then
+		return
+	end
+
+	Cache[player.UserId] = nil
+
+end
+
+--========================================================
+-- AUTOSAVE
+--========================================================
+
+task.spawn(function()
+
+	while true do
+
+		task.wait(120)
+
+		for _, player in ipairs(Players:GetPlayers()) do
+
+			local data = Cache[player.UserId]
+
+			if data and data.Loaded then
+				PlayerData.Save(player)
+			end
+
+		end
+
+	end
+
+end)
+
+--========================================================
+-- PLAYER LEAVING
+--========================================================
+
+Players.PlayerRemoving:Connect(function(player)
+
+	PlayerData.Save(player)
+	PlayerData.Remove(player)
+
+end)
+
+--========================================================
+-- SERVER SHUTDOWN
+--========================================================
+
+game:BindToClose(function()
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		PlayerData.Save(player)
+	end
+
+	task.wait(3)
+
+end)
+
+--========================================================
+-- RETURN
+--========================================================
+
+return PlayerData
