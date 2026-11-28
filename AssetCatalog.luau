@@ -1,10 +1,8 @@
-
 --========================================================
 -- STELLAR ODYSSEY - ASSET CATALOG
 -- ReplicatedStorage > StellarOdyssey > AssetCatalog
--- CENTRAL ASSET LIBRARY V3
--- LINKED CHARACTER / WEAPON BANNER SYSTEM
--- DYNAMIC FEATURED OVERRIDE SUPPORT
+-- CENTRAL ASSET LIBRARY V4
+-- SIDE BANNER BACKGROUND + FOREGROUND SUPPORT
 --========================================================
 
 local Assets = {}
@@ -59,6 +57,18 @@ Assets.BannerTags = {
 
 --========================================================
 -- CHARACTER ART LIBRARY
+--
+-- Banner:
+-- Imagen utilizada en el banner principal.
+--
+-- Background:
+-- Fondo utilizado en la pantalla principal del summon.
+--
+-- SideBackground:
+-- Fondo exclusivo de la tarjeta lateral.
+--
+-- SideForeground:
+-- Personaje independiente que sobresale de la tarjeta.
 --========================================================
 
 Assets.Characters = {
@@ -67,8 +77,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "86518975555704",
 		Background = "80578642376225",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "120306418297492",
 		GIF = "",
 	},
@@ -77,8 +92,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "83900538009556",
 		Background = "120306418297492",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -87,8 +107,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "",
 		Background = "",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -97,8 +122,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "",
 		Background = "",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -107,8 +137,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "",
 		Background = "",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -117,8 +152,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "",
 		Background = "",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -127,8 +167,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "",
 		Background = "",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -137,8 +182,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "",
 		Background = "",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -147,8 +197,13 @@ Assets.Characters = {
 		Portrait = "",
 		Profile = "",
 		Icon = "",
+
 		Banner = "",
 		Background = "",
+
+		SideBackground = "",
+		SideForeground = "",
+
 		Summon = "",
 		GIF = "",
 	},
@@ -294,6 +349,9 @@ Assets.CharacterPools = {
 
 --========================================================
 -- WEAPON ART LIBRARY
+--
+-- SideBackground y SideForeground funcionan igual que
+-- en Characters, pero para los banners de armas.
 --========================================================
 
 Assets.Weapons = {
@@ -303,6 +361,8 @@ Assets.Weapons = {
 		Portrait = "",
 		Banner = "",
 		Background = "",
+		SideBackground = "",
+		SideForeground = "",
 		GIF = "",
 	},
 
@@ -311,6 +371,8 @@ Assets.Weapons = {
 		Portrait = "",
 		Banner = "",
 		Background = "",
+		SideBackground = "",
+		SideForeground = "",
 		GIF = "",
 	},
 
@@ -319,6 +381,8 @@ Assets.Weapons = {
 		Portrait = "",
 		Banner = "",
 		Background = "",
+		SideBackground = "",
+		SideForeground = "",
 		GIF = "",
 	},
 
@@ -327,6 +391,8 @@ Assets.Weapons = {
 		Portrait = "",
 		Banner = "",
 		Background = "",
+		SideBackground = "",
+		SideForeground = "",
 		GIF = "",
 	},
 
@@ -335,6 +401,8 @@ Assets.Weapons = {
 		Portrait = "",
 		Banner = "",
 		Background = "",
+		SideBackground = "",
+		SideForeground = "",
 		GIF = "",
 	},
 
@@ -343,6 +411,8 @@ Assets.Weapons = {
 		Portrait = "",
 		Banner = "",
 		Background = "",
+		SideBackground = "",
+		SideForeground = "",
 		GIF = "",
 	},
 
@@ -351,6 +421,8 @@ Assets.Weapons = {
 		Portrait = "",
 		Banner = "",
 		Background = "",
+		SideBackground = "",
+		SideForeground = "",
 		GIF = "",
 	},
 }
@@ -438,7 +510,6 @@ Assets.WeaponPools = {
 		"EventWeapon2",
 	},
 }
-
 --========================================================
 -- BANNER CATEGORY CONFIGURATION
 --========================================================
@@ -882,7 +953,6 @@ end
 
 --========================================================
 -- RESOLVE FEATURED ITEM
--- Supports server-provided featured overrides.
 --========================================================
 
 function Assets.ResolveFeaturedItem(bannerKey, featuredOverride)
@@ -912,11 +982,6 @@ end
 
 --========================================================
 -- GET BANNER ART AUTOMATICALLY
--- NOW SUPPORTS DYNAMIC FEATURED OVERRIDE
---
--- Example:
--- Assets.GetBannerArt("Stellar", "Banner", "Kafka")
--- Assets.GetBannerArt("Eternal", "Background", "Seele")
 --========================================================
 
 function Assets.GetBannerArt(bannerKey, artType, featuredOverride)
@@ -937,12 +1002,10 @@ function Assets.GetBannerArt(bannerKey, artType, featuredOverride)
 	end
 
 	if banner.Type == "Character" then
-
 		return Assets.GetCharacterArt(featured, artType)
 	end
 
 	if banner.Type == "Weapon" then
-
 		return Assets.GetWeaponArt(featured, artType)
 	end
 
@@ -950,8 +1013,172 @@ function Assets.GetBannerArt(bannerKey, artType, featuredOverride)
 end
 
 --========================================================
+-- GET SIDE BANNER BACKGROUND
+--
+-- Prioridad:
+-- 1. SideBackground exclusivo.
+-- 2. Background normal.
+-- 3. Banner normal.
+--========================================================
+
+function Assets.GetSideBannerBackground(bannerKey, featuredOverride)
+
+	local banner = Assets.BannerDefinitions[bannerKey]
+
+	if not banner then
+		return ""
+	end
+
+	local featured = Assets.ResolveFeaturedItem(
+		bannerKey,
+		featuredOverride
+	)
+
+	if not featured then
+		return ""
+	end
+
+	local image = ""
+
+	if banner.Type == "Character" then
+
+		image = Assets.GetCharacterArt(
+			featured,
+			"SideBackground"
+		)
+
+		if image == "" then
+			image = Assets.GetCharacterArt(
+				featured,
+				"Background"
+			)
+		end
+
+		if image == "" then
+			image = Assets.GetCharacterArt(
+				featured,
+				"Banner"
+			)
+		end
+
+	elseif banner.Type == "Weapon" then
+
+		image = Assets.GetWeaponArt(
+			featured,
+			"SideBackground"
+		)
+
+		if image == "" then
+			image = Assets.GetWeaponArt(
+				featured,
+				"Background"
+			)
+		end
+
+		if image == "" then
+			image = Assets.GetWeaponArt(
+				featured,
+				"Banner"
+			)
+		end
+	end
+
+	return image or ""
+end
+
+--========================================================
+-- GET SIDE BANNER FOREGROUND
+--
+-- Prioridad:
+-- 1. SideForeground exclusivo.
+-- 2. Banner normal.
+-- 3. Portrait.
+-- 4. Icon.
+--
+-- No utiliza el Background como personaje.
+--========================================================
+
+function Assets.GetSideBannerForeground(bannerKey, featuredOverride)
+
+	local banner = Assets.BannerDefinitions[bannerKey]
+
+	if not banner then
+		return ""
+	end
+
+	local featured = Assets.ResolveFeaturedItem(
+		bannerKey,
+		featuredOverride
+	)
+
+	if not featured then
+		return ""
+	end
+
+	local image = ""
+
+	if banner.Type == "Character" then
+
+		image = Assets.GetCharacterArt(
+			featured,
+			"SideForeground"
+		)
+
+		if image == "" then
+			image = Assets.GetCharacterArt(
+				featured,
+				"Banner"
+			)
+		end
+
+		if image == "" then
+			image = Assets.GetCharacterArt(
+				featured,
+				"Portrait"
+			)
+		end
+
+		if image == "" then
+			image = Assets.GetCharacterArt(
+				featured,
+				"Icon"
+			)
+		end
+
+	elseif banner.Type == "Weapon" then
+
+		image = Assets.GetWeaponArt(
+			featured,
+			"SideForeground"
+		)
+
+		if image == "" then
+			image = Assets.GetWeaponArt(
+				featured,
+				"Banner"
+			)
+		end
+
+		if image == "" then
+			image = Assets.GetWeaponArt(
+				featured,
+				"Portrait"
+			)
+		end
+
+		if image == "" then
+			image = Assets.GetWeaponArt(
+				featured,
+				"Icon"
+			)
+		end
+	end
+
+	return image or ""
+end
+
+--========================================================
 -- GET FEATURED ITEM NAME
--- NOW SUPPORTS DYNAMIC FEATURED OVERRIDE
 --========================================================
 
 function Assets.GetFeaturedItem(bannerKey, featuredOverride)
@@ -964,7 +1191,6 @@ end
 
 --========================================================
 -- GET FEATURED ITEM INFORMATION
--- NOW SUPPORTS DYNAMIC FEATURED OVERRIDE
 --========================================================
 
 function Assets.GetFeaturedInfo(bannerKey, featuredOverride)
@@ -985,12 +1211,10 @@ function Assets.GetFeaturedInfo(bannerKey, featuredOverride)
 	end
 
 	if banner.Type == "Character" then
-
 		return Assets.GetCharacterInfo(featured)
 	end
 
 	if banner.Type == "Weapon" then
-
 		return Assets.GetWeaponInfo(featured)
 	end
 
@@ -999,28 +1223,20 @@ end
 
 --========================================================
 -- IMAGE SETUP QUICK GUIDE
---========================================================
--- To customize the featured side panel, edit ONLY these values:
 --
--- 1) Assets.UI.Star
---    Image used for the featured item's rarity stars.
+-- For each character or weapon:
 --
--- 2) Assets.UI.UP
---    Transparent UP badge image.
+-- SideBackground = "ID_DE_LA_IMAGEN_DE_FONDO"
+-- SideForeground = "ID_DE_LA_IMAGEN_DEL_PERSONAJE"
 --
--- 3) Assets.FeaturedPanel:
---    Shared image behind the featured name and rarity stars.
+-- SideBackground:
+-- Imagen horizontal/de fondo para la tarjeta lateral.
 --
--- 4) Assets.ElementPanels:
---    Element images selected automatically by CharacterInfo.Element.
+-- SideForeground:
+-- Render del personaje o arma con fondo transparente.
 --
--- 5) Assets.Characters[CharacterName]:
---    Banner / Background / Summon / Portrait / Icon images.
---
--- 6) Assets.Weapons[WeaponName]:
---    Icon / Portrait / Banner / Background images.
---
--- All image values can be numeric IDs or rbxassetid:// strings.
+-- Si estos campos están vacíos, el sistema usa las imágenes
+-- Banner / Background existentes como respaldo.
 --========================================================
 
 return Assets
