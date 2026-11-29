@@ -113,11 +113,9 @@ end
 --========================================================
 -- FOUR-STAR SELECTION
 --
--- Every banner receives exactly the first three valid
--- entries from its corresponding four-star library.
---
--- The lists are sorted before selection, so the client
--- and server receive the same three entries.
+-- Every banner receives three random unique entries
+-- from its complete corresponding 4-star library.
+-- The server shares its selected list with the client preview.
 --========================================================
 
 local FOUR_STAR_REWARD_COUNT = 3
