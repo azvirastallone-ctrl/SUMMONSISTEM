@@ -178,12 +178,10 @@ end
 --========================================================
 
 local function GetProgressKey(bannerKey)
-	if bannerKey == "Stellar" or bannerKey == "Stellar2" then
-		return "Stellar"
-	end
-
-	if bannerKey == "Armament" or bannerKey == "Armament2" then
-		return "Armament"
+	-- SummonConfig is the single source of truth for each banner's pity family.
+	local banner = Config.Banners[bannerKey]
+	if banner and type(banner.PityKey) == "string" and banner.PityKey ~= "" then
+		return banner.PityKey
 	end
 
 	return bannerKey
@@ -1366,6 +1364,22 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount)
 		end
 
 		UpdateCurrencyDisplay(player, data)
+
+		-- Temporary diagnostic: confirms the real server-side counters after each pull.
+		print(string.format(
+			"[PITY DEBUG] Player=%s Banner=%s ProgressKey=%s | Stellar=%s Stellar2=%s Eternal=%s Event=%s Armament=%s Armament2=%s EternalArmament=%s EventArmament=%s",
+			player.Name,
+			tostring(bannerKey),
+			tostring(GetProgressKey(bannerKey)),
+			tostring(data.Pity.Stellar),
+			tostring(data.Pity.Stellar2),
+			tostring(data.Pity.Eternal),
+			tostring(data.Pity.Event),
+			tostring(data.Pity.Armament),
+			tostring(data.Pity.Armament2),
+			tostring(data.Pity.EternalArmament),
+			tostring(data.Pity.EventArmament)
+		))
 
 		local saved = false
 
