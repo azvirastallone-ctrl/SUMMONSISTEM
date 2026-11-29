@@ -727,6 +727,7 @@ local BannerButtons = {}
 
 local BannerBackgrounds = {}
 local BannerForegrounds = {}
+local BannerCharacterShades = {}
 
 local BannerShades = {}
 local BannerStrokes = {}
@@ -1492,6 +1493,17 @@ local function SelectBanner(key)
 				),
 			}
 		):Play()
+		local sideShade = BannerShades and BannerShades[bannerKey]
+
+		if sideShade then
+			TweenService:Create(
+				sideShade,
+				TweenInfo.new(0.25),
+				{
+					BackgroundTransparency = isSelected and 1 or 0.20,
+				}
+			):Play()
+		end
 
 		-- BACKGROUND IMAGE
 
@@ -1511,7 +1523,7 @@ local function SelectBanner(key)
 
 					Size = UDim2.fromScale(1, 1),
 
-					ImageTransparency = isSelected and 0 or 0.08,
+					ImageTransparency = isSelected and 0 or 0.40,
 				}
 			):Play()
 
@@ -1542,6 +1554,27 @@ local function SelectBanner(key)
 			):Play()
 
 		end
+		
+		-- CHARACTER COLOR EFFECT
+
+		local characterShade = BannerCharacterShades[bannerKey]
+
+		if characterShade then
+
+			TweenService:Create(
+				characterShade,
+				TweenInfo.new(
+					0.28,
+					Enum.EasingStyle.Quint,
+					Enum.EasingDirection.Out
+				),
+				{
+					BackgroundTransparency = isSelected and 1 or 0.38,
+				}
+			):Play()
+
+		end
+
 
 		-- OUTLINE
 
@@ -1689,6 +1722,28 @@ for index, info in ipairs(BannerInfo) do
 	}, button)
 
 	BannerForegrounds[info.Key] = sideForeground
+	--====================================================
+	-- CHARACTER COLOR SHADE
+	--====================================================
+
+	local characterShade = Create("Frame", {
+
+		Name = "CharacterColorShade",
+
+		Size = UDim2.fromScale(1, 1),
+
+		BackgroundColor3 = Color3.fromRGB(5, 7, 12),
+		BackgroundTransparency = 0.38,
+
+		BorderSizePixel = 0,
+
+		ZIndex = 9,
+
+	}, button)
+
+	Corner(characterShade, 8)
+
+	BannerCharacterShades[info.Key] = characterShade
 
 	--====================================================
 	-- OUTLINE
