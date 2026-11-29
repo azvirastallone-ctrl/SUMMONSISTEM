@@ -1242,20 +1242,14 @@ local FeaturedElement = Create("ImageLabel", {
 local FeaturedNameImage = Create("ImageLabel", {
 	Name = "FeaturedNameImage",
 	AnchorPoint = Vector2.new(0, 1),
-	Position = UDim2.fromScale(0.235, -0.04),
-	Size = UDim2.fromScale(0.655, 0.27),
+	Position = UDim2.fromScale(-0.235, -0.04),
+	Size = UDim2.fromScale(1.355, 0.67),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 	BorderSizePixel = 0,
 	ZIndex = 15,
 }, FeaturedInfo)
-FeaturedCharacterName.Position = UDim2.fromScale(0.27, 0.12)
-FeaturedCharacterName.Size = UDim2.fromScale(0.52, 0.27)
-FeaturedCharacterName.TextSize = 30
-FeaturedCharacterName.TextColor3 = Color3.fromRGB(255, 255, 255)
-FeaturedCharacterName.TextTransparency = 0
-FeaturedCharacterName.ZIndex = 7
 
 local FeaturedStars = Create("Frame", {
 	Position = UDim2.fromScale(0.27, 0.30),
