@@ -673,6 +673,7 @@ Assets.ThreeStarWeapons = {
 Assets.Backgrounds = {
 
 	Summon = "",
+	SummonPanel = "89093892681529",
 	History = "",
 	Shop = "",
 	Rates = "",
