@@ -1209,8 +1209,8 @@ local FeaturedNameImage = Create("ImageLabel", {
 local FeaturedUP = Create("ImageLabel", {
 	Name = "FeaturedUP",
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.135, 0.54),
-	Size = UDim2.fromScale(0.10, 0.10),
+	Position = UDim2.fromScale(0.29, 0.54),
+	Size = UDim2.fromScale(0.30, 0.30),
 	BackgroundTransparency = 1,
 	Image = GetAsset({"UI", "UP"}),
 	ScaleType = Enum.ScaleType.Fit,
@@ -1219,7 +1219,7 @@ local FeaturedUP = Create("ImageLabel", {
 
 local FeaturedClass = Create("ImageLabel", {
 	Name = "FeaturedClassIcon",
-	Position = UDim2.fromScale(0.775, 0.405),
+	Position = UDim2.fromScale(0.74, 0.54),
 	Size = UDim2.fromScale(0.10, 0.10),
 	BackgroundTransparency = 1,
 	Image = "",
@@ -1230,7 +1230,7 @@ local FeaturedClass = Create("ImageLabel", {
 
 local FeaturedElement = Create("ImageLabel", {
 	Name = "FeaturedElementIcon",
-	Position = UDim2.fromScale(0.885, 0.405),
+	Position = UDim2.fromScale(0.85, 0.54),
 	Size = UDim2.fromScale(0.10, 0.10),
 	BackgroundTransparency = 1,
 	Image = "",
@@ -1308,7 +1308,7 @@ Guarantee.Visible = false
 --========================================================
 
 local PullButtons = Create("Frame", {
-	Position = UDim2.fromScale(0, 0.73),
+	Position = UDim2.fromScale(0, 0.66),
 	Size = UDim2.fromScale(1, 0.23),
 	BackgroundTransparency = 1,
 }, FeaturedInfo)
