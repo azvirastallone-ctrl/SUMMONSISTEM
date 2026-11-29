@@ -69,11 +69,14 @@ local function IsWeaponBanner(key)
 end
 
 local function GetProgressKey(bannerKey)
-	if bannerKey == "Stellar" or bannerKey == "Stellar2" then
-		return "Stellar"
-	elseif bannerKey == "Armament" or bannerKey == "Armament2" then
-		return "Armament"
+	-- Match the server: banner configuration defines its pity family.
+	local banner = SummonConfig.Banners
+		and SummonConfig.Banners[bannerKey]
+
+	if banner and type(banner.PityKey) == "string" and banner.PityKey ~= "" then
+		return banner.PityKey
 	end
+
 	return bannerKey
 end
 
