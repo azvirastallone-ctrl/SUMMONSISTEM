@@ -115,6 +115,21 @@ local function MigrateHistory(data)
 		end
 	end
 
+	-- Migrate old banner history identifiers to current banner keys.
+	local historyAliases = {
+		StellarII = "Stellar2",
+		ArmamentII = "Armament2",
+	}
+
+	for oldKey, newKey in pairs(historyAliases) do
+		if type(data.HistoryByBanner[oldKey]) == "table" then
+			for _, entry in ipairs(data.HistoryByBanner[oldKey]) do
+				table.insert(data.HistoryByBanner[newKey], DeepCopy(entry))
+			end
+			data.HistoryByBanner[oldKey] = nil
+		end
+	end
+
 	-- LEGACY GLOBAL HISTORY
 
 	if type(data.History) == "table" then
@@ -181,18 +196,18 @@ local function MigrateLegacyData(data)
 	-- Old Stellar remains Stellar.
 	-- Old Armament remains Armament.
 
-	if data.Pity.CoreArmament ~= nil
-		and data.Pity.Armament == nil then
-
-		data.Pity.Armament = data.Pity.CoreArmament
-
+	if data.Pity.CoreArmament ~= nil then
+		data.Pity.Armament = math.max(
+			SafeNumber(data.Pity.Armament, 0),
+			SafeNumber(data.Pity.CoreArmament, 0)
+		)
 	end
 
-	if data.FourPity.CoreArmament ~= nil
-		and data.FourPity.Armament == nil then
-
-		data.FourPity.Armament = data.FourPity.CoreArmament
-
+	if data.FourPity.CoreArmament ~= nil then
+		data.FourPity.Armament = math.max(
+			SafeNumber(data.FourPity.Armament, 0),
+			SafeNumber(data.FourPity.CoreArmament, 0)
+		)
 	end
 
 	data.Pity.CoreArmament = nil
