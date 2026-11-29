@@ -292,7 +292,8 @@ local function MergeDefaults(data)
 
 	MigrateLegacyData(data)
 
-	-- Ensure all new banners have independent progress.
+	-- Ensure all current banner keys exist; linked promotional
+	-- progress is consolidated by SummonServer after loading.
 
 	for _, bannerKey in ipairs(BannerKeys) do
 
