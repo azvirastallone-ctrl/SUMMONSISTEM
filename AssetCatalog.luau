@@ -78,11 +78,11 @@ Assets.Characters = {
 		Profile = "",
 		Icon = "",
 
-		Banner = "86518975555704",
+		Banner = "",
 		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
 		GIF = "",
@@ -1012,13 +1012,13 @@ function Assets.GetBannerArt(bannerKey, artType, featuredOverride)
 	return ""
 end
 
+
 --========================================================
 -- GET SIDE BANNER BACKGROUND
 --
--- Prioridad:
--- 1. SideBackground exclusivo.
--- 2. Background normal.
--- 3. Banner normal.
+-- IMPORTANTE:
+-- La imagen Banner es el fondo de la tarjeta lateral.
+-- Background NO se utiliza aquí.
 --========================================================
 
 function Assets.GetSideBannerBackground(bannerKey, featuredOverride)
@@ -1038,64 +1038,23 @@ function Assets.GetSideBannerBackground(bannerKey, featuredOverride)
 		return ""
 	end
 
-	local image = ""
-
 	if banner.Type == "Character" then
-
-		image = Assets.GetCharacterArt(
-			featured,
-			"SideBackground"
-		)
-
-		if image == "" then
-			image = Assets.GetCharacterArt(
-				featured,
-				"Background"
-			)
-		end
-
-		if image == "" then
-			image = Assets.GetCharacterArt(
-				featured,
-				"Banner"
-			)
-		end
-
-	elseif banner.Type == "Weapon" then
-
-		image = Assets.GetWeaponArt(
-			featured,
-			"SideBackground"
-		)
-
-		if image == "" then
-			image = Assets.GetWeaponArt(
-				featured,
-				"Background"
-			)
-		end
-
-		if image == "" then
-			image = Assets.GetWeaponArt(
-				featured,
-				"Banner"
-			)
-		end
+		return Assets.GetCharacterArt(featured, "Banner")
 	end
 
-	return image or ""
+	if banner.Type == "Weapon" then
+		return Assets.GetWeaponArt(featured, "Banner")
+	end
+
+	return ""
 end
 
 --========================================================
 -- GET SIDE BANNER FOREGROUND
 --
--- Prioridad:
--- 1. SideForeground exclusivo.
--- 2. Banner normal.
--- 3. Portrait.
--- 4. Icon.
---
--- No utiliza el Background como personaje.
+-- Utiliza EXCLUSIVAMENTE SideForeground.
+-- No reutiliza Banner, Background, Portrait ni Icon.
+-- Así evitamos duplicar la imagen del fondo.
 --========================================================
 
 function Assets.GetSideBannerForeground(bannerKey, featuredOverride)
@@ -1115,67 +1074,17 @@ function Assets.GetSideBannerForeground(bannerKey, featuredOverride)
 		return ""
 	end
 
-	local image = ""
-
 	if banner.Type == "Character" then
-
-		image = Assets.GetCharacterArt(
-			featured,
-			"SideForeground"
-		)
-
-		if image == "" then
-			image = Assets.GetCharacterArt(
-				featured,
-				"Banner"
-			)
-		end
-
-		if image == "" then
-			image = Assets.GetCharacterArt(
-				featured,
-				"Portrait"
-			)
-		end
-
-		if image == "" then
-			image = Assets.GetCharacterArt(
-				featured,
-				"Icon"
-			)
-		end
-
-	elseif banner.Type == "Weapon" then
-
-		image = Assets.GetWeaponArt(
-			featured,
-			"SideForeground"
-		)
-
-		if image == "" then
-			image = Assets.GetWeaponArt(
-				featured,
-				"Banner"
-			)
-		end
-
-		if image == "" then
-			image = Assets.GetWeaponArt(
-				featured,
-				"Portrait"
-			)
-		end
-
-		if image == "" then
-			image = Assets.GetWeaponArt(
-				featured,
-				"Icon"
-			)
-		end
+		return Assets.GetCharacterArt(featured, "SideForeground")
 	end
 
-	return image or ""
+	if banner.Type == "Weapon" then
+		return Assets.GetWeaponArt(featured, "SideForeground")
+	end
+
+	return ""
 end
+
 
 --========================================================
 -- GET FEATURED ITEM NAME
