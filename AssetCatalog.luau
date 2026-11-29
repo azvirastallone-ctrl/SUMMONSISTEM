@@ -78,7 +78,7 @@ Assets.Characters = {
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
+		Banner = "86518975555704",
 		Background = "80578642376225",
 
 		SideBackground = "86518975555704",
