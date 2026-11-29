@@ -250,7 +250,25 @@ Assets.ElementPanels = {
 	Glacio = "",
 	Havoc = "",
 }
+--========================================================
+-- FEATURED NAME IMAGES
+-- Imágenes de los nombres encima de la viñeta.
+--========================================================
 
+Assets.FeaturedNameImages = {
+	Kafka = "121667931584756",
+	Seele = "121667931584756",
+	Character1 = "121667931584756",
+	Character2 = "121667931584756",
+	March7th = "121667931584756",
+	Amber = "121667931584756",
+	Baizhi = "121667931584756",
+
+	StellarCore = "",
+	EternalCore = "",
+	Weapon1 = "",
+	Weapon2 = "",
+}
 --========================================================
 -- CHARACTER INFORMATION
 --========================================================
