@@ -1539,7 +1539,7 @@ local function SelectBanner(key)
 
 					Size = isSelected
 						and UDim2.new(0.67, 0, 1.42, 0)
-						or UDim2.new(0.56, 0, 1.22, 0),
+						or UDim2.new(0.56, 0, 1, 0),
 				}
 			):Play()
 
@@ -1968,9 +1968,11 @@ RefreshData = function()
 
 				end
 
-				if foregroundObject and liveForeground ~= "" then
+				if foregroundObject then
 
 					foregroundObject.Image = liveForeground
+
+					foregroundObject.Visible = liveForeground ~= ""
 
 				end
 
