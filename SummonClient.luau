@@ -342,16 +342,15 @@ local function Corner(obj, size)
 		CornerRadius = UDim.new(0, size or 8),
 	}, obj)
 end
+
 --========================================================
--- ANIMATED DIAGONAL SHINE
+-- ANIMATED DIAGONAL SHINE - CUSTOM COLORS AND WIDTH
 --========================================================
 
-local function AddMovingShine(parent, zIndex, cornerRadius, duration)
+local function AddMovingShine(parent, zIndex, cornerRadius, duration, shineColor, highlightColor)
 
 	local shine = Create("Frame", {
-
 		Name = "AnimatedShine",
-
 		Size = UDim2.fromScale(1, 1),
 		Position = UDim2.fromScale(0, 0),
 
@@ -359,42 +358,41 @@ local function AddMovingShine(parent, zIndex, cornerRadius, duration)
 		BackgroundTransparency = 0,
 
 		BorderSizePixel = 0,
-
 		ZIndex = zIndex,
-
 		ClipsDescendants = true,
-
 	}, parent)
 
 	Corner(shine, cornerRadius or 8)
 
+	local baseColor = shineColor or Color3.fromRGB(255, 255, 255)
+	local centerColor = highlightColor or baseColor
+
 	local gradient = Create("UIGradient", {
 
 		Rotation = 30,
-
 		Offset = Vector2.new(-1, 0),
 
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(155, 70, 255)),
-			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(225, 180, 255)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(155, 70, 255)),
+			ColorSequenceKeypoint.new(0, baseColor),
+			ColorSequenceKeypoint.new(0.5, centerColor),
+			ColorSequenceKeypoint.new(1, baseColor),
 		}),
 
+		-- Wider diagonal reflection
 		Transparency = NumberSequence.new({
-
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.35, 1),
-			NumberSequenceKeypoint.new(0.48, 0.68),
-			NumberSequenceKeypoint.new(0.52, 0.68),
-			NumberSequenceKeypoint.new(0.65, 1),
+			NumberSequenceKeypoint.new(0.25, 1),
+			NumberSequenceKeypoint.new(0.38, 0.94),
+			NumberSequenceKeypoint.new(0.44, 0.78),
+			NumberSequenceKeypoint.new(0.56, 0.78),
+			NumberSequenceKeypoint.new(0.62, 0.94),
+			NumberSequenceKeypoint.new(0.75, 1),
 			NumberSequenceKeypoint.new(1, 1),
-
 		}),
 
 	}, shine)
 
 	local animation = TweenService:Create(
-
 		gradient,
 
 		TweenInfo.new(
@@ -409,14 +407,13 @@ local function AddMovingShine(parent, zIndex, cornerRadius, duration)
 		{
 			Offset = Vector2.new(1, 0),
 		}
-
 	)
 
 	animation:Play()
 
 	return shine
-
 end
+
 
 local function Border(obj, color, thickness, transparency)
 	return Create("UIStroke", {
@@ -1020,7 +1017,15 @@ for i = 1, 3 do
 	
 	-- DIAGONAL SHINE EFFECT
 
-	AddMovingShine(image, 8, 7, 2.8)
+	-- PURPLE FOUR-STAR SHINE
+	AddMovingShine(
+		image,
+		8,
+		7,
+		2.8,
+		Color3.fromRGB(155, 70, 255),
+		Color3.fromRGB(225, 180, 255)
+	)
 
 	local nameLabel = MakeText(
 		overlay,
@@ -1824,9 +1829,15 @@ for index, info in ipairs(BannerInfo) do
 
 	BannerCharacterShades[info.Key] = characterShade
 	
-	-- DIAGONAL SHINE EFFECT
-
-	AddMovingShine(button, 10, 8, 3.5)
+	-- BLUE-VIOLET TO WHITE BANNER SHINE
+	AddMovingShine(
+		button,
+		10,
+		8,
+		3.5,
+		Color3.fromRGB(115, 105, 255),
+		Color3.fromRGB(245, 245, 255)
+	)
 
 
 	--====================================================
