@@ -1182,21 +1182,21 @@ local RatesButton = UtilityButton({"UI", "Rates"}, "ⓘ", 96)
 local PityButton = UtilityButton({"UI", "Pity"}, "◷", 144)
 
 --========================================================
--- FEATURED CHARACTER / WEAPON INFO - COMPACT STACKED LAYOUT
+-- FEATURED CHARACTER / WEAPON INFO - LARGE NAME + COMPACT ICON ROW
 --========================================================
 
 local FeaturedInfo = Create("Frame", {
 	AnchorPoint = Vector2.new(1, 1),
 	Position = UDim2.fromScale(0.975, 0.91),
-	Size = UDim2.fromScale(0.51, 0.34),
+	Size = UDim2.fromScale(0.51, 0.45),
 	BackgroundTransparency = 1,
 }, MainBanner)
 
--- 1. Name image at the top.
+-- Character name: enlarged to be much more prominent.
 local FeaturedNameImage = Create("ImageLabel", {
 	Name = "FeaturedNameImage",
-	Position = UDim2.fromScale(0.05, 0),
-	Size = UDim2.fromScale(0.72, 0.19),
+	Position = UDim2.fromScale(0.015, 0),
+	Size = UDim2.fromScale(0.96, 0.38),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
@@ -1204,11 +1204,13 @@ local FeaturedNameImage = Create("ImageLabel", {
 	ZIndex = 15,
 }, FeaturedInfo)
 
--- 2. One compact row: UP on the left, Path and Element close together.
+-- UP, Path and Element share one horizontal line.
+-- Path and Element are grouped tightly against the right edge.
 local FeaturedUP = Create("ImageLabel", {
 	Name = "FeaturedUP",
-	Position = UDim2.fromScale(0.08, 0.205),
-	Size = UDim2.fromScale(0.14, 0.13),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.135, 0.54),
+	Size = UDim2.fromScale(0.10, 0.10),
 	BackgroundTransparency = 1,
 	Image = GetAsset({"UI", "UP"}),
 	ScaleType = Enum.ScaleType.Fit,
@@ -1217,8 +1219,8 @@ local FeaturedUP = Create("ImageLabel", {
 
 local FeaturedClass = Create("ImageLabel", {
 	Name = "FeaturedClassIcon",
-	Position = UDim2.fromScale(0.27, 0.215),
-	Size = UDim2.fromScale(0.085, 0.105),
+	Position = UDim2.fromScale(0.775, 0.405),
+	Size = UDim2.fromScale(0.10, 0.10),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
@@ -1228,8 +1230,8 @@ local FeaturedClass = Create("ImageLabel", {
 
 local FeaturedElement = Create("ImageLabel", {
 	Name = "FeaturedElementIcon",
-	Position = UDim2.fromScale(0.365, 0.215),
-	Size = UDim2.fromScale(0.085, 0.105),
+	Position = UDim2.fromScale(0.885, 0.405),
+	Size = UDim2.fromScale(0.10, 0.10),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
@@ -1237,11 +1239,11 @@ local FeaturedElement = Create("ImageLabel", {
 	ZIndex = 8,
 }, FeaturedInfo)
 
--- 3. The new single-image frame is shorter in height.
+-- Shorter single-image vignette.
 local FeaturedCard = Create("Frame", {
 	Name = "FeaturedCard",
-	Position = UDim2.fromScale(0.02, 0.36),
-	Size = UDim2.fromScale(0.96, 0.39),
+	Position = UDim2.fromScale(0.02, 0.54),
+	Size = UDim2.fromScale(0.96, 0.30),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ClipsDescendants = false,
@@ -1259,7 +1261,7 @@ local FeaturedPanelImage = Create("ImageLabel", {
 	ZIndex = 5,
 }, FeaturedCard)
 
--- 4. Description sits below the frame, outside the vignette.
+-- Description sits immediately below the vignette.
 local FeaturedDescription = MakeText(
 	FeaturedInfo,
 	"",
@@ -1268,8 +1270,8 @@ local FeaturedDescription = MakeText(
 	Enum.Font.GothamSemibold
 )
 FeaturedDescription.Name = "FeaturedDescription"
-FeaturedDescription.Position = UDim2.fromScale(0.14, 0.765)
-FeaturedDescription.Size = UDim2.fromScale(0.82, 0.19)
+FeaturedDescription.Position = UDim2.fromScale(0.14, 0.75)
+FeaturedDescription.Size = UDim2.fromScale(0.82, 0.16)
 FeaturedDescription.TextSize = 16
 FeaturedDescription.TextColor3 = Color3.fromRGB(255, 255, 255)
 FeaturedDescription.TextWrapped = true
