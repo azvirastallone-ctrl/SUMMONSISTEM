@@ -227,11 +227,26 @@ Assets.Elements = {
 	Havoc = "",
 }
 
+-- CLASS / PATH ICON LIBRARY
+-- Fill these image IDs and set each character's Class field below.
+Assets.Classes = {
+	Destruction = "",
+	Hunt = "",
+	Erudition = "",
+	Harmony = "",
+	Nihility = "",
+	Preservation = "",
+	Abundance = "",
+	Remembrance = "",
+	Elation = "",
+}
+
 --========================================================
 -- FEATURED PANEL
 --========================================================
 
-Assets.FeaturedPanel = "137190262862496"
+Assets.FeaturedFrame = "" -- Add the new featured vignette image ID here.
+Assets.FeaturedPanel = "137190262862496" -- Legacy image retained for compatibility
 
 --========================================================
 -- FEATURED ELEMENT SQUARE IMAGES
@@ -277,6 +292,7 @@ Assets.CharacterInfo = {
 
 	Kafka = {
 		Name = "Kafka",
+		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 5,
 		Element = "Lightning",
 		Type = "Character",
@@ -286,6 +302,7 @@ Assets.CharacterInfo = {
 
 	Seele = {
 		Name = "Seele",
+		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 5,
 		Element = "Quantum",
 		Type = "Character",
@@ -295,6 +312,7 @@ Assets.CharacterInfo = {
 
 	March7th = {
 		Name = "March 7th",
+		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 4,
 		Element = "Ice",
 		Type = "Character",
@@ -304,6 +322,7 @@ Assets.CharacterInfo = {
 
 	Amber = {
 		Name = "Amber",
+		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 4,
 		Element = "Fire",
 		Type = "Character",
@@ -313,6 +332,7 @@ Assets.CharacterInfo = {
 
 	Baizhi = {
 		Name = "Baizhi",
+		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 4,
 		Element = "Ice",
 		Type = "Character",
@@ -322,6 +342,7 @@ Assets.CharacterInfo = {
 
 	EventCharacter1 = {
 		Name = "Event Character 1",
+		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 5,
 		Element = "Unknown",
 		Type = "Character",
@@ -331,6 +352,7 @@ Assets.CharacterInfo = {
 
 	EventCharacter2 = {
 		Name = "Event Character 2",
+		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 4,
 		Element = "Unknown",
 		Type = "Character",
@@ -453,6 +475,7 @@ Assets.WeaponInfo = {
 
 	StellarCore = {
 		Name = "Stellar Core",
+		Class = "", -- Optional fallback; linked character class takes priority.
 		Rarity = 5,
 		Category = "Promotional",
 		Description = "",
@@ -460,6 +483,7 @@ Assets.WeaponInfo = {
 
 	EternalCore = {
 		Name = "Eternal Core",
+		Class = "", -- Optional fallback; linked character class takes priority.
 		Rarity = 5,
 		Category = "Permanent",
 		Description = "",
@@ -467,6 +491,7 @@ Assets.WeaponInfo = {
 
 	Weapon1 = {
 		Name = "Weapon 1",
+		Class = "", -- Optional fallback; linked character class takes priority.
 		Rarity = 4,
 		Category = "Common",
 		Description = "",
@@ -474,6 +499,7 @@ Assets.WeaponInfo = {
 
 	Weapon2 = {
 		Name = "Weapon 2",
+		Class = "", -- Optional fallback; linked character class takes priority.
 		Rarity = 4,
 		Category = "Common",
 		Description = "",
@@ -481,6 +507,7 @@ Assets.WeaponInfo = {
 
 	EventWeapon1 = {
 		Name = "Event Weapon 1",
+		Class = "", -- Optional fallback; linked character class takes priority.
 		Rarity = 5,
 		Category = "Event",
 		Description = "",
@@ -488,6 +515,7 @@ Assets.WeaponInfo = {
 
 	EventWeapon2 = {
 		Name = "Event Weapon 2",
+		Class = "", -- Optional fallback; linked character class takes priority.
 		Rarity = 4,
 		Category = "Event",
 		Description = "",
@@ -495,6 +523,7 @@ Assets.WeaponInfo = {
 
 	TrainingSword = {
 		Name = "Training Sword",
+		Class = "", -- Optional fallback; linked character class takes priority.
 		Rarity = 3,
 		Category = "Common",
 		Description = "A basic training sword.",
