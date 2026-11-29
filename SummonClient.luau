@@ -68,6 +68,15 @@ local function IsWeaponBanner(key)
 		or key == "EventArmament"
 end
 
+local function GetProgressKey(bannerKey)
+	if bannerKey == "Stellar" or bannerKey == "Stellar2" then
+		return "Stellar"
+	elseif bannerKey == "Armament" or bannerKey == "Armament2" then
+		return "Armament"
+	end
+	return bannerKey
+end
+
 local function GetCategoryName(category)
 	local categories = {
 		Permanent = "PERMANENTE",
@@ -1048,14 +1057,14 @@ for i = 1, 3 do
 	}
 end
 
--- Select up to three distinct 4-star entries from the exact reward pool
--- configured for this banner. The server remains responsible for rewards.
-local function UpdateFourStarPreview(bannerKey)
+-- Render the exact 4-star pool selected by the server.
+-- The client never performs a separate random selection.
+local function UpdateFourStarPreview(bannerKey, serverPools)
 	local bannerConfig = SummonConfig.Banners
 		and SummonConfig.Banners[bannerKey]
-	local rewardPools = SummonConfig.RewardPools
-		and SummonConfig.RewardPools[bannerKey]
-	local pool = rewardPools and rewardPools.FourStar
+	local pool = type(serverPools) == "table"
+		and serverPools[bannerKey]
+		or nil
 
 	local isWeapon = (bannerConfig and bannerConfig.Type == "Weapon")
 		or IsWeaponBanner(bannerKey)
@@ -1093,12 +1102,7 @@ local function UpdateFourStarPreview(bannerKey)
 		end
 	end
 
-	-- Fisher-Yates shuffle, then use only the first three entries.
-	for i = #validItems, 2, -1 do
-		local j = math.random(1, i)
-		validItems[i], validItems[j] = validItems[j], validItems[i]
-	end
-
+	-- The server has already selected up to three unique entries.
 	for i = 1, 3 do
 		local slot = FourStarImages[i]
 		local item = validItems[i]
@@ -1479,7 +1483,7 @@ Pull10Label.ZIndex = 2
 
 local function SelectBanner(key)
 	selectedBanner = key
-	UpdateFourStarPreview(key)
+	UpdateFourStarPreview(key, currentData and currentData.FourStarPools)
 
 	local info = GetBannerConfig(key)
 
@@ -1972,6 +1976,7 @@ RefreshData = function()
 	end
 
 	currentData = data
+	UpdateFourStarPreview(selectedBanner, data.FourStarPools)
 
 	CurrencyText.Text = FormatNumber(data.Azuras or 0)
 
@@ -2129,8 +2134,9 @@ RefreshData = function()
 	local fiveLimit = tonumber(data.PityLimit) or FIVE_STAR_PITY
 	local fourLimit = tonumber(data.FourStarLimit) or FOUR_STAR_PITY
 
-	local fiveCount = tonumber(pityData[selectedBanner]) or 0
-	local fourCount = tonumber(fourPityData[selectedBanner]) or 0
+	local progressKey = GetProgressKey(selectedBanner)
+	local fiveCount = tonumber(pityData[progressKey]) or 0
+	local fourCount = tonumber(fourPityData[progressKey]) or 0
 
 	FIVE_STAR_PITY = fiveLimit
 	FOUR_STAR_PITY = fourLimit
@@ -2143,8 +2149,12 @@ RefreshData = function()
 
 	local guaranteeData = data.Guaranteed or data.Guarantee or {}
 
-	if selectedBanner == "Stellar" or selectedBanner == "Stellar2" then
-		if guaranteeData.Stellar or guaranteeData.Stellar2 then
+	local bannerConfig = SummonConfig.Banners
+		and SummonConfig.Banners[selectedBanner]
+	local progressKey = GetProgressKey(selectedBanner)
+
+	if bannerConfig and bannerConfig.GuaranteeMode == "FiftyFifty" then
+		if guaranteeData[progressKey] then
 			Guarantee.Text = "FEATURED GUARANTEED"
 			Guarantee.TextColor3 = Colors.Gold
 		else
@@ -2459,8 +2469,9 @@ PityButton.MouseButton1Click:Connect(function()
 	local fourPityData = currentData and currentData.FourPity or {}
 	local guaranteeData = currentData and (currentData.Guaranteed or currentData.Guarantee) or {}
 
-	local five = tonumber(pityData[selectedBanner]) or 0
-	local four = tonumber(fourPityData[selectedBanner]) or 0
+	local progressKey = GetProgressKey(selectedBanner)
+	local five = tonumber(pityData[progressKey]) or 0
+	local four = tonumber(fourPityData[progressKey]) or 0
 
 	local fiveLimit = tonumber(currentData and currentData.PityLimit)
 		or FIVE_STAR_PITY
@@ -2490,23 +2501,24 @@ PityButton.MouseButton1Click:Connect(function()
 		"1 summon = " .. FormatNumber(SINGLE_COST) .. " Azuras.",
 		"10 summons = " .. FormatNumber(MULTI_COST) .. " Azuras.",
 		"",
-		"Pity is preserved separately for each banner.",
+		"Pity is separate for permanent and event banners. Promotional I and II banners share pity within their own character or weapon family.",
 	}
 
-	if selectedBanner == "Stellar" then
+	local selectedConfig = SummonConfig.Banners
+		and SummonConfig.Banners[selectedBanner]
+
+	if selectedConfig and selectedConfig.GuaranteeMode == "FiftyFifty" then
 		table.insert(rows, "")
 		table.insert(rows, "FEATURED 50/50")
-
-		if guaranteeData.Stellar then
-			table.insert(rows, "Your next 5-Star is guaranteed to be Yinlin.")
+		if guaranteeData[progressKey] then
+			table.insert(rows, "Your next 5-Star is guaranteed to be the featured item.")
 		else
-			table.insert(rows, "Your next 5-Star has a 50/50 chance to be Yinlin.")
+			table.insert(rows, "Your next 5-Star has a 50/50 chance to be the featured item.")
 		end
-
 		table.insert(rows, "If you lose the 50/50, the next 5-Star is guaranteed featured.")
 	else
 		table.insert(rows, "")
-		table.insert(rows, "This banner does not use the Stellar featured 50/50 guarantee.")
+		table.insert(rows, "This banner uses its own independent pity rules.")
 	end
 
 	OpenModal("PITY INFORMATION", rows)
