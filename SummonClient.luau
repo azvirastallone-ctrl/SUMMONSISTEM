@@ -1192,65 +1192,11 @@ local FeaturedInfo = Create("Frame", {
 	BackgroundTransparency = 1,
 }, MainBanner)
 
-local FeaturedCard = Create("Frame", {
-	Position = UDim2.fromScale(0, 0),
-	Size = UDim2.fromScale(1, 0.68),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ClipsDescendants = false,
-	ZIndex = 5,
-}, FeaturedInfo)
-
--- This artwork is shared by every banner. It only sits behind the name and stars,
--- starting at the name and ending at the midpoint of the UP artwork.
-local FeaturedPanelImage = Create("ImageLabel", {
-	Name = "FeaturedPanelImage",
-	Position = UDim2.fromScale(0.235, 0.08),
-	Size = UDim2.fromScale(0.655, 0.55),
-	BackgroundTransparency = 1,
-	Image = GetAsset({"FeaturedPanel"}),
-	ScaleType = Enum.ScaleType.Stretch,
-	BorderSizePixel = 0,
-	ZIndex = 5,
-}, FeaturedCard)
-
--- The left image changes with the featured character's element.
--- Its height matches the shared artwork and its aspect ratio is locked to 1:1.
-local FeaturedElementHolder = Create("Frame", {
-	Name = "FeaturedElementHolder",
-	Position = UDim2.fromScale(0.06, 0.08),
-	Size = UDim2.fromScale(0.27, 0.55),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ZIndex = 6,
-}, FeaturedCard)
-
-Create("UIAspectRatioConstraint", {
-	AspectRatio = 1,
-	DominantAxis = Enum.DominantAxis.Height,
-}, FeaturedElementHolder)
-
-local FeaturedElement = Create("ImageLabel", {
-	Name = "FeaturedElementPanel",
-	Position = UDim2.fromScale(0, 0),
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	Image = "",
-	ScaleType = Enum.ScaleType.Crop,
-	BorderSizePixel = 0,
-	ZIndex = 6,
-}, FeaturedElementHolder)
-
---========================================================
--- FEATURED NAME IMAGE
--- Imagen independiente encima de la viñeta.
---========================================================
-
+-- Name image at the top of the featured information block.
 local FeaturedNameImage = Create("ImageLabel", {
 	Name = "FeaturedNameImage",
-	AnchorPoint = Vector2.new(0, 1),
-	Position = UDim2.fromScale(-0.235, -0.04),
-	Size = UDim2.fromScale(1.355, 0.67),
+	Position = UDim2.fromScale(0.05, 0),
+	Size = UDim2.fromScale(0.72, 0.28),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
@@ -1258,79 +1204,76 @@ local FeaturedNameImage = Create("ImageLabel", {
 	ZIndex = 15,
 }, FeaturedInfo)
 
-local FeaturedStars = Create("Frame", {
-	Position = UDim2.fromScale(0.27, 0.30),
-	Size = UDim2.fromScale(0.52, 0.22),
+local FeaturedCard = Create("Frame", {
+	Name = "FeaturedCard",
+	Position = UDim2.fromScale(0.02, 0.30),
+	Size = UDim2.fromScale(0.96, 0.58),
 	BackgroundTransparency = 1,
-	ZIndex = 7,
+	BorderSizePixel = 0,
+	ClipsDescendants = false,
+	ZIndex = 5,
+}, FeaturedInfo)
+
+-- New single-image frame; its ID is configured in AssetCatalog.FeaturedFrame.
+local FeaturedPanelImage = Create("ImageLabel", {
+	Name = "FeaturedPanelImage",
+	Position = UDim2.fromScale(0.12, 0.02),
+	Size = UDim2.fromScale(0.84, 0.78),
+	BackgroundTransparency = 1,
+	Image = GetAsset({"FeaturedFrame"}),
+	ScaleType = Enum.ScaleType.Stretch,
+	BorderSizePixel = 0,
+	ZIndex = 5,
 }, FeaturedCard)
 
-local FeaturedStarImages = {}
-local starAsset = GetAsset({"UI", "Star"})
+local FeaturedElement = Create("ImageLabel", {
+	Name = "FeaturedElementIcon",
+	Position = UDim2.fromScale(0.18, 0.10),
+	Size = UDim2.fromScale(0.105, 0.22),
+	BackgroundTransparency = 1,
+	Image = "",
+	ScaleType = Enum.ScaleType.Fit,
+	BorderSizePixel = 0,
+	ZIndex = 8,
+}, FeaturedCard)
 
-Create("UIListLayout", {
-	FillDirection = Enum.FillDirection.Horizontal,
-	HorizontalAlignment = Enum.HorizontalAlignment.Left,
-	VerticalAlignment = Enum.VerticalAlignment.Center,
-	Padding = UDim.new(0, 3),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, FeaturedStars)
+local FeaturedClass = Create("ImageLabel", {
+	Name = "FeaturedClassIcon",
+	Position = UDim2.fromScale(0.31, 0.10),
+	Size = UDim2.fromScale(0.105, 0.22),
+	BackgroundTransparency = 1,
+	Image = "",
+	ScaleType = Enum.ScaleType.Fit,
+	BorderSizePixel = 0,
+	ZIndex = 8,
+}, FeaturedCard)
 
--- Star image repeated once for each star of the featured item's rarity.
-for starIndex = 1, 6 do
-	local star = Create("ImageLabel", {
-		Name = "FeaturedStar" .. starIndex,
-		Size = UDim2.new(0, 23, 0, 23),
-		BackgroundTransparency = 1,
-		Image = starAsset,
-		ScaleType = Enum.ScaleType.Fit,
-		ImageColor3 = Colors.Gold,
-		Visible = false,
-		LayoutOrder = starIndex,
-		ZIndex = 8,
-	}, FeaturedStars)
-
-	FeaturedStarImages[starIndex] = star
-end
-
--- No text-symbol fallback: rarity stars are displayed only through the catalog image.
-local FeaturedStarsFallback = MakeText(
-	FeaturedCard,
-	"",
-	15,
-	Color3.fromRGB(255, 218, 125),
-	Enum.Font.GothamBold
-)
-FeaturedStarsFallback.Visible = false
-
--- Character/weapon explanation from AssetCatalog.GetFeaturedInfo(...).Description.
-local FeaturedDescription = MakeText(
-	FeaturedCard,
-	"",
-	12,
-	Color3.fromRGB(205, 213, 225),
-	Enum.Font.Gotham
-)
-FeaturedDescription.Name = "FeaturedDescription"
-FeaturedDescription.Position = UDim2.fromScale(0.27, 0.50)
-FeaturedDescription.Size = UDim2.fromScale(0.68, 0.25)
-FeaturedDescription.TextSize = 11
-FeaturedDescription.TextWrapped = true
-FeaturedDescription.TextYAlignment = Enum.TextYAlignment.Top
-FeaturedDescription.ZIndex = 7
-
+-- UP sits over the upper-left corner of the new frame.
 local FeaturedUP = Create("ImageLabel", {
 	Name = "FeaturedUP",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.975, -0.10),
-	Size = UDim2.fromScale(0.17, 0.34),
+	Position = UDim2.fromScale(0.08, -0.06),
+	Size = UDim2.fromScale(0.19, 0.34),
 	BackgroundTransparency = 1,
 	Image = GetAsset({"UI", "UP"}),
 	ScaleType = Enum.ScaleType.Fit,
-	ZIndex = 10,
+	ZIndex = 12,
 }, FeaturedCard)
 
--- UP is an image only. Never create a colored text/button fallback.
+local FeaturedDescription = MakeText(
+	FeaturedCard,
+	"",
+	17,
+	Color3.fromRGB(255, 255, 255),
+	Enum.Font.GothamSemibold
+)
+FeaturedDescription.Name = "FeaturedDescription"
+FeaturedDescription.Position = UDim2.fromScale(0.18, 0.39)
+FeaturedDescription.Size = UDim2.fromScale(0.74, 0.42)
+FeaturedDescription.TextSize = 16
+FeaturedDescription.TextColor3 = Color3.fromRGB(255, 255, 255)
+FeaturedDescription.TextWrapped = true
+FeaturedDescription.TextYAlignment = Enum.TextYAlignment.Top
+FeaturedDescription.ZIndex = 8
 
 --========================================================
 -- PITY DISPLAY - MINIMAL TEXT, ABOVE FOUR-STAR RATE UP
@@ -1506,14 +1449,14 @@ local function SelectBanner(key)
 	local featuredName = (catalogInfo and catalogInfo.Name)
 		or (featuredItem and tostring(featuredItem))
 		or info.Featured
-	local featuredRarity = 5
 	local featuredElement = ""
+	local featuredClass = ""
 	local featuredDescription = ""
 
 	if catalogInfo then
 		featuredName = catalogInfo.Name or featuredName
-		featuredRarity = tonumber(catalogInfo.Rarity) or 5
 		featuredElement = tostring(catalogInfo.Element or "")
+		featuredClass = tostring(catalogInfo.Class or "")
 		featuredDescription = tostring(catalogInfo.Description or "")
 	end
 
@@ -1531,28 +1474,12 @@ local function SelectBanner(key)
 	})
 	FeaturedDescription.Text = featuredDescription
 
-
-	local starAsset = GetAsset({"UI", "Star"})
-	local starCount = math.clamp(featuredRarity, 1, 6)
-	local starColor = RarityColors[featuredRarity] or Colors.Gold
-
-	for starIndex, starImage in ipairs(FeaturedStarImages) do
-		starImage.Image = starAsset
-		starImage.ImageColor3 = starColor
-		starImage.Visible = starAsset ~= "" and starIndex <= starCount
-	end
-
-	FeaturedStarsFallback.Visible = false
-
-	local elementKey = string.lower(featuredElement)
-	local elementAssetKey = elementKey:gsub("^%l", string.upper)
-
-	if IsWeaponBanner(key) then
-		-- Weapon banners use the optional weapon icon; ElementPanels is reserved for elements.
-		FeaturedElement.Image = GetAsset({"UI", "Weapon"})
-	else
-		FeaturedElement.Image = GetAsset({"ElementPanels", elementAssetKey})
-	end
+	local elementAssetKey = featuredElement:gsub("^%l", string.upper)
+	local classAssetKey = featuredClass:gsub("^%l", string.upper)
+	FeaturedElement.Image = GetAsset({"Elements", elementAssetKey})
+	FeaturedElement.Visible = FeaturedElement.Image ~= ""
+	FeaturedClass.Image = GetAsset({"Classes", classAssetKey})
+	FeaturedClass.Visible = FeaturedClass.Image ~= ""
 
 	local upAsset = GetAsset({"UI", "UP"})
 	FeaturedUP.Image = upAsset
@@ -2038,25 +1965,20 @@ RefreshData = function()
 				"FeaturedNameImages",
 				tostring(featured)
 			})
+			-- Weapon banners inherit Element and Class from the linked character banner.
+			if isWeapon then
+				featuredInfo = AssetCatalog.GetFeaturedInfo(selectedBanner, featured)
+			end
 			FeaturedDescription.Text = tostring(featuredInfo and featuredInfo.Description or "")
 
-			local rarity = tonumber(featuredInfo and featuredInfo.Rarity) or 5
-			local starAsset = GetAsset({"UI", "Star"})
-			local starColor = RarityColors[rarity] or Colors.Gold
-			for starIndex, starImage in ipairs(FeaturedStarImages) do
-				starImage.Image = starAsset
-				starImage.ImageColor3 = starColor
-				starImage.Visible = starAsset ~= "" and starIndex <= math.clamp(rarity, 1, 6)
-			end
-			FeaturedStarsFallback.Visible = false
-
-			if isWeapon then
-				FeaturedElement.Image = GetAsset({"UI", "Weapon"})
-			else
-				local element = tostring(featuredInfo and featuredInfo.Element or "")
-				local elementAssetKey = element:gsub("^%l", string.upper)
-				FeaturedElement.Image = GetAsset({"ElementPanels", elementAssetKey})
-			end
+			local element = tostring(featuredInfo and featuredInfo.Element or "")
+			local class = tostring(featuredInfo and featuredInfo.Class or "")
+			local elementAssetKey = element:gsub("^%l", string.upper)
+			local classAssetKey = class:gsub("^%l", string.upper)
+			FeaturedElement.Image = GetAsset({"Elements", elementAssetKey})
+			FeaturedElement.Visible = FeaturedElement.Image ~= ""
+			FeaturedClass.Image = GetAsset({"Classes", classAssetKey})
+			FeaturedClass.Visible = FeaturedClass.Image ~= ""
 
 			local liveBackground = GetBackgroundImage(selectedBanner, featured)
 			if liveBackground ~= "" then
