@@ -74,7 +74,7 @@ Assets.BannerTags = {
 Assets.Characters = {
 
 	Kafka = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
@@ -89,122 +89,122 @@ Assets.Characters = {
 	},
 
 	Seele = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "83900538009556",
-		Background = "120306418297492",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 
 	Character1 = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
-		Background = "",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 
 	Character2 = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
-		Background = "",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 
 	March7th = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
-		Background = "",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 
 	Amber = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
-		Background = "",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 
 	Baizhi = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
-		Background = "",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 
 	EventCharacter1 = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
-		Background = "",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 
 	EventCharacter2 = {
-		Portrait = "",
+		Portrait = "76704546978745",
 		Profile = "",
 		Icon = "",
 
-		Banner = "",
-		Background = "",
+		Banner = "86518975555704",
+		Background = "80578642376225",
 
-		SideBackground = "",
-		SideForeground = "",
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
 
-		Summon = "",
+		Summon = "120306418297492",
 		GIF = "",
 	},
 }
