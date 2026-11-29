@@ -1535,27 +1535,11 @@ local function SelectBanner(key)
 					Enum.EasingDirection.Out
 				),
 				{
-					Position = UDim2.new(1, -1, 1, 0),
+					Position = UDim2.new(0.5, 0, 1, 0),
 
 					Size = isSelected
-						and UDim2.new(0.67, 0, 1.42, 0)
+						and UDim2.new(0.67, 0, 1.12, 0)
 						or UDim2.new(0.56, 0, 1, 0),
-				}
-			):Play()
-
-		end
-
-		-- DARK OVERLAY
-
-		local shade = BannerShades[bannerKey]
-
-		if shade then
-
-			TweenService:Create(
-				shade,
-				TweenInfo.new(0.22),
-				{
-					BackgroundTransparency = isSelected and 1 or 0.38,
 				}
 			):Play()
 
@@ -1686,11 +1670,11 @@ for index, info in ipairs(BannerInfo) do
 
 		Name = "SideBannerForeground",
 
-		AnchorPoint = Vector2.new(1, 1),
+		AnchorPoint = Vector2.new(0.5, 1),
 
-		Position = UDim2.new(1, -1, 1, 0),
+		Position = UDim2.new(0.5, 0, 1, 0),
 
-		Size = UDim2.new(0.56, 0, 1.22, 0),
+		Size = UDim2.new(0.56, 0, 1, 0),
 
 		BackgroundTransparency = 1,
 
@@ -2467,8 +2451,10 @@ local skipRequested = false
 
 local CloseSummon = Create("ImageButton", {
 	Name = "CloseSummon",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(0.985, 0, 0.035, 0),
+	AnchorPoint = Vector2.new(1, 0.5),
+
+	Position = UDim2.new(0.985, 0, 0.0625, 0),
+
 	Size = UDim2.fromOffset(34, 34),
 	BackgroundTransparency = 1,
 	Image = GetAsset({"UI", "Close"}),
@@ -2485,7 +2471,7 @@ local CloseSummon = Create("ImageButton", {
 
 local CloseNormalSize = UDim2.fromOffset(34, 34)
 
-local CloseHoverSize = UDim2.fromOffset(41, 41)
+local CloseHoverSize = UDim2.fromOffset(38, 38)
 
 CloseSummon.MouseEnter:Connect(function()
 
