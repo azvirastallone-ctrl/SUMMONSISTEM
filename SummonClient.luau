@@ -1507,13 +1507,9 @@ local function SelectBanner(key)
 					Enum.EasingDirection.Out
 				),
 				{
-					Position = isSelected
-						and UDim2.new(0, -4, 0, -3)
-						or UDim2.fromOffset(0, 0),
+					Position = UDim2.fromOffset(0, 0),
 
-					Size = isSelected
-						and UDim2.new(1, 8, 1, 6)
-						or UDim2.fromScale(1, 1),
+					Size = UDim2.fromScale(1, 1),
 
 					ImageTransparency = isSelected and 0 or 0.08,
 				}
@@ -1536,8 +1532,8 @@ local function SelectBanner(key)
 				),
 				{
 					Position = isSelected
-						and UDim2.new(0.165, 0, 1, 0)
-						or UDim2.new(0.22, 0, 1, 0),
+						and UDim2.new(0.148, 0, 1, 0)
+						or UDim2.new(0.195, 0, 1, 0),
 
 					Size = isSelected
 						and UDim2.new(0.835, 0, 1.12, 0)
