@@ -1124,32 +1124,36 @@ end
 function Assets.GetFeaturedInfo(bannerKey, featuredOverride)
 
 	local banner = Assets.BannerDefinitions[bannerKey]
+	if not banner then return nil end
 
-	if not banner then
-		return nil
-	end
-
-	local featured = Assets.ResolveFeaturedItem(
-		bannerKey,
-		featuredOverride
-	)
-
-	if not featured then
-		return nil
-	end
+	local featured = Assets.ResolveFeaturedItem(bannerKey, featuredOverride)
+	if not featured then return nil end
 
 	if banner.Type == "Character" then
 		return Assets.GetCharacterInfo(featured)
 	end
 
 	if banner.Type == "Weapon" then
-		return Assets.GetWeaponInfo(featured)
+		local weaponInfo = Assets.GetWeaponInfo(featured)
+		if not weaponInfo then return nil end
+
+		-- Copy metadata to avoid mutating the shared WeaponInfo entry.
+		local result = {}
+		for key, value in pairs(weaponInfo) do result[key] = value end
+
+		local linkedBanner = Assets.BannerDefinitions[banner.LinkedCharacterBanner]
+		local linkedCharacter = linkedBanner and linkedBanner.FeaturedCharacter
+		local linkedInfo = linkedCharacter and Assets.GetCharacterInfo(linkedCharacter)
+		if linkedInfo then
+			result.Class = linkedInfo.Class or result.Class or ""
+			result.Element = linkedInfo.Element or result.Element or ""
+		end
+		return result
 	end
 
 	return nil
 end
 
---========================================================
 -- IMAGE SETUP QUICK GUIDE
 --
 -- For each character or weapon:
