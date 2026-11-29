@@ -182,6 +182,10 @@ local function GetProgressKey(bannerKey)
 		return "Stellar"
 	end
 
+	if bannerKey == "Armament" or bannerKey == "Armament2" then
+		return "Armament"
+	end
+
 	return bannerKey
 end
 
@@ -640,62 +644,60 @@ local function InitializePlayerData(data)
 
 	data.HistoryByBanner = data.HistoryByBanner or {}
 
-	-- Migrate old weapon banner pity.
-	if data.Pity.Armament == nil
-		and data.Pity.CoreArmament ~= nil then
+	-- Migrate old CoreArmament and legacy II identifiers without losing progress.
+	data.Pity.Armament = math.max(tonumber(data.Pity.Armament) or 0, tonumber(data.Pity.CoreArmament) or 0)
+	data.FourPity.Armament = math.max(tonumber(data.FourPity.Armament) or 0, tonumber(data.FourPity.CoreArmament) or 0)
+	data.Guaranteed.Armament = data.Guaranteed.Armament == true or data.Guaranteed.CoreArmament == true
+	data.Pity.CoreArmament = nil
+	data.FourPity.CoreArmament = nil
+	data.Guaranteed.CoreArmament = nil
 
-		data.Pity.Armament = data.Pity.CoreArmament
-	end
+	local legacyMappings = {
+		StellarII = "Stellar2",
+		ArmamentII = "Armament2",
+	}
 
-	if data.FourPity.Armament == nil
-		and data.FourPity.CoreArmament ~= nil then
-
-		data.FourPity.Armament = data.FourPity.CoreArmament
+	for oldKey, newKey in pairs(legacyMappings) do
+		data.Pity[newKey] = math.max(tonumber(data.Pity[newKey]) or 0, tonumber(data.Pity[oldKey]) or 0)
+		data.FourPity[newKey] = math.max(tonumber(data.FourPity[newKey]) or 0, tonumber(data.FourPity[oldKey]) or 0)
+		data.Guaranteed[newKey] = data.Guaranteed[newKey] == true or data.Guaranteed[oldKey] == true
+		data.Pity[oldKey] = nil
+		data.FourPity[oldKey] = nil
+		data.Guaranteed[oldKey] = nil
 	end
 
 	MigrateStellarHistory(data)
 
 	for _, bannerKey in ipairs(BannerKeys) do
-		data.Pity[bannerKey] =
-			tonumber(data.Pity[bannerKey]) or 0
-
-		data.FourPity[bannerKey] =
-			tonumber(data.FourPity[bannerKey]) or 0
-
+		data.Pity[bannerKey] = tonumber(data.Pity[bannerKey]) or 0
+		data.FourPity[bannerKey] = tonumber(data.FourPity[bannerKey]) or 0
 		if data.Guaranteed[bannerKey] == nil then
 			data.Guaranteed[bannerKey] = false
 		end
-
-		data.HistoryByBanner[bannerKey] =
-			data.HistoryByBanner[bannerKey] or {}
+		data.HistoryByBanner[bannerKey] = data.HistoryByBanner[bannerKey] or {}
 	end
 
-	--====================================================
-	-- LINK STELLAR I + II PROGRESS
-	--====================================================
+	-- Promotional character banners share their progress.
+	local sharedStellarPity = math.max(data.Pity.Stellar, data.Pity.Stellar2)
+	local sharedStellarFour = math.max(data.FourPity.Stellar, data.FourPity.Stellar2)
+	local sharedStellarGuarantee = data.Guaranteed.Stellar == true or data.Guaranteed.Stellar2 == true
+	data.Pity.Stellar = sharedStellarPity
+	data.Pity.Stellar2 = sharedStellarPity
+	data.FourPity.Stellar = sharedStellarFour
+	data.FourPity.Stellar2 = sharedStellarFour
+	data.Guaranteed.Stellar = sharedStellarGuarantee
+	data.Guaranteed.Stellar2 = sharedStellarGuarantee
 
-	local sharedPity = math.max(
-		tonumber(data.Pity.Stellar) or 0,
-		tonumber(data.Pity.Stellar2) or 0
-	)
-
-	local sharedFourPity = math.max(
-		tonumber(data.FourPity.Stellar) or 0,
-		tonumber(data.FourPity.Stellar2) or 0
-	)
-
-	local sharedGuarantee =
-		data.Guaranteed.Stellar == true
-		or data.Guaranteed.Stellar2 == true
-
-	data.Pity.Stellar = sharedPity
-	data.Pity.Stellar2 = sharedPity
-
-	data.FourPity.Stellar = sharedFourPity
-	data.FourPity.Stellar2 = sharedFourPity
-
-	data.Guaranteed.Stellar = sharedGuarantee
-	data.Guaranteed.Stellar2 = sharedGuarantee
+	-- Promotional weapon banners share their own separate progress.
+	local sharedArmamentPity = math.max(data.Pity.Armament, data.Pity.Armament2)
+	local sharedArmamentFour = math.max(data.FourPity.Armament, data.FourPity.Armament2)
+	local sharedArmamentGuarantee = data.Guaranteed.Armament == true or data.Guaranteed.Armament2 == true
+	data.Pity.Armament = sharedArmamentPity
+	data.Pity.Armament2 = sharedArmamentPity
+	data.FourPity.Armament = sharedArmamentFour
+	data.FourPity.Armament2 = sharedArmamentFour
+	data.Guaranteed.Armament = sharedArmamentGuarantee
+	data.Guaranteed.Armament2 = sharedArmamentGuarantee
 end
 
 --========================================================
@@ -1081,6 +1083,10 @@ local function RollReward(data, bannerKey)
 		data.Pity.Stellar2 = data.Pity.Stellar
 		data.FourPity.Stellar2 = data.FourPity.Stellar
 		data.Guaranteed.Stellar2 = data.Guaranteed.Stellar
+	elseif progressKey == "Armament" then
+		data.Pity.Armament2 = data.Pity.Armament
+		data.FourPity.Armament2 = data.FourPity.Armament
+		data.Guaranteed.Armament2 = data.Guaranteed.Armament
 	end
 
 	AddOwnership(data, item, itemType)
@@ -1173,6 +1179,14 @@ end
 -- CLIENT DATA
 --========================================================
 
+local function GetClientFourStarPools()
+	local result = {}
+	for bannerKey, pools in pairs(Config.RewardPools) do
+		result[bannerKey] = DeepCopy(pools.FourStar or {})
+	end
+	return result
+end
+
 local function GetClientData(player)
 	local data = GetData(player)
 
@@ -1200,6 +1214,8 @@ local function GetClientData(player)
 		Guaranteed = DeepCopy(data.Guaranteed),
 
 		HistoryByBanner = GetClientHistory(data),
+
+		FourStarPools = GetClientFourStarPools(),
 
 		Banners = GetBannerInfo(),
 
