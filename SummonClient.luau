@@ -1195,7 +1195,7 @@ local FeaturedInfo = Create("Frame", {
 -- Character name: enlarged to be much more prominent.
 local FeaturedNameImage = Create("ImageLabel", {
 	Name = "FeaturedNameImage",
-	Position = UDim2.fromScale(0.015, 0),
+	Position = UDim2.fromScale(0.015, 0.035),
 	Size = UDim2.fromScale(0.96, 0.38),
 	BackgroundTransparency = 1,
 	Image = "",
@@ -1209,7 +1209,7 @@ local FeaturedNameImage = Create("ImageLabel", {
 local FeaturedUP = Create("ImageLabel", {
 	Name = "FeaturedUP",
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.29, 0.54),
+	Position = UDim2.fromScale(0.135, 0.54),
 	Size = UDim2.fromScale(0.30, 0.30),
 	BackgroundTransparency = 1,
 	Image = GetAsset({"UI", "UP"}),
@@ -1219,7 +1219,7 @@ local FeaturedUP = Create("ImageLabel", {
 
 local FeaturedClass = Create("ImageLabel", {
 	Name = "FeaturedClassIcon",
-	Position = UDim2.fromScale(0.74, 0.54),
+	Position = UDim2.fromScale(0.74, 0.42),
 	Size = UDim2.fromScale(0.10, 0.10),
 	BackgroundTransparency = 1,
 	Image = "",
@@ -1230,7 +1230,7 @@ local FeaturedClass = Create("ImageLabel", {
 
 local FeaturedElement = Create("ImageLabel", {
 	Name = "FeaturedElementIcon",
-	Position = UDim2.fromScale(0.85, 0.54),
+	Position = UDim2.fromScale(0.85, 0.42),
 	Size = UDim2.fromScale(0.10, 0.10),
 	BackgroundTransparency = 1,
 	Image = "",
