@@ -1700,7 +1700,7 @@ for index, info in ipairs(BannerInfo) do
 
 		ImageTransparency = 0,
 
-		ScaleType = Enum.ScaleType.Fit,
+		ScaleType = Enum.ScaleType.Crop,
 
 		ClipsDescendants = false,
 
