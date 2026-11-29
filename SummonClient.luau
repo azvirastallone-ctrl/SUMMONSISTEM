@@ -1535,11 +1535,13 @@ local function SelectBanner(key)
 					Enum.EasingDirection.Out
 				),
 				{
-					Position = UDim2.new(0.5, 0, 1, 0),
+					Position = isSelected
+						and UDim2.new(0.165, 0, 1, 0)
+						or UDim2.new(0.22, 0, 1, 0),
 
 					Size = isSelected
-						and UDim2.new(0.67, 0, 1.12, 0)
-						or UDim2.new(0.56, 0, 1, 0),
+						and UDim2.new(0.835, 0, 1.12, 0)
+						or UDim2.new(0.78, 0, 1, 0),
 				}
 			):Play()
 
@@ -1630,7 +1632,7 @@ for index, info in ipairs(BannerInfo) do
 
 		ScaleType = Enum.ScaleType.Crop,
 
-		ClipsDescendants = false,
+		ClipsDescendants = true,
 
 		ZIndex = 5,
 
@@ -1670,11 +1672,11 @@ for index, info in ipairs(BannerInfo) do
 
 		Name = "SideBannerForeground",
 
-		AnchorPoint = Vector2.new(0.5, 1),
+		AnchorPoint = Vector2.new(0, 1),
 
-		Position = UDim2.new(0.5, 0, 1, 0),
+		Position = UDim2.new(0.22, 0, 1, 0),
 
-		Size = UDim2.new(0.56, 0, 1, 0),
+		Size = UDim2.new(0.78, 0, 1, 0),
 
 		BackgroundTransparency = 1,
 
