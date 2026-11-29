@@ -1,3273 +1,1151 @@
-
 --========================================================
--- STELLAR ODYSSEY - CONVENE UI
--- StarterGui > SummonGui > SummonClient
--- COMPLETE VERSION + ASSET CATALOG V3
--- 8 BANNERS + DYNAMIC CHARACTER / WEAPON ART
--- RATES + PITY + HISTORY + REVEAL + SHOP
+-- STELLAR ODYSSEY - ASSET CATALOG
+-- ReplicatedStorage > StellarOdyssey > AssetCatalog
+-- CENTRAL ASSET LIBRARY V4
+-- SIDE BANNER BACKGROUND + FOREGROUND SUPPORT
 --========================================================
 
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
-
-local player = Players.LocalPlayer
-local gui = script.Parent
-
-local Folder = ReplicatedStorage:WaitForChild("StellarOdyssey")
-local Request = Folder:WaitForChild("SummonRequest")
-local GetData = Folder:WaitForChild("GetSummonData")
-local OpenSummon = Folder:WaitForChild("OpenSummon")
-local SummonConfig = require(Folder:WaitForChild("SummonConfig"))
-local AssetCatalog = SummonConfig.AssetCatalog or require(Folder:WaitForChild("AssetCatalog"))
-
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
+local Assets = {}
 
 --========================================================
--- COLORS
+-- CURRENCIES
 --========================================================
 
-local Colors = {
-	Background = Color3.fromRGB(9, 11, 17),
-	Panel = Color3.fromRGB(18, 21, 30),
-	Panel2 = Color3.fromRGB(31, 36, 49),
-	White = Color3.fromRGB(245, 245, 250),
-	Muted = Color3.fromRGB(165, 175, 190),
-	Gold = Color3.fromRGB(255, 220, 120),
-	Blue = Color3.fromRGB(100, 185, 255),
-	Purple = Color3.fromRGB(190, 125, 255),
-	NeonWhite = Color3.fromRGB(255, 255, 255),
-}
-
-local RarityColors = {
-	[3] = Color3.fromRGB(100, 175, 255),
-	[4] = Color3.fromRGB(190, 125, 255),
-	[5] = Color3.fromRGB(255, 220, 120),
+Assets.Currency = {
+	Azuras = "130309517988818",
 }
 
 --========================================================
--- SUMMON CONFIG FALLBACKS
+-- UI ICONS
 --========================================================
 
-local SINGLE_COST = tonumber(SummonConfig.Costs and SummonConfig.Costs.Single) or 160
-local MULTI_COST = tonumber(SummonConfig.Costs and SummonConfig.Costs.Ten) or 1600
+Assets.UI = {
+	Summon = "138528009428574",
+	History = "113211051615295",
+	Shop = "134681618271334",
+	Rates = "99766876193464",
+	Pity = "119248449667528",
 
-local FIVE_STAR_RATE = tonumber(SummonConfig.Rates and SummonConfig.Rates.FiveStar) or 0.008
-local FOUR_STAR_RATE = tonumber(SummonConfig.Rates and SummonConfig.Rates.FourStar) or 0.06
-local THREE_STAR_RATE = tonumber(SummonConfig.Rates and SummonConfig.Rates.ThreeStar) or 0.932
+	Back = "",
+	Close = "79646767624700",
+	Skip = "",
+	Settings = "",
+	Info = "",
+	Refresh = "113211051615295",
+	ArrowLeft = "",
+	ArrowRight = "",
+	Lock = "",
 
-local FIVE_STAR_PITY = tonumber(SummonConfig.PityLimit) or 80
-local SOFT_PITY_START = tonumber(SummonConfig.SoftPityStart) or 65
-local FOUR_STAR_PITY = tonumber(SummonConfig.FourStarLimit) or 10
+	Star = "83820560413837",
+	UP = "140170184959311",
+	Weapon = "",
+	FourStarGlow = "",
+	StarGlow = "",
+}
 
-local function IsWeaponBanner(key)
-	return key == "Armament"
-		or key == "Armament2"
-		or key == "EternalArmament"
-		or key == "EventArmament"
-end
+--========================================================
+-- BANNER CATEGORY TAG IMAGES
+--========================================================
 
-local function GetCategoryName(category)
-	local categories = {
-		Permanent = "PERMANENTE",
-		Event = "EVENT",
-		Promotional = "PROMOCIONAL",
-	}
+Assets.BannerTags = {
+	Promotional = "130851556023898",
+	Permanent = "103392956466191",
+	Event = "134192800270718",
+	Starter = "",
+	Discount = "",
+}
 
-	return categories[category] or category or "EVENT"
-end
+--========================================================
+-- CHARACTER ART LIBRARY
+--
+-- Banner:
+-- Imagen utilizada en el banner principal.
+--
+-- Background:
+-- Fondo utilizado en la pantalla principal del summon.
+--
+-- SideBackground:
+-- Fondo exclusivo de la tarjeta lateral.
+--
+-- SideForeground:
+-- Personaje independiente que sobresale de la tarjeta.
+--========================================================
 
-local function FormatPercent(value)
-	value = tonumber(value)
+Assets.Characters = {
 
-	if not value then
-		return "Unknown"
+	Kafka = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	Seele = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	Character1 = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	Character2 = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	March7th = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	Amber = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	Baizhi = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	EventCharacter1 = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+
+	EventCharacter2 = {
+		Portrait = "76704546978745",
+		Profile = "",
+		Icon = "",
+
+		Banner = "86518975555704",
+		Background = "80578642376225",
+
+		SideBackground = "86518975555704",
+		SideForeground = "76704546978745",
+
+		Summon = "120306418297492",
+		GIF = "",
+	},
+}
+
+--========================================================
+-- ELEMENT ICON LIBRARY
+--========================================================
+
+Assets.Elements = {
+	Lightning = "",
+	Electro = "",
+	Quantum = "",
+	Ice = "",
+	Frost = "",
+	Fire = "",
+	Aero = "",
+	Wind = "",
+	Spectro = "",
+	Glacio = "",
+	Havoc = "",
+}
+
+--========================================================
+-- FEATURED PANEL
+--========================================================
+
+Assets.FeaturedPanel = "137190262862496"
+
+--========================================================
+-- FEATURED ELEMENT SQUARE IMAGES
+--========================================================
+
+Assets.ElementPanels = {
+	Lightning = "137940245372933",
+	Electro = "",
+	Quantum = "",
+	Ice = "",
+	Frost = "",
+	Fire = "",
+	Aero = "",
+	Wind = "",
+	Spectro = "",
+	Glacio = "",
+	Havoc = "",
+}
+
+--========================================================
+-- CHARACTER INFORMATION
+--========================================================
+
+Assets.CharacterInfo = {
+
+	Kafka = {
+		Name = "Kafka",
+		Rarity = 5,
+		Element = "Lightning",
+		Type = "Character",
+		Category = "Common",
+		Description = "Featured character of Stellar Odyssey.",
+	},
+
+	Seele = {
+		Name = "Seele",
+		Rarity = 5,
+		Element = "Quantum",
+		Type = "Character",
+		Category = "Common",
+		Description = "Character of Eternal Odyssey.",
+	},
+
+	March7th = {
+		Name = "March 7th",
+		Rarity = 4,
+		Element = "Ice",
+		Type = "Character",
+		Category = "Common",
+		Description = "",
+	},
+
+	Amber = {
+		Name = "Amber",
+		Rarity = 4,
+		Element = "Fire",
+		Type = "Character",
+		Category = "Common",
+		Description = "",
+	},
+
+	Baizhi = {
+		Name = "Baizhi",
+		Rarity = 4,
+		Element = "Ice",
+		Type = "Character",
+		Category = "Common",
+		Description = "",
+	},
+
+	EventCharacter1 = {
+		Name = "Event Character 1",
+		Rarity = 5,
+		Element = "Unknown",
+		Type = "Character",
+		Category = "Event",
+		Description = "",
+	},
+
+	EventCharacter2 = {
+		Name = "Event Character 2",
+		Rarity = 4,
+		Element = "Unknown",
+		Type = "Character",
+		Category = "Event",
+		Description = "",
+	},
+}
+
+--========================================================
+-- CHARACTER POOLS
+--========================================================
+
+Assets.CharacterPools = {
+
+	CommonFiveStar = {
+		"Kafka",
+		"Seele",
+	},
+
+	CommonFourStar = {
+		"March7th",
+		"Amber",
+		"Baizhi",
+	},
+
+	EventFiveStar = {
+		"EventCharacter1",
+	},
+
+	EventFourStar = {
+		"EventCharacter2",
+	},
+}
+
+--========================================================
+-- WEAPON ART LIBRARY
+--
+-- SideBackground y SideForeground funcionan igual que
+-- en Characters, pero para los banners de armas.
+--========================================================
+
+Assets.Weapons = {
+
+	StellarCore = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	EternalCore = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	Weapon1 = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	Weapon2 = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	EventWeapon1 = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	EventWeapon2 = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	TrainingSword = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+}
+
+--========================================================
+-- WEAPON INFORMATION
+--========================================================
+
+Assets.WeaponInfo = {
+
+	StellarCore = {
+		Name = "Stellar Core",
+		Rarity = 5,
+		Category = "Promotional",
+		Description = "",
+	},
+
+	EternalCore = {
+		Name = "Eternal Core",
+		Rarity = 5,
+		Category = "Permanent",
+		Description = "",
+	},
+
+	Weapon1 = {
+		Name = "Weapon 1",
+		Rarity = 4,
+		Category = "Common",
+		Description = "",
+	},
+
+	Weapon2 = {
+		Name = "Weapon 2",
+		Rarity = 4,
+		Category = "Common",
+		Description = "",
+	},
+
+	EventWeapon1 = {
+		Name = "Event Weapon 1",
+		Rarity = 5,
+		Category = "Event",
+		Description = "",
+	},
+
+	EventWeapon2 = {
+		Name = "Event Weapon 2",
+		Rarity = 4,
+		Category = "Event",
+		Description = "",
+	},
+
+	TrainingSword = {
+		Name = "Training Sword",
+		Rarity = 3,
+		Category = "Common",
+		Description = "A basic training sword.",
+	},
+}
+
+--========================================================
+-- WEAPON POOLS
+--========================================================
+
+Assets.WeaponPools = {
+
+	CommonFiveStar = {
+		"EternalCore",
+	},
+
+	CommonFourStar = {
+		"Weapon1",
+		"Weapon2",
+	},
+
+	PromotionalFiveStar = {
+		"StellarCore",
+	},
+
+	EventFiveStar = {
+		"EventWeapon1",
+	},
+
+	EventFourStar = {
+		"EventWeapon2",
+	},
+}
+--========================================================
+-- BANNER CATEGORY CONFIGURATION
+--========================================================
+
+Assets.BannerCategories = {
+
+	Permanent = {
+		DisplayName = "PERMANENTE",
+		Order = 1,
+	},
+
+	Event = {
+		DisplayName = "EVENTO",
+		Order = 2,
+	},
+
+	Promotional = {
+		DisplayName = "PROMOCIONAL",
+		Order = 3,
+	},
+}
+
+--========================================================
+-- BANNER DEFINITIONS
+--========================================================
+
+Assets.BannerDefinitions = {
+
+	-- CHARACTER BANNERS
+
+	Eternal = {
+		Name = "Eternal Odyssey",
+		Type = "Character",
+		Category = "Permanent",
+
+		FeaturedCharacter = "Seele",
+
+		PoolFiveStar = "CommonFiveStar",
+		PoolFourStar = "CommonFourStar",
+		FeaturedPool = "CommonFiveStar",
+
+		WeaponBanner = "EternalArmament",
+	},
+
+	Stellar = {
+		Name = "Stellar Odyssey I",
+		Type = "Character",
+		Category = "Promotional",
+
+		FeaturedCharacter = "Kafka",
+
+		PoolFiveStar = "CommonFiveStar",
+		PoolFourStar = "CommonFourStar",
+		FeaturedPool = "CommonFiveStar",
+
+		WeaponBanner = "Armament",
+	},
+
+	Stellar2 = {
+		Name = "Stellar Odyssey II",
+		Type = "Character",
+		Category = "Promotional",
+
+		FeaturedCharacter = "Character2",
+
+		PoolFiveStar = "CommonFiveStar",
+		PoolFourStar = "CommonFourStar",
+		FeaturedPool = "CommonFiveStar",
+
+		WeaponBanner = "Armament2",
+	},
+
+	Event = {
+		Name = "Event Convene",
+		Type = "Character",
+		Category = "Event",
+
+		FeaturedCharacter = "EventCharacter1",
+
+		PoolFiveStar = "EventFiveStar",
+		PoolFourStar = "EventFourStar",
+		FeaturedPool = "EventFiveStar",
+
+		WeaponBanner = "EventArmament",
+	},
+
+	-- WEAPON BANNERS
+
+	EternalArmament = {
+		Name = "Eternal Armament",
+		Type = "Weapon",
+		Category = "Permanent",
+
+		FeaturedWeapon = "EternalCore",
+		LinkedCharacterBanner = "Eternal",
+
+		PoolFiveStar = "CommonFiveStar",
+		PoolFourStar = "CommonFourStar",
+	},
+
+	Armament = {
+		Name = "Stellar Armament I",
+		Type = "Weapon",
+		Category = "Promotional",
+
+		FeaturedWeapon = "StellarCore",
+		LinkedCharacterBanner = "Stellar",
+
+		PoolFiveStar = "PromotionalFiveStar",
+		PoolFourStar = "CommonFourStar",
+	},
+
+	Armament2 = {
+		Name = "Stellar Armament II",
+		Type = "Weapon",
+		Category = "Promotional",
+
+		FeaturedWeapon = "Weapon2",
+		LinkedCharacterBanner = "Stellar2",
+
+		PoolFiveStar = "PromotionalFiveStar",
+		PoolFourStar = "CommonFourStar",
+	},
+
+	EventArmament = {
+		Name = "Event Armament",
+		Type = "Weapon",
+		Category = "Event",
+
+		FeaturedWeapon = "EventWeapon1",
+		LinkedCharacterBanner = "Event",
+
+		PoolFiveStar = "EventFiveStar",
+		PoolFourStar = "EventFourStar",
+	},
+}
+
+--========================================================
+-- LEGACY ASSET LIBRARIES
+--========================================================
+
+Assets.FourStarCharacters = {
+	Character1 = "",
+	Character2 = "",
+	Character3 = "",
+	Character4 = "",
+}
+
+Assets.ThreeStarWeapons = {
+	TrainingSword = "",
+	Weapon1 = "",
+	Weapon2 = "",
+	Weapon3 = "",
+	Weapon4 = "",
+}
+
+--========================================================
+-- BACKGROUNDS
+--========================================================
+
+Assets.Backgrounds = {
+
+	Summon = "",
+	History = "",
+	Shop = "",
+	Rates = "",
+	Pity = "",
+
+	MainMenu = "",
+	Loading = "",
+}
+
+--========================================================
+-- ANIMATION & EFFECTS
+--========================================================
+
+Assets.Effects = {
+
+	SummonFlash = "",
+	FiveStar = "",
+	FourStar = "",
+	ThreeStar = "",
+
+	BackgroundAnimation = "",
+	OpeningAnimation = "",
+	RevealAnimation = "",
+}
+
+--========================================================
+-- FONTS
+--========================================================
+
+Assets.Fonts = {
+	LaguSans = "",
+	Fallback = "",
+}
+
+--========================================================
+-- ASSET CONVERSION
+--========================================================
+
+function Assets.Image(id)
+
+	if id == nil then
+		return ""
 	end
 
-	if value <= 1 then
-		value *= 100
+	if type(id) ~= "string" and type(id) ~= "number" then
+		return ""
 	end
 
-	return string.format("%.2f%%", value)
-end
+	local asset = tostring(id)
 
-local function GetRateValue(rates, key, fallback)
-	if type(rates) ~= "table" then
-		return fallback
+	if asset == "" then
+		return ""
 	end
 
-	local value = tonumber(rates[key])
-
-	if value == nil then
-		return fallback
+	if asset:match("^rbxassetid://") then
+		return asset
 	end
 
-	return value
+	if asset:match("^%d+$") then
+		return "rbxassetid://" .. asset
+	end
+
+	return ""
 end
 
 --========================================================
--- ASSET ACCESS
+-- PATH RETRIEVAL
 --========================================================
 
-local function GetAsset(path)
-	local success, image = pcall(function()
-		return AssetCatalog.Get(path)
-	end)
+function Assets.Get(path)
 
-	if success and image ~= nil then
-		local value = tostring(image)
-		if value ~= "" and value ~= "0" then
-			if string.match(value, "^%d+$") then
-				return "rbxassetid://" .. value
-			end
-			return value
+	if type(path) ~= "table" then
+		return ""
+	end
+
+	local current = Assets
+
+	for _, key in ipairs(path) do
+
+		if type(current) ~= "table" then
+			return ""
+		end
+
+		current = current[key]
+
+		if current == nil then
+			return ""
 		end
 	end
 
-	return ""
-end
-
--- Roblox Image properties need a content URI. AssetCatalog V3 stores
--- many image IDs as plain numeric strings, so normalize every art route here.
-local function NormalizeImage(image)
-	if image == nil then
-		return ""
-	end
-
-	local value = tostring(image)
-	if value == "" or value == "0" then
-		return ""
-	end
-
-	if string.match(value, "^%d+$") then
-		return "rbxassetid://" .. value
-	end
-
-	return value
-end
-
-local function GetCharacterArt(name, artType)
-	local success, image = pcall(function()
-		return AssetCatalog.GetCharacterArt(name, artType)
-	end)
-
-	if success then
-		return NormalizeImage(image)
-	end
-
-	return ""
-end
-
-local function GetWeaponArt(name, artType)
-	local success, image = pcall(function()
-		return AssetCatalog.GetWeaponArt(name, artType)
-	end)
-
-	if success then
-		return NormalizeImage(image)
-	end
-
-	return ""
-end
-
--- Forward declaration: this must exist before GetServerBannerData is defined,
--- otherwise Lua would resolve currentData as a global instead of this local.
-local currentData
-
--- The server is authoritative for the currently rotated featured item.
--- Catalog banner defaults are used only before server data has loaded.
-local function GetServerBannerData(key)
-	return currentData
-		and currentData.Banners
-		and currentData.Banners[key]
-		or nil
-end
-
-local function GetFeaturedItem(key)
-	local serverBanner = GetServerBannerData(key)
-	if serverBanner and serverBanner.Featured then
-		return serverBanner.Featured
-	end
-
-	local success, item = pcall(function()
-		return AssetCatalog.GetFeaturedItem(key)
-	end)
-
-	return success and item or nil
-end
-
-local function GetFeaturedInfo(key, featuredOverride)
-	local serverBanner = GetServerBannerData(key)
-	local item = featuredOverride
-		or (serverBanner and serverBanner.Featured)
-		or nil
-
-	local bannerType = serverBanner and serverBanner.Type
-		or (IsWeaponBanner(key) and "Weapon" or "Character")
-
-	if item then
-		if bannerType == "Weapon" or IsWeaponBanner(key) then
-			return AssetCatalog.GetWeaponInfo(item)
-		end
-		return AssetCatalog.GetCharacterInfo(item)
-	end
-
-	local success, info = pcall(function()
-		return AssetCatalog.GetFeaturedInfo(key)
-	end)
-	return success and info or nil
-end
-
-local function GetFeaturedArt(key, artType, featuredOverride)
-	local item = featuredOverride or GetFeaturedItem(key)
-	if not item then
-		return ""
-	end
-
-	if IsWeaponBanner(key) then
-		return GetWeaponArt(item, artType)
-	end
-	return GetCharacterArt(item, artType)
+	return Assets.Image(current)
 end
 
 --========================================================
--- CHARACTER / WEAPON ART
+-- RAW DATA RETRIEVAL
 --========================================================
--- The 4-star preview is populated from SummonConfig.RewardPools.
--- This keeps the UI preview synchronized with the server's real pools.
+
+function Assets.GetInfo(category, name)
+
+	local section = Assets[category]
+
+	if type(section) ~= "table" then
+		return nil
+	end
+
+	return section[name]
+end
+
+--========================================================
+-- CHARACTER INFORMATION
+--========================================================
+
+function Assets.GetCharacterInfo(name)
+
+	return Assets.CharacterInfo[name]
+end
+
+--========================================================
+-- CHARACTER ART
+--========================================================
+
+function Assets.GetCharacterArt(name, artType)
+
+	local character = Assets.Characters[name]
+
+	if not character then
+		return ""
+	end
+
+	return Assets.Image(character[artType])
+end
+
+--========================================================
+-- WEAPON INFORMATION
+--========================================================
+
+function Assets.GetWeaponInfo(name)
+
+	return Assets.WeaponInfo[name]
+end
+
+--========================================================
+-- WEAPON ART
+--========================================================
+
+function Assets.GetWeaponArt(name, artType)
+
+	local weapon = Assets.Weapons[name]
+
+	if not weapon then
+		return ""
+	end
+
+	return Assets.Image(weapon[artType])
+end
 
 --========================================================
 -- BANNER INFORMATION
 --========================================================
 
-local BannerInfo = {
-	{
-		Key = "Stellar",
-		Name = "Stellar Odyssey I",
-		Featured = "Kafka",
-		Category = "PROMOCIONAL",
-		TagAsset = "Promotional",
-		Description = "New Voyage Companion Convene",
-	},
+function Assets.GetBannerInfo(bannerKey)
 
-	{
-		Key = "Stellar2",
-		Name = "Stellar Odyssey II",
-		Featured = "Character2",
-		Category = "PROMOCIONAL",
-		TagAsset = "Promotional",
-		Description = "Featured Companion Convene",
-	},
-
-	{
-		Key = "Eternal",
-		Name = "Eternal Odyssey",
-		Featured = "Seele",
-		Category = "PERMANENTE",
-		TagAsset = "Permanent",
-		Description = "Eternal Companion Convene",
-	},
-
-	{
-		Key = "Event",
-		Name = "Event Convene",
-		Featured = "EventCharacter1",
-		Category = "EVENT",
-		TagAsset = "Event",
-		Description = "Limited Event Companion Convene",
-	},
-
-	{
-		Key = "Armament",
-		Name = "Stellar Armament I",
-		Featured = "StellarCore",
-		Category = "PROMOCIONAL",
-		TagAsset = "Promotional",
-		Description = "Featured Weapon Convene",
-	},
-
-	{
-		Key = "Armament2",
-		Name = "Stellar Armament II",
-		Featured = "Weapon2",
-		Category = "PROMOCIONAL",
-		TagAsset = "Promotional",
-		Description = "Featured Weapon Convene",
-	},
-
-	{
-		Key = "EternalArmament",
-		Name = "Eternal Armament",
-		Featured = "EternalCore",
-		Category = "PERMANENTE",
-		TagAsset = "Permanent",
-		Description = "Permanent Weapon Convene",
-	},
-
-	{
-		Key = "EventArmament",
-		Name = "Event Armament",
-		Featured = "EventWeapon1",
-		Category = "EVENT",
-		TagAsset = "Event",
-		Description = "Limited Event Weapon Convene",
-	},
-}
-
-local selectedBanner = "Stellar"
-
-local summonBusy = false
-local RefreshData
-local ShopCurrency
-local Shop
-
---========================================================
--- HELPERS
---========================================================
-
-local function Create(class, properties, parent)
-	local obj = Instance.new(class)
-
-	for key, value in pairs(properties or {}) do
-		obj[key] = value
-	end
-
-	obj.Parent = parent
-	return obj
-end
-
-local function Corner(obj, size)
-	Create("UICorner", {
-		CornerRadius = UDim.new(0, size or 8),
-	}, obj)
+	return Assets.BannerDefinitions[bannerKey]
 end
 
 --========================================================
--- ANIMATED DIAGONAL SHINE - CUSTOM COLORS AND WIDTH
+-- BANNER CATEGORY
 --========================================================
 
-local function AddMovingShine(parent, zIndex, cornerRadius, duration, shineColor, highlightColor)
+function Assets.GetBannerCategory(bannerKey)
 
-	local shine = Create("Frame", {
-		Name = "AnimatedShine",
-		Size = UDim2.fromScale(1, 1),
-		Position = UDim2.fromScale(0, 0),
+	local banner = Assets.BannerDefinitions[bannerKey]
 
-		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-		BackgroundTransparency = 0,
+	if not banner then
+		return nil
+	end
 
-		BorderSizePixel = 0,
-		ZIndex = zIndex,
-		ClipsDescendants = true,
-	}, parent)
-
-	Corner(shine, cornerRadius or 8)
-
-	local baseColor = shineColor or Color3.fromRGB(255, 255, 255)
-	local centerColor = highlightColor or baseColor
-
-	local gradient = Create("UIGradient", {
-
-		Rotation = 30,
-		Offset = Vector2.new(-1, 0),
-
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, baseColor),
-			ColorSequenceKeypoint.new(0.5, centerColor),
-			ColorSequenceKeypoint.new(1, baseColor),
-		}),
-
-		-- Wider diagonal reflection
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.25, 1),
-			NumberSequenceKeypoint.new(0.38, 0.94),
-			NumberSequenceKeypoint.new(0.44, 0.78),
-			NumberSequenceKeypoint.new(0.56, 0.78),
-			NumberSequenceKeypoint.new(0.62, 0.94),
-			NumberSequenceKeypoint.new(0.75, 1),
-			NumberSequenceKeypoint.new(1, 1),
-		}),
-
-	}, shine)
-
-	local animation = TweenService:Create(
-		gradient,
-
-		TweenInfo.new(
-			duration or 3,
-			Enum.EasingStyle.Linear,
-			Enum.EasingDirection.Out,
-			-1,
-			false,
-			0.3
-		),
-
-		{
-			Offset = Vector2.new(1, 0),
-		}
-	)
-
-	animation:Play()
-
-	return shine
+	return Assets.BannerCategories[banner.Category]
 end
 
+--========================================================
+-- GET CHARACTER POOL
+--========================================================
 
-local function Border(obj, color, thickness, transparency)
-	return Create("UIStroke", {
-		Color = color,
-		Thickness = thickness or 1,
-		Transparency = transparency or 0,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-	}, obj)
+function Assets.GetCharacterPool(poolName)
+
+	return Assets.CharacterPools[poolName] or {}
 end
 
-local function MakeText(parent, text, size, color, font)
-	return Create("TextLabel", {
-		BackgroundTransparency = 1,
-		Text = text,
-		TextColor3 = color or Colors.White,
-		TextSize = size or 16,
-		Font = font or Enum.Font.Gotham,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Center,
-	}, parent)
+--========================================================
+-- GET WEAPON POOL
+--========================================================
+
+function Assets.GetWeaponPool(poolName)
+
+	return Assets.WeaponPools[poolName] or {}
 end
 
-local function MakeButton(parent, text, color)
-	local button = Create("TextButton", {
-		BackgroundColor3 = color or Colors.Panel2,
-		Text = text,
-		TextColor3 = Colors.White,
-		TextSize = 16,
-		Font = Enum.Font.GothamBold,
-		AutoButtonColor = false,
-	}, parent)
+--========================================================
+-- RANDOM VALID CHARACTER
+--========================================================
 
-	Corner(button, 8)
-	return button
-end
+function Assets.GetRandomCharacter(poolName)
 
-local function FormatNumber(number)
-	local s = tostring(math.floor(tonumber(number) or 0))
+	local pool = Assets.GetCharacterPool(poolName)
+	local validCharacters = {}
 
-	while true do
-		local result, count = s:gsub(
-			"^(%d+)(%d%d%d)",
-			"%1,%2"
-		)
+	for _, name in ipairs(pool) do
 
-		s = result
+		local info = Assets.CharacterInfo[name]
 
-		if count == 0 then
-			break
+		if info and info.Name and info.Rarity then
+			table.insert(validCharacters, name)
 		end
 	end
 
-	return s
-end
-
-local function FormatTime(seconds)
-	seconds = math.max(0, math.floor(tonumber(seconds) or 0))
-
-	local d = math.floor(seconds / 86400)
-	local h = math.floor((seconds % 86400) / 3600)
-	local m = math.floor((seconds % 3600) / 60)
-	local sec = seconds % 60
-
-	if d > 0 then
-		return string.format("%dd %02dh %02dm %02ds", d, h, m, sec)
+	if #validCharacters == 0 then
+		return nil
 	end
 
-	return string.format("%02dh %02dm %02ds", h, m, sec)
+	return validCharacters[math.random(1, #validCharacters)]
 end
 
-local function GetTimestamp(item)
-	local timestamp = tonumber(item.Timestamp or item.Time)
+--========================================================
+-- RANDOM VALID WEAPON
+--========================================================
 
-	if not timestamp then
-		return 0
-	end
+function Assets.GetRandomWeapon(poolName)
 
-	if timestamp > 100000000000 then
-		timestamp = math.floor(timestamp / 1000)
-	end
+	local pool = Assets.GetWeaponPool(poolName)
+	local validWeapons = {}
 
-	return timestamp
-end
+	for _, name in ipairs(pool) do
 
-local function GetPityDescription(item)
-	local rarity = tonumber(item.Rarity) or 3
+		local info = Assets.WeaponInfo[name]
 
-	if rarity >= 5 then
-		local count = tonumber(
-			item.FiveStarPity
-				or item.PityCount
-				or item.PityAtPull
-				or item.Pity
-		)
-
-		if count then
-			return "5★ PITY: "
-				.. tostring(count)
-				.. "/"
-				.. tostring(FIVE_STAR_PITY)
-		end
-
-	elseif rarity == 4 then
-		local count = tonumber(
-			item.FourStarPity
-				or item.FourPityCount
-				or item.FourPityAtPull
-				or item.FourPity
-		)
-
-		if count then
-			return "4★ PITY: "
-				.. tostring(count)
-				.. "/"
-				.. tostring(FOUR_STAR_PITY)
+		if info and info.Name and info.Rarity then
+			table.insert(validWeapons, name)
 		end
 	end
 
-	return "Pity count unavailable"
+	if #validWeapons == 0 then
+		return nil
+	end
+
+	return validWeapons[math.random(1, #validWeapons)]
 end
 
-local function GetBannerConfig(key)
-	for _, info in ipairs(BannerInfo) do
-		if info.Key == key then
-			return info
-		end
+--========================================================
+-- RANDOM FEATURED CHARACTER FOR BANNER
+--========================================================
+
+function Assets.GetRandomBannerCharacter(bannerKey)
+
+	local banner = Assets.BannerDefinitions[bannerKey]
+
+	if not banner or banner.Type ~= "Character" then
+		return nil
+	end
+
+	return Assets.GetRandomCharacter(banner.FeaturedPool)
+end
+
+--========================================================
+-- RANDOM FEATURED WEAPON FOR BANNER
+--========================================================
+
+function Assets.GetRandomBannerWeapon(bannerKey)
+
+	local banner = Assets.BannerDefinitions[bannerKey]
+
+	if not banner or banner.Type ~= "Weapon" then
+		return nil
+	end
+
+	return Assets.GetRandomWeapon(banner.PoolFiveStar)
+end
+
+--========================================================
+-- RESOLVE FEATURED ITEM
+--========================================================
+
+function Assets.ResolveFeaturedItem(bannerKey, featuredOverride)
+
+	local banner = Assets.BannerDefinitions[bannerKey]
+
+	if not banner then
+		return nil
+	end
+
+	if type(featuredOverride) == "string"
+		and featuredOverride ~= "" then
+
+		return featuredOverride
+	end
+
+	if banner.Type == "Character" then
+		return banner.FeaturedCharacter
+	end
+
+	if banner.Type == "Weapon" then
+		return banner.FeaturedWeapon
 	end
 
 	return nil
 end
 
 --========================================================
--- BANNER IMAGE ROUTES - ASSET CATALOG V4
+-- GET BANNER ART AUTOMATICALLY
 --========================================================
 
-local function GetBannerImage(key, featuredOverride)
+function Assets.GetBannerArt(bannerKey, artType, featuredOverride)
 
-	local featured = featuredOverride or GetFeaturedItem(key)
-	local image = ""
+	local banner = Assets.BannerDefinitions[bannerKey]
 
-	if featured then
-		if IsWeaponBanner(key) then
-			image = GetWeaponArt(featured, "Banner")
-		else
-			image = GetCharacterArt(featured, "Banner")
-		end
+	if not banner then
+		return ""
 	end
 
-	if image == "" then
-		local success, result = pcall(function()
-			return AssetCatalog.GetBannerArt(key, "Banner", featured)
-		end)
+	local featured = Assets.ResolveFeaturedItem(
+		bannerKey,
+		featuredOverride
+	)
 
-		if success then
-			image = NormalizeImage(result)
-		end
+	if not featured then
+		return ""
 	end
 
-	return image or ""
-end
-
-local function GetBackgroundImage(key, featuredOverride)
-
-	local featured = featuredOverride or GetFeaturedItem(key)
-	local image = ""
-
-	if featured then
-		if IsWeaponBanner(key) then
-			image = GetWeaponArt(featured, "Background")
-		else
-			image = GetCharacterArt(featured, "Background")
-		end
+	if banner.Type == "Character" then
+		return Assets.GetCharacterArt(featured, artType)
 	end
 
-	if image == "" then
-		local success, result = pcall(function()
-			return AssetCatalog.GetBannerArt(key, "Background", featured)
-		end)
-
-		if success then
-			image = NormalizeImage(result)
-		end
+	if banner.Type == "Weapon" then
+		return Assets.GetWeaponArt(featured, artType)
 	end
 
-	return image or ""
+	return ""
 end
 
 
 --========================================================
--- SIDE BANNER BACKGROUND
--- Usa Banner como fondo de la tarjeta.
+-- GET SIDE BANNER BACKGROUND
+--
+-- IMPORTANTE:
+-- La imagen Banner es el fondo de la tarjeta lateral.
+-- Background NO se utiliza aquí.
 --========================================================
 
-local function GetSideBannerBackground(key, featuredOverride)
+function Assets.GetSideBannerBackground(bannerKey, featuredOverride)
 
-	local success, result = pcall(function()
-		return AssetCatalog.GetSideBannerBackground(
-			key,
-			featuredOverride
-		)
-	end)
+	local banner = Assets.BannerDefinitions[bannerKey]
 
-	if success then
-		return NormalizeImage(result)
+	if not banner then
+		return ""
 	end
 
-	return GetBannerImage(key, featuredOverride)
-end
+	local featured = Assets.ResolveFeaturedItem(
+		bannerKey,
+		featuredOverride
+	)
 
---========================================================
--- SIDE BANNER FOREGROUND
--- Usa solamente SideForeground.
--- Nunca reutiliza Banner como personaje frontal.
---========================================================
+	if not featured then
+		return ""
+	end
 
-local function GetSideBannerForeground(key, featuredOverride)
+	if banner.Type == "Character" then
+		return Assets.GetCharacterArt(featured, "Banner")
+	end
 
-	local success, result = pcall(function()
-		return AssetCatalog.GetSideBannerForeground(
-			key,
-			featuredOverride
-		)
-	end)
-
-	if success then
-		return NormalizeImage(result)
+	if banner.Type == "Weapon" then
+		return Assets.GetWeaponArt(featured, "Banner")
 	end
 
 	return ""
 end
 
 --========================================================
--- CLEAN UI
+-- GET SIDE BANNER FOREGROUND
+--
+-- Utiliza EXCLUSIVAMENTE SideForeground.
+-- No reutiliza Banner, Background, Portrait ni Icon.
+-- Así evitamos duplicar la imagen del fondo.
 --========================================================
 
-for _, child in ipairs(gui:GetChildren()) do
-	if child:IsA("GuiObject") then
-		child:Destroy()
+function Assets.GetSideBannerForeground(bannerKey, featuredOverride)
+
+	local banner = Assets.BannerDefinitions[bannerKey]
+
+	if not banner then
+		return ""
 	end
-end
 
---========================================================
--- MAIN SCREEN
---========================================================
-
-local Screen = Create("Frame", {
-	Name = "SummonScreen",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Colors.Background,
-	BorderSizePixel = 0,
-}, gui)
-
-Screen.Visible = false
-
---========================================================
--- CHARACTER BACKGROUND
---========================================================
-
-local BannerBackdrop = Create("ImageLabel", {
-	Name = "CharacterBackdrop",
-	Position = UDim2.fromScale(0, 0),
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(8, 10, 16),
-	BackgroundTransparency = 1,
-	Image = GetBackgroundImage("Stellar"),
-	ImageTransparency = 0,
-	ScaleType = Enum.ScaleType.Crop,
-	BorderSizePixel = 0,
-	ZIndex = 1,
-}, Screen)
-
-local BackdropShade = Create("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(5, 7, 12),
-	BackgroundTransparency = 0.82,
-	BorderSizePixel = 0,
-	ZIndex = 2,
-}, Screen)
-
-local BackdropGradient = Create("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(10, 15, 25),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ZIndex = 2,
-}, Screen)
-
-Create("UIGradient", {
-	Rotation = 0,
-	Transparency = NumberSequence.new(1),
-}, BackdropGradient)
-
-local Background = Create("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(16, 22, 34),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ZIndex = 3,
-}, Screen)
-
-Create("UIGradient", {
-	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(15, 20, 32)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(28, 42, 65)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 10, 16)),
-	}),
-	Rotation = 30,
-}, Background)
-
---========================================================
--- LEFT SIDE
---========================================================
-
-local Left = Create("Frame", {
-	-- Slightly more room from the screen edge so the banner borders
-	-- remain fully visible on different resolutions.
-	Position = UDim2.fromScale(0.025, 0.025),
-	Size = UDim2.fromScale(0.17, 0.95),
-	BackgroundTransparency = 1,
-	ZIndex = 4,
-}, Screen)
-
-local ConveneTitle = MakeText(
-	Left,
-	"✧ CONVENE",
-	21,
-	Colors.White,
-	Enum.Font.GothamBold
-)
-
-ConveneTitle.Position = UDim2.fromScale(0.02, 0)
-ConveneTitle.Size = UDim2.fromScale(0.96, 0.075)
-ConveneTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-ConveneTitle.TextTransparency = 0
-
--- ScrollingFrame permite mostrar los ocho banners sin cambiar
--- el tamaño ni la posición del selector lateral.
-
-local BannerList = Create("ScrollingFrame", {
-	-- Inset the viewport so neither the left border nor the first
-	-- banner's top border touches the clipping boundary.
-	Position = UDim2.fromScale(0.035, 0.125),
-	Size = UDim2.fromScale(0.93, 0.855),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-
-	CanvasSize = UDim2.new(0, 0, 0, 0),
-	AutomaticCanvasSize = Enum.AutomaticSize.None,
-
-	ScrollBarThickness = 4,
-	ScrollBarImageColor3 = Colors.Muted,
-	ScrollingDirection = Enum.ScrollingDirection.Y,
-
-	ClipsDescendants = true,
-}, Left)
-
-local BannerListPadding = Create("UIPadding", {
-	PaddingLeft = UDim.new(0, 8),
-	PaddingRight = UDim.new(0, 10),
-	PaddingTop = UDim.new(0, 9),
-	PaddingBottom = UDim.new(0, 12),
-}, BannerList)
-
-local BannerListLayout = Create("UIListLayout", {
-	Padding = UDim.new(0, 12),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, BannerList)
-
-local function UpdateBannerCanvas()
-	-- Include the top/bottom padding and selected-card expansion in the
-	-- scrollable area so the first and last borders are never cropped.
-	local contentHeight = BannerListLayout.AbsoluteContentSize.Y
-	local verticalPadding = BannerListPadding.PaddingTop.Offset + BannerListPadding.PaddingBottom.Offset
-	BannerList.CanvasSize = UDim2.new(0, 0, 0, math.ceil(contentHeight + verticalPadding + 8))
-end
-
-BannerListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(
-	UpdateBannerCanvas
-)
-
-local BannerButtons = {}
-
-local BannerBackgrounds = {}
-local BannerForegrounds = {}
-local BannerCharacterShades = {}
-
-local BannerShades = {}
-local BannerStrokes = {}
-local BannerTags = {}
-local BannerNames = {}
---========================================================
--- MAIN BANNER
---========================================================
-
-local MainBanner = Create("Frame", {
-	Position = UDim2.fromScale(0.20, 0.025),
-	Size = UDim2.fromScale(0.785, 0.95),
-	BackgroundColor3 = Colors.Panel,
-	BackgroundTransparency = 0.92,
-	ZIndex = 4,
-}, Screen)
-
-Corner(MainBanner, 12)
-Border(MainBanner, Colors.Muted, 1, 0.75)
-
-
-
-Create("UIGradient", {
-	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(12, 16, 24)),
-		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(30, 48, 75)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 95, 130)),
-	}),
-	Rotation = 20,
-}, BannerVisual)
-
---========================================================
--- CURRENCY
---========================================================
-
-local Currency = Create("Frame", {
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.94, 0.035),
-	Size = UDim2.fromScale(0.19, 0.055),
-	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-	BackgroundTransparency = 0.42,
-	ZIndex = 10,
-}, MainBanner)
-
-Corner(Currency, 18)
-Border(Currency, Colors.Muted, 1, 0.65)
-
-local CurrencyIcon = Create("ImageLabel", {
-	BackgroundTransparency = 1,
-	Image = GetAsset({"Currency", "Azuras"}),
-	ScaleType = Enum.ScaleType.Fit,
-	Position = UDim2.fromScale(0.04, 0.12),
-	Size = UDim2.fromScale(0.18, 0.76),
-	ZIndex = 11,
-}, Currency)
-
-local CurrencyText = MakeText(
-	Currency,
-	"0",
-	19,
-	Colors.White,
-	Enum.Font.GothamBold
-)
-
-CurrencyText.Position = UDim2.fromScale(0.22, 0)
-CurrencyText.Size = UDim2.fromScale(0.58, 1)
-CurrencyText.TextXAlignment = Enum.TextXAlignment.Right
-CurrencyText.ZIndex = 11
-
-local CurrencyPlus = MakeButton(Currency, "+", Colors.Panel2)
-CurrencyPlus.Position = UDim2.fromScale(0.82, 0.08)
-CurrencyPlus.Size = UDim2.fromScale(0.16, 0.84)
-CurrencyPlus.ZIndex = 12
-
---========================================================
--- BANNER INFORMATION
---========================================================
-
-local Category = MakeText(
-	MainBanner,
-	"EVENT",
-	17,
-	Colors.Gold,
-	Enum.Font.GothamBold
-)
-
-Category.Position = UDim2.fromScale(0.025, 0.16)
-Category.Size = UDim2.fromScale(0.45, 0.045)
-Category.TextColor3 = Color3.fromRGB(255, 255, 255)
-Category.TextTransparency = 0
-
-local Title = MakeText(
-	MainBanner,
-	"Stellar Odyssey",
-	33,
-	Colors.White,
-	Enum.Font.GothamBold
-)
-
-Title.Position = UDim2.fromScale(0.025, 0.205)
-Title.Size = UDim2.fromScale(0.55, 0.075)
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextTransparency = 0
-
-local Subtitle = MakeText(
-	MainBanner,
-	"New Voyage Companion Convene",
-	22,
-	Colors.Gold,
-	Enum.Font.GothamBold
-)
-
-Subtitle.Position = UDim2.fromScale(0.025, 0.29)
-Subtitle.Size = UDim2.fromScale(0.48, 0.07)
-Subtitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-Subtitle.TextTransparency = 0
-
-local Timer = MakeText(
-	MainBanner,
-	"◷ Remaining: --",
-	18,
-	Colors.Gold,
-	Enum.Font.GothamBold
-)
-
-Timer.Position = UDim2.fromScale(0.025, 0.37)
-Timer.Size = UDim2.fromScale(0.45, 0.055)
-
-local Description = MakeText(
-	MainBanner,
-	"",
-	18,
-	Colors.White,
-	Enum.Font.Gotham
-)
-
-Description.Position = UDim2.fromScale(0.025, 0.43)
-Description.Size = UDim2.fromScale(0.43, 0.17)
-Description.TextSize = 16
-Description.TextYAlignment = Enum.TextYAlignment.Top
-Description.TextColor3 = Color3.fromRGB(255, 255, 255)
-Description.TextTransparency = 0
-
---========================================================
--- 4 STAR DISPLAY
---========================================================
-
-local FourStarTitle = MakeText(
-	MainBanner,
-	"✧ 4-Star Rate Up",
-	15,
-	Colors.White,
-	Enum.Font.GothamBold
-)
-
-FourStarTitle.Position = UDim2.fromScale(0.025, 0.735)
-FourStarTitle.Size = UDim2.fromScale(0.30, 0.032)
-FourStarTitle.TextSize = 14
-FourStarTitle.ZIndex = 8
-
-local FourStarBox = Create("Frame", {
-	Position = UDim2.fromScale(0.025, 0.775),
-	Size = UDim2.fromScale(0.30, 0.12),
-	BackgroundTransparency = 1,
-}, MainBanner)
-
-Create("UIListLayout", {
-	FillDirection = Enum.FillDirection.Horizontal,
-	Padding = UDim.new(0, 6),
-	VerticalAlignment = Enum.VerticalAlignment.Center,
-	HorizontalAlignment = Enum.HorizontalAlignment.Left,
-}, FourStarBox)
-
-local FourStarImages = {}
-
-for i = 1, 3 do
-	local image = Create("ImageLabel", {
-		Size = UDim2.new(0.30, 0, 1, 0),
-		BackgroundColor3 = Color3.fromRGB(25, 29, 40),
-		BackgroundTransparency = 0,
-		Image = "",
-		Name = "FourStarPreview" .. tostring(i),
-		ScaleType = Enum.ScaleType.Crop,
-		BorderSizePixel = 0,
-		ZIndex = 5,
-	}, FourStarBox)
-
-	Corner(image, 7)
-
-	-- Preserve the original purple aura and neon edge.
-	Border(image, Color3.fromRGB(155, 65, 255), 5, 0.72)
-	Border(image, Color3.fromRGB(205, 125, 255), 2, 0.04)
-
-	local overlay = Create("Frame", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(5, 7, 12),
-		BackgroundTransparency = 0.15,
-		BorderSizePixel = 0,
-		ZIndex = 6,
-	}, image)
-
-	Corner(overlay, 7)
-	
-	-- DIAGONAL SHINE EFFECT
-
-	-- PURPLE FOUR-STAR SHINE
-	AddMovingShine(
-		image,
-		8,
-		7,
-		2.8,
-		Color3.fromRGB(155, 70, 255),
-		Color3.fromRGB(225, 180, 255)
+	local featured = Assets.ResolveFeaturedItem(
+		bannerKey,
+		featuredOverride
 	)
 
-	local nameLabel = MakeText(
-		overlay,
-		"",
-		11,
-		Colors.White,
-		Enum.Font.GothamBold
+	if not featured then
+		return ""
+	end
+
+	if banner.Type == "Character" then
+		return Assets.GetCharacterArt(featured, "SideForeground")
+	end
+
+	if banner.Type == "Weapon" then
+		return Assets.GetWeaponArt(featured, "SideForeground")
+	end
+
+	return ""
+end
+
+
+--========================================================
+-- GET FEATURED ITEM NAME
+--========================================================
+
+function Assets.GetFeaturedItem(bannerKey, featuredOverride)
+
+	return Assets.ResolveFeaturedItem(
+		bannerKey,
+		featuredOverride
+	)
+end
+
+--========================================================
+-- GET FEATURED ITEM INFORMATION
+--========================================================
+
+function Assets.GetFeaturedInfo(bannerKey, featuredOverride)
+
+	local banner = Assets.BannerDefinitions[bannerKey]
+
+	if not banner then
+		return nil
+	end
+
+	local featured = Assets.ResolveFeaturedItem(
+		bannerKey,
+		featuredOverride
 	)
 
-	nameLabel.Position = UDim2.fromScale(0.04, 0.65)
-	nameLabel.Size = UDim2.fromScale(0.92, 0.3)
-	nameLabel.TextXAlignment = Enum.TextXAlignment.Center
-	nameLabel.TextSize = 10
-	nameLabel.ZIndex = 9
-
-	FourStarImages[i] = {
-		Image = image,
-		Overlay = overlay,
-		NameLabel = nameLabel,
-	}
-end
-
--- Select up to three distinct 4-star entries from the exact reward pool
--- configured for this banner. The server remains responsible for rewards.
-local function UpdateFourStarPreview(bannerKey)
-	local bannerConfig = SummonConfig.Banners
-		and SummonConfig.Banners[bannerKey]
-	local rewardPools = SummonConfig.RewardPools
-		and SummonConfig.RewardPools[bannerKey]
-	local pool = rewardPools and rewardPools.FourStar
-
-	local isWeapon = (bannerConfig and bannerConfig.Type == "Weapon")
-		or IsWeaponBanner(bannerKey)
-	local validItems = {}
-
-	if type(pool) == "table" then
-		for _, itemKey in ipairs(pool) do
-			local itemInfo
-			local itemArt = ""
-
-			if isWeapon then
-				itemInfo = AssetCatalog.GetWeaponInfo(itemKey)
-				itemArt = GetWeaponArt(itemKey, "Icon")
-				if itemArt == "" then
-					itemArt = GetWeaponArt(itemKey, "Portrait")
-				end
-			else
-				itemInfo = AssetCatalog.GetCharacterInfo(itemKey)
-				itemArt = GetCharacterArt(itemKey, "Portrait")
-				if itemArt == "" then
-					itemArt = GetCharacterArt(itemKey, "Summon")
-				end
-			end
-
-			if type(itemInfo) == "table"
-				and tonumber(itemInfo.Rarity) == 4
-				and type(itemInfo.Name) == "string"
-				and itemInfo.Name ~= "" then
-				table.insert(validItems, {
-					Key = itemKey,
-					Name = itemInfo.Name,
-					Image = itemArt,
-				})
-			end
-		end
+	if not featured then
+		return nil
 	end
 
-	-- Fisher-Yates shuffle, then use only the first three entries.
-	for i = #validItems, 2, -1 do
-		local j = math.random(1, i)
-		validItems[i], validItems[j] = validItems[j], validItems[i]
+	if banner.Type == "Character" then
+		return Assets.GetCharacterInfo(featured)
 	end
 
-	for i = 1, 3 do
-		local slot = FourStarImages[i]
-		local item = validItems[i]
-
-		if item then
-			slot.Image.Image = item.Image
-			slot.Image.Visible = true
-			slot.Image:SetAttribute("ItemKey", item.Key)
-			slot.Image:SetAttribute("CharacterName", item.Name)
-			slot.NameLabel.Text = item.Name
-			slot.Overlay.BackgroundTransparency = item.Image ~= "" and 0.55 or 0.15
-		else
-			slot.Image.Image = ""
-			slot.Image.Visible = false
-			slot.Image:SetAttribute("ItemKey", nil)
-			slot.Image:SetAttribute("CharacterName", nil)
-			slot.NameLabel.Text = ""
-		end
+	if banner.Type == "Weapon" then
+		return Assets.GetWeaponInfo(featured)
 	end
+
+	return nil
 end
 
 --========================================================
--- BOTTOM UTILITIES
+-- IMAGE SETUP QUICK GUIDE
+--
+-- For each character or weapon:
+--
+-- SideBackground = "ID_DE_LA_IMAGEN_DE_FONDO"
+-- SideForeground = "ID_DE_LA_IMAGEN_DEL_PERSONAJE"
+--
+-- SideBackground:
+-- Imagen horizontal/de fondo para la tarjeta lateral.
+--
+-- SideForeground:
+-- Render del personaje o arma con fondo transparente.
+--
+-- Si estos campos están vacíos, el sistema usa las imágenes
+-- Banner / Background existentes como respaldo.
 --========================================================
 
-local Utility = Create("Frame", {
-	Position = UDim2.fromScale(0.025, 0.91),
-	Size = UDim2.fromScale(0.43, 0.075),
-	BackgroundTransparency = 1,
-}, MainBanner)
-
-local function UtilityButton(imagePath, fallbackText, x)
-	local button = MakeButton(Utility, "", Color3.fromRGB(22, 28, 40))
-
-	button.AnchorPoint = Vector2.new(0, 0.5)
-	button.Position = UDim2.new(0, x, 0.5, 0)
-	button.Size = UDim2.new(0, 38, 0, 38)
-	button.Text = fallbackText or ""
-	button.TextColor3 = Colors.White
-	button.TextSize = 20
-
-	for _, child in ipairs(button:GetChildren()) do
-		if child:IsA("UICorner") then
-			child.CornerRadius = UDim.new(1, 0)
-		end
-	end
-
-	Border(button, Colors.Muted, 1, 0.45)
-
-	local imageId = GetAsset(imagePath)
-
-	if imageId ~= "" then
-		Create("ImageLabel", {
-			Name = "UtilityIcon",
-			BackgroundTransparency = 1,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.68, 0.68),
-			Image = imageId,
-			ImageColor3 = Colors.White,
-			ScaleType = Enum.ScaleType.Fit,
-			ZIndex = button.ZIndex + 1,
-		}, button)
-
-		button.Text = ""
-	end
-
-	return button
-end
-
-local HistoryButton = UtilityButton({"UI", "History"}, "▤", 0)
-local ShopButton = UtilityButton({"UI", "Shop"}, "◇", 48)
-local RatesButton = UtilityButton({"UI", "Rates"}, "ⓘ", 96)
-local PityButton = UtilityButton({"UI", "Pity"}, "◷", 144)
-
---========================================================
--- FEATURED CHARACTER / WEAPON INFO - SHARED PANEL + ELEMENT SQUARE
---========================================================
-
-local FeaturedInfo = Create("Frame", {
-	AnchorPoint = Vector2.new(1, 1),
-	Position = UDim2.fromScale(0.975, 0.91),
-	Size = UDim2.fromScale(0.51, 0.31),
-	BackgroundTransparency = 1,
-}, MainBanner)
-
-local FeaturedCard = Create("Frame", {
-	Position = UDim2.fromScale(0, 0),
-	Size = UDim2.fromScale(1, 0.68),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ClipsDescendants = false,
-	ZIndex = 5,
-}, FeaturedInfo)
-
--- This artwork is shared by every banner. It only sits behind the name and stars,
--- starting at the name and ending at the midpoint of the UP artwork.
-local FeaturedPanelImage = Create("ImageLabel", {
-	Name = "FeaturedPanelImage",
-	Position = UDim2.fromScale(0.235, 0.08),
-	Size = UDim2.fromScale(0.655, 0.55),
-	BackgroundTransparency = 1,
-	Image = GetAsset({"FeaturedPanel"}),
-	ScaleType = Enum.ScaleType.Stretch,
-	BorderSizePixel = 0,
-	ZIndex = 5,
-}, FeaturedCard)
-
--- The left image changes with the featured character's element.
--- Its height matches the shared artwork and its aspect ratio is locked to 1:1.
-local FeaturedElementHolder = Create("Frame", {
-	Name = "FeaturedElementHolder",
-	Position = UDim2.fromScale(0.06, 0.08),
-	Size = UDim2.fromScale(0.27, 0.55),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ZIndex = 6,
-}, FeaturedCard)
-
-Create("UIAspectRatioConstraint", {
-	AspectRatio = 1,
-	DominantAxis = Enum.DominantAxis.Height,
-}, FeaturedElementHolder)
-
-local FeaturedElement = Create("ImageLabel", {
-	Name = "FeaturedElementPanel",
-	Position = UDim2.fromScale(0, 0),
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	Image = "",
-	ScaleType = Enum.ScaleType.Crop,
-	BorderSizePixel = 0,
-	ZIndex = 6,
-}, FeaturedElementHolder)
-
-local FeaturedCharacterName = MakeText(
-	FeaturedCard,
-	"YINLIN",
-	20,
-	Color3.fromRGB(255, 255, 255),
-	Enum.Font.GothamBold
-)
-FeaturedCharacterName.Position = UDim2.fromScale(0.27, 0.12)
-FeaturedCharacterName.Size = UDim2.fromScale(0.52, 0.27)
-FeaturedCharacterName.TextSize = 30
-FeaturedCharacterName.TextColor3 = Color3.fromRGB(255, 255, 255)
-FeaturedCharacterName.TextTransparency = 0
-FeaturedCharacterName.ZIndex = 7
-
-local FeaturedStars = Create("Frame", {
-	Position = UDim2.fromScale(0.27, 0.30),
-	Size = UDim2.fromScale(0.52, 0.22),
-	BackgroundTransparency = 1,
-	ZIndex = 7,
-}, FeaturedCard)
-
-local FeaturedStarImages = {}
-local starAsset = GetAsset({"UI", "Star"})
-
-Create("UIListLayout", {
-	FillDirection = Enum.FillDirection.Horizontal,
-	HorizontalAlignment = Enum.HorizontalAlignment.Left,
-	VerticalAlignment = Enum.VerticalAlignment.Center,
-	Padding = UDim.new(0, 3),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, FeaturedStars)
-
--- Star image repeated once for each star of the featured item's rarity.
-for starIndex = 1, 6 do
-	local star = Create("ImageLabel", {
-		Name = "FeaturedStar" .. starIndex,
-		Size = UDim2.new(0, 23, 0, 23),
-		BackgroundTransparency = 1,
-		Image = starAsset,
-		ScaleType = Enum.ScaleType.Fit,
-		ImageColor3 = Colors.Gold,
-		Visible = false,
-		LayoutOrder = starIndex,
-		ZIndex = 8,
-	}, FeaturedStars)
-
-	FeaturedStarImages[starIndex] = star
-end
-
--- No text-symbol fallback: rarity stars are displayed only through the catalog image.
-local FeaturedStarsFallback = MakeText(
-	FeaturedCard,
-	"",
-	15,
-	Color3.fromRGB(255, 218, 125),
-	Enum.Font.GothamBold
-)
-FeaturedStarsFallback.Visible = false
-
--- Character/weapon explanation from AssetCatalog.GetFeaturedInfo(...).Description.
-local FeaturedDescription = MakeText(
-	FeaturedCard,
-	"",
-	12,
-	Color3.fromRGB(205, 213, 225),
-	Enum.Font.Gotham
-)
-FeaturedDescription.Name = "FeaturedDescription"
-FeaturedDescription.Position = UDim2.fromScale(0.27, 0.50)
-FeaturedDescription.Size = UDim2.fromScale(0.68, 0.25)
-FeaturedDescription.TextSize = 11
-FeaturedDescription.TextWrapped = true
-FeaturedDescription.TextYAlignment = Enum.TextYAlignment.Top
-FeaturedDescription.ZIndex = 7
-
-local FeaturedUP = Create("ImageLabel", {
-	Name = "FeaturedUP",
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.975, -0.10),
-	Size = UDim2.fromScale(0.17, 0.34),
-	BackgroundTransparency = 1,
-	Image = GetAsset({"UI", "UP"}),
-	ScaleType = Enum.ScaleType.Fit,
-	ZIndex = 10,
-}, FeaturedCard)
-
--- UP is an image only. Never create a colored text/button fallback.
-
---========================================================
--- PITY DISPLAY - MINIMAL TEXT, ABOVE FOUR-STAR RATE UP
---========================================================
-
-local Pity5 = MakeText(
-	MainBanner,
-	"PITY: 0/80",
-	15,
-	Color3.fromRGB(255, 255, 255),
-	Enum.Font.GothamBold
-)
-Pity5.Position = UDim2.fromScale(0.025, 0.695)
-Pity5.Size = UDim2.fromScale(0.30, 0.035)
-Pity5.TextSize = 15
-Pity5.TextColor3 = Color3.fromRGB(255, 255, 255)
-Pity5.TextTransparency = 0
-Pity5.ZIndex = 8
-
--- Kept as hidden compatibility values for existing pity/guarantee logic
-local Pity4 = MakeText(MainBanner, "0/10", 12, Colors.White, Enum.Font.GothamBold)
-Pity4.Visible = false
-
-local Guarantee = MakeText(MainBanner, "50/50", 12, Colors.Muted, Enum.Font.Gotham)
-Guarantee.Visible = false
-
---========================================================
--- SUMMON BUTTONS
---========================================================
-
-local PullButtons = Create("Frame", {
-	Position = UDim2.fromScale(0, 0.73),
-	Size = UDim2.fromScale(1, 0.23),
-	BackgroundTransparency = 1,
-}, FeaturedInfo)
-
-local Pull1 = Create("TextButton", {
-	Position = UDim2.fromScale(0, 1.25),
-	Size = UDim2.fromScale(0.48, 0.78),
-	BackgroundTransparency = 1,
-	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-	Text = "",
-	AutoButtonColor = false,
-	ClipsDescendants = true,
-}, PullButtons)
-
-Corner(Pull1, 8)
-
-local Pull1Background = Create("ImageLabel", {
-	BackgroundTransparency = 1,
-	Size = UDim2.fromScale(1, 1),
-	Image = GetAsset({"UI", "Summon"}),
-	ScaleType = Enum.ScaleType.Stretch,
-	ZIndex = 1,
-}, Pull1)
-
-local Pull1Azuras = Create("ImageLabel", {
-	BackgroundTransparency = 1,
-	Image = GetAsset({"Currency", "Azuras"}),
-	ScaleType = Enum.ScaleType.Fit,
-	Position = UDim2.fromScale(0.17, 0.22),
-	Size = UDim2.fromScale(0.105, 0.56),
-	ZIndex = 2,
-}, Pull1)
-
-local Pull1Price = MakeText(
-	Pull1,
-	"160",
-	13,
-	Color3.fromRGB(20, 24, 32),
-	Enum.Font.GothamBold
-)
-
-Pull1Price.Position = UDim2.fromScale(0.29, 0)
-Pull1Price.Size = UDim2.fromScale(0.22, 1)
-Pull1Price.TextColor3 = Color3.fromRGB(20, 24, 32)
-Pull1Price.TextXAlignment = Enum.TextXAlignment.Left
-Pull1Price.ZIndex = 2
-
-local Pull1Label = MakeText(
-	Pull1,
-	"SUMMON ×1",
-	13,
-	Color3.fromRGB(20, 24, 32),
-	Enum.Font.GothamBold
-)
-
-Pull1Label.Position = UDim2.fromScale(0.51, 0)
-Pull1Label.Size = UDim2.fromScale(0.40, 1)
-Pull1Label.TextColor3 = Color3.fromRGB(20, 24, 32)
-Pull1Label.TextXAlignment = Enum.TextXAlignment.Center
-Pull1Label.ZIndex = 2
-
-local Pull10 = Create("TextButton", {
-	Position = UDim2.fromScale(0.51, 1.25),
-	Size = UDim2.fromScale(0.48, 0.78),
-	BackgroundTransparency = 1,
-	Text = "",
-	AutoButtonColor = false,
-	ClipsDescendants = true,
-}, PullButtons)
-
-Corner(Pull10, 8)
-
-local Pull10Background = Create("ImageLabel", {
-	BackgroundTransparency = 1,
-	Size = UDim2.fromScale(1, 1),
-	Image = GetAsset({"UI", "Summon"}),
-	ScaleType = Enum.ScaleType.Stretch,
-	ZIndex = 1,
-}, Pull10)
-
-local Pull10Azuras = Create("ImageLabel", {
-	BackgroundTransparency = 1,
-	Image = GetAsset({"Currency", "Azuras"}),
-	ScaleType = Enum.ScaleType.Fit,
-	Position = UDim2.fromScale(0.17, 0.22),
-	Size = UDim2.fromScale(0.105, 0.56),
-	ZIndex = 2,
-}, Pull10)
-
-local Pull10Price = MakeText(
-	Pull10,
-	"1,600",
-	13,
-	Color3.fromRGB(20, 24, 32),
-	Enum.Font.GothamBold
-)
-
-Pull10Price.Position = UDim2.fromScale(0.29, 0)
-Pull10Price.Size = UDim2.fromScale(0.22, 1)
-Pull10Price.TextColor3 = Color3.fromRGB(20, 24, 32)
-Pull10Price.TextXAlignment = Enum.TextXAlignment.Left
-Pull10Price.ZIndex = 2
-
-local Pull10Label = MakeText(
-	Pull10,
-	"SUMMON ×10",
-	13,
-	Color3.fromRGB(20, 24, 32),
-	Enum.Font.GothamBold
-)
-
-Pull10Label.Position = UDim2.fromScale(0.51, 0)
-Pull10Label.Size = UDim2.fromScale(0.40, 1)
-Pull10Label.TextColor3 = Color3.fromRGB(20, 24, 32)
-Pull10Label.TextXAlignment = Enum.TextXAlignment.Center
-Pull10Label.ZIndex = 2
-
---========================================================
--- BANNER SELECTOR
---========================================================
-
-local function SelectBanner(key)
-	selectedBanner = key
-	UpdateFourStarPreview(key)
-
-	local info = GetBannerConfig(key)
-
-	if not info then
-		return
-	end
-
-	local serverBanner = GetServerBannerData(key)
-	local featuredItem = GetFeaturedItem(key)
-	local selectedBackground = GetBackgroundImage(key, featuredItem)
-
-	BannerBackdrop.Image = selectedBackground
-	BannerBackdrop.ImageTransparency = selectedBackground ~= "" and 0 or 1
-
-	local catalogInfo = GetFeaturedInfo(key, featuredItem)
-
-	local featuredName = (catalogInfo and catalogInfo.Name)
-		or (featuredItem and tostring(featuredItem))
-		or info.Featured
-	local featuredRarity = 5
-	local featuredElement = ""
-	local featuredDescription = ""
-
-	if catalogInfo then
-		featuredName = catalogInfo.Name or featuredName
-		featuredRarity = tonumber(catalogInfo.Rarity) or 5
-		featuredElement = tostring(catalogInfo.Element or "")
-		featuredDescription = tostring(catalogInfo.Description or "")
-	end
-
-	if featuredName == "" or featuredName == nil then
-		featuredName = featuredItem or "Unknown"
-	end
-
-	Category.Text = info.Category
-	Title.Text = info.Name
-	Subtitle.Text = info.Description
-
-	FeaturedCharacterName.Text = string.upper(tostring(featuredName))
-	FeaturedDescription.Text = featuredDescription
-
-
-	local starAsset = GetAsset({"UI", "Star"})
-	local starCount = math.clamp(featuredRarity, 1, 6)
-	local starColor = RarityColors[featuredRarity] or Colors.Gold
-
-	for starIndex, starImage in ipairs(FeaturedStarImages) do
-		starImage.Image = starAsset
-		starImage.ImageColor3 = starColor
-		starImage.Visible = starAsset ~= "" and starIndex <= starCount
-	end
-
-	FeaturedStarsFallback.Visible = false
-
-	local elementKey = string.lower(featuredElement)
-	local elementAssetKey = elementKey:gsub("^%l", string.upper)
-
-	if IsWeaponBanner(key) then
-		-- Weapon banners use the optional weapon icon; ElementPanels is reserved for elements.
-		FeaturedElement.Image = GetAsset({"UI", "Weapon"})
-	else
-		FeaturedElement.Image = GetAsset({"ElementPanels", elementAssetKey})
-	end
-
-	local upAsset = GetAsset({"UI", "UP"})
-	FeaturedUP.Image = upAsset
-	FeaturedUP.Visible = upAsset ~= ""
-
-	Description.Text =
-		"Every 10 Convenes guarantees a 4-Star or above item.\n\n"
-		.. "A 5-Star is guaranteed within 80 Convenes.\n\n"
-		.. "Use Azuras to obtain characters and weapons."
-
-	for bannerKey, button in pairs(BannerButtons) do
-
-		local isSelected = bannerKey == key
-
-		button.BackgroundColor3 =
-			isSelected
-			and Color3.fromRGB(65, 90, 125)
-			or Colors.Panel2
-
-		-- CARD SIZE
-
-		TweenService:Create(
-			button,
-			TweenInfo.new(
-				0.22,
-				Enum.EasingStyle.Quint,
-				Enum.EasingDirection.Out
-			),
-			{
-				Size = UDim2.new(
-					1,
-					-16,
-					0,
-					isSelected and 104 or 82
-				),
-			}
-		):Play()
-		local sideShade = BannerShades and BannerShades[bannerKey]
-
-		if sideShade then
-			TweenService:Create(
-				sideShade,
-				TweenInfo.new(0.25),
-				{
-					BackgroundTransparency = isSelected and 1 or 0.20,
-				}
-			):Play()
-		end
-
-		-- BACKGROUND IMAGE
-
-		local sideBackground = BannerBackgrounds[bannerKey]
-
-		if sideBackground then
-
-			TweenService:Create(
-				sideBackground,
-				TweenInfo.new(
-					0.28,
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				),
-				{
-					Position = UDim2.fromOffset(0, 0),
-
-					Size = UDim2.fromScale(1, 1),
-
-					ImageTransparency = isSelected and 0 or 0.40,
-				}
-			):Play()
-
-		end
-
-		-- CHARACTER / WEAPON FOREGROUND
-
-		local sideForeground = BannerForegrounds[bannerKey]
-
-		if sideForeground then
-
-			TweenService:Create(
-				sideForeground,
-				TweenInfo.new(
-					0.28,
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				),
-				{
-					Position = isSelected
-						and UDim2.new(0.148, 0, 1, 0)
-						or UDim2.new(0.195, 0, 1, 0),
-
-					Size = isSelected
-						and UDim2.new(0.835, 0, 1.12, 0)
-						or UDim2.new(0.78, 0, 1, 0),
-				}
-			):Play()
-
-		end
-		
-		-- CHARACTER COLOR EFFECT
-
-		local characterShade = BannerCharacterShades[bannerKey]
-
-		if characterShade then
-
-			TweenService:Create(
-				characterShade,
-				TweenInfo.new(
-					0.28,
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				),
-				{
-					BackgroundTransparency = isSelected and 1 or 0.38,
-				}
-			):Play()
-
-		end
-
-
-		-- OUTLINE
-
-		local stroke = BannerStrokes[bannerKey]
-
-		if stroke then
-
-			TweenService:Create(
-				stroke,
-				TweenInfo.new(
-					0.22,
-					Enum.EasingStyle.Quint,
-					Enum.EasingDirection.Out
-				),
-				{
-					Color = isSelected
-						and Colors.NeonWhite
-						or Colors.Muted,
-
-					Thickness = isSelected and 2.5 or 1,
-
-					Transparency = isSelected and 0 or 0.5,
-				}
-			):Play()
-
-		end
-
-	end
-end
-
---========================================================
--- CREATE BANNER BUTTONS - LAYERED ART V4
---========================================================
-
-for index, info in ipairs(BannerInfo) do
-
-	-- MAIN CARD
-
-	local button = Create("ImageButton", {
-
-		Size = UDim2.new(1, -16, 0, 82),
-
-		BackgroundColor3 = Color3.fromRGB(8, 10, 14),
-		BackgroundTransparency = 0.18,
-
-		Image = "",
-		ImageTransparency = 1,
-
-		ScaleType = Enum.ScaleType.Crop,
-
-		LayoutOrder = index,
-
-		AutoButtonColor = false,
-
-		ClipsDescendants = false,
-
-		ZIndex = 4,
-
-	}, BannerList)
-
-	Corner(button, 8)
-
-	--====================================================
-	-- SIDE BACKGROUND
-	--====================================================
-
-	local sideBackground = Create("ImageLabel", {
-
-		Name = "SideBannerBackground",
-
-		Position = UDim2.fromOffset(0, 0),
-		Size = UDim2.fromScale(1, 1),
-
-		BackgroundColor3 = Color3.fromRGB(8, 10, 14),
-		BackgroundTransparency = 1,
-
-		BorderSizePixel = 0,
-
-		Image = GetSideBannerBackground(info.Key),
-		ImageTransparency = 0.08,
-
-		ScaleType = Enum.ScaleType.Crop,
-
-		ClipsDescendants = true,
-
-		ZIndex = 5,
-
-	}, button)
-
-	Corner(sideBackground, 8)
-
-	BannerBackgrounds[info.Key] = sideBackground
-
-	--====================================================
-	-- DARK OVERLAY
-	--====================================================
-
-	local imageShade = Create("Frame", {
-
-		Size = UDim2.fromScale(1, 1),
-
-		BackgroundColor3 = Color3.fromRGB(5, 7, 12),
-		BackgroundTransparency = 0.38,
-
-		BorderSizePixel = 0,
-
-		ZIndex = 6,
-
-	}, button)
-
-	Corner(imageShade, 8)
-
-	BannerShades[info.Key] = imageShade
-
-	--====================================================
-	-- SIDE FOREGROUND
-	-- Character / Weapon render
-	--====================================================
-
-	local sideForeground = Create("ImageLabel", {
-
-		Name = "SideBannerForeground",
-
-		AnchorPoint = Vector2.new(0, 1),
-
-		Position = UDim2.new(0.22, 0, 1, 0),
-
-		Size = UDim2.new(0.78, 0, 1, 0),
-
-		BackgroundTransparency = 1,
-
-		BorderSizePixel = 0,
-
-		Image = GetSideBannerForeground(info.Key),
-
-		ImageTransparency = 0,
-
-		ScaleType = Enum.ScaleType.Crop,
-
-		ClipsDescendants = false,
-
-		-- Above the outline so the artwork crosses its edge.
-		ZIndex = 8,
-
-	}, button)
-
-	BannerForegrounds[info.Key] = sideForeground
-	--====================================================
-	-- CHARACTER COLOR SHADE
-	--====================================================
-
-	local characterShade = Create("Frame", {
-
-		Name = "CharacterColorShade",
-
-		Size = UDim2.fromScale(1, 1),
-
-		BackgroundColor3 = Color3.fromRGB(5, 7, 12),
-		BackgroundTransparency = 0.38,
-
-		BorderSizePixel = 0,
-
-		ZIndex = 9,
-
-	}, button)
-
-	Corner(characterShade, 8)
-
-	BannerCharacterShades[info.Key] = characterShade
-	
-	-- BLUE-VIOLET TO WHITE BANNER SHINE
-	AddMovingShine(
-		button,
-		10,
-		8,
-		3.5,
-		Color3.fromRGB(115, 105, 255),
-		Color3.fromRGB(245, 245, 255)
-	)
-
-
-	--====================================================
-	-- OUTLINE
-	--====================================================
-
-	local outlineFrame = Create("Frame", {
-
-		Name = "BannerOutline",
-
-		Size = UDim2.fromScale(1, 1),
-
-		BackgroundTransparency = 1,
-
-		BorderSizePixel = 0,
-
-		ZIndex = 7,
-
-	}, button)
-
-	Corner(outlineFrame, 8)
-
-	local bannerStroke = Border(
-		outlineFrame,
-		Colors.Muted,
-		1,
-		0.5
-	)
-
-	BannerStrokes[info.Key] = bannerStroke
-
-	--====================================================
-	-- CATEGORY TAG
-	--====================================================
-
-	local tagImage = Create("ImageLabel", {
-
-		Name = "BannerCategoryTag",
-
-		AnchorPoint = Vector2.new(0, 0),
-
-		Position = UDim2.new(0, -13, 0, 5),
-
-		Size = UDim2.fromOffset(88, 26),
-
-		BackgroundTransparency = 1,
-
-		Image = GetAsset({
-			"BannerTags",
-			info.TagAsset or "Event"
-		}),
-
-		ScaleType = Enum.ScaleType.Fit,
-
-		ZIndex = 9,
-
-	}, button)
-
-	local tag = MakeText(
-		tagImage,
-		info.Category,
-		9,
-		Colors.White,
-		Enum.Font.GothamBold
-	)
-
-	tag.Size = UDim2.fromScale(1, 1)
-	tag.Position = UDim2.fromScale(0, 0)
-
-	tag.TextXAlignment = Enum.TextXAlignment.Center
-	tag.TextYAlignment = Enum.TextYAlignment.Center
-
-	tag.ZIndex = 10
-
-	BannerTags[info.Key] = tag
-
-	--====================================================
-	-- BANNER NAME
-	--====================================================
-
-	local bannerName = MakeText(
-		button,
-		info.Name,
-		14,
-		Colors.White,
-		Enum.Font.GothamBold
-	)
-
-	bannerName.Position = UDim2.fromScale(0.04, 0.48)
-
-	bannerName.Size = UDim2.fromScale(0.92, 0.44)
-
-	bannerName.ZIndex = 10
-
-	BannerNames[info.Key] = bannerName
-
-	--====================================================
-	-- REGISTER BUTTON
-	--====================================================
-
-	BannerButtons[info.Key] = button
-
-	button.MouseButton1Click:Connect(function()
-
-		SelectBanner(info.Key)
-
-	end)
-
-end
-
-UpdateBannerCanvas()
-UpdateBannerCanvas()
-
---========================================================
--- DATA REFRESH
---========================================================
-
-RefreshData = function()
-	local success, data = pcall(function()
-		return GetData:InvokeServer()
-	end)
-
-	if not success or type(data) ~= "table" then
-		warn("Could not retrieve summon data.")
-		return
-	end
-
-	currentData = data
-
-	CurrencyText.Text = FormatNumber(data.Azuras or 0)
-
-	if ShopCurrency then
-		ShopCurrency.Text = FormatNumber(data.Azuras or 0)
-	end
-
-	local costs = data.Costs or data.Cost or {}
-
-	SINGLE_COST = tonumber(
-		costs.Single
-			or costs.SingleCost
-			or data.SingleCost
-	) or SINGLE_COST
-
-	MULTI_COST = tonumber(
-		costs.Multi
-			or costs.MultiCost
-			or data.MultiCost
-	) or MULTI_COST
-
-	Pull1Price.Text = FormatNumber(SINGLE_COST)
-	Pull10Price.Text = FormatNumber(MULTI_COST)
-
-	-- SERVER BANNER METADATA. Featured is the live rotation key returned by SummonServer.
-
-	local bannerData = data.Banners and data.Banners[selectedBanner]
-
-	if bannerData then
-		local featured = bannerData.Featured
-		local bannerType = bannerData.Type
-		local isWeapon = bannerType == "Weapon" or IsWeaponBanner(selectedBanner)
-		local featuredInfo
-
-		if featured then
-			if isWeapon then
-				featuredInfo = AssetCatalog.GetWeaponInfo(featured)
-			else
-				featuredInfo = AssetCatalog.GetCharacterInfo(featured)
-			end
-		end
-
-		-- Update all visual fields from the currently selected item, not from
-		-- BannerDefinitions (which only contains static fallback values).
-		if featured then
-			local displayFeaturedName = featuredInfo and featuredInfo.Name or tostring(featured)
-			FeaturedCharacterName.Text = string.upper(displayFeaturedName)
-			FeaturedDescription.Text = tostring(featuredInfo and featuredInfo.Description or "")
-
-			local rarity = tonumber(featuredInfo and featuredInfo.Rarity) or 5
-			local starAsset = GetAsset({"UI", "Star"})
-			local starColor = RarityColors[rarity] or Colors.Gold
-			for starIndex, starImage in ipairs(FeaturedStarImages) do
-				starImage.Image = starAsset
-				starImage.ImageColor3 = starColor
-				starImage.Visible = starAsset ~= "" and starIndex <= math.clamp(rarity, 1, 6)
-			end
-			FeaturedStarsFallback.Visible = false
-
-			if isWeapon then
-				FeaturedElement.Image = GetAsset({"UI", "Weapon"})
-			else
-				local element = tostring(featuredInfo and featuredInfo.Element or "")
-				local elementAssetKey = element:gsub("^%l", string.upper)
-				FeaturedElement.Image = GetAsset({"ElementPanels", elementAssetKey})
-			end
-
-			local liveBackground = GetBackgroundImage(selectedBanner, featured)
-			if liveBackground ~= "" then
-				BannerBackdrop.Image = liveBackground
-				BannerBackdrop.ImageTransparency = 0
-			else
-				BannerBackdrop.Image = ""
-				BannerBackdrop.ImageTransparency = 1
-			end
-
-			local selectedButton = BannerButtons[selectedBanner]
-			if selectedButton then
-				selectedButton.Image = GetBannerImage(selectedBanner, featured)
-			end
-		end
-		local displayName = bannerData.DisplayName
-		local featured = bannerData.Featured
-		local category = bannerData.Category
-		local bannerType = bannerData.Type
-
-		if displayName and displayName ~= "" then
-			Title.Text = displayName
-			if BannerNames[selectedBanner] then
-				BannerNames[selectedBanner].Text = displayName
-			end
-		end
-
-		if category then
-			local categoryName = GetCategoryName(category)
-			Category.Text = categoryName
-
-			if BannerTags[selectedBanner] then
-				BannerTags[selectedBanner].Text = categoryName
-			end
-		end
-
-		--========================================================
-		-- REFRESH SIDE BANNER ART FROM LIVE FEATURED ITEMS
-		--========================================================
-
-		for bannerKey, liveBanner in pairs(data.Banners or {}) do
-
-			local button = BannerButtons[bannerKey]
-
-			if button then
-
-				local liveBackground = GetSideBannerBackground(
-					bannerKey,
-					liveBanner.Featured
-				)
-
-				local liveForeground = GetSideBannerForeground(
-					bannerKey,
-					liveBanner.Featured
-				)
-
-				local backgroundObject = BannerBackgrounds[bannerKey]
-				local foregroundObject = BannerForegrounds[bannerKey]
-
-				if backgroundObject and liveBackground ~= "" then
-
-					backgroundObject.Image = liveBackground
-
-				end
-
-				if foregroundObject then
-
-					foregroundObject.Image = liveForeground
-
-					foregroundObject.Visible = liveForeground ~= ""
-
-				end
-
-			end
-
-		end
-	else
-		Timer.Text = "◷ Permanent Banner"
-	end
-
-	-- PITY COUNTERS
-
-	local pityData = data.Pity or {}
-	local fourPityData = data.FourPity or {}
-
-	local fiveLimit = tonumber(data.PityLimit) or FIVE_STAR_PITY
-	local fourLimit = tonumber(data.FourStarLimit) or FOUR_STAR_PITY
-
-	local fiveCount = tonumber(pityData[selectedBanner]) or 0
-	local fourCount = tonumber(fourPityData[selectedBanner]) or 0
-
-	FIVE_STAR_PITY = fiveLimit
-	FOUR_STAR_PITY = fourLimit
-
-	Pity5.Text = "PITY: " .. tostring(fiveCount) .. "/" .. tostring(fiveLimit)
-	Pity4.Text = tostring(fourCount) .. "/" .. tostring(fourLimit)
-	Pity4.Visible = false
-
-	-- FEATURED GUARANTEE
-
-	local guaranteeData = data.Guaranteed or data.Guarantee or {}
-
-	if selectedBanner == "Stellar" or selectedBanner == "Stellar2" then
-		if guaranteeData.Stellar or guaranteeData.Stellar2 then
-			Guarantee.Text = "FEATURED GUARANTEED"
-			Guarantee.TextColor3 = Colors.Gold
-		else
-			Guarantee.Text = "50 / 50"
-			Guarantee.TextColor3 = Colors.Muted
-		end
-	else
-		Guarantee.Text = "5★ GUARANTEE"
-		Guarantee.TextColor3 = Colors.Muted
-	end
-end
-
---========================================================
--- MODAL
---========================================================
-
-local Modal = Create("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.new(0, 0, 0),
-	BackgroundTransparency = 0.25,
-	Visible = false,
-	ZIndex = 50,
-}, Screen)
-
-local ModalPanel = Create("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromScale(0.52, 0.68),
-	BackgroundColor3 = Colors.Panel,
-	ZIndex = 51,
-}, Modal)
-
-Corner(ModalPanel, 12)
-Border(ModalPanel, Colors.Gold, 1, 0.3)
-
-local ModalTitle = MakeText(
-	ModalPanel,
-	"",
-	22,
-	Colors.Gold,
-	Enum.Font.GothamBold
-)
-
-ModalTitle.Position = UDim2.fromScale(0.05, 0.04)
-ModalTitle.Size = UDim2.fromScale(0.85, 0.1)
-ModalTitle.ZIndex = 52
-
-local Close = MakeButton(ModalPanel, "✕", Colors.Panel2)
-Close.Position = UDim2.fromScale(0.88, 0.04)
-Close.Size = UDim2.fromScale(0.08, 0.08)
-Close.ZIndex = 52
-
-local Scroll = Create("ScrollingFrame", {
-	Position = UDim2.fromScale(0.05, 0.16),
-	Size = UDim2.fromScale(0.9, 0.78),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	CanvasSize = UDim2.fromScale(0, 0),
-	AutomaticCanvasSize = Enum.AutomaticSize.Y,
-	ScrollBarThickness = 4,
-	ZIndex = 52,
-}, ModalPanel)
-
-Create("UIListLayout", {
-	Padding = UDim.new(0, 6),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, Scroll)
-
-local function CloseModal()
-	Modal.Visible = false
-end
-
-Close.MouseButton1Click:Connect(CloseModal)
-
-local function OpenModal(title, rows)
-	Modal.Visible = true
-	ModalTitle.Text = title
-
-	for _, child in ipairs(Scroll:GetChildren()) do
-		if child:IsA("GuiObject") then
-			child:Destroy()
-		end
-	end
-
-	for _, row in ipairs(rows) do
-		local entry = Create("Frame", {
-			Size = UDim2.new(1, -8, 0, 58),
-			BackgroundColor3 = Colors.Panel2,
-			ZIndex = 52,
-		}, Scroll)
-
-		Corner(entry, 8)
-
-		local label = MakeText(
-			entry,
-			tostring(row),
-			15,
-			Colors.White,
-			Enum.Font.Gotham
-		)
-
-		label.Position = UDim2.fromScale(0.04, 0)
-		label.Size = UDim2.fromScale(0.92, 1)
-		label.ZIndex = 53
-	end
-end
-
---========================================================
--- HISTORY
---========================================================
-
-HistoryButton.MouseButton1Click:Connect(function()
-	RefreshData()
-
-	local all =
-		currentData
-		and currentData.HistoryByBanner
-		and currentData.HistoryByBanner[selectedBanner]
-		or {}
-
-	local cutoff = os.time() - (180 * 24 * 60 * 60)
-	local filtered = {}
-
-	for _, item in ipairs(all) do
-		local timestamp = GetTimestamp(item)
-
-		if timestamp > 0 and timestamp >= cutoff then
-			table.insert(filtered, item)
-		end
-	end
-
-	table.sort(filtered, function(a, b)
-		return GetTimestamp(a) > GetTimestamp(b)
-	end)
-
-	local page = 1
-	local pageSize = 10
-
-	local function ShowHistoryPage()
-		local rows = {}
-
-		local first = (page - 1) * pageSize + 1
-		local last = math.min(page * pageSize, #filtered)
-
-		for i = first, last do
-			local item = filtered[i]
-			local timestamp = GetTimestamp(item)
-
-			local date = timestamp > 0
-				and os.date("%Y-%m-%d  %H:%M", timestamp)
-				or "Unknown date"
-
-			local rarity = tonumber(item.Rarity) or 3
-			local pityText = GetPityDescription(item)
-
-			local outcome = ""
-
-			if rarity >= 5 then
-				local fiveStarOutcome =
-					item.FiveStarOutcome
-					or item.FiftyFifty
-					or item.Outcome
-
-				local outcomeLabels = {
-					WON = "50/50 GANADO",
-					LOST = "50/50 PERDIDO",
-					GUARANTEED = "GARANTIZADO",
-					DIRECT = "OBTENCIÓN DIRECTA",
-				}
-
-				if fiveStarOutcome then
-					outcome = " | " .. (
-						outcomeLabels[tostring(fiveStarOutcome)]
-							or tostring(fiveStarOutcome)
-					)
-				elseif item.Featured == true then
-					outcome = " | FEATURED"
-				else
-					outcome = " | RESULTADO NO REGISTRADO"
-				end
-
-			elseif item.Outcome then
-				outcome = " | " .. tostring(item.Outcome)
-
-			elseif item.Featured == true then
-				outcome = " | FEATURED"
-			end
-
-			table.insert(
-				rows,
-				date
-					.. "  |  "
-					.. tostring(item.Name or item.Item or "Unknown")
-					.. "  |  "
-					.. tostring(rarity)
-					.. "★"
-					.. "  |  "
-					.. pityText
-					.. outcome
-			)
-		end
-
-		if #rows == 0 then
-			rows = {
-				"No summons recorded in the last 6 months."
-			}
-		end
-
-		OpenModal("HISTORY", rows)
-
-		ModalTitle.Text =
-			string.upper(selectedBanner)
-			.. " HISTORY  •  "
-			.. page
-			.. "/"
-			.. math.max(1, math.ceil(#filtered / pageSize))
-
-		local nav = Create("Frame", {
-			Size = UDim2.new(1, -8, 0, 42),
-			BackgroundTransparency = 1,
-			ZIndex = 52,
-		}, Scroll)
-
-		local prev = MakeButton(nav, "◀", Colors.Panel2)
-		prev.Position = UDim2.fromScale(0.05, 0)
-		prev.Size = UDim2.fromScale(0.25, 1)
-		prev.ZIndex = 53
-
-		local nextButton = MakeButton(nav, "▶", Colors.Panel2)
-		nextButton.Position = UDim2.fromScale(0.70, 0)
-		nextButton.Size = UDim2.fromScale(0.25, 1)
-		nextButton.ZIndex = 53
-
-		prev.MouseButton1Click:Connect(function()
-			if page > 1 then
-				page -= 1
-				ShowHistoryPage()
-			end
-		end)
-
-		nextButton.MouseButton1Click:Connect(function()
-			if page < math.ceil(#filtered / pageSize) then
-				page += 1
-				ShowHistoryPage()
-			end
-		end)
-	end
-
-	ShowHistoryPage()
-end)
-
---========================================================
--- RATES
---========================================================
-
-RatesButton.MouseButton1Click:Connect(function()
-	RefreshData()
-
-	local rates = currentData and currentData.Rates or {}
-
-	local fiveRate = GetRateValue(rates, "FiveStar", FIVE_STAR_RATE)
-	local fourRate = GetRateValue(rates, "FourStar", FOUR_STAR_RATE)
-	local threeRate = GetRateValue(rates, "ThreeStar", THREE_STAR_RATE)
-
-	local pityLimit = tonumber(currentData and currentData.PityLimit)
-		or FIVE_STAR_PITY
-
-	local fourLimit = tonumber(currentData and currentData.FourStarLimit)
-		or FOUR_STAR_PITY
-
-	local softPity = tonumber(currentData and currentData.SoftPityStart)
-		or SOFT_PITY_START
-
-	local rows = {
-		"SUMMON COST",
-		"1 Convene: " .. FormatNumber(SINGLE_COST) .. " Azuras",
-		"10 Convenes: " .. FormatNumber(MULTI_COST) .. " Azuras",
-		"",
-		"BASE RATES",
-		"5-Star base rate: " .. FormatPercent(fiveRate),
-		"4-Star base rate: " .. FormatPercent(fourRate),
-		"3-Star base rate: " .. FormatPercent(threeRate),
-		"",
-		"GUARANTEE SYSTEM",
-		"5-Star guaranteed within " .. tostring(pityLimit) .. " Convenes.",
-		"Soft pity begins around " .. tostring(softPity) .. " Convenes.",
-		"4-Star or higher guaranteed every " .. tostring(fourLimit) .. " Convenes.",
-	}
-
-	if selectedBanner == "Stellar" then
-		table.insert(rows, "")
-		table.insert(rows, "FEATURED CHARACTER")
-		table.insert(rows, "The featured character uses a 50/50 system.")
-		table.insert(rows, "If you lose the 50/50, your next 5-Star is guaranteed to be the featured character.")
-		table.insert(rows, "The featured guarantee applies to Stellar Odyssey.")
-	end
-
-	table.insert(rows, "")
-	table.insert(rows, "Pity is tracked separately for each banner.")
-
-	OpenModal("SUMMON RATES", rows)
-end)
-
---========================================================
--- PITY
---========================================================
-
-PityButton.MouseButton1Click:Connect(function()
-	RefreshData()
-
-	local pityData = currentData and currentData.Pity or {}
-	local fourPityData = currentData and currentData.FourPity or {}
-	local guaranteeData = currentData and (currentData.Guaranteed or currentData.Guarantee) or {}
-
-	local five = tonumber(pityData[selectedBanner]) or 0
-	local four = tonumber(fourPityData[selectedBanner]) or 0
-
-	local fiveLimit = tonumber(currentData and currentData.PityLimit)
-		or FIVE_STAR_PITY
-
-	local fourLimit = tonumber(currentData and currentData.FourStarLimit)
-		or FOUR_STAR_PITY
-
-	local softPity = tonumber(currentData and currentData.SoftPityStart)
-		or SOFT_PITY_START
-
-	local rows = {
-		"CURRENT BANNER: " .. selectedBanner,
-		"",
-		"5★ PITY",
-		tostring(five) .. " / " .. tostring(fiveLimit) .. " summons",
-		tostring(math.max(0, fiveLimit - five)) .. " summons until hard pity.",
-		"",
-		"SOFT PITY",
-		"Soft pity begins around summon " .. tostring(softPity) .. ".",
-		"Your chance of obtaining a 5-Star increases as pity rises.",
-		"",
-		"4★ PITY",
-		tostring(four) .. " / " .. tostring(fourLimit) .. " summons",
-		"At least one 4-Star or higher item is guaranteed every 10 summons.",
-		"",
-		"SUMMON COST",
-		"1 summon = " .. FormatNumber(SINGLE_COST) .. " Azuras.",
-		"10 summons = " .. FormatNumber(MULTI_COST) .. " Azuras.",
-		"",
-		"Pity is preserved separately for each banner.",
-	}
-
-	if selectedBanner == "Stellar" then
-		table.insert(rows, "")
-		table.insert(rows, "FEATURED 50/50")
-
-		if guaranteeData.Stellar then
-			table.insert(rows, "Your next 5-Star is guaranteed to be Yinlin.")
-		else
-			table.insert(rows, "Your next 5-Star has a 50/50 chance to be Yinlin.")
-		end
-
-		table.insert(rows, "If you lose the 50/50, the next 5-Star is guaranteed featured.")
-	else
-		table.insert(rows, "")
-		table.insert(rows, "This banner does not use the Stellar featured 50/50 guarantee.")
-	end
-
-	OpenModal("PITY INFORMATION", rows)
-end)
-
---========================================================
--- REVEAL SYSTEM
---========================================================
-
-local Reveal = Create("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(5, 7, 12),
-	Visible = false,
-	ZIndex = 100,
-}, Screen)
-
-Create("UIGradient", {
-	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(5, 8, 15)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(25, 35, 55)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 8, 15)),
-	}),
-	Rotation = 45,
-}, Reveal)
-
-local Flash = Create("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Colors.White,
-	BackgroundTransparency = 1,
-	ZIndex = 101,
-}, Reveal)
-
-local RevealTitle = MakeText(Reveal, "", 28, Colors.Gold, Enum.Font.GothamBold)
-RevealTitle.AnchorPoint = Vector2.new(0.5, 0.5)
-RevealTitle.Position = UDim2.fromScale(0.5, 0.25)
-RevealTitle.Size = UDim2.fromScale(0.8, 0.1)
-RevealTitle.TextXAlignment = Enum.TextXAlignment.Center
-RevealTitle.ZIndex = 105
-
-local RevealRarity = MakeText(Reveal, "", 32, Colors.Gold, Enum.Font.GothamBold)
-RevealRarity.AnchorPoint = Vector2.new(0.5, 0.5)
-RevealRarity.Position = UDim2.fromScale(0.5, 0.42)
-RevealRarity.Size = UDim2.fromScale(0.8, 0.1)
-RevealRarity.TextXAlignment = Enum.TextXAlignment.Center
-RevealRarity.ZIndex = 105
-
-local RevealName = MakeText(Reveal, "", 42, Colors.White, Enum.Font.GothamBold)
-RevealName.AnchorPoint = Vector2.new(0.5, 0.5)
-RevealName.Position = UDim2.fromScale(0.5, 0.55)
-RevealName.Size = UDim2.fromScale(0.8, 0.12)
-RevealName.TextXAlignment = Enum.TextXAlignment.Center
-RevealName.ZIndex = 105
-
-local Stars = MakeText(Reveal, "", 30, Colors.Gold, Enum.Font.GothamBold)
-Stars.AnchorPoint = Vector2.new(0.5, 0.5)
-Stars.Position = UDim2.fromScale(0.5, 0.65)
-Stars.Size = UDim2.fromScale(0.8, 0.1)
-Stars.TextXAlignment = Enum.TextXAlignment.Center
-Stars.ZIndex = 105
-
-local Hint = MakeText(Reveal, "", 18, Colors.Muted, Enum.Font.Gotham)
-Hint.AnchorPoint = Vector2.new(0.5, 0.5)
-Hint.Position = UDim2.fromScale(0.5, 0.83)
-Hint.Size = UDim2.fromScale(0.8, 0.08)
-Hint.TextXAlignment = Enum.TextXAlignment.Center
-Hint.ZIndex = 105
-
-local Skip = MakeButton(Reveal, "SKIP", Colors.Panel2)
-Skip.AnchorPoint = Vector2.new(1, 1)
-Skip.Position = UDim2.fromScale(0.97, 0.96)
-Skip.Size = UDim2.fromScale(0.12, 0.07)
-Skip.ZIndex = 110
-Skip.Visible = false
-
-local ClickArea = Create("TextButton", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	Text = "",
-	ZIndex = 104,
-}, Reveal)
-
-ClickArea.Visible = false
-
---========================================================
--- REVEAL VARIABLES
---========================================================
-
-local results = {}
-local index = 0
-local revealActive = false
-local skipRequested = false
-
---========================================================
--- CLOSE SUMMON
---========================================================
-
-local CloseSummon = Create("ImageButton", {
-	Name = "CloseSummon",
-	AnchorPoint = Vector2.new(1, 0.5),
-
-	Position = UDim2.new(0.985, 0, 0.0625, 0),
-
-	Size = UDim2.fromOffset(34, 34),
-	BackgroundTransparency = 1,
-	Image = GetAsset({"UI", "Close"}),
-	ScaleType = Enum.ScaleType.Fit,
-	AutoButtonColor = false,
-	ZIndex = 20,
-}, MainBanner)
-
-
-
---========================================================
--- CLOSE BUTTON HOVER ANIMATION
---========================================================
-
-local CloseNormalSize = UDim2.fromOffset(34, 34)
-
-local CloseHoverSize = UDim2.fromOffset(38, 38)
-
-CloseSummon.MouseEnter:Connect(function()
-
-	TweenService:Create(
-		CloseSummon,
-
-		TweenInfo.new(
-			0.18,
-			Enum.EasingStyle.Back,
-			Enum.EasingDirection.Out
-		),
-
-		{
-			Size = CloseHoverSize,
-			Rotation = 4,
-		}
-
-	):Play()
-
-end)
-
-CloseSummon.MouseLeave:Connect(function()
-
-	TweenService:Create(
-		CloseSummon,
-
-		TweenInfo.new(
-			0.16,
-			Enum.EasingStyle.Quint,
-			Enum.EasingDirection.Out
-		),
-
-		{
-			Size = CloseNormalSize,
-			Rotation = 0,
-		}
-
-	):Play()
-
-end)
-
-CloseSummon.MouseButton1Click:Connect(function()
-	if summonBusy or revealActive then
-		return
-	end
-
-	Modal.Visible = false
-
-	if Shop then
-		Shop.Visible = false
-	end
-
-	Screen.Visible = false
-end)
-
---========================================================
--- ITEM EXCHANGE / SHOP
---========================================================
-
-Shop = Create("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(12, 14, 18),
-	Visible = false,
-	ZIndex = 70,
-}, Screen)
-
-local ShopTop = Create("Frame", {
-	Size = UDim2.new(1, 0, 0, 64),
-	BackgroundColor3 = Color3.fromRGB(20, 23, 29),
-	BorderSizePixel = 0,
-	ZIndex = 71,
-}, Shop)
-
-local ShopHeading = MakeText(
-	ShopTop,
-	"✧  ITEM EXCHANGE",
-	23,
-	Colors.White,
-	Enum.Font.GothamBold
-)
-
-ShopHeading.Position = UDim2.new(0, 24, 0, 0)
-ShopHeading.Size = UDim2.new(0.5, 0, 1, 0)
-ShopHeading.ZIndex = 72
-
-local ShopAzurasIcon = Create("ImageLabel", {
-	BackgroundTransparency = 1,
-	Image = GetAsset({"Currency", "Azuras"}),
-	ScaleType = Enum.ScaleType.Fit,
-	Position = UDim2.new(1, -310, 0, 12),
-	Size = UDim2.new(0, 40, 0, 40),
-	ZIndex = 72,
-}, ShopTop)
-
-ShopCurrency = MakeText(
-	ShopTop,
-	FormatNumber(currentData and currentData.Azuras or 0),
-	18,
-	Colors.Gold,
-	Enum.Font.GothamBold
-)
-
-ShopCurrency.AnchorPoint = Vector2.new(1, 0)
-ShopCurrency.Position = UDim2.new(1, -85, 0, 0)
-ShopCurrency.Size = UDim2.new(0, 220, 1, 0)
-ShopCurrency.TextXAlignment = Enum.TextXAlignment.Right
-ShopCurrency.ZIndex = 72
-
-local ShopClose = MakeButton(ShopTop, "✕", Colors.Panel2)
-ShopClose.AnchorPoint = Vector2.new(1, 0.5)
-ShopClose.Position = UDim2.new(1, -20, 0.5, 0)
-ShopClose.Size = UDim2.new(0, 42, 0, 42)
-ShopClose.ZIndex = 73
-
-local ShopSidebar = Create("Frame", {
-	Position = UDim2.new(0, 0, 0, 64),
-	Size = UDim2.new(0, 190, 1, -64),
-	BackgroundColor3 = Color3.fromRGB(17, 20, 25),
-	BorderSizePixel = 0,
-	ZIndex = 71,
-}, Shop)
-
-local ShopContent = Create("Frame", {
-	Position = UDim2.new(0, 190, 0, 64),
-	Size = UDim2.new(1, -190, 1, -64),
-	BackgroundTransparency = 1,
-	ZIndex = 71,
-}, Shop)
-
-local ShopTabs = Create("Frame", {
-	Position = UDim2.new(0, 20, 0, 14),
-	Size = UDim2.new(1, -40, 0, 48),
-	BackgroundTransparency = 1,
-	ZIndex = 72,
-}, ShopContent)
-
-local ShopGrid = Create("ScrollingFrame", {
-	Position = UDim2.new(0, 20, 0, 78),
-	Size = UDim2.new(1, -40, 1, -95),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	CanvasSize = UDim2.new(0, 0, 0, 0),
-	AutomaticCanvasSize = Enum.AutomaticSize.Y,
-	ScrollBarThickness = 5,
-	ZIndex = 72,
-}, ShopContent)
-
-local shopCategories = {
-	"Recommended",
-	"Bundles",
-	"Item Exchange",
-	"Purchase",
-	"Points Shop",
-}
-
-local shopTabs = {
-	"Afterglow Coral",
-	"Oscillated Coral",
-	"Tidal Exchange",
-}
-
-local selectedShopCategory = "Item Exchange"
-local selectedShopTab = shopTabs[1]
-
-local shopCategoryButtons = {}
-local shopTabButtons = {}
-
-Create("UIGridLayout", {
-	CellSize = UDim2.new(0, 205, 0, 245),
-	CellPadding = UDim2.new(0, 14, 0, 14),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, ShopGrid)
-
-local function BuildShopCards()
-	for _, child in ipairs(ShopGrid:GetChildren()) do
-		if child:IsA("GuiObject") then
-			child:Destroy()
-		end
-	end
-
-	local products = {
-		"Featured Exchange Item",
-		"Character Exchange",
-		"Resource Bundle",
-		"Growth Materials",
-		"Convene Supplies",
-		"Ascension Materials",
-	}
-
-	for i, name in ipairs(products) do
-		local card = Create("Frame", {
-			BackgroundColor3 = Color3.fromRGB(31, 35, 43),
-			LayoutOrder = i,
-			ZIndex = 73,
-		}, ShopGrid)
-
-		Corner(card, 10)
-		Border(card, Color3.fromRGB(110, 120, 140), 1, 0.55)
-
-		local art = Create("Frame", {
-			Position = UDim2.new(0, 8, 0, 8),
-			Size = UDim2.new(1, -16, 0, 135),
-			BackgroundColor3 = Color3.fromRGB(46, 52, 65),
-			ZIndex = 74,
-		}, card)
-
-		Corner(art, 8)
-
-		local symbol = MakeText(art, "✧", 54, Colors.Purple, Enum.Font.GothamBold)
-		symbol.Size = UDim2.fromScale(1, 1)
-		symbol.TextXAlignment = Enum.TextXAlignment.Center
-		symbol.ZIndex = 75
-
-		local tag = MakeText(card, "LIMITED EXCHANGE", 11, Colors.Gold, Enum.Font.GothamBold)
-		tag.Position = UDim2.new(0, 12, 0, 150)
-		tag.Size = UDim2.new(1, -24, 0, 20)
-		tag.ZIndex = 75
-
-		local title = MakeText(card, name, 16, Colors.White, Enum.Font.GothamBold)
-		title.Position = UDim2.new(0, 12, 0, 173)
-		title.Size = UDim2.new(1, -24, 0, 28)
-		title.ZIndex = 75
-
-		local stock = MakeText(card, "Inventory: —", 12, Colors.Muted, Enum.Font.Gotham)
-		stock.Position = UDim2.new(0, 12, 0, 199)
-		stock.Size = UDim2.new(1, -24, 0, 18)
-		stock.ZIndex = 75
-
-		local buy = MakeButton(card, "COMING SOON", Color3.fromRGB(220, 220, 228))
-		buy.Position = UDim2.new(0, 8, 1, -34)
-		buy.Size = UDim2.new(1, -16, 0, 28)
-		buy.TextColor3 = Color3.fromRGB(35, 38, 45)
-		buy.TextSize = 12
-		buy.ZIndex = 75
-		buy.Active = false
-	end
-end
-
-local function SelectShopCategory(category)
-	selectedShopCategory = category
-
-	for name, button in pairs(shopCategoryButtons) do
-		button.BackgroundColor3 =
-			name == category
-			and Color3.fromRGB(75, 83, 66)
-			or Color3.fromRGB(17, 20, 25)
-
-		button.TextColor3 =
-			name == category
-			and Colors.Gold
-			or Colors.White
-	end
-
-	BuildShopCards()
-end
-
-local function SelectShopTab(tab)
-	selectedShopTab = tab
-
-	for name, button in pairs(shopTabButtons) do
-		button.BackgroundColor3 =
-			name == tab
-			and Color3.fromRGB(225, 225, 230)
-			or Color3.fromRGB(35, 39, 47)
-
-		button.TextColor3 =
-			name == tab
-			and Color3.fromRGB(30, 33, 40)
-			or Colors.White
-	end
-
-	BuildShopCards()
-end
-
-for i, category in ipairs(shopCategories) do
-	local button = MakeButton(ShopSidebar, category, Color3.fromRGB(17, 20, 25))
-	button.Position = UDim2.new(0, 12, 0, 18 + (i - 1) * 58)
-	button.Size = UDim2.new(1, -24, 0, 48)
-	button.TextXAlignment = Enum.TextXAlignment.Left
-	button.TextSize = 14
-	button.ZIndex = 73
-
-	shopCategoryButtons[category] = button
-
-	button.MouseButton1Click:Connect(function()
-		SelectShopCategory(category)
-	end)
-end
-
-for i, tab in ipairs(shopTabs) do
-	local button = MakeButton(ShopTabs, tab, Color3.fromRGB(35, 39, 47))
-	button.Position = UDim2.new((i - 1) * 0.25, 0, 0, 0)
-	button.Size = UDim2.new(0.23, 0, 1, 0)
-	button.TextSize = 14
-	button.ZIndex = 73
-
-	shopTabButtons[tab] = button
-
-	button.MouseButton1Click:Connect(function()
-		SelectShopTab(tab)
-	end)
-end
-
-local function OpenShop()
-	if summonBusy or revealActive then
-		return
-	end
-
-	Modal.Visible = false
-	Shop.Visible = true
-
-	ShopCurrency.Text = FormatNumber(currentData and currentData.Azuras or 0)
-
-	SelectShopCategory(selectedShopCategory)
-	SelectShopTab(selectedShopTab)
-end
-
-local function CloseShop()
-	Shop.Visible = false
-end
-
-ShopClose.MouseButton1Click:Connect(CloseShop)
-ShopButton.MouseButton1Click:Connect(OpenShop)
-CurrencyPlus.MouseButton1Click:Connect(OpenShop)
-
-SelectShopCategory(selectedShopCategory)
-SelectShopTab(selectedShopTab)
-
---========================================================
--- OPEN SUMMON FROM WORLD PART
---========================================================
-
-OpenSummon.OnClientEvent:Connect(function()
-	if summonBusy or revealActive then
-		return
-	end
-
-	Modal.Visible = false
-	Shop.Visible = false
-	Reveal.Visible = false
-	Screen.Visible = true
-
-	-- Keep the banner the player last selected; opening the UI must not reset it.
-	if not selectedBanner or not GetBannerConfig(selectedBanner) then
-		SelectBanner("Stellar")
-	end
-end)
-
---========================================================
--- END REVEAL
---========================================================
-
-local function EndReveal()
-	if not revealActive then
-		return
-	end
-
-	revealActive = false
-	skipRequested = false
-
-	Reveal.Visible = false
-	ClickArea.Visible = false
-	Skip.Visible = false
-
-	summonBusy = false
-
-	local rows = {}
-
-	for _, item in ipairs(results) do
-		local rarity = tonumber(item.Rarity) or 3
-		local pityText = GetPityDescription(item)
-
-		table.insert(
-			rows,
-			tostring(item.Name)
-				.. " | "
-				.. tostring(rarity)
-				.. "★"
-				.. " | "
-				.. pityText
-		)
-	end
-
-	if #rows == 0 then
-		rows = {"No results available."}
-	end
-
-	OpenModal("SUMMON RESULTS", rows)
-	RefreshData()
-end
-
---========================================================
--- SHOW ITEM
---========================================================
-
-local function ShowItem(item)
-	local rarity = tonumber(item.Rarity) or 3
-	local color = RarityColors[rarity] or Colors.White
-
-	RevealName.Text = tostring(item.Name or "Unknown")
-	RevealName.TextColor3 = color
-
-	RevealRarity.Text = tostring(rarity) .. " STAR"
-	RevealRarity.TextColor3 = color
-
-	Stars.Text = string.rep("★", rarity)
-	Stars.TextColor3 = color
-
-	if rarity >= 5 then
-		RevealTitle.Text = "✦ LEGENDARY ✦"
-		Flash.BackgroundColor3 = Colors.Gold
-	elseif rarity == 4 then
-		RevealTitle.Text = "✧ EPIC ✧"
-		Flash.BackgroundColor3 = Colors.Purple
-	else
-		RevealTitle.Text = "STELLAR"
-		Flash.BackgroundColor3 = Colors.Blue
-	end
-
-	RevealName.TextTransparency = 1
-	RevealRarity.TextTransparency = 1
-	Stars.TextTransparency = 1
-
-	Flash.BackgroundTransparency = 0
-
-	TweenService:Create(Flash, TweenInfo.new(0.6), {
-		BackgroundTransparency = 1
-	}):Play()
-
-	TweenService:Create(
-		RevealName,
-		TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-		{TextTransparency = 0}
-	):Play()
-
-	TweenService:Create(RevealRarity, TweenInfo.new(0.4), {
-		TextTransparency = 0
-	}):Play()
-
-	TweenService:Create(Stars, TweenInfo.new(0.4), {
-		TextTransparency = 0
-	}):Play()
-
-	Hint.Text = "CLICK ANYWHERE TO CONTINUE"
-end
-
---========================================================
--- NEXT ITEM
---========================================================
-
-local function NextItem()
-	if not revealActive then
-		return
-	end
-
-	if skipRequested then
-		EndReveal()
-		return
-	end
-
-	index += 1
-
-	if index > #results then
-		EndReveal()
-		return
-	end
-
-	ShowItem(results[index])
-end
-
---========================================================
--- CLICK TO ADVANCE
---========================================================
-
-ClickArea.MouseButton1Click:Connect(function()
-	if revealActive then
-		NextItem()
-	end
-end)
-
---========================================================
--- SKIP
---========================================================
-
-Skip.MouseButton1Click:Connect(function()
-	if revealActive then
-		skipRequested = true
-		EndReveal()
-	end
-end)
-
---========================================================
--- SUMMON FUNCTION
---========================================================
-
-local function Summon(amount)
-	if summonBusy then
-		return
-	end
-
-	summonBusy = true
-
-	Modal.Visible = false
-	Shop.Visible = false
-
-	local bannerAtRequest = selectedBanner
-
-	local success, response = pcall(function()
-		return Request:InvokeServer(
-			bannerAtRequest,
-			amount
-		)
-	end)
-
-	if not success then
-		summonBusy = false
-
-		OpenModal("SUMMON ERROR", {
-			"Failed to contact the server.",
-		})
-
-		warn("Summon RemoteFunction error:", response)
-		return
-	end
-
-	if not response or not response.Success then
-		summonBusy = false
-
-		OpenModal("SUMMON ERROR", {
-			response and response.Message or "Summon failed.",
-		})
-
-		return
-	end
-
-	results = response.Results or {}
-
-	if #results == 0 then
-		summonBusy = false
-
-		OpenModal("SUMMON ERROR", {
-			"The server returned no summon results.",
-		})
-
-		warn("Summon returned an empty Results array.")
-		return
-	end
-
-	RefreshData()
-
-	index = 0
-	skipRequested = false
-	revealActive = true
-
-	Reveal.Visible = true
-	ClickArea.Visible = false
-	Skip.Visible = false
-
-	RevealTitle.Text = "STELLAR ODYSSEY"
-	RevealName.Text = ""
-	RevealRarity.Text = ""
-	Stars.Text = ""
-	Hint.Text = "SUMMONING..."
-
-	local highestRarity = 3
-
-	for _, result in ipairs(results) do
-		highestRarity = math.max(
-			highestRarity,
-			tonumber(result.Rarity) or 3
-		)
-	end
-
-	Flash.BackgroundTransparency = 0
-	Flash.BackgroundColor3 = RarityColors[highestRarity] or Colors.Blue
-
-	task.wait(1)
-
-	if not revealActive then
-		return
-	end
-
-	TweenService:Create(Flash, TweenInfo.new(1.2), {
-		BackgroundTransparency = 1
-	}):Play()
-
-	task.wait(1)
-
-	if not revealActive then
-		return
-	end
-
-	ClickArea.Visible = true
-	Skip.Visible = true
-
-	NextItem()
-end
-
---========================================================
--- SUMMON BUTTON CONNECTIONS
---========================================================
-
-Pull1.MouseButton1Click:Connect(function()
-	Summon(1)
-end)
-
-Pull10.MouseButton1Click:Connect(function()
-	Summon(10)
-end)
-
---========================================================
--- INITIALIZATION
---========================================================
-
-SelectBanner("Stellar")
-RefreshData()
-
-Screen.Visible = false
-
-local lastDataRefresh = os.clock()
-
---========================================================
--- TIMER + AUTOMATIC DATA REFRESH
---========================================================
-
-task.spawn(function()
-	while gui.Parent do
-		task.wait(1)
-
-		if Screen.Visible
-			and currentData
-			and currentData.Banners
-			and currentData.Banners[selectedBanner] then
-
-			local bannerData = currentData.Banners[selectedBanner]
-
-			if tonumber(bannerData.Remaining)
-				and bannerData.Remaining > 0 then
-
-				bannerData.Remaining -= 1
-
-				Timer.Text =
-					"◷ Remaining: "
-					.. FormatTime(bannerData.Remaining)
-
-			elseif bannerData.Remaining ~= nil then
-				Timer.Text = "◷ Banner rotation pending"
-			end
-		end
-
-		if Screen.Visible
-			and not summonBusy
-			and not Shop.Visible
-			and os.clock() - lastDataRefresh >= 10 then
-
-			lastDataRefresh = os.clock()
-			RefreshData()
-		end
-	end
-end)
-
---========================================================
--- LOADED
---========================================================
-
-print("Stellar Odyssey UI successfully loaded.")
+return Assets
