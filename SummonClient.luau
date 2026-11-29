@@ -530,8 +530,10 @@ local function GetBackgroundImage(key, featuredOverride)
 	return image or ""
 end
 
+
 --========================================================
 -- SIDE BANNER BACKGROUND
+-- Usa Banner como fondo de la tarjeta.
 --========================================================
 
 local function GetSideBannerBackground(key, featuredOverride)
@@ -552,6 +554,8 @@ end
 
 --========================================================
 -- SIDE BANNER FOREGROUND
+-- Usa solamente SideForeground.
+-- Nunca reutiliza Banner como personaje frontal.
 --========================================================
 
 local function GetSideBannerForeground(key, featuredOverride)
@@ -567,7 +571,7 @@ local function GetSideBannerForeground(key, featuredOverride)
 		return NormalizeImage(result)
 	end
 
-	return GetBannerImage(key, featuredOverride)
+	return ""
 end
 
 --========================================================
@@ -1527,13 +1531,11 @@ local function SelectBanner(key)
 				sideForeground,
 				TweenInfo.new(
 					0.28,
-					Enum.EasingStyle.Back,
+					Enum.EasingStyle.Quint,
 					Enum.EasingDirection.Out
 				),
 				{
-					Position = isSelected
-						and UDim2.new(1, 3, 0.5, 0)
-						or UDim2.new(1, -1, 0.5, 0),
+					Position = UDim2.new(1, -1, 1, 0),
 
 					Size = isSelected
 						and UDim2.new(0.67, 0, 1.42, 0)
@@ -1684,9 +1686,9 @@ for index, info in ipairs(BannerInfo) do
 
 		Name = "SideBannerForeground",
 
-		AnchorPoint = Vector2.new(1, 0.5),
+		AnchorPoint = Vector2.new(1, 1),
 
-		Position = UDim2.new(1, -1, 0.5, 0),
+		Position = UDim2.new(1, -1, 1, 0),
 
 		Size = UDim2.new(0.56, 0, 1.22, 0),
 
