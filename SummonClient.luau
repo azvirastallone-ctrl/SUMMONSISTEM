@@ -342,6 +342,81 @@ local function Corner(obj, size)
 		CornerRadius = UDim.new(0, size or 8),
 	}, obj)
 end
+--========================================================
+-- ANIMATED DIAGONAL SHINE
+--========================================================
+
+local function AddMovingShine(parent, zIndex, cornerRadius, duration)
+
+	local shine = Create("Frame", {
+
+		Name = "AnimatedShine",
+
+		Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromScale(0, 0),
+
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BackgroundTransparency = 0,
+
+		BorderSizePixel = 0,
+
+		ZIndex = zIndex,
+
+		ClipsDescendants = true,
+
+	}, parent)
+
+	Corner(shine, cornerRadius or 8)
+
+	local gradient = Create("UIGradient", {
+
+		Rotation = 30,
+
+		Offset = Vector2.new(-1, 0),
+
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(155, 70, 255)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(225, 180, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(155, 70, 255)),
+		}),
+
+		Transparency = NumberSequence.new({
+
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.35, 1),
+			NumberSequenceKeypoint.new(0.48, 0.68),
+			NumberSequenceKeypoint.new(0.52, 0.68),
+			NumberSequenceKeypoint.new(0.65, 1),
+			NumberSequenceKeypoint.new(1, 1),
+
+		}),
+
+	}, shine)
+
+	local animation = TweenService:Create(
+
+		gradient,
+
+		TweenInfo.new(
+			duration or 3,
+			Enum.EasingStyle.Linear,
+			Enum.EasingDirection.Out,
+			-1,
+			false,
+			0.3
+		),
+
+		{
+			Offset = Vector2.new(1, 0),
+		}
+
+	)
+
+	animation:Play()
+
+	return shine
+
+end
 
 local function Border(obj, color, thickness, transparency)
 	return Create("UIStroke", {
@@ -942,6 +1017,10 @@ for i = 1, 3 do
 	}, image)
 
 	Corner(overlay, 7)
+	
+	-- DIAGONAL SHINE EFFECT
+
+	AddMovingShine(image, 8, 7, 2.8)
 
 	local nameLabel = MakeText(
 		overlay,
@@ -955,7 +1034,7 @@ for i = 1, 3 do
 	nameLabel.Size = UDim2.fromScale(0.92, 0.3)
 	nameLabel.TextXAlignment = Enum.TextXAlignment.Center
 	nameLabel.TextSize = 10
-	nameLabel.ZIndex = 7
+	nameLabel.ZIndex = 9
 
 	FourStarImages[i] = {
 		Image = image,
@@ -1744,6 +1823,11 @@ for index, info in ipairs(BannerInfo) do
 	Corner(characterShade, 8)
 
 	BannerCharacterShades[info.Key] = characterShade
+	
+	-- DIAGONAL SHINE EFFECT
+
+	AddMovingShine(button, 10, 8, 3.5)
+
 
 	--====================================================
 	-- OUTLINE
