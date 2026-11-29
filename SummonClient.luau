@@ -1014,7 +1014,7 @@ for i = 1, 3 do
 	}, image)
 
 	Corner(overlay, 7)
-	
+
 	-- DIAGONAL SHINE EFFECT
 
 	-- PURPLE FOUR-STAR SHINE
@@ -1234,13 +1234,22 @@ local FeaturedElement = Create("ImageLabel", {
 	ZIndex = 6,
 }, FeaturedElementHolder)
 
-local FeaturedCharacterName = MakeText(
-	FeaturedCard,
-	"YINLIN",
-	20,
-	Color3.fromRGB(255, 255, 255),
-	Enum.Font.GothamBold
-)
+--========================================================
+-- FEATURED NAME IMAGE
+-- Imagen independiente encima de la viñeta.
+--========================================================
+
+local FeaturedNameImage = Create("ImageLabel", {
+	Name = "FeaturedNameImage",
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.fromScale(0.235, -0.04),
+	Size = UDim2.fromScale(0.655, 0.27),
+	BackgroundTransparency = 1,
+	Image = "",
+	ScaleType = Enum.ScaleType.Fit,
+	BorderSizePixel = 0,
+	ZIndex = 15,
+}, FeaturedInfo)
 FeaturedCharacterName.Position = UDim2.fromScale(0.27, 0.12)
 FeaturedCharacterName.Size = UDim2.fromScale(0.52, 0.27)
 FeaturedCharacterName.TextSize = 30
@@ -1515,7 +1524,10 @@ local function SelectBanner(key)
 	Title.Text = info.Name
 	Subtitle.Text = info.Description
 
-	FeaturedCharacterName.Text = string.upper(tostring(featuredName))
+	FeaturedNameImage.Image = GetAsset({
+		"FeaturedNameImages",
+		tostring(featuredItem)
+	})
 	FeaturedDescription.Text = featuredDescription
 
 
@@ -1638,7 +1650,7 @@ local function SelectBanner(key)
 			):Play()
 
 		end
-		
+
 		-- CHARACTER COLOR EFFECT
 
 		local characterShade = BannerCharacterShades[bannerKey]
@@ -1828,7 +1840,7 @@ for index, info in ipairs(BannerInfo) do
 	Corner(characterShade, 8)
 
 	BannerCharacterShades[info.Key] = characterShade
-	
+
 	-- BLUE-VIOLET TO WHITE BANNER SHINE
 	AddMovingShine(
 		button,
@@ -2012,7 +2024,10 @@ RefreshData = function()
 		-- BannerDefinitions (which only contains static fallback values).
 		if featured then
 			local displayFeaturedName = featuredInfo and featuredInfo.Name or tostring(featured)
-			FeaturedCharacterName.Text = string.upper(displayFeaturedName)
+			FeaturedNameImage.Image = GetAsset({
+				"FeaturedNameImages",
+				tostring(featured)
+			})
 			FeaturedDescription.Text = tostring(featuredInfo and featuredInfo.Description or "")
 
 			local rarity = tonumber(featuredInfo and featuredInfo.Rarity) or 5
