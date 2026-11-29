@@ -122,22 +122,29 @@ end
 
 local FOUR_STAR_REWARD_COUNT = 3
 
-local function GetFirstThreeFourStars(pool)
-	local result = {}
+local function GetRandomFourStars(pool)
+	local candidates = {}
 	local seen = {}
 
 	if type(pool) ~= "table" then
-		return result
+		return candidates
 	end
 
 	for _, item in ipairs(pool) do
-		if type(item) == "string"
-			and not seen[item]
-			and #result < FOUR_STAR_REWARD_COUNT then
-
+		if type(item) == "string" and item ~= "" and not seen[item] then
 			seen[item] = true
-			table.insert(result, item)
+			table.insert(candidates, item)
 		end
+	end
+
+	for i = #candidates, 2, -1 do
+		local j = math.random(1, i)
+		candidates[i], candidates[j] = candidates[j], candidates[i]
+	end
+
+	local result = {}
+	for i = 1, math.min(FOUR_STAR_REWARD_COUNT, #candidates) do
+		result[i] = candidates[i]
 	end
 
 	return result
@@ -285,7 +292,7 @@ Config.Banners = {
 
 		GuaranteeMode = "FiftyFifty",
 		LinkedWeaponBanner = "Armament2",
-		PityKey = "Stellar2",
+		PityKey = "Stellar",
 	},
 
 	Event = {
@@ -353,7 +360,7 @@ Config.Banners = {
 
 		GuaranteeMode = "FiftyFifty",
 		LinkedCharacterBanner = "Stellar2",
-		PityKey = "Armament2",
+		PityKey = "Armament",
 	},
 
 	EventArmament = {
@@ -416,7 +423,7 @@ for bannerKey, banner in pairs(Config.Banners) do
 	-- IMPORTANT:
 	-- The preview and the server reward system both read
 	-- this exact same three-item list.
-	fourStarPool = GetFirstThreeFourStars(fourStarPool)
+	fourStarPool = GetRandomFourStars(fourStarPool)
 
 	Config.RewardPools[bannerKey] = {
 		FiveStar = fiveStarPool,
