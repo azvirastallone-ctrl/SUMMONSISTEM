@@ -20,11 +20,11 @@ local Cache = {}
 local BannerKeys = {
 	"Eternal",
 	"Stellar",
-	"StellarII",
+	"Stellar2",
 	"Event",
 	"EternalArmament",
 	"Armament",
-	"ArmamentII",
+	"Armament2",
 	"EventArmament",
 }
 
@@ -198,7 +198,36 @@ local function MigrateLegacyData(data)
 	data.Pity.CoreArmament = nil
 	data.FourPity.CoreArmament = nil
 
-	-- Existing Stellar guarantee is preserved.
+	-- Migrate legacy banner identifiers to current names without losing progress.
+	local legacyMappings = {
+		StellarII = "Stellar2",
+		ArmamentII = "Armament2",
+	}
+
+	for oldKey, newKey in pairs(legacyMappings) do
+		if data.Pity[oldKey] ~= nil then
+			data.Pity[newKey] = math.max(
+				SafeNumber(data.Pity[newKey], 0),
+				SafeNumber(data.Pity[oldKey], 0)
+			)
+			data.Pity[oldKey] = nil
+		end
+
+		if data.FourPity[oldKey] ~= nil then
+			data.FourPity[newKey] = math.max(
+				SafeNumber(data.FourPity[newKey], 0),
+				SafeNumber(data.FourPity[oldKey], 0)
+			)
+			data.FourPity[oldKey] = nil
+		end
+
+		if data.Guaranteed[oldKey] ~= nil then
+			data.Guaranteed[newKey] =
+				data.Guaranteed[newKey] == true
+				or data.Guaranteed[oldKey] == true
+			data.Guaranteed[oldKey] = nil
+		end
+	end
 
 	if data.Guaranteed.Stellar == nil then
 		data.Guaranteed.Stellar = false
