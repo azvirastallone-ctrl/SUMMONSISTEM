@@ -1700,6 +1700,14 @@ local function SelectBanner(key)
 		end
 
 	end
+	
+	-- Refresh the selected banner's pity immediately.
+	-- Without this, Pity5 keeps showing the previous banner's value
+	-- until the automatic 10-second refresh runs.
+	if RefreshData then
+		RefreshData()
+	end
+
 end
 
 --========================================================
