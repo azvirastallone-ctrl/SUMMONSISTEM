@@ -3728,6 +3728,12 @@ local function Summon(amount)
 	revealActive = true
 
 	Reveal.Visible = true
+	Flash.Visible = true
+	RevealTitle.Visible = true
+	RevealRarity.Visible = true
+	RevealName.Visible = true
+	Stars.Visible = true
+	Hint.Visible = true
 	ClickArea.Visible = false
 	Skip.Visible = false
 
