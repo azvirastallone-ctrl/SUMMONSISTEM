@@ -35,6 +35,11 @@ local BannerKeys = {
 local DEFAULT_DATA = {
 	Azuras = 100000000000,
 
+	Tickets = {
+		Golden = 0,
+		Blue = 0,
+	},
+
 	Characters = {},
 	Weapons = {},
 	Inventory = {},
@@ -277,6 +282,13 @@ local function MergeDefaults(data)
 	if type(data.Inventory) ~= "table" then
 		data.Inventory = {}
 	end
+
+	if type(data.Tickets) ~= "table" then
+		data.Tickets = {}
+	end
+
+	data.Tickets.Golden = SafeNumber(data.Tickets.Golden, 0)
+	data.Tickets.Blue = SafeNumber(data.Tickets.Blue, 0)
 
 	if type(data.Pity) ~= "table" then
 		data.Pity = {}
