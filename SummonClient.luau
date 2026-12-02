@@ -2336,253 +2336,402 @@ end
 HistoryButton.MouseButton1Click:Connect(function()
 	RefreshData()
 
-	local all = currentData and currentData.HistoryByBanner or {}
-	local filtered = {}
+	local allHistory = currentData and currentData.HistoryByBanner or {}
 	local cutoff = os.time() - (180 * 24 * 60 * 60)
+	local trackerBanners = {
+		{Key = "Stellar", Name = "Stellar Odyssey I"},
+		{Key = "Stellar2", Name = "Stellar Odyssey II"},
+		{Key = "Eternal", Name = "Eternal Odyssey"},
+		{Key = "Event", Name = "Event Convene"},
+		{Key = "Armament", Name = "Stellar Armament I"},
+		{Key = "Armament2", Name = "Stellar Armament II"},
+		{Key = "EternalArmament", Name = "Eternal Armament"},
+		{Key = "EventArmament", Name = "Event Armament"},
+	}
 
-	-- Combine history for a global tracker, avoiding duplicate entries
-	-- created by shared Stellar I / II history.
-	local seen = {}
-	for bannerKey, entries in pairs(all) do
-		if type(entries) == "table" then
-			for _, item in ipairs(entries) do
-				local timestamp = GetTimestamp(item)
-				if timestamp > 0 and timestamp >= cutoff then
-					local uniqueKey = tostring(item.Banner or bannerKey)
-						.. "|" .. tostring(item.Name or item.Item)
-						.. "|" .. tostring(timestamp)
-					if not seen[uniqueKey] then
-						seen[uniqueKey] = true
-						table.insert(filtered, item)
-					end
-				end
+	local function GetBannerHistory(key)
+		local sourceKey = (key == "Stellar" or key == "Stellar2") and "Stellar" or key
+		local result = {}
+		for _, item in ipairs(allHistory[sourceKey] or {}) do
+			local itemBanner = tostring(item.Banner or sourceKey)
+			if (key == "ALL" or itemBanner == key)
+				and GetTimestamp(item) >= cutoff
+				and GetTimestamp(item) > 0 then
+				table.insert(result, item)
 			end
 		end
+		table.sort(result, function(a, b)
+			return GetTimestamp(a) > GetTimestamp(b)
+		end)
+		return result
 	end
 
-	table.sort(filtered, function(a, b)
-		return GetTimestamp(a) > GetTimestamp(b)
-	end)
-
-	local total, fiveCount, fourCount = #filtered, 0, 0
-	local fivePities, fourPities = {}, {}
-	local wins, losses, guaranteed = 0, 0, 0
-	local rarityCounts = {[3] = 0, [4] = 0, [5] = 0}
-
-	for _, item in ipairs(filtered) do
-		local rarity = tonumber(item.Rarity) or 3
-		rarityCounts[rarity] = (rarityCounts[rarity] or 0) + 1
-		if rarity >= 5 then
-			fiveCount += 1
-			local p = tonumber(item.FiveStarPity or item.PityCount or item.PityAtPull or item.Pity)
-			if p then table.insert(fivePities, p) end
-			local outcome = tostring(item.FiveStarOutcome or item.FiftyFifty or item.Outcome or "")
-			if outcome == "WON" then wins += 1
-			elseif outcome == "LOST" then losses += 1
-			elseif outcome == "GUARANTEED" or outcome == "DIRECT" then guaranteed += 1 end
-		elseif rarity == 4 then
-			fourCount += 1
-			local p = tonumber(item.FourStarPity or item.FourPityCount or item.FourPityAtPull or item.FourPity)
-			if p then table.insert(fourPities, p) end
-		end
-	end
-
-	local function Average(values)
-		if #values == 0 then return 0 end
-		local sum = 0
-		for _, value in ipairs(values) do sum += value end
-		return sum / #values
-	end
-	local function Minimum(values)
-		local result = nil
-		for _, value in ipairs(values) do result = result and math.min(result, value) or value end
-		return result or 0
-	end
-	local function Maximum(values)
-		local result = nil
-		for _, value in ipairs(values) do result = result and math.max(result, value) or value end
-		return result or 0
-	end
+	local selectedTrackerBanner = selectedBanner
+	local trackerPage = 1
+	local pageSize = 10
+	local fiveLimit = tonumber(currentData and currentData.PityLimit) or FIVE_STAR_PITY
+	local fourLimit = tonumber(currentData and currentData.FourStarLimit) or FOUR_STAR_PITY
 
 	Modal.Visible = true
-	ModalTitle.Text = "STELLAR ODYSSEY  /  CONVENE TRACKER"
+	ModalTitle.Text = "CONVENE TRACKER"
 	for _, child in ipairs(Scroll:GetChildren()) do
 		if child:IsA("GuiObject") then child:Destroy() end
 	end
 
-	local function Section(text)
-		local label = MakeText(Scroll, text, 15, Colors.Gold, Enum.Font.GothamBold)
-		label.Size = UDim2.new(1, -8, 0, 28)
-		label.TextXAlignment = Enum.TextXAlignment.Left
-		label.ZIndex = 53
-		return label
-	end
-
-	local function StatCard(title, value, subtitle, x, y, width)
-		local card = Create("Frame", {
-			Position = UDim2.new(x, 0, y, 0),
-			Size = UDim2.new(width, -6, 0, 82),
-			BackgroundColor3 = Colors.Panel2,
-			ZIndex = 53,
-		}, overview)
-		Corner(card, 9)
-		Border(card, Colors.Muted, 1, 0.65)
-		local heading = MakeText(card, title, 11, Colors.Muted, Enum.Font.GothamBold)
-		heading.Position = UDim2.fromScale(0.07, 0.10)
-		heading.Size = UDim2.fromScale(0.86, 0.22)
-		heading.ZIndex = 54
-		local number = MakeText(card, value, 23, Colors.White, Enum.Font.GothamBold)
-		number.Position = UDim2.fromScale(0.07, 0.32)
-		number.Size = UDim2.fromScale(0.86, 0.38)
-		number.ZIndex = 54
-		local detail = MakeText(card, subtitle, 10, Colors.Muted, Enum.Font.Gotham)
-		detail.Position = UDim2.fromScale(0.07, 0.73)
-		detail.Size = UDim2.fromScale(0.86, 0.18)
-		detail.ZIndex = 54
-	end
-
-	Section("YOUR CONVENE OVERVIEW")
-	local overview = Create("Frame", {
-		Size = UDim2.new(1, -8, 0, 174),
+	local root = Create("Frame", {
+		Name = "TrackerDashboard",
+		Size = UDim2.new(1, -8, 0, 1160),
 		BackgroundTransparency = 1,
 		ZIndex = 53,
 	}, Scroll)
-	StatCard("TOTAL PULLS", tostring(total), "Last 180 days", 0, 0, 0.25)
-	StatCard("5-STAR ITEMS", tostring(fiveCount), string.format("%.2f%% of pulls", total > 0 and fiveCount / total * 100 or 0), 0.25, 0, 0.25)
-	StatCard("4-STAR ITEMS", tostring(fourCount), string.format("%.2f%% of pulls", total > 0 and fourCount / total * 100 or 0), 0.50, 0, 0.25)
-	StatCard("50/50 WINS", tostring(wins), tostring(losses) .. " losses  •  " .. tostring(guaranteed) .. " direct/guaranteed", 0.75, 0, 0.25)
 
-	local luck = Create("Frame", {
-		Position = UDim2.new(0, 0, 0, 90),
-		Size = UDim2.new(1, -6, 0, 76),
-		BackgroundColor3 = Colors.Panel2,
+	local sidebar = Create("Frame", {
+		Position = UDim2.new(0, 0, 0, 0),
+		Size = UDim2.new(0.255, -8, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(13, 15, 21),
 		ZIndex = 53,
-	}, overview)
-	Corner(luck, 9)
-	local luckText = MakeText(luck,
-		"5★ PITY  •  AVG " .. string.format("%.1f", Average(fivePities))
-		.. "  |  BEST " .. tostring(Minimum(fivePities))
-		.. "  |  WORST " .. tostring(Maximum(fivePities))
-		.. "\n4★ PITY  •  AVG " .. string.format("%.1f", Average(fourPities))
-		.. "  |  BEST " .. tostring(Minimum(fourPities))
-		.. "  |  WORST " .. tostring(Maximum(fourPities)),
-		13, Colors.White, Enum.Font.GothamBold)
-	luckText.Position = UDim2.fromScale(0.035, 0.08)
-	luckText.Size = UDim2.fromScale(0.93, 0.84)
-	luckText.TextXAlignment = Enum.TextXAlignment.Left
-	luckText.ZIndex = 54
+	}, root)
+	Corner(sidebar, 10)
+	Border(sidebar, Colors.Muted, 1, 0.78)
 
-	Section("RARITY DISTRIBUTION")
-	local chart = Create("Frame", {
-		Size = UDim2.new(1, -8, 0, 116),
-		BackgroundColor3 = Colors.Panel2,
+	local sideHeading = MakeText(sidebar, "BANNERS  /  PITY", 14, Colors.Gold, Enum.Font.GothamBold)
+	sideHeading.Position = UDim2.new(0, 14, 0, 12)
+	sideHeading.Size = UDim2.new(1, -28, 0, 28)
+	sideHeading.ZIndex = 55
+
+	local bannerScroll = Create("ScrollingFrame", {
+		Position = UDim2.new(0, 8, 0, 48),
+		Size = UDim2.new(1, -16, 1, -58),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 3,
+		ZIndex = 54,
+	}, sidebar)
+	local bannerLayout = Create("UIListLayout", {
+		Padding = UDim.new(0, 8),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, bannerScroll)
+
+	local content = Create("Frame", {
+		Position = UDim2.new(0.255, 4, 0, 0),
+		Size = UDim2.new(0.745, -4, 1, 0),
+		BackgroundTransparency = 1,
 		ZIndex = 53,
-	}, Scroll)
-	Corner(chart, 9)
-	for index, rarity in ipairs({5, 4, 3}) do
-		local count = rarityCounts[rarity] or 0
-		local ratio = total > 0 and count / total or 0
-		local y = 0.12 + (index - 1) * 0.29
-		local name = MakeText(chart, tostring(rarity) .. "★", 13, Colors.White, Enum.Font.GothamBold)
-		name.Position = UDim2.fromScale(0.035, y)
-		name.Size = UDim2.fromScale(0.09, 0.22)
-		name.ZIndex = 54
-		local track = Create("Frame", {
-			Position = UDim2.fromScale(0.14, y + 0.025),
-			Size = UDim2.fromScale(0.68, 0.15),
-			BackgroundColor3 = Colors.Panel,
+	}, root)
+
+	local function MakeTrackerLabel(parent, text, size, color, font)
+		local label = MakeText(parent, text, size, color, font)
+		label.ZIndex = 56
+		return label
+	end
+
+	local function MakeTrackerCard(parent, position, size)
+		local card = Create("Frame", {
+			Position = position,
+			Size = size,
+			BackgroundColor3 = Color3.fromRGB(17, 19, 26),
 			ZIndex = 54,
-		}, chart)
-		Corner(track, 5)
-		local fill = Create("Frame", {
-			Size = UDim2.fromScale(ratio, 1),
-			BackgroundColor3 = rarity == 5 and Colors.Gold or (rarity == 4 and Color3.fromRGB(160, 110, 255) or Color3.fromRGB(90, 155, 220)),
-			ZIndex = 55,
-		}, track)
-		Corner(fill, 5)
-		local amount = MakeText(chart, tostring(count) .. "  (" .. string.format("%.1f%%", ratio * 100) .. ")", 11, Colors.Muted, Enum.Font.Gotham)
-		amount.Position = UDim2.fromScale(0.84, y)
-		amount.Size = UDim2.fromScale(0.14, 0.22)
-		amount.ZIndex = 54
+		}, parent)
+		Corner(card, 10)
+		Border(card, Colors.Muted, 1, 0.82)
+		return card
 	end
 
-	Section("RECENT CONVENES  •  LAST 6 MONTHS")
-	local page, pageSize = 1, 10
-	local function ShowTrackerPage()
-		for _, child in ipairs(Scroll:GetChildren()) do
-			if child:IsA("Frame") and child.Name == "TrackerEntry" then child:Destroy() end
-			if child:IsA("Frame") and child.Name == "TrackerNavigation" then child:Destroy() end
+	local function BuildBannerButtons()
+		for _, info in ipairs(trackerBanners) do
+			local progressKey = GetProgressKey(info.Key)
+			local five = tonumber(currentData and currentData.Pity and currentData.Pity[progressKey]) or 0
+			local four = tonumber(currentData and currentData.FourPity and currentData.FourPity[progressKey]) or 0
+			local featured = GetFeaturedItem(info.Key)
+			local art = GetSideBannerBackground(info.Key, featured)
+			local button = Create("ImageButton", {
+				Name = "TrackerBanner_" .. info.Key,
+				Size = UDim2.new(1, -4, 0, 106),
+				BackgroundColor3 = Color3.fromRGB(25, 27, 35),
+				BackgroundTransparency = 0,
+				Image = art,
+				ImageTransparency = art ~= "" and 0.38 or 1,
+				ScaleType = Enum.ScaleType.Crop,
+				AutoButtonColor = false,
+				LayoutOrder = table.find(trackerBanners, info) or 1,
+				ZIndex = 55,
+			}, bannerScroll)
+			Corner(button, 8)
+			local shade = Create("Frame", {
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Color3.fromRGB(5, 7, 12),
+				BackgroundTransparency = 0.25,
+				ZIndex = 56,
+			}, button)
+			Corner(shade, 8)
+			local name = MakeTrackerLabel(button, info.Name, 12, Colors.White, Enum.Font.GothamBold)
+			name.Position = UDim2.new(0, 10, 0, 7)
+			name.Size = UDim2.new(1, -20, 0, 22)
+			local p5 = MakeTrackerLabel(button, string.format("5★  %d/%d", five, fiveLimit), 15, Colors.Gold, Enum.Font.GothamBold)
+			p5.Position = UDim2.new(0, 10, 0, 35)
+			p5.Size = UDim2.new(0.55, 0, 0, 22)
+			local p4 = MakeTrackerLabel(button, string.format("4★  %d/%d", four, fourLimit), 13, Colors.Purple, Enum.Font.GothamBold)
+			p4.Position = UDim2.new(0, 10, 0, 62)
+			p4.Size = UDim2.new(0.55, 0, 0, 20)
+			local count = #GetBannerHistory(info.Key)
+			local total = MakeTrackerLabel(button, tostring(count) .. " pulls", 10, Colors.Muted, Enum.Font.Gotham)
+			total.Position = UDim2.new(0, 10, 1, -20)
+			total.Size = UDim2.new(0.6, 0, 0, 14)
+			local stroke = Border(button, selectedTrackerBanner == info.Key and Colors.Gold or Colors.Muted, selectedTrackerBanner == info.Key and 2 or 1, selectedTrackerBanner == info.Key and 0.05 or 0.8)
+			button.MouseButton1Click:Connect(function()
+				selectedTrackerBanner = info.Key
+				trackerPage = 1
+				for _, child in ipairs(bannerScroll:GetChildren()) do
+					if child:IsA("ImageButton") then
+						local line = child:FindFirstChildOfClass("UIStroke")
+						if line then
+							line.Color = child.Name == "TrackerBanner_" .. selectedTrackerBanner and Colors.Gold or Colors.Muted
+							line.Thickness = child.Name == "TrackerBanner_" .. selectedTrackerBanner and 2 or 1
+							line.Transparency = child.Name == "TrackerBanner_" .. selectedTrackerBanner and 0.05 or 0.8
+						end
+					end
+				end
+				RenderTrackerContent()
+			end)
 		end
-		local first = (page - 1) * pageSize + 1
-		local last = math.min(page * pageSize, #filtered)
-		for i = first, last do
-			local item = filtered[i]
-			local rarity = tonumber(item.Rarity) or 3
-			local timestamp = GetTimestamp(item)
-			local row = Create("Frame", {
-				Name = "TrackerEntry",
-				Size = UDim2.new(1, -8, 0, 58),
-				BackgroundColor3 = Colors.Panel2,
-				ZIndex = 53,
-			}, Scroll)
-			Corner(row, 8)
-			local stripe = Create("Frame", {
-				Size = UDim2.new(0, 4, 1, 0),
-				BackgroundColor3 = rarity >= 5 and Colors.Gold or (rarity == 4 and Color3.fromRGB(160, 110, 255) or Color3.fromRGB(90, 155, 220)),
-				ZIndex = 54,
-			}, row)
-			local name = MakeText(row, tostring(item.Name or item.Item or "Unknown"), 14, Colors.White, Enum.Font.GothamBold)
-			name.Position = UDim2.fromScale(0.035, 0.10)
-			name.Size = UDim2.fromScale(0.48, 0.40)
-			name.TextXAlignment = Enum.TextXAlignment.Left
-			name.ZIndex = 54
-			local meta = MakeText(row,
-				tostring(item.Banner or selectedBanner) .. "  •  " .. (timestamp > 0 and os.date("%d %b %Y  %H:%M", timestamp) or "Unknown date"),
-				10, Colors.Muted, Enum.Font.Gotham)
-			meta.Position = UDim2.fromScale(0.035, 0.54)
-			meta.Size = UDim2.fromScale(0.66, 0.28)
-			meta.TextXAlignment = Enum.TextXAlignment.Left
-			meta.ZIndex = 54
-			local result = MakeText(row, tostring(rarity) .. "★  •  " .. GetPityDescription(item), 12, rarity >= 5 and Colors.Gold or Colors.White, Enum.Font.GothamBold)
-			result.Position = UDim2.fromScale(0.57, 0.22)
-			result.Size = UDim2.fromScale(0.40, 0.56)
-			result.TextXAlignment = Enum.TextXAlignment.Right
-			result.ZIndex = 54
-		end
+	end
 
-		local nav = Create("Frame", {
-			Name = "TrackerNavigation",
-			Size = UDim2.new(1, -8, 0, 42),
+	local function RenderTrackerContent()
+		for _, child in ipairs(content:GetChildren()) do child:Destroy() end
+		local entries = GetBannerHistory(selectedTrackerBanner)
+		local bannerInfo = nil
+		for _, info in ipairs(trackerBanners) do
+			if info.Key == selectedTrackerBanner then bannerInfo = info break end
+		end
+		local title = bannerInfo and bannerInfo.Name or "All Banners"
+		local featured = bannerInfo and GetFeaturedItem(selectedTrackerBanner) or nil
+		local featuredInfo = bannerInfo and GetFeaturedInfo(selectedTrackerBanner, featured) or nil
+		local featuredName = featuredInfo and (featuredInfo.Name or featured) or (featured or "All Convene History")
+		local hero = MakeTrackerCard(content, UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 188))
+		local heroArt = bannerInfo and GetBackgroundImage(selectedTrackerBanner, featured) or ""
+		local heroImage = Create("ImageLabel", {
+			Position = UDim2.fromScale(0, 0),
+			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
-			ZIndex = 53,
-		}, Scroll)
-		local previous = MakeButton(nav, "PREVIOUS", Colors.Panel2)
-		previous.Position = UDim2.fromScale(0.05, 0)
-		previous.Size = UDim2.fromScale(0.28, 1)
-		previous.ZIndex = 54
-		local pageLabel = MakeText(nav, tostring(page) .. " / " .. tostring(math.max(1, math.ceil(#filtered / pageSize))), 13, Colors.White, Enum.Font.GothamBold)
-		pageLabel.Position = UDim2.fromScale(0.36, 0)
-		pageLabel.Size = UDim2.fromScale(0.28, 1)
-		pageLabel.ZIndex = 54
-		local next = MakeButton(nav, "NEXT", Colors.Panel2)
-		next.Position = UDim2.fromScale(0.67, 0)
-		next.Size = UDim2.fromScale(0.28, 1)
-		next.ZIndex = 54
+			Image = heroArt,
+			ImageTransparency = heroArt ~= "" and 0.2 or 1,
+			ScaleType = Enum.ScaleType.Crop,
+			ZIndex = 54,
+		}, hero)
+		Corner(heroImage, 10)
+		local heroShade = Create("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Color3.fromRGB(5, 7, 13),
+			BackgroundTransparency = 0.28,
+			ZIndex = 55,
+		}, hero)
+		Corner(heroShade, 10)
+		local eyebrow = MakeTrackerLabel(hero, "STELLAR ODYSSEY  /  CONVENE RECORD", 10, Colors.Gold, Enum.Font.GothamBold)
+		eyebrow.Position = UDim2.new(0, 18, 0, 15)
+		eyebrow.Size = UDim2.new(0.7, 0, 0, 18)
+		local heroTitle = MakeTrackerLabel(hero, title, 24, Colors.White, Enum.Font.GothamBold)
+		heroTitle.Position = UDim2.new(0, 18, 0, 39)
+		heroTitle.Size = UDim2.new(0.72, 0, 0, 34)
+		local heroSub = MakeTrackerLabel(hero, bannerInfo and ("CURRENT FEATURED  •  " .. tostring(featuredName)) or "All banners combined", 12, Colors.Muted, Enum.Font.Gotham)
+		heroSub.Position = UDim2.new(0, 18, 0, 78)
+		heroSub.Size = UDim2.new(0.72, 0, 0, 22)
+		if bannerInfo then
+			local featuredArt = GetFeaturedArt(selectedTrackerBanner, "SideForeground", featured)
+			if featuredArt == "" then featuredArt = GetFeaturedArt(selectedTrackerBanner, "Banner", featured) end
+			local portrait = Create("ImageLabel", {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = UDim2.new(1, -10, 0.5, 0),
+				Size = UDim2.new(0.34, 0, 0.98, 0),
+				BackgroundTransparency = 1,
+				Image = featuredArt,
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = 57,
+			}, hero)
+		end
+
+		local total = #entries
+		local fiveCount, fourCount, wins, losses, guaranteed = 0, 0, 0, 0, 0
+		local fivePities, fourPities = {}, {}
+		for _, item in ipairs(entries) do
+			local rarity = tonumber(item.Rarity) or 3
+			if rarity >= 5 then
+				fiveCount += 1
+				local p = tonumber(item.FiveStarPity or item.PityCount or item.PityAtPull or item.Pity)
+				if p then table.insert(fivePities, p) end
+				local outcome = string.upper(tostring(item.FiveStarOutcome or item.FiftyFifty or ""))
+				if outcome == "WON" then wins += 1
+				elseif outcome == "LOST" then losses += 1
+				elseif outcome == "GUARANTEED" or outcome == "DIRECT" then guaranteed += 1 end
+			elseif rarity == 4 then
+				fourCount += 1
+				local p = tonumber(item.FourStarPity or item.FourPityCount or item.FourPityAtPull or item.FourPity)
+				if p then table.insert(fourPities, p) end
+			end
+		end
+		local function Average(values)
+			if #values == 0 then return 0 end
+			local sum = 0
+			for _, v in ipairs(values) do sum += v end
+			return sum / #values
+		end
+		local stats = {
+			{"TOTAL PULLS", tostring(total), "Last 180 days", Colors.White},
+			{"5★ OBTAINED", tostring(fiveCount), total > 0 and string.format("%.2f%% of pulls", fiveCount / total * 100) or "No data", Colors.Gold},
+			{"4★ OBTAINED", tostring(fourCount), total > 0 and string.format("%.2f%% of pulls", fourCount / total * 100) or "No data", Colors.Purple},
+			{"50/50 RECORD", tostring(wins) .. "W / " .. tostring(losses) .. "L", tostring(guaranteed) .. " guaranteed", Colors.Gold},
+		}
+		for i, stat in ipairs(stats) do
+			local x = (i - 1) * 0.25
+			local card = MakeTrackerCard(content, UDim2.new(x, i == 1 and 0 or 6, 0, 200), UDim2.new(0.25, -7, 0, 94))
+			local heading = MakeTrackerLabel(card, stat[1], 10, Colors.Muted, Enum.Font.GothamBold)
+			heading.Position = UDim2.new(0, 10, 0, 9)
+			heading.Size = UDim2.new(1, -20, 0, 17)
+			local value = MakeTrackerLabel(card, stat[2], 20, stat[4], Enum.Font.GothamBold)
+			value.Position = UDim2.new(0, 10, 0, 29)
+			value.Size = UDim2.new(1, -20, 0, 28)
+			local detail = MakeTrackerLabel(card, stat[3], 9, Colors.Muted, Enum.Font.Gotham)
+			detail.Position = UDim2.new(0, 10, 0, 65)
+			detail.Size = UDim2.new(1, -20, 0, 18)
+		end
+
+		local luck = MakeTrackerCard(content, UDim2.new(0, 0, 0, 304), UDim2.new(1, 0, 0, 74))
+		local luckTitle = MakeTrackerLabel(luck, "LUCK PROFILE", 11, Colors.Gold, Enum.Font.GothamBold)
+		luckTitle.Position = UDim2.new(0, 14, 0, 8)
+		luckTitle.Size = UDim2.new(0.2, 0, 0, 18)
+		local luckBody = MakeTrackerLabel(luck,
+			"5★ pity  •  AVG " .. string.format("%.1f", Average(fivePities))
+			.. "   /   4★ pity  •  AVG " .. string.format("%.1f", Average(fourPities))
+			.. "   /   50-50 " .. tostring(wins) .. " wins, " .. tostring(losses) .. " losses",
+			12, Colors.White, Enum.Font.GothamBold)
+		luckBody.Position = UDim2.new(0, 14, 0, 31)
+		luckBody.Size = UDim2.new(1, -28, 0, 25)
+
+		local recentCard = MakeTrackerCard(content, UDim2.new(0, 0, 0, 390), UDim2.new(1, 0, 0, 172))
+		local recentTitle = MakeTrackerLabel(recentCard, "RECENT 5★ / 4★ OBTAINED", 14, Colors.White, Enum.Font.GothamBold)
+		recentTitle.Position = UDim2.new(0, 15, 0, 12)
+		recentTitle.Size = UDim2.new(0.7, 0, 0, 22)
+		local recent = {}
+		for _, item in ipairs(entries) do
+			if (tonumber(item.Rarity) or 3) >= 4 then table.insert(recent, item) end
+			if #recent >= 10 then break end
+		end
+		if #recent == 0 then
+			local none = MakeTrackerLabel(recentCard, "No 4★ or 5★ obtained in this banner yet.", 12, Colors.Muted, Enum.Font.Gotham)
+			none.Position = UDim2.new(0, 15, 0, 55)
+			none.Size = UDim2.new(1, -30, 0, 30)
+		else
+			for i, item in ipairs(recent) do
+				local rarity = tonumber(item.Rarity) or 4
+				local itemName = tostring(item.Name or item.Item or "Unknown")
+				local itemType = tostring(item.Type or "")
+				local art = itemType == "Weapon" and GetWeaponArt(itemName, "Icon") or GetCharacterArt(itemName, "Icon")
+				if art == "" then art = itemType == "Weapon" and GetWeaponArt(itemName, "Portrait") or GetCharacterArt(itemName, "Portrait") end
+				local tile = Create("Frame", {
+					Position = UDim2.new(0, 14 + (i - 1) * 65, 0, 48),
+					Size = UDim2.fromOffset(56, 108),
+					BackgroundColor3 = Color3.fromRGB(27, 29, 38),
+					ZIndex = 55,
+				}, recentCard)
+				Corner(tile, 7)
+				local icon = Create("ImageLabel", {
+					Position = UDim2.new(0.1, 0, 0.04, 0),
+					Size = UDim2.new(0.8, 0, 0, 58),
+					BackgroundTransparency = 1,
+					Image = art,
+					ScaleType = Enum.ScaleType.Fit,
+					ZIndex = 56,
+				}, tile)
+				local rarityLabel = MakeTrackerLabel(tile, tostring(rarity) .. "★", 11, rarity == 5 and Colors.Gold or Colors.Purple, Enum.Font.GothamBold)
+				rarityLabel.Position = UDim2.new(0, 2, 0, 64)
+				rarityLabel.Size = UDim2.new(1, -4, 0, 16)
+				rarityLabel.TextXAlignment = Enum.TextXAlignment.Center
+				local pity = tonumber(rarity == 5 and (item.PityCount or item.PityAtPull or item.Pity) or (item.FourPityCount or item.FourPityAtPull or item.FourPity)) or 0
+				local pityLabel = MakeTrackerLabel(tile, "Pity " .. tostring(pity), 9, Colors.Muted, Enum.Font.Gotham)
+				pityLabel.Position = UDim2.new(0, 2, 0, 82)
+				pityLabel.Size = UDim2.new(1, -4, 0, 16)
+				pityLabel.TextXAlignment = Enum.TextXAlignment.Center
+			end
+		end
+
+		local history = MakeTrackerCard(content, UDim2.new(0, 0, 0, 576), UDim2.new(1, 0, 0, 548))
+		local historyTitle = MakeTrackerLabel(history, "PULL HISTORY", 16, Colors.White, Enum.Font.GothamBold)
+		historyTitle.Position = UDim2.new(0, 15, 0, 12)
+		historyTitle.Size = UDim2.new(0.65, 0, 0, 24)
+		local countLabel = MakeTrackerLabel(history, tostring(total) .. " recorded pulls", 10, Colors.Muted, Enum.Font.Gotham)
+		countLabel.Position = UDim2.new(0.68, 0, 0, 14)
+		countLabel.Size = UDim2.new(0.28, 0, 0, 20)
+		countLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+		local header = Create("Frame", {
+			Position = UDim2.new(0, 12, 0, 48),
+			Size = UDim2.new(1, -24, 0, 30),
+			BackgroundColor3 = Color3.fromRGB(27, 29, 38),
+			ZIndex = 55,
+		}, history)
+		Corner(header, 5)
+		for _, col in ipairs({{"PULL",0.02,0.12},{"ITEM",0.16,0.42},{"PITY",0.63,0.15},{"DATE",0.79,0.19}}) do
+			local label = MakeTrackerLabel(header, col[1], 10, Colors.Muted, Enum.Font.GothamBold)
+			label.Position = UDim2.new(col[2], 0, 0, 0)
+			label.Size = UDim2.new(col[3], 0, 1, 0)
+		end
+		local maxPage = math.max(1, math.ceil(total / pageSize))
+		trackerPage = math.clamp(trackerPage, 1, maxPage)
+		local first = (trackerPage - 1) * pageSize + 1
+		local last = math.min(trackerPage * pageSize, total)
+		for i = first, last do
+			local item = entries[i]
+			local rarity = tonumber(item.Rarity) or 3
+			local row = Create("Frame", {
+				Position = UDim2.new(0, 12, 0, 84 + (i - first) * 40),
+				Size = UDim2.new(1, -24, 0, 36),
+				BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(22, 24, 32) or Color3.fromRGB(17, 19, 26),
+				ZIndex = 55,
+			}, history)
+			Corner(row, 4)
+			local stripe = Create("Frame", {
+				Size = UDim2.new(0, 3, 1, 0),
+				BackgroundColor3 = RarityColors[rarity] or Colors.Blue,
+				ZIndex = 56,
+			}, row)
+			local values = {
+				{tostring(i), 0.02, 0.12, Colors.Muted},
+				{tostring(item.Name or item.Item or "Unknown"), 0.16, 0.42, Colors.White},
+				{GetPityDescription(item), 0.63, 0.15, rarity >= 5 and Colors.Gold or Colors.Purple},
+				{os.date("%Y-%m-%d %H:%M", GetTimestamp(item)), 0.79, 0.19, Colors.Muted},
+			}
+			for _, col in ipairs(values) do
+				local label = MakeTrackerLabel(row, col[1], 10, col[4], Enum.Font.Gotham)
+				label.Position = UDim2.new(col[2], 0, 0, 0)
+				label.Size = UDim2.new(col[3], 0, 1, 0)
+				label.TextTruncate = Enum.TextTruncate.AtEnd
+			end
+		end
+		local previous = MakeButton(history, "‹  PREVIOUS", Colors.Panel2)
+		previous.Position = UDim2.new(0, 14, 1, -43)
+		previous.Size = UDim2.new(0, 125, 0, 30)
+		previous.ZIndex = 57
+		local pageLabel = MakeTrackerLabel(history, "PAGE " .. tostring(trackerPage) .. " / " .. tostring(maxPage), 11, Colors.Muted, Enum.Font.GothamBold)
+		pageLabel.AnchorPoint = Vector2.new(0.5, 0)
+		pageLabel.Position = UDim2.new(0.5, 0, 1, -42)
+		pageLabel.Size = UDim2.new(0, 140, 0, 28)
+		pageLabel.TextXAlignment = Enum.TextXAlignment.Center
+		local nextButton = MakeButton(history, "NEXT  ›", Colors.Panel2)
+		nextButton.AnchorPoint = Vector2.new(1, 0)
+		nextButton.Position = UDim2.new(1, -14, 1, -43)
+		nextButton.Size = UDim2.new(0, 125, 0, 30)
+		nextButton.ZIndex = 57
 		previous.MouseButton1Click:Connect(function()
-			if page > 1 then page -= 1; ShowTrackerPage() end
+			if trackerPage > 1 then trackerPage -= 1; RenderTrackerContent() end
 		end)
-		next.MouseButton1Click:Connect(function()
-			if page < math.ceil(#filtered / pageSize) then page += 1; ShowTrackerPage() end
+		nextButton.MouseButton1Click:Connect(function()
+			if trackerPage < maxPage then trackerPage += 1; RenderTrackerContent() end
 		end)
 	end
 
-	if #filtered == 0 then
-		local empty = MakeText(Scroll, "No convenes recorded in the last six months.", 14, Colors.Muted, Enum.Font.Gotham)
-		empty.Size = UDim2.new(1, -8, 0, 48)
-		empty.ZIndex = 53
-	else
-		ShowTrackerPage()
-	end
+	BuildBannerButtons()
+	RenderTrackerContent()
 end)
 
 --========================================================
