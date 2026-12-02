@@ -753,7 +753,7 @@ end
 
 local function AddOwnership(data, item, itemType)
 	if not item then
-		return
+		return 0
 	end
 
 	local ownership
@@ -764,7 +764,9 @@ local function AddOwnership(data, item, itemType)
 		ownership = data.Weapons
 	end
 
-	ownership[item] = (tonumber(ownership[item]) or 0) + 1
+	local previousCount = tonumber(ownership[item]) or 0
+	ownership[item] = previousCount + 1
+	return previousCount
 end
 
 local function AddInventory(data, item, rarity, itemType)
@@ -1093,6 +1095,26 @@ local function RollReward(data, bannerKey)
 		data.Guaranteed.Armament2 = data.Guaranteed.Armament
 	end
 
+	-- Every successful pull grants 10 universal Stardust.
+	data.Stardust = math.max(0, tonumber(data.Stardust) or 0) + 10
+
+	-- Premium Stardust is awarded only for 4★ / 5★ rewards.
+	-- The over-duplicate bonus starts AFTER the player already owns
+	-- the original copy plus all 6 duplicate upgrades (7 total).
+	local ownership = itemType == "Character" and data.Characters or data.Weapons
+	local copiesBeforePull = tonumber(ownership[item]) or 0
+	local premiumEarned = 0
+
+	if rarity == 4 then
+		premiumEarned = copiesBeforePull >= 7 and 8 or 4
+	elseif rarity == 5 then
+		premiumEarned = copiesBeforePull >= 7 and 16 or 8
+	end
+
+	if premiumEarned > 0 then
+		data.PremiumStardust = math.max(0, tonumber(data.PremiumStardust) or 0) + premiumEarned
+	end
+
 	AddOwnership(data, item, itemType)
 	AddInventory(data, item, rarity, itemType)
 
@@ -1121,6 +1143,9 @@ local function RollReward(data, bannerKey)
 
 		FiveStarOutcome = fiveStarOutcome,
 		FiftyFifty = fiveStarOutcome,
+
+		StardustEarned = 10,
+		PremiumStardustEarned = premiumEarned,
 	}
 end
 
@@ -1133,6 +1158,7 @@ local function CreateSnapshot(data)
 		Azuras = data.Azuras,
 		Astralitas = data.Astralitas,
 		Stardust = data.Stardust,
+		PremiumStardust = data.PremiumStardust,
 		Tickets = DeepCopy(data.Tickets),
 		Characters = DeepCopy(data.Characters),
 		Weapons = DeepCopy(data.Weapons),
@@ -1151,6 +1177,8 @@ end
 local function RestoreSnapshot(data, snapshot)
 	data.Azuras = snapshot.Azuras
 	data.Astralitas = snapshot.Astralitas
+	data.Stardust = snapshot.Stardust
+	data.PremiumStardust = snapshot.PremiumStardust
 	data.Tickets = snapshot.Tickets
 
 	data.Characters = snapshot.Characters
@@ -1460,8 +1488,9 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 
 			Azuras = data.Azuras,
 			Astralitas = data.Astralitas,
+			Stardust = data.Stardust,
+			PremiumStardust = data.PremiumStardust,
 			Tickets = DeepCopy(data.Tickets),
-
 			Pity = DeepCopy(data.Pity),
 			FourPity = DeepCopy(data.FourPity),
 			Guaranteed = DeepCopy(data.Guaranteed),
