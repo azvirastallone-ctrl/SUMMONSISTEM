@@ -1498,6 +1498,7 @@ end)
 
 local function SelectBanner(key)
 	selectedBanner = key
+	UpdatePaymentUI()
 	UpdateFourStarPreview(key, currentData and currentData.FourStarPools)
 
 	local info = GetBannerConfig(key)
