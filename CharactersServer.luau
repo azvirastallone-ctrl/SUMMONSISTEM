@@ -183,6 +183,52 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 			data.EquippedWeapons[characterKey] = weaponKey
 		end
 
+	elseif action == "PurchaseSkin" then
+		local skinKey = payload.Skin
+		local skinInfo = type(skinKey) == "string" and Config.Skins[skinKey] or nil
+		if type(skinInfo) ~= "table" or skinInfo.Character ~= characterKey then
+			return {Success = false, Error = "InvalidSkin"}
+		end
+		if skinInfo.Source ~= "Shop" then
+			return {Success = false, Error = "SkinNotForDirectPurchase"}
+		end
+		if data.UnlockedSkins[skinKey] == true then
+			return {Success = false, Error = "SkinAlreadyOwned"}
+		end
+
+		local currency = skinInfo.Currency
+		local price = math.floor(tonumber(skinInfo.Price) or 0)
+		local currencyFields = {
+			Azuras = "Azuras",
+			Astralitas = "Astralitas",
+			Stardust = "Stardust",
+			PremiumStardust = "PremiumStardust",
+		}
+		if not currencyFields[currency] or price <= 0 then
+			return {Success = false, Error = "SkinPriceNotConfigured"}
+		end
+		local field = currencyFields[currency]
+		local balance = math.max(0, tonumber(data[field]) or 0)
+		if balance < price then
+			return {Success = false, Error = "InsufficientCurrency"}
+		end
+
+		-- Charge and grant in one save operation; revert the in-memory
+		-- changes if the DataStore write fails.
+		data[field] = balance - price
+		data.UnlockedSkins[skinKey] = true
+		local saved = PlayerData.Save(player)
+		if not saved then
+			data[field] = balance
+			data.UnlockedSkins[skinKey] = nil
+			return {Success = false, Error = "SaveFailed"}
+		end
+		if currency == "Azuras" then
+			local leaderstats = player:FindFirstChild("leaderstats")
+			local value = leaderstats and leaderstats:FindFirstChild("Azuras")
+			if value then value.Value = data.Azuras end
+		end
+
 	elseif action == "EquipSkin" then
 		local skinKey = payload.Skin
 		if skinKey == nil or skinKey == "" then
