@@ -328,6 +328,7 @@ local BannerInfo = {
 }
 
 local selectedBanner = "Stellar"
+local selectedPayment = "Azuras"
 
 local summonBusy = false
 local RefreshData
@@ -1426,6 +1427,71 @@ Pull10Label.TextColor3 = Color3.fromRGB(20, 24, 32)
 Pull10Label.TextXAlignment = Enum.TextXAlignment.Center
 Pull10Label.ZIndex = 2
 
+-- Ticket fallback glyphs remain visible until custom ticket images are assigned.
+local Pull1TicketFallback = MakeText(Pull1, "T", 15, Color3.fromRGB(20, 24, 32), Enum.Font.GothamBlack)
+Pull1TicketFallback.Position = UDim2.fromScale(0.17, 0.08)
+Pull1TicketFallback.Size = UDim2.fromScale(0.105, 0.80)
+Pull1TicketFallback.TextXAlignment = Enum.TextXAlignment.Center
+Pull1TicketFallback.ZIndex = 3
+Pull1TicketFallback.Visible = false
+
+local Pull10TicketFallback = MakeText(Pull10, "T", 15, Color3.fromRGB(20, 24, 32), Enum.Font.GothamBlack)
+Pull10TicketFallback.Position = UDim2.fromScale(0.17, 0.08)
+Pull10TicketFallback.Size = UDim2.fromScale(0.105, 0.80)
+Pull10TicketFallback.TextXAlignment = Enum.TextXAlignment.Center
+Pull10TicketFallback.ZIndex = 3
+Pull10TicketFallback.Visible = false
+
+local PaymentToggle = MakeButton(PullButtons, "PAY WITH: AZURAS", Color3.fromRGB(22, 29, 43))
+PaymentToggle.Position = UDim2.fromScale(0.15, 0.10)
+PaymentToggle.Size = UDim2.fromScale(0.70, 0.72)
+PaymentToggle.TextSize = 12
+PaymentToggle.TextColor3 = Colors.White
+PaymentToggle.ZIndex = 5
+Border(PaymentToggle, Colors.Muted, 1, 0.35)
+
+local function GetSelectedTicketType()
+	local banner = SummonConfig.Banners and SummonConfig.Banners[selectedBanner]
+	local ticketType = banner and banner.TicketType
+	return ticketType == "Blue" and "Blue" or "Golden"
+end
+
+local function UpdatePaymentUI()
+	local ticketType = GetSelectedTicketType()
+	local tickets = currentData and currentData.Tickets or {}
+	local ticketCount = tonumber(tickets[ticketType]) or 0
+	local ticketLabel = ticketType == "Blue" and "BLUE TICKET" or "GOLDEN TICKET"
+
+	if selectedPayment == "Ticket" then
+		PaymentToggle.Text = "PAY WITH: " .. ticketLabel .. "  •  " .. FormatNumber(ticketCount)
+		local ticketImage = GetAsset({"Currency", ticketType .. "Ticket"})
+		Pull1Azuras.Image = ticketImage
+		Pull10Azuras.Image = ticketImage
+		Pull1Azuras.Visible = ticketImage ~= ""
+		Pull10Azuras.Visible = ticketImage ~= ""
+		Pull1TicketFallback.Visible = ticketImage == ""
+		Pull10TicketFallback.Visible = ticketImage == ""
+		Pull1Price.Text = "1"
+		Pull10Price.Text = "10"
+	else
+		PaymentToggle.Text = "PAY WITH: AZURAS"
+		local azurasImage = GetAsset({"Currency", "Azuras"})
+		Pull1Azuras.Image = azurasImage
+		Pull10Azuras.Image = azurasImage
+		Pull1Azuras.Visible = azurasImage ~= ""
+		Pull10Azuras.Visible = azurasImage ~= ""
+		Pull1TicketFallback.Visible = false
+		Pull10TicketFallback.Visible = false
+		Pull1Price.Text = FormatNumber(SINGLE_COST)
+		Pull10Price.Text = FormatNumber(MULTI_COST)
+	end
+end
+
+PaymentToggle.MouseButton1Click:Connect(function()
+	selectedPayment = selectedPayment == "Azuras" and "Ticket" or "Azuras"
+	UpdatePaymentUI()
+end)
+
 --========================================================
 -- BANNER SELECTOR
 --========================================================
@@ -1944,6 +2010,7 @@ RefreshData = function()
 
 	Pull1Price.Text = FormatNumber(SINGLE_COST)
 	Pull10Price.Text = FormatNumber(MULTI_COST)
+	UpdatePaymentUI()
 
 	-- SERVER BANNER METADATA. Featured is the live rotation key returned by SummonServer.
 
@@ -3086,11 +3153,13 @@ local function Summon(amount)
 	Shop.Visible = false
 
 	local bannerAtRequest = selectedBanner
+	local paymentAtRequest = selectedPayment
 
 	local success, response = pcall(function()
 		return Request:InvokeServer(
 			bannerAtRequest,
-			amount
+			amount,
+			paymentAtRequest
 		)
 	end)
 
