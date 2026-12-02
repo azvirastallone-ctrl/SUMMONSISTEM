@@ -1241,6 +1241,8 @@ local function GetClientData(player)
 
 		Azuras = data.Azuras,
 		Astralitas = data.Astralitas,
+		Stardust = data.Stardust,
+		PremiumStardust = data.PremiumStardust,
 		Tickets = DeepCopy(data.Tickets),
 
 		Characters = DeepCopy(data.Characters),
