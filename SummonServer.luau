@@ -1448,7 +1448,7 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			TicketType = ticketType,
 			TicketCost = paymentType == "Ticket" and ticketCost or 0,
 			Cost = paymentType ~= "Ticket" and cost or 0,
-			CurrencyType = paymentType == "Ticket" and nil or currencyType,
+			CurrencyType = currencyType,
 
 			Results = rewards,
 			Rewards = rewards,
