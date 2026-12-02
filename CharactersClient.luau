@@ -84,199 +84,185 @@ local function formatNumber(value)
 	return formatted
 end
 
+--========================================================
+-- WUTHERING WAVES-INSPIRED CHARACTER SCREEN
+-- Full-screen character presentation: stats / artwork / menu / roster.
+--========================================================
+
 local root = create("Frame", {
-	Name = "Root",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = COLORS.Background,
-	BackgroundTransparency = 0.025,
+	Name = "Root", Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = COLORS.Background, BackgroundTransparency = 0,
 }, gui)
 
+local backgroundGlow = create("Frame", {
+	Name = "Atmosphere", Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(12, 22, 35), BackgroundTransparency = 0.18,
+}, root)
+local glowGradient = create("UIGradient", {
+	Rotation = 0,
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(5, 9, 16)),
+		ColorSequenceKeypoint.new(0.52, Color3.fromRGB(13, 25, 39)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 8, 14)),
+	}),
+}, backgroundGlow)
+
 local top = create("Frame", {
-	Name = "TopBar",
-	Size = UDim2.new(1, 0, 0, 72),
-	BackgroundColor3 = COLORS.Panel,
-	BorderSizePixel = 0,
+	Name = "TopBar", Size = UDim2.new(1, 0, 0, 66),
+	BackgroundTransparency = 1,
 }, root)
 
-local title = label(top, "CHARACTER ARCHIVE", 23, COLORS.Text, Enum.Font.GothamBold)
-title.Position = UDim2.fromOffset(30, 8)
-title.Size = UDim2.new(0.6, 0, 0, 30)
-
-local subtitle = label(top, "STELLAR ODYSSEY  /  DATABASE", 10, COLORS.Muted, Enum.Font.GothamMedium)
-subtitle.Position = UDim2.fromOffset(32, 39)
-subtitle.Size = UDim2.new(0.6, 0, 0, 18)
+local overviewMark = label(top, "◉", 26, COLORS.Text, Enum.Font.Gotham)
+overviewMark.Position = UDim2.fromOffset(38, 12)
+overviewMark.Size = UDim2.fromOffset(36, 38)
+local title = label(top, "Overview", 22, COLORS.Text, Enum.Font.GothamMedium)
+title.Position = UDim2.fromOffset(82, 13)
+title.Size = UDim2.fromOffset(220, 38)
 
 local close = create("TextButton", {
-	Name = "Close",
-	Size = UDim2.fromOffset(42, 42),
-	Position = UDim2.new(1, -58, 0, 15),
-	BackgroundColor3 = COLORS.Panel2,
-	Text = "×",
-	TextColor3 = COLORS.Text,
-	TextSize = 28,
-	Font = Enum.Font.Gotham,
+	Name = "Close", Size = UDim2.fromOffset(42, 42),
+	Position = UDim2.new(1, -62, 0, 12),
+	BackgroundColor3 = Color3.fromRGB(18, 27, 39),
+	BackgroundTransparency = 0.22, Text = "×",
+	TextColor3 = COLORS.Text, TextSize = 29, Font = Enum.Font.Gotham,
 }, top)
-corner(close, 10)
-stroke(close)
+corner(close, 21)
 close.MouseButton1Click:Connect(function() gui.Enabled = false end)
 
 local body = create("Frame", {
-	Name = "Body",
-	Position = UDim2.fromOffset(24, 88),
-	Size = UDim2.new(1, -48, 1, -108),
-	BackgroundTransparency = 1,
+	Name = "Body", Position = UDim2.fromOffset(28, 70),
+	Size = UDim2.new(1, -56, 1, -92), BackgroundTransparency = 1,
 }, root)
 
+-- Left: level, progress and combat stats.
 local left = create("Frame", {
-	Name = "CatalogPanel",
-	Size = UDim2.new(0.34, -8, 1, 0),
-	BackgroundColor3 = COLORS.Panel,
+	Name = "StatsPanel", Position = UDim2.new(0, 12, 0, 74),
+	Size = UDim2.new(0.19, 0, 0.78, 0),
+	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 0.32,
 }, body)
-corner(left, 14)
-stroke(left)
 
-local right = create("Frame", {
-	Name = "DetailPanel",
-	Position = UDim2.new(0.34, 8, 0, 0),
-	Size = UDim2.new(0.66, -8, 1, 0),
-	BackgroundColor3 = COLORS.Panel,
-}, body)
-corner(right, 14)
-stroke(right)
+local statHeader = label(left, "CHARACTER STATUS", 10, COLORS.Muted, Enum.Font.GothamBold)
+statHeader.Position = UDim2.fromOffset(10, 0)
+statHeader.Size = UDim2.new(1, -20, 0, 18)
 
-local catalogTitle = label(left, "CHARACTERS", 13, COLORS.Gold, Enum.Font.GothamBold)
-catalogTitle.Position = UDim2.fromOffset(16, 12)
-catalogTitle.Size = UDim2.new(1, -32, 0, 22)
+local levelText = label(left, "Lv. 1 / 90", 25, COLORS.Text, Enum.Font.GothamBold)
+levelText.Position = UDim2.fromOffset(10, 22)
+levelText.Size = UDim2.new(1, -20, 0, 34)
 
-local search = create("TextBox", {
-	Name = "Search",
-	Position = UDim2.fromOffset(14, 42),
-	Size = UDim2.new(1, -28, 0, 38),
-	BackgroundColor3 = COLORS.Panel2,
-	Text = "",
-	PlaceholderText = "Search characters...",
-	PlaceholderColor3 = COLORS.Muted,
-	TextColor3 = COLORS.Text,
-	TextSize = 13,
-	Font = Enum.Font.Gotham,
-	ClearTextOnFocus = false,
+local levelBarBack = create("Frame", {
+	Name = "LevelBarBack", Position = UDim2.fromOffset(10, 61),
+	Size = UDim2.new(1, -20, 0, 5), BackgroundColor3 = Color3.fromRGB(50, 61, 72),
 }, left)
-corner(search, 9)
-stroke(search)
+corner(levelBarBack, 3)
+local levelBar = create("Frame", {
+	Name = "LevelBar", Size = UDim2.new(0, 0, 1, 0),
+	BackgroundColor3 = COLORS.Gold,
+}, levelBarBack)
+corner(levelBar, 3)
 
-local filters = create("Frame", {
-	Name = "Filters",
-	Position = UDim2.fromOffset(14, 88),
-	Size = UDim2.new(1, -28, 0, 32),
-	BackgroundTransparency = 1,
+local rarityText = label(left, "★★★★★", 20, COLORS.Gold, Enum.Font.GothamBold)
+rarityText.Position = UDim2.fromOffset(10, 76)
+rarityText.Size = UDim2.new(1, -20, 0, 26)
+
+local statusLine = create("Frame", {
+	Position = UDim2.fromOffset(10, 110), Size = UDim2.new(1, -20, 0, 1),
+	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.2,
 }, left)
-create("UIListLayout", {
-	FillDirection = Enum.FillDirection.Horizontal,
-	VerticalAlignment = Enum.VerticalAlignment.Center,
-	Padding = UDim.new(0, 6),
-}, filters)
 
-local grid = create("ScrollingFrame", {
-	Name = "CharacterGrid",
-	Position = UDim2.fromOffset(14, 128),
-	Size = UDim2.new(1, -28, 1, -142),
-	BackgroundTransparency = 1,
-	BorderSizePixel = 0,
-	ScrollBarThickness = 4,
-	ScrollBarImageColor3 = COLORS.Gold,
-	CanvasSize = UDim2.new(),
+local statContent = create("ScrollingFrame", {
+	Name = "SectionContent", Position = UDim2.fromOffset(0, 120),
+	Size = UDim2.new(1, 0, 1, -120), BackgroundTransparency = 1,
+	BorderSizePixel = 0, ScrollBarThickness = 2,
+	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, left)
-create("UIGridLayout", {
-	CellSize = UDim2.new(0, 112, 0, 154),
-	CellPadding = UDim2.fromOffset(9, 9),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, grid)
+local content = statContent
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10),
+	PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
+}, content)
+create("UIListLayout", {
+	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
+}, content)
 
--- Right panel: artwork / optional viewport, character info, section tabs and content.
+-- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
-	Name = "CharacterStage",
-	Position = UDim2.fromOffset(16, 14),
-	Size = UDim2.new(1, -32, 0.39, 0),
-	BackgroundColor3 = COLORS.Panel2,
-	BackgroundTransparency = 0.12,
-	ClipsDescendants = true,
-}, right)
-corner(stage, 12)
+	Name = "CharacterStage", Position = UDim2.new(0.205, 0, 0, -4),
+	Size = UDim2.new(0.535, 0, 1, 8),
+	BackgroundTransparency = 1, ClipsDescendants = true,
+}, body)
 
 local detailArt = create("ImageLabel", {
-	Name = "CharacterArtFallback",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	Image = "",
-	ScaleType = Enum.ScaleType.Fit,
+	Name = "CharacterArtFallback", Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Fit,
 }, stage)
 
 local viewport = create("ViewportFrame", {
-	Name = "CharacterViewport3D",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1,
-	Visible = false,
+	Name = "CharacterViewport3D", Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1, Visible = false,
 	Ambient = Color3.fromRGB(170, 170, 180),
 	LightColor = Color3.fromRGB(255, 244, 220),
 	LightDirection = Vector3.new(-1, -1, -1),
 }, stage)
-
 local viewportWorld = create("WorldModel", {Name = "World"}, viewport)
 local viewportCamera = create("Camera", {Name = "Camera"}, viewport)
 viewport.CurrentCamera = viewportCamera
 
-local stageHint = label(stage, "3D CHARACTER PRESENTATION  •  MODEL PENDING", 10, COLORS.Muted, Enum.Font.GothamMedium)
-stageHint.Position = UDim2.new(0, 12, 1, -25)
-stageHint.Size = UDim2.new(1, -24, 0, 16)
+local stageHint = label(stage, "CHARACTER ARTWORK NOT CONFIGURED", 10, COLORS.Muted, Enum.Font.GothamMedium)
+stageHint.Position = UDim2.new(0, 12, 1, -28)
+stageHint.Size = UDim2.new(1, -24, 0, 18)
 stageHint.TextXAlignment = Enum.TextXAlignment.Center
 
-local detailName = label(right, "SELECT A CHARACTER", 22, COLORS.Text, Enum.Font.GothamBold)
-detailName.Position = UDim2.new(0, 18, 0.405, 0)
-detailName.Size = UDim2.new(1, -36, 0, 28)
+-- Right: character identity and vertical section navigation.
+local right = create("Frame", {
+	Name = "DetailPanel", Position = UDim2.new(0.735, 0, 0, 0),
+	Size = UDim2.new(0.175, 0, 1, 0), BackgroundTransparency = 1,
+}, body)
+
+local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
+detailName.Position = UDim2.fromOffset(0, 72)
+detailName.Size = UDim2.new(1, -4, 0, 36)
+detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
 local detailMeta = label(right, "—", 12, COLORS.Gold, Enum.Font.GothamMedium)
-detailMeta.Position = UDim2.new(0, 18, 0.405, 30)
-detailMeta.Size = UDim2.new(1, -36, 0, 20)
+detailMeta.Position = UDim2.fromOffset(0, 111)
+detailMeta.Size = UDim2.new(1, -4, 0, 22)
 
-local ownership = label(right, "Select a character from the archive.", 11, COLORS.Muted, Enum.Font.GothamMedium)
-ownership.Position = UDim2.new(0, 18, 0.405, 51)
-ownership.Size = UDim2.new(1, -36, 0, 18)
+local ownership = label(right, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
+ownership.Position = UDim2.fromOffset(0, 137)
+ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs",
-	Position = UDim2.new(0, 14, 0.405, 76),
-	Size = UDim2.new(1, -28, 0, 38),
-	BackgroundTransparency = 1,
+	Name = "SectionTabs", Position = UDim2.fromOffset(0, 205),
+	Size = UDim2.new(1, -2, 0, 330), BackgroundTransparency = 1,
 }, right)
 create("UIListLayout", {
-	FillDirection = Enum.FillDirection.Horizontal,
-	VerticalAlignment = Enum.VerticalAlignment.Center,
-	Padding = UDim.new(0, 5),
+	FillDirection = Enum.FillDirection.Vertical,
+	VerticalAlignment = Enum.VerticalAlignment.Top,
+	Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
 }, tabs)
 
-local content = create("ScrollingFrame", {
-	Name = "SectionContent",
-	Position = UDim2.new(0, 14, 0.405, 120),
-	Size = UDim2.new(1, -28, 0.595, -134),
-	BackgroundColor3 = COLORS.Panel2,
-	BorderSizePixel = 0,
-	ScrollBarThickness = 4,
-	ScrollBarImageColor3 = COLORS.Gold,
-	CanvasSize = UDim2.new(),
-	AutomaticCanvasSize = Enum.AutomaticSize.Y,
-}, right)
-corner(content, 10)
-create("UIPadding", {
-	PaddingTop = UDim.new(0, 12),
-	PaddingBottom = UDim.new(0, 12),
-	PaddingLeft = UDim.new(0, 12),
-	PaddingRight = UDim.new(0, 12),
-}, content)
+-- Far right: circular character portraits.
+local grid = create("ScrollingFrame", {
+	Name = "CharacterRoster", Position = UDim2.new(0.918, 0, 0, 58),
+	Size = UDim2.new(0.075, 0, 1, -116),
+	BackgroundTransparency = 1, BorderSizePixel = 0,
+	ScrollBarThickness = 2, ScrollBarImageColor3 = COLORS.Gold,
+	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+}, body)
 create("UIListLayout", {
-	Padding = UDim.new(0, 8),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, content)
+	FillDirection = Enum.FillDirection.Vertical,
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
+}, grid)
+
+-- Kept as invisible search/filter state for compatibility with the archive logic.
+local search = create("TextBox", {
+	Name = "Search", Visible = false, Text = "", Parent = root,
+})
+local filters = create("Frame", {
+	Name = "Filters", Visible = false, Parent = root,
+})
 
 local characterKeys = {}
 for key, info in pairs(Assets.CharacterInfo or {}) do
@@ -309,9 +295,7 @@ end
 
 local function clearContent()
 	for _, child in ipairs(content:GetChildren()) do
-		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
-			child:Destroy()
-		end
+		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
 	end
 end
 
@@ -443,25 +427,28 @@ local function renderViewport(key)
 end
 
 local function renderOverview(key, info, owned)
-	sectionLabel("CHARACTER OVERVIEW", COLORS.Gold)
+	sectionLabel("COMBAT ATTRIBUTES", COLORS.Gold)
+	local level = owned and (tonumber(owned.Level) or 1) or 1
+	levelText.Text = "Lv. " .. tostring(level) .. " / 90"
+	levelBar.Size = UDim2.new(math.clamp(level / 90, 0, 1), 0, 1, 0)
+	rarityText.Text = string.rep("★", math.clamp(tonumber(info.Rarity) or 0, 0, 5))
 	if not owned then
-		note("This character is not in your collection yet. Obtain them through the Summon system to unlock their progression.")
-		return
-	end
-	infoRow("LEVEL", tostring(owned.Level or 1) .. " / 90")
-	infoRow("EXPERIENCE", formatNumber(owned.Experience or 0))
-	infoRow("ASCENSION", tostring(owned.Ascension or 0))
-	infoRow("DUPLICATE COPIES", tostring(math.max(0, (owned.Copies or 1) - 1)) .. " / 6")
-	infoRow("EQUIPPED WEAPON", owned.EquippedWeapon or "None")
-	local stats = Config.CharacterStats[key]
-	sectionLabel("COMBAT ATTRIBUTES")
-	if type(stats) == "table" then
-		for stat, value in pairs(stats) do infoRow(string.upper(stat), tostring(value)) end
+		note("NOT OWNED")
 	else
-		note("Base combat attributes have not been registered for this character yet. Values will appear here when the character balance data is finalized.")
+		infoRow("HP", tostring((Config.CharacterStats[key] or {}).HP or "—"))
+		infoRow("ATK", tostring((Config.CharacterStats[key] or {}).ATK or "—"))
+		infoRow("DEF", tostring((Config.CharacterStats[key] or {}).DEF or "—"))
+		infoRow("ENERGY REGEN", tostring((Config.CharacterStats[key] or {}).EnergyRegen or "—"))
+		infoRow("CRIT. RATE", tostring((Config.CharacterStats[key] or {}).CritRate or "—"))
+		infoRow("CRIT. DMG", tostring((Config.CharacterStats[key] or {}).CritDamage or "—"))
+		infoRow("ASCENSION", tostring(owned.Ascension or 0))
+		infoRow("DUPLICATE COPIES", tostring(math.max(0, (owned.Copies or 1) - 1)) .. " / 6")
+		infoRow("EQUIPPED WEAPON", owned.EquippedWeapon or "None")
+	end
+	if type(Config.CharacterStats[key]) ~= "table" then
+		note("Combat values will appear when base stats are registered in CharacterSystemConfig.")
 	end
 end
-
 local function renderWeapons(key, owned)
 	sectionLabel("WEAPON EQUIPMENT", COLORS.Gold)
 	if not owned then note("Obtain this character before equipping a weapon.") return end
@@ -613,14 +600,13 @@ local function showCharacter(key)
 		tostring(info.Class ~= "" and info.Class or "Unassigned"))
 	detailArt.Image = getImage(key)
 	local owned = ownedInfo(key)
-	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPY/COPIES")
-		or "NOT OWNED  •  PREVIEW"
+	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 	renderSection(key)
 end
 
 local function clearGrid()
 	for _, child in ipairs(grid:GetChildren()) do
-		if child:IsA("GuiObject") and not child:IsA("UIGridLayout") then child:Destroy() end
+		if child:IsA("GuiObject") and not child:IsA("UIListLayout") then child:Destroy() end
 	end
 end
 
@@ -628,40 +614,29 @@ local function makeCard(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	local owned = ownedInfo(key)
-	local card = create("TextButton", {
-		Name = key,
-		BackgroundColor3 = selectedKey == key and COLORS.Panel3 or COLORS.Panel2,
-		Text = "",
-		AutoButtonColor = true,
+	local selected = selectedKey == key
+	local card = create("ImageButton", {
+		Name = key, Size = UDim2.fromOffset(58, 58),
+		BackgroundColor3 = selected and Color3.fromRGB(42, 52, 63) or Color3.fromRGB(13, 20, 29),
+		BackgroundTransparency = 0.12, Image = getImage(key),
+		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(125, 130, 138),
+		ScaleType = Enum.ScaleType.Crop, AutoButtonColor = true,
 	}, grid)
-	corner(card, 9)
-	stroke(card, (tonumber(info.Rarity) or 0) >= 5 and COLORS.Gold or COLORS.Line, 0.15)
-
-	local art = create("ImageLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(5, 5),
-		Size = UDim2.new(1, -10, 1, -42),
-		Image = getImage(key),
-		ScaleType = Enum.ScaleType.Fit,
-	}, card)
-	local name = label(card, info.Name or key, 11, COLORS.Text, Enum.Font.GothamBold)
-	name.Position = UDim2.new(0, 7, 1, -34)
-	name.Size = UDim2.new(1, -14, 0, 16)
-	name.TextTruncate = Enum.TextTruncate.AtEnd
-	local metaText = tostring(info.Rarity or "?") .. "★  •  " .. tostring(info.Element or "Unknown")
-	local meta = label(card, metaText, 9, owned and COLORS.Green or COLORS.Gold)
-	meta.Position = UDim2.new(0, 7, 1, -18)
-	meta.Size = UDim2.new(1, -14, 0, 13)
+	corner(card, 29)
+	stroke(card, selected and COLORS.Gold or ((tonumber(info.Rarity) or 0) >= 5 and COLORS.Gold or COLORS.Line), selected and 0 or 0.35)
+	local rarity = label(card, tostring(info.Rarity or "?") .. "★", 9, COLORS.Gold, Enum.Font.GothamBold)
+	rarity.Position = UDim2.new(0, 0, 1, -15)
+	rarity.Size = UDim2.new(1, 0, 0, 13)
+	rarity.TextXAlignment = Enum.TextXAlignment.Center
 	card.MouseButton1Click:Connect(function()
 		showCharacter(key)
 		for _, item in ipairs(grid:GetChildren()) do
-			if item:IsA("TextButton") then
-				item.BackgroundColor3 = item.Name == key and COLORS.Panel3 or COLORS.Panel2
+			if item:IsA("ImageButton") then
+				item.BackgroundColor3 = item.Name == key and Color3.fromRGB(42, 52, 63) or Color3.fromRGB(13, 20, 29)
 			end
 		end
 	end)
 end
-
 local function refreshGrid()
 	clearGrid()
 	local query = string.lower(search.Text or "")
@@ -701,41 +676,40 @@ end
 local function makeTab(sectionKey, displayText)
 	local selected = activeSection == sectionKey
 	local button = create("TextButton", {
-		Name = sectionKey,
-		Size = UDim2.new(0, 0, 1, 0),
-		AutomaticSize = Enum.AutomaticSize.X,
-		BackgroundColor3 = selected and COLORS.Gold or COLORS.Panel2,
-		Text = "  " .. displayText .. "  ",
-		TextColor3 = selected and COLORS.Background or COLORS.Text,
-		TextSize = 10,
-		Font = Enum.Font.GothamBold,
+		Name = sectionKey, Size = UDim2.new(1, 0, 0, 48),
+		BackgroundColor3 = selected and Color3.fromRGB(27, 39, 50) or Color3.fromRGB(8, 14, 22),
+		BackgroundTransparency = selected and 0.12 or 0.58,
+		Text = displayText .. (selected and "   ◈" or ""),
+		TextColor3 = selected and COLORS.Gold or COLORS.Text,
+		TextSize = 13, Font = selected and Enum.Font.GothamBold or Enum.Font.GothamMedium,
+		TextXAlignment = Enum.TextXAlignment.Right, AutoButtonColor = true,
 	}, tabs)
-	corner(button, 7)
+	button.TextXAlignment = Enum.TextXAlignment.Right
+	create("UIPadding", {PaddingRight = UDim.new(0, 12)}, button)
 	button.MouseButton1Click:Connect(function()
 		activeSection = sectionKey
-		for _, tab in ipairs(tabs:GetChildren()) do
-			if tab:IsA("TextButton") then
-				local isSelected = tab.Name == sectionKey
-				tab.BackgroundColor3 = isSelected and COLORS.Gold or COLORS.Panel2
-				tab.TextColor3 = isSelected and COLORS.Background or COLORS.Text
+		for _, tabButton in ipairs(tabs:GetChildren()) do
+			if tabButton:IsA("TextButton") then
+				local isSelected = tabButton.Name == sectionKey
+				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(27, 39, 50) or Color3.fromRGB(8, 14, 22)
+				tabButton.BackgroundTransparency = isSelected and 0.12 or 0.58
+				tabButton.TextColor3 = isSelected and COLORS.Gold or COLORS.Text
+				tabButton.Text = tabButton.Name:upper() .. (isSelected and "   ◈" or "")
 			end
 		end
 		if selectedKey then renderSection(selectedKey) end
 	end)
 end
 
-makeFilter("ALL")
-makeFilter("5★")
-makeFilter("4★")
-
 makeTab("Overview", "OVERVIEW")
 makeTab("Weapon", "WEAPON")
-makeTab("Forte", "FORTE")
-makeTab("ResonanceChain", "RESONANCE")
-makeTab("Echoes", "ECHOES")
-makeTab("Skins", "SKINS")
+makeTab("Echoes", "ECHO")
+makeTab("ResonanceChain", "RESONANCE CHAIN")
+makeTab("Forte", "SKILL TREE")
+makeTab("Skins", "OUTFITS")
 
 search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
+
 
 local function openArchive(characterKey)
 	refreshData()
