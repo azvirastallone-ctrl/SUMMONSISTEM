@@ -867,8 +867,8 @@ Create("UIGradient", {
 
 local Currency = Create("Frame", {
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.925, 0.035),
-	Size = UDim2.fromScale(0.19, 0.055),
+	Position = UDim2.fromScale(0.985, 0.035),
+	Size = UDim2.fromScale(0.115, 0.055),
 	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
 	BackgroundTransparency = 0.42,
 	ZIndex = 10,
@@ -882,7 +882,7 @@ local CurrencyIcon = Create("ImageLabel", {
 	Image = GetAsset({"Currency", "Azuras"}),
 	ScaleType = Enum.ScaleType.Fit,
 	Position = UDim2.fromScale(0.04, 0.12),
-	Size = UDim2.fromScale(0.18, 0.76),
+	Size = UDim2.fromScale(0.25, 0.76),
 	ZIndex = 11,
 }, Currency)
 
@@ -894,21 +894,21 @@ local CurrencyText = MakeText(
 	Enum.Font.GothamBold
 )
 
-CurrencyText.Position = UDim2.fromScale(0.22, 0)
-CurrencyText.Size = UDim2.fromScale(0.58, 1)
+CurrencyText.Position = UDim2.fromScale(0.30, 0)
+CurrencyText.Size = UDim2.fromScale(0.52, 1)
 CurrencyText.TextXAlignment = Enum.TextXAlignment.Right
 CurrencyText.ZIndex = 11
 
 local CurrencyPlus = MakeButton(Currency, "+", Colors.Panel2)
-CurrencyPlus.Position = UDim2.fromScale(0.82, 0.08)
-CurrencyPlus.Size = UDim2.fromScale(0.16, 0.84)
+CurrencyPlus.Position = UDim2.fromScale(0.83, 0.08)
+CurrencyPlus.Size = UDim2.fromScale(0.14, 0.84)
 CurrencyPlus.ZIndex = 12
 
 -- The ticket counter sits beside the active summon currency.
 local TicketCurrency = Create("Frame", {
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.715, 0.035),
-	Size = UDim2.fromScale(0.19, 0.055),
+	Position = UDim2.fromScale(0.855, 0.035),
+	Size = UDim2.fromScale(0.115, 0.055),
 	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
 	BackgroundTransparency = 0.42,
 	ZIndex = 10,
@@ -921,15 +921,52 @@ local TicketCurrencyIcon = Create("ImageLabel", {
 	Image = GetAsset({"Currency", "GoldenTicket"}),
 	ScaleType = Enum.ScaleType.Fit,
 	Position = UDim2.fromScale(0.06, 0.12),
-	Size = UDim2.fromScale(0.22, 0.76),
+	Size = UDim2.fromScale(0.28, 0.76),
 	ZIndex = 11,
 }, TicketCurrency)
 
 local TicketCurrencyText = MakeText(TicketCurrency, "0", 18, Colors.White, Enum.Font.GothamBold)
-TicketCurrencyText.Position = UDim2.fromScale(0.30, 0)
-TicketCurrencyText.Size = UDim2.fromScale(0.64, 1)
+TicketCurrencyText.Position = UDim2.fromScale(0.36, 0)
+TicketCurrencyText.Size = UDim2.fromScale(0.58, 1)
 TicketCurrencyText.TextXAlignment = Enum.TextXAlignment.Right
 TicketCurrencyText.ZIndex = 11
+
+-- Persistent five-currency wallet row.
+local function CreateWalletCounter(name, x, iconKey, tint)
+	local frame = Create("Frame", {
+		Name = name,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(x, 0.035),
+		Size = UDim2.fromScale(0.115, 0.055),
+		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+		BackgroundTransparency = 0.42,
+		ZIndex = 10,
+	}, MainBanner)
+	Corner(frame, 18)
+	Border(frame, Colors.Muted, 1, 0.65)
+	local icon = Create("ImageLabel", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Image = GetAsset({"Currency", iconKey}),
+		ScaleType = Enum.ScaleType.Fit,
+		Position = UDim2.fromScale(0.06, 0.12),
+		Size = UDim2.fromScale(0.28, 0.76),
+		ZIndex = 11,
+	}, frame)
+	local value = MakeText(frame, "0", 16, tint or Colors.White, Enum.Font.GothamBold)
+	value.Position = UDim2.fromScale(0.36, 0)
+	value.Size = UDim2.fromScale(0.58, 1)
+	value.TextXAlignment = Enum.TextXAlignment.Right
+	value.ZIndex = 11
+	return frame, icon, value
+end
+
+local AstralitasWallet, AstralitasWalletIcon, AstralitasWalletText =
+	CreateWalletCounter("AstralitasWallet", 0.725, "Astralitas", Colors.White)
+local BlueTicketWallet, BlueTicketWalletIcon, BlueTicketWalletText =
+	CreateWalletCounter("BlueTicketWallet", 0.595, "BlueTicket", Colors.White)
+local StardustWallet, StardustWalletIcon, StardustWalletText =
+	CreateWalletCounter("StardustWallet", 0.465, "Stardust", Colors.White)
 
 --========================================================
 -- BANNER INFORMATION
@@ -1509,12 +1546,17 @@ local function UpdatePaymentUI()
 	local currencyCount = currentData and tonumber(currentData[currencyKey]) or 0
 	local currencyImage = GetAsset({"Currency", currencyKey})
 
-	CurrencyIcon.Image = currencyImage
-	CurrencyIcon.Visible = currencyImage ~= ""
-	CurrencyText.Text = FormatNumber(currencyCount)
-	TicketCurrencyIcon.Image = ticketImage
-	TicketCurrencyIcon.Visible = ticketImage ~= ""
-	TicketCurrencyText.Text = FormatNumber(ticketCount)
+	-- Wallet balances remain visible regardless of selected banner.
+	CurrencyIcon.Image = GetAsset({"Currency", "Azuras"})
+	CurrencyIcon.Visible = CurrencyIcon.Image ~= ""
+	CurrencyText.Text = FormatNumber(currentData and currentData.Azuras or 0)
+	TicketCurrencyIcon.Image = GetAsset({"Currency", "GoldenTicket"})
+	TicketCurrencyIcon.Visible = TicketCurrencyIcon.Image ~= ""
+	TicketCurrencyText.Text = FormatNumber((currentData and currentData.Tickets or {}).Golden or 0)
+
+	AstralitasWalletText.Text = FormatNumber(currentData and currentData.Astralitas or 0)
+	BlueTicketWalletText.Text = FormatNumber((currentData and currentData.Tickets or {}).Blue or 0)
+	StardustWalletText.Text = FormatNumber(currentData and currentData.Stardust or 0)
 
 	if selectedPayment == "Ticket" then
 		Pull1Azuras.Image = ticketImage
