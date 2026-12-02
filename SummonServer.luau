@@ -632,6 +632,7 @@ end
 local function InitializePlayerData(data)
 	data.Azuras = tonumber(data.Azuras) or 0
 	data.Astralitas = math.max(0, tonumber(data.Astralitas) or 0)
+	data.Stardust = math.max(0, tonumber(data.Stardust) or 0)
 
 	data.Tickets = type(data.Tickets) == "table" and data.Tickets or {}
 	data.Tickets.Golden = math.max(0, tonumber(data.Tickets.Golden) or 0)
@@ -1131,8 +1132,8 @@ local function CreateSnapshot(data)
 	return {
 		Azuras = data.Azuras,
 		Astralitas = data.Astralitas,
+		Stardust = data.Stardust,
 		Tickets = DeepCopy(data.Tickets),
-
 		Characters = DeepCopy(data.Characters),
 		Weapons = DeepCopy(data.Weapons),
 		Inventory = DeepCopy(data.Inventory),
