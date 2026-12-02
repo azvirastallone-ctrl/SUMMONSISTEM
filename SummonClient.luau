@@ -3021,7 +3021,10 @@ local function OpenShop()
 	Modal.Visible = false
 	Shop.Visible = true
 
-	ShopCurrency.Text = FormatNumber(currentData and currentData.Azuras or 0)
+	ShopAzurasIcon.Image = GetAsset({"Currency", GetSelectedCurrencyKey()})
+	ShopCurrency.Text = FormatNumber(
+		currentData and currentData[GetSelectedCurrencyKey()] or 0
+	)
 
 	SelectShopCategory(selectedShopCategory)
 	SelectShopTab(selectedShopTab)
