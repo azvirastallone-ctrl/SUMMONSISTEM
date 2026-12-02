@@ -1450,6 +1450,7 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			Data = updatedData,
 
 			Azuras = data.Azuras,
+			Tickets = DeepCopy(data.Tickets),
 
 			Pity = DeepCopy(data.Pity),
 			FourPity = DeepCopy(data.FourPity),
