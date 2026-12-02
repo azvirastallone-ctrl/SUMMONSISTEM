@@ -1255,7 +1255,7 @@ local FeaturedPanelImage = Create("ImageLabel", {
 	Position = UDim2.fromScale(0.12, 0),
 	Size = UDim2.fromScale(0.84, 0.66),
 	BackgroundTransparency = 1,
-	Image = GetAsset({"FeaturedFrame"}),
+	Image = "", -- Se asigna desde SideBackground del personaje/arma destacado.
 	ScaleType = Enum.ScaleType.Stretch,
 	BorderSizePixel = 0,
 	ZIndex = 5,
@@ -1448,6 +1448,9 @@ local function SelectBanner(key)
 	BannerBackdrop.ImageTransparency = selectedBackground ~= "" and 0 or 1
 
 	local catalogInfo = GetFeaturedInfo(key, featuredItem)
+	local featuredSideImage = GetFeaturedArt(key, "SideBackground", featuredItem)
+	FeaturedPanelImage.Image = featuredSideImage
+	FeaturedPanelImage.ImageTransparency = featuredSideImage ~= "" and 0 or 1
 
 	local featuredName = (catalogInfo and catalogInfo.Name)
 		or (featuredItem and tostring(featuredItem))
@@ -1963,6 +1966,9 @@ RefreshData = function()
 		-- Update all visual fields from the currently selected item, not from
 		-- BannerDefinitions (which only contains static fallback values).
 		if featured then
+			local featuredSideImage = GetFeaturedArt(selectedBanner, "SideBackground", featured)
+			FeaturedPanelImage.Image = featuredSideImage
+			FeaturedPanelImage.ImageTransparency = featuredSideImage ~= "" and 0 or 1
 			local displayFeaturedName = featuredInfo and featuredInfo.Name or tostring(featured)
 			FeaturedNameImage.Image = GetAsset({
 				"FeaturedNameImages",
