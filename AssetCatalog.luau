@@ -86,7 +86,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -101,7 +101,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -116,7 +116,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -131,7 +131,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -146,7 +146,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -161,7 +161,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -176,7 +176,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -191,7 +191,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
@@ -206,7 +206,7 @@ Assets.Characters = {
 		Banner = "86518975555704",
 		Background = "80578642376225",
 
-		SideBackground = "86518975555704",
+		SideBackground = "75067005156964",
 		SideForeground = "76704546978745",
 
 		Summon = "120306418297492",
