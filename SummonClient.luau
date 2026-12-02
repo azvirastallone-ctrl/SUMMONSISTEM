@@ -3565,15 +3565,37 @@ local function ShowWarpResults()
 			ZIndex = card.ZIndex + 1,
 		}, card)
 
+		-- Resolve the Path image from AssetCatalog. It remains blank until
+		-- you add the corresponding image ID and assign the character Class.
+		local pathClass = item.Class
+		if not pathClass then
+			local itemKey = tostring(item.Item or item.Name or "")
+			local info
+			if tostring(item.Type or "") == "Weapon" then
+				local ok, value = pcall(function()
+					return AssetCatalog.GetWeaponInfo(itemKey)
+				end)
+				if ok then info = value end
+			else
+				local ok, value = pcall(function()
+					return AssetCatalog.GetCharacterInfo(itemKey)
+				end)
+				if ok then info = value end
+			end
+			pathClass = info and info.Class or ""
+		end
+		local pathEmblemImage = pathClass ~= ""
+			and GetAsset({"WarpResults", "PathEmblems", pathClass})
+			or ""
+
 		-- Empty image slot for the character's Path emblem.
-		-- Add your own Image ID to this ImageLabel later.
 		local pathSlot = Create("ImageLabel", {
 			Name = "PathEmblemSlot",
 			Position = UDim2.new(0.055, 0, 0.045, 0),
 			Size = UDim2.new(0.22, 0, 0.15, 0),
 			BackgroundTransparency = 1,
-			Image = "",
-			ImageTransparency = 0,
+			Image = pathEmblemImage,
+			ImageTransparency = pathEmblemImage == "" and 1 or 0,
 			ImageColor3 = Color3.fromRGB(255, 255, 255),
 			ScaleType = Enum.ScaleType.Fit,
 			BorderSizePixel = 0,
@@ -3597,8 +3619,11 @@ local function ShowWarpResults()
 			}),
 		}, nameFade)
 
-		-- Blank gold star image slots: set Image on each slot when your
-		-- star asset is ready. The number of slots matches the rarity.
+		-- Reuse the single gold star image from AssetCatalog. It stays
+		-- invisible while the catalog field is blank.
+		local starImage = GetAsset({"WarpResults", "Star"})
+
+		-- Blank gold star image slots: the number matches the rarity.
 		local starHolder = Create("Frame", {
 			Name = "RarityStarSlots",
 			AnchorPoint = Vector2.new(0.5, 0),
@@ -3618,8 +3643,8 @@ local function ShowWarpResults()
 				Position = UDim2.new(0.5, (starIndex - (rarity + 1) / 2) * (totalStarWidth / rarity) * 100, 0.5, 0),
 				Size = UDim2.new(0, 18, 0, 18),
 				BackgroundTransparency = 1,
-				Image = "",
-				ImageTransparency = 0,
+				Image = starImage,
+				ImageTransparency = starImage == "" and 1 or 0,
 				ImageColor3 = Color3.fromRGB(255, 214, 112),
 				ScaleType = Enum.ScaleType.Fit,
 				BorderSizePixel = 0,
