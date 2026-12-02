@@ -554,6 +554,25 @@ local function renderSkins(key, owned)
 					local ok, err = requestAction("EquipSkin", {Character = key, Skin = skinKey})
 					if ok then renderSection(key) else note("Could not equip skin: " .. tostring(err)) end
 				end, not equipped)
+			elseif skinInfo.Source == "Shop" then
+				local priceText = tostring(skinInfo.Price or "—") .. " " .. tostring(skinInfo.Currency or "")
+				actionButton("PURCHASE  •  " .. priceText, function()
+					local ok, err = requestAction("PurchaseSkin", {Character = key, Skin = skinKey})
+					if ok then
+						renderSection(key)
+					else
+						local messages = {
+							InsufficientCurrency = "You do not have enough currency.",
+							SkinPriceNotConfigured = "This skin has no valid price configured yet.",
+							SkinAlreadyOwned = "You already own this skin.",
+						}
+						note(messages[err] or ("Purchase failed: " .. tostring(err)))
+					end
+				end, (tonumber(skinInfo.Price) or 0) > 0 and type(skinInfo.Currency) == "string")
+			elseif skinInfo.Source == "Robux" then
+				actionButton("ROBUX PURCHASE  •  SETUP PENDING", function() end, false)
+			else
+				actionButton(string.upper(tostring(skinInfo.Source or "UNAVAILABLE")) .. " REWARD", function() end, false)
 			end
 		end
 	end
