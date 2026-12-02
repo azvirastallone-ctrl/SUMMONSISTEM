@@ -3357,12 +3357,14 @@ OpenSummon.OnClientEvent:Connect(function()
 end)
 
 --========================================================
--- WARP RESULT SCREEN - 10 PULL SUMMARY
+-- WARP RESULT SCREEN - HONKAI: STAR RAIL INSPIRED
 --========================================================
 
 local function ShowWarpResults()
 	local previous = Reveal:FindFirstChild("WarpResultsPanel")
-	if previous then previous:Destroy() end
+	if previous then
+		previous:Destroy()
+	end
 
 	Flash.Visible = false
 	RevealTitle.Visible = false
@@ -3373,53 +3375,116 @@ local function ShowWarpResults()
 	Skip.Visible = false
 	ClickArea.Visible = false
 
+	local count = #results
 	local panel = Create("Frame", {
 		Name = "WarpResultsPanel",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(7, 10, 19),
-		BackgroundTransparency = 0.08,
+		BackgroundColor3 = Color3.fromRGB(8, 13, 24),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
 		ZIndex = 120,
 	}, Reveal)
 
-	Create("UIGradient", {
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(9, 13, 25)),
-			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(23, 35, 58)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 11, 21)),
-		}),
-		Rotation = 90,
+	-- Atmospheric banner artwork behind the reward cards.
+	local backdropImage = Create("ImageLabel", {
+		Name = "WarpBackdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Image = GetBackgroundImage(selectedBanner),
+		ImageTransparency = 0.76,
+		ScaleType = Enum.ScaleType.Crop,
+		BorderSizePixel = 0,
+		ZIndex = 120,
 	}, panel)
 
-	local heading = MakeText(panel, "✧  WARP RESULT", 24, Colors.White, Enum.Font.GothamBold)
-	heading.Position = UDim2.new(0, 28, 0, 18)
-	heading.Size = UDim2.new(0.5, 0, 0, 38)
+	local backdropShade = Create("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(5, 9, 18),
+		BackgroundTransparency = 0.16,
+		BorderSizePixel = 0,
+		ZIndex = 121,
+	}, panel)
+
+	Create("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(7, 12, 23)),
+			ColorSequenceKeypoint.new(0.48, Color3.fromRGB(24, 35, 54)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 8, 16)),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.08),
+			NumberSequenceKeypoint.new(0.5, 0.22),
+			NumberSequenceKeypoint.new(1, 0.02),
+		}),
+	}, backdropShade)
+
+	-- Thin top and bottom highlights create the polished HSR-style frame.
+	local topLine = Create("Frame", {
+		Position = UDim2.new(0, 0, 0, 0),
+		Size = UDim2.new(1, 0, 0, 2),
+		BackgroundColor3 = Color3.fromRGB(190, 211, 230),
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		ZIndex = 123,
+	}, panel)
+
+	local heading = MakeText(panel, "WARP RESULT", 25, Color3.fromRGB(245, 247, 250), Enum.Font.GothamBold)
+	heading.Position = UDim2.new(0, 38, 0, 27)
+	heading.Size = UDim2.new(0.48, 0, 0, 34)
+	heading.TextXAlignment = Enum.TextXAlignment.Left
 	heading.ZIndex = 125
 
-	local subheading = MakeText(panel, tostring(#results) .. " CONVENES  •  " .. tostring(selectedBanner), 12, Colors.Muted, Enum.Font.Gotham)
-	subheading.Position = UDim2.new(0, 30, 0, 55)
-	subheading.Size = UDim2.new(0.6, 0, 0, 22)
-	subheading.ZIndex = 125
+	local subtitle = MakeText(panel, string.format("%02d  /  %02d", count, count), 12, Color3.fromRGB(174, 190, 208), Enum.Font.GothamMedium)
+	subtitle.Position = UDim2.new(0, 40, 0, 62)
+	subtitle.Size = UDim2.new(0.3, 0, 0, 20)
+	subtitle.ZIndex = 125
 
-	local close = MakeButton(panel, "✕", Colors.Panel2)
+	local bannerLabel = MakeText(panel, tostring(selectedBanner):upper(), 11, Color3.fromRGB(151, 170, 193), Enum.Font.GothamBold)
+	bannerLabel.AnchorPoint = Vector2.new(1, 0)
+	bannerLabel.Position = UDim2.new(1, -92, 0, 34)
+	bannerLabel.Size = UDim2.new(0, 210, 0, 22)
+	bannerLabel.TextXAlignment = Enum.TextXAlignment.Right
+	bannerLabel.ZIndex = 125
+
+	local close = MakeButton(panel, "✕", Color3.fromRGB(29, 39, 54))
 	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -24, 0, 18)
+	close.Position = UDim2.new(1, -30, 0, 25)
 	close.Size = UDim2.fromOffset(42, 42)
+	close.BackgroundTransparency = 0.12
+	close.TextSize = 19
 	close.ZIndex = 130
+	Border(close, Color3.fromRGB(160, 180, 203), 1, 0.68)
 
+	-- Ten tall reward panels in one horizontal row, with a slight diagonal rhythm.
 	local cardArea = Create("Frame", {
-		Position = UDim2.new(0.025, 0, 0.12, 0),
-		Size = UDim2.new(0.95, 0, 0.76, 0),
+		Name = "RewardCards",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.53),
+		Size = UDim2.new(0.97, 0, 0.67, 0),
 		BackgroundTransparency = 1,
-		ZIndex = 122,
+		ClipsDescendants = false,
+		ZIndex = 124,
 	}, panel)
 
-	local count = #results
-	local columns = math.min(5, math.max(1, count))
-	local rows = math.ceil(count / columns)
-	local cardWidth = math.min(0.185, 0.94 / columns)
-	local cardHeight = math.min(0.43, 0.92 / rows)
-	local gapX = columns > 1 and (0.94 - cardWidth * columns) / (columns - 1) or 0
-	local gapY = rows > 1 and (0.90 - cardHeight * rows) / (rows - 1) or 0
+	local cardWidth
+	local cardGap
+	if count >= 8 then
+		cardWidth = 0.091
+		cardGap = 0.006
+	elseif count >= 5 then
+		cardWidth = 0.15
+		cardGap = 0.018
+	elseif count >= 2 then
+		cardWidth = 0.19
+		cardGap = 0.025
+	else
+		cardWidth = 0.27
+		cardGap = 0
+	end
+
+	local totalWidth = count * cardWidth + math.max(0, count - 1) * cardGap
+	local startX = (1 - totalWidth) / 2
 
 	for i, item in ipairs(results) do
 		local rarity = math.clamp(tonumber(item.Rarity) or 3, 3, 5)
@@ -3430,87 +3495,134 @@ local function ShowWarpResults()
 			art = isWeapon and GetWeaponArt(itemName, "Icon") or GetCharacterArt(itemName, "Icon")
 		end
 
-		local row = math.floor((i - 1) / columns)
-		local col = (i - 1) % columns
-		local x = 0.03 + col * (cardWidth + gapX)
-		local y = 0.035 + row * (cardHeight + gapY)
+		local rarityColor = RarityColors[rarity] or Colors.Blue
+		local x = startX + (i - 1) * (cardWidth + cardGap)
+		local stagger = (i % 2 == 0) and 0.025 or -0.025
 		local card = Create("Frame", {
 			Name = "ResultCard_" .. tostring(i),
-			Position = UDim2.fromScale(x, y),
-			Size = UDim2.fromScale(cardWidth, cardHeight),
-			BackgroundColor3 = Color3.fromRGB(20, 25, 38),
-			BackgroundTransparency = 0.04,
-			Rotation = (col % 2 == 0 and -2.5 or 2.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(x + cardWidth / 2, 0, 0.5 + stagger, 0),
+			Size = UDim2.new(cardWidth, 0, 0.83, 0),
+			BackgroundColor3 = rarity == 5 and Color3.fromRGB(80, 58, 34)
+				or rarity == 4 and Color3.fromRGB(62, 48, 91)
+				or Color3.fromRGB(35, 55, 76),
+			BorderSizePixel = 0,
+			Rotation = (i % 2 == 0) and 1.6 or -1.6,
 			ClipsDescendants = true,
-			ZIndex = 123,
+			ZIndex = 125,
 		}, cardArea)
-		Corner(card, 9)
-		local stroke = Create("UIStroke", {
-			Color = RarityColors[rarity] or Colors.Blue,
-			Thickness = rarity == 5 and 3 or 1.5,
-			Transparency = 0.12,
-		}, card)
 
-		local artBackground = Create("Frame", {
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = rarity == 5 and Color3.fromRGB(92, 61, 25)
-				or rarity == 4 and Color3.fromRGB(65, 42, 95)
-				or Color3.fromRGB(30, 49, 72),
-			ZIndex = 123,
-		}, card)
+		Corner(card, 5)
+		local stroke = Border(card, rarityColor, rarity == 5 and 2.4 or 1.35, 0.08)
+
 		Create("UIGradient", {
 			Rotation = 90,
 			Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, RarityColors[rarity] or Colors.Blue),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 16, 27)),
+				ColorSequenceKeypoint.new(0, rarity == 5 and Color3.fromRGB(194, 145, 77)
+					or rarity == 4 and Color3.fromRGB(139, 104, 190)
+					or Color3.fromRGB(100, 151, 190)),
+				ColorSequenceKeypoint.new(0.48, rarity == 5 and Color3.fromRGB(73, 55, 43)
+					or rarity == 4 and Color3.fromRGB(48, 39, 70)
+					or Color3.fromRGB(28, 44, 62)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 16, 27)),
 			}),
-		}, artBackground)
-
-		local artwork = Create("ImageLabel", {
-			Position = UDim2.new(0.04, 0, 0.035, 0),
-			Size = UDim2.new(0.92, 0, 0.70, 0),
-			BackgroundTransparency = 1,
-			Image = art,
-			ScaleType = Enum.ScaleType.Fit,
-			ZIndex = 124,
 		}, card)
 
-		local rarityText = MakeText(card, string.rep("★", rarity), 15, RarityColors[rarity] or Colors.White, Enum.Font.GothamBold)
-		rarityText.Position = UDim2.new(0.05, 0, 0.72, 0)
-		rarityText.Size = UDim2.new(0.9, 0, 0, 22)
+		-- Character / weapon artwork fills most of the card.
+		local artwork = Create("ImageLabel", {
+			Name = "RewardArtwork",
+			Position = UDim2.new(0.035, 0, 0.025, 0),
+			Size = UDim2.new(0.93, 0, 0.79, 0),
+			BackgroundTransparency = 1,
+			Image = art,
+			ImageTransparency = art == "" and 1 or 0,
+			ScaleType = Enum.ScaleType.Crop,
+			BorderSizePixel = 0,
+			ZIndex = 126,
+		}, card)
+
+		-- Dark fade behind the item name for legibility.
+		local nameFade = Create("Frame", {
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 0, 1, 0),
+			Size = UDim2.new(1, 0, 0.34, 0),
+			BackgroundColor3 = Color3.fromRGB(8, 12, 20),
+			BorderSizePixel = 0,
+			ZIndex = 127,
+		}, card)
+		Create("UIGradient", {
+			Rotation = 90,
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.32, 0.22),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+		}, nameFade)
+
+		local rarityText = MakeText(card, string.rep("★", rarity), 15, rarityColor, Enum.Font.GothamBold)
+		rarityText.Position = UDim2.new(0.04, 0, 0.79, 0)
+		rarityText.Size = UDim2.new(0.92, 0, 0.075, 0)
 		rarityText.TextXAlignment = Enum.TextXAlignment.Center
-		rarityText.ZIndex = 126
+		rarityText.TextYAlignment = Enum.TextYAlignment.Center
+		rarityText.TextScaled = true
+		rarityText.ZIndex = 129
 
-		local nameText = MakeText(card, itemName, 12, Colors.White, Enum.Font.GothamBold)
-		nameText.Position = UDim2.new(0.06, 0, 0.80, 0)
-		nameText.Size = UDim2.new(0.88, 0, 0, 22)
+		local nameText = MakeText(card, itemName, 13, Color3.fromRGB(247, 248, 250), Enum.Font.GothamBold)
+		nameText.Position = UDim2.new(0.055, 0, 0.865, 0)
+		nameText.Size = UDim2.new(0.89, 0, 0.105, 0)
 		nameText.TextXAlignment = Enum.TextXAlignment.Center
+		nameText.TextYAlignment = Enum.TextYAlignment.Center
 		nameText.TextTruncate = Enum.TextTruncate.AtEnd
-		nameText.ZIndex = 126
-
-		local pityText = MakeText(card, GetPityDescription(item), 10, Colors.Muted, Enum.Font.Gotham)
-		pityText.Position = UDim2.new(0.05, 0, 0.90, 0)
-		pityText.Size = UDim2.new(0.9, 0, 0, 18)
-		pityText.TextXAlignment = Enum.TextXAlignment.Center
-		pityText.ZIndex = 126
+		nameText.TextScaled = true
+		nameText.ZIndex = 129
 
 		if rarity == 5 then
-			local glow = Create("Frame", {
+			local topAccent = Create("Frame", {
 				Position = UDim2.new(0, 0, 0, 0),
-				Size = UDim2.new(1, 0, 0, 4),
-				BackgroundColor3 = Colors.Gold,
+				Size = UDim2.new(1, 0, 0, 3),
+				BackgroundColor3 = Color3.fromRGB(255, 225, 157),
 				BorderSizePixel = 0,
-				ZIndex = 127,
+				ZIndex = 130,
 			}, card)
+			local glow = Create("Frame", {
+				Size = UDim2.fromScale(1, 1),
+				BackgroundColor3 = Color3.fromRGB(255, 206, 115),
+				BackgroundTransparency = 0.92,
+				BorderSizePixel = 0,
+				ZIndex = 125,
+			}, card)
+			Create("UIGradient", {
+				Rotation = 90,
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.35),
+					NumberSequenceKeypoint.new(1, 1),
+				}),
+			}, glow)
+			glow.ZIndex = 125
 		end
+
+		local scale = Create("UIScale", {Scale = 0.88}, card)
+		TweenService:Create(
+			scale,
+			TweenInfo.new(0.32 + (i - 1) * 0.035, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+			{Scale = 1}
+		):Play()
 	end
 
-	local continue = MakeButton(panel, "CONTINUE", Colors.Gold)
-	continue.AnchorPoint = Vector2.new(0.5, 1)
-	continue.Position = UDim2.new(0.5, 0, 0.97, 0)
-	continue.Size = UDim2.new(0, 190, 0, 42)
-	continue.ZIndex = 130
-	continue.TextColor3 = Color3.fromRGB(24, 25, 30)
+	local footer = MakeText(panel, "STELLAR ODYSSEY  •  " .. tostring(count) .. " WARPS", 11, Color3.fromRGB(156, 174, 195), Enum.Font.GothamBold)
+	footer.Position = UDim2.new(0, 40, 1, -52)
+	footer.Size = UDim2.new(0.42, 0, 0, 20)
+	footer.ZIndex = 126
+
+	local confirm = MakeButton(panel, "CONFIRM", Color3.fromRGB(232, 235, 239))
+	confirm.AnchorPoint = Vector2.new(1, 1)
+	confirm.Position = UDim2.new(1, -36, 1, -32)
+	confirm.Size = UDim2.new(0, 170, 0, 43)
+	confirm.BackgroundColor3 = Color3.fromRGB(225, 230, 237)
+	confirm.TextColor3 = Color3.fromRGB(27, 35, 47)
+	confirm.TextSize = 14
+	confirm.ZIndex = 130
+	Corner(confirm, 4)
 
 	local function CloseResults()
 		panel:Destroy()
@@ -3518,7 +3630,8 @@ local function ShowWarpResults()
 		summonBusy = false
 		RefreshData()
 	end
-	continue.MouseButton1Click:Connect(CloseResults)
+
+	confirm.MouseButton1Click:Connect(CloseResults)
 	close.MouseButton1Click:Connect(CloseResults)
 end
 
