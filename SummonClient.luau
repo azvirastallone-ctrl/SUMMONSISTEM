@@ -2439,6 +2439,8 @@ HistoryButton.MouseButton1Click:Connect(function()
 		return card
 	end
 
+	local RenderTrackerContent
+
 	local function BuildBannerButtons()
 		for _, info in ipairs(trackerBanners) do
 			local progressKey = GetProgressKey(info.Key)
@@ -2498,7 +2500,7 @@ HistoryButton.MouseButton1Click:Connect(function()
 		end
 	end
 
-	local function RenderTrackerContent()
+	RenderTrackerContent = function()
 		for _, child in ipairs(content:GetChildren()) do child:Destroy() end
 		local entries = GetBannerHistory(selectedTrackerBanner)
 		local bannerInfo = nil
