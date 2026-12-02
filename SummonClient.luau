@@ -3336,6 +3336,172 @@ OpenSummon.OnClientEvent:Connect(function()
 end)
 
 --========================================================
+-- WARP RESULT SCREEN - 10 PULL SUMMARY
+--========================================================
+
+local function ShowWarpResults()
+	local previous = Reveal:FindFirstChild("WarpResultsPanel")
+	if previous then previous:Destroy() end
+
+	Flash.Visible = false
+	RevealTitle.Visible = false
+	RevealRarity.Visible = false
+	RevealName.Visible = false
+	Stars.Visible = false
+	Hint.Visible = false
+	Skip.Visible = false
+	ClickArea.Visible = false
+
+	local panel = Create("Frame", {
+		Name = "WarpResultsPanel",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(7, 10, 19),
+		BackgroundTransparency = 0.08,
+		ZIndex = 120,
+	}, Reveal)
+
+	Create("UIGradient", {
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(9, 13, 25)),
+			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(23, 35, 58)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 11, 21)),
+		}),
+		Rotation = 90,
+	}, panel)
+
+	local heading = MakeText(panel, "✧  WARP RESULT", 24, Colors.White, Enum.Font.GothamBold)
+	heading.Position = UDim2.new(0, 28, 0, 18)
+	heading.Size = UDim2.new(0.5, 0, 0, 38)
+	heading.ZIndex = 125
+
+	local subheading = MakeText(panel, tostring(#results) .. " CONVENES  •  " .. tostring(selectedBanner), 12, Colors.Muted, Enum.Font.Gotham)
+	subheading.Position = UDim2.new(0, 30, 0, 55)
+	subheading.Size = UDim2.new(0.6, 0, 0, 22)
+	subheading.ZIndex = 125
+
+	local close = MakeButton(panel, "✕", Colors.Panel2)
+	close.AnchorPoint = Vector2.new(1, 0)
+	close.Position = UDim2.new(1, -24, 0, 18)
+	close.Size = UDim2.fromOffset(42, 42)
+	close.ZIndex = 130
+
+	local cardArea = Create("Frame", {
+		Position = UDim2.new(0.025, 0, 0.12, 0),
+		Size = UDim2.new(0.95, 0, 0.76, 0),
+		BackgroundTransparency = 1,
+		ZIndex = 122,
+	}, panel)
+
+	local count = #results
+	local columns = math.min(5, math.max(1, count))
+	local rows = math.ceil(count / columns)
+	local cardWidth = math.min(0.185, 0.94 / columns)
+	local cardHeight = math.min(0.43, 0.92 / rows)
+	local gapX = columns > 1 and (0.94 - cardWidth * columns) / (columns - 1) or 0
+	local gapY = rows > 1 and (0.90 - cardHeight * rows) / (rows - 1) or 0
+
+	for i, item in ipairs(results) do
+		local rarity = math.clamp(tonumber(item.Rarity) or 3, 3, 5)
+		local itemName = tostring(item.Name or item.Item or "Unknown")
+		local isWeapon = tostring(item.Type or "") == "Weapon"
+		local art = isWeapon and GetWeaponArt(itemName, "Portrait") or GetCharacterArt(itemName, "Portrait")
+		if art == "" then
+			art = isWeapon and GetWeaponArt(itemName, "Icon") or GetCharacterArt(itemName, "Icon")
+		end
+
+		local row = math.floor((i - 1) / columns)
+		local col = (i - 1) % columns
+		local x = 0.03 + col * (cardWidth + gapX)
+		local y = 0.035 + row * (cardHeight + gapY)
+		local card = Create("Frame", {
+			Name = "ResultCard_" .. tostring(i),
+			Position = UDim2.fromScale(x, y),
+			Size = UDim2.fromScale(cardWidth, cardHeight),
+			BackgroundColor3 = Color3.fromRGB(20, 25, 38),
+			BackgroundTransparency = 0.04,
+			Rotation = (col % 2 == 0 and -2.5 or 2.5),
+			ClipsDescendants = true,
+			ZIndex = 123,
+		}, cardArea)
+		Corner(card, 9)
+		local stroke = Create("UIStroke", {
+			Color = RarityColors[rarity] or Colors.Blue,
+			Thickness = rarity == 5 and 3 or 1.5,
+			Transparency = 0.12,
+		}, card)
+
+		local artBackground = Create("Frame", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = rarity == 5 and Color3.fromRGB(92, 61, 25)
+				or rarity == 4 and Color3.fromRGB(65, 42, 95)
+				or Color3.fromRGB(30, 49, 72),
+			ZIndex = 123,
+		}, card)
+		Create("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, RarityColors[rarity] or Colors.Blue),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 16, 27)),
+			}),
+		}, artBackground)
+
+		local artwork = Create("ImageLabel", {
+			Position = UDim2.new(0.04, 0, 0.035, 0),
+			Size = UDim2.new(0.92, 0, 0.70, 0),
+			BackgroundTransparency = 1,
+			Image = art,
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 124,
+		}, card)
+
+		local rarityText = MakeText(card, string.rep("★", rarity), 15, RarityColors[rarity] or Colors.White, Enum.Font.GothamBold)
+		rarityText.Position = UDim2.new(0.05, 0, 0.72, 0)
+		rarityText.Size = UDim2.new(0.9, 0, 0, 22)
+		rarityText.TextXAlignment = Enum.TextXAlignment.Center
+		rarityText.ZIndex = 126
+
+		local nameText = MakeText(card, itemName, 12, Colors.White, Enum.Font.GothamBold)
+		nameText.Position = UDim2.new(0.06, 0, 0.80, 0)
+		nameText.Size = UDim2.new(0.88, 0, 0, 22)
+		nameText.TextXAlignment = Enum.TextXAlignment.Center
+		nameText.TextTruncate = Enum.TextTruncate.AtEnd
+		nameText.ZIndex = 126
+
+		local pityText = MakeText(card, GetPityDescription(item), 10, Colors.Muted, Enum.Font.Gotham)
+		pityText.Position = UDim2.new(0.05, 0, 0.90, 0)
+		pityText.Size = UDim2.new(0.9, 0, 0, 18)
+		pityText.TextXAlignment = Enum.TextXAlignment.Center
+		pityText.ZIndex = 126
+
+		if rarity == 5 then
+			local glow = Create("Frame", {
+				Position = UDim2.new(0, 0, 0, 0),
+				Size = UDim2.new(1, 0, 0, 4),
+				BackgroundColor3 = Colors.Gold,
+				BorderSizePixel = 0,
+				ZIndex = 127,
+			}, card)
+		end
+	end
+
+	local continue = MakeButton(panel, "CONTINUE", Colors.Gold)
+	continue.AnchorPoint = Vector2.new(0.5, 1)
+	continue.Position = UDim2.new(0.5, 0, 0.97, 0)
+	continue.Size = UDim2.new(0, 190, 0, 42)
+	continue.ZIndex = 130
+	continue.TextColor3 = Color3.fromRGB(24, 25, 30)
+
+	local function CloseResults()
+		panel:Destroy()
+		Reveal.Visible = false
+		summonBusy = false
+		RefreshData()
+	end
+	continue.MouseButton1Click:Connect(CloseResults)
+	close.MouseButton1Click:Connect(CloseResults)
+end
+
+--========================================================
 -- END REVEAL
 --========================================================
 
@@ -3347,34 +3513,10 @@ local function EndReveal()
 	revealActive = false
 	skipRequested = false
 
-	Reveal.Visible = false
 	ClickArea.Visible = false
 	Skip.Visible = false
 
-	summonBusy = false
-
-	local rows = {}
-
-	for _, item in ipairs(results) do
-		local rarity = tonumber(item.Rarity) or 3
-		local pityText = GetPityDescription(item)
-
-		table.insert(
-			rows,
-			tostring(item.Name)
-				.. " | "
-				.. tostring(rarity)
-				.. "★"
-				.. " | "
-				.. pityText
-		)
-	end
-
-	if #rows == 0 then
-		rows = {"No results available."}
-	end
-
-	OpenModal("SUMMON RESULTS", rows)
+	ShowWarpResults()
 	RefreshData()
 end
 
