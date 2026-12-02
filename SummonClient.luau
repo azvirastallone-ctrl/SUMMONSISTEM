@@ -2602,13 +2602,24 @@ HistoryButton.MouseButton1Click:Connect(function()
 		local luckTitle = MakeTrackerLabel(luck, "LUCK PROFILE", 11, Colors.Gold, Enum.Font.GothamBold)
 		luckTitle.Position = UDim2.new(0, 14, 0, 8)
 		luckTitle.Size = UDim2.new(0.2, 0, 0, 18)
+		local function MinMax(values, wantMin)
+			if #values == 0 then return 0 end
+			local result = values[1]
+			for _, value in ipairs(values) do
+				result = wantMin and math.min(result, value) or math.max(result, value)
+			end
+			return result
+		end
 		local luckBody = MakeTrackerLabel(luck,
-			"5★ pity  •  AVG " .. string.format("%.1f", Average(fivePities))
-			.. "   /   4★ pity  •  AVG " .. string.format("%.1f", Average(fourPities))
-			.. "   /   50-50 " .. tostring(wins) .. " wins, " .. tostring(losses) .. " losses",
-			12, Colors.White, Enum.Font.GothamBold)
-		luckBody.Position = UDim2.new(0, 14, 0, 31)
-		luckBody.Size = UDim2.new(1, -28, 0, 25)
+			"5★ AVG " .. string.format("%.1f", Average(fivePities))
+			.. "  •  BEST " .. tostring(MinMax(fivePities, true))
+			.. "  •  WORST " .. tostring(MinMax(fivePities, false))
+			.. "     |     4★ AVG " .. string.format("%.1f", Average(fourPities))
+			.. "  •  BEST " .. tostring(MinMax(fourPities, true))
+			.. "  •  WORST " .. tostring(MinMax(fourPities, false)),
+			11, Colors.White, Enum.Font.GothamBold)
+		luckBody.Position = UDim2.new(0, 14, 0, 29)
+		luckBody.Size = UDim2.new(1, -28, 0, 30)
 
 		local recentCard = MakeTrackerCard(content, UDim2.new(0, 0, 0, 390), UDim2.new(1, 0, 0, 172))
 		local recentTitle = MakeTrackerLabel(recentCard, "RECENT 5★ / 4★ OBTAINED", 14, Colors.White, Enum.Font.GothamBold)
@@ -2654,6 +2665,11 @@ HistoryButton.MouseButton1Click:Connect(function()
 				pityLabel.Position = UDim2.new(0, 2, 0, 82)
 				pityLabel.Size = UDim2.new(1, -4, 0, 16)
 				pityLabel.TextXAlignment = Enum.TextXAlignment.Center
+				local itemLabel = MakeTrackerLabel(tile, itemName, 8, Colors.White, Enum.Font.Gotham)
+				itemLabel.Position = UDim2.new(0, 2, 0, 96)
+				itemLabel.Size = UDim2.new(1, -4, 0, 10)
+				itemLabel.TextXAlignment = Enum.TextXAlignment.Center
+				itemLabel.TextTruncate = Enum.TextTruncate.AtEnd
 			end
 		end
 
