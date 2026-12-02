@@ -247,6 +247,30 @@ Assets.Classes = {
 }
 
 --========================================================
+-- WARP RESULTS - IMAGE PLACEHOLDERS
+--========================================================
+-- Add your uploaded Roblox image IDs here later.
+-- Keep empty strings until the assets are ready.
+
+Assets.WarpResults = {
+	PathEmblems = {
+		Destruction = "",
+		Hunt = "",
+		Erudition = "",
+		Harmony = "",
+		Nihility = "",
+		Preservation = "",
+		Abundance = "",
+		Remembrance = "",
+		Elation = "",
+	},
+
+	-- One gold star image is repeated 3, 4, or 5 times
+	-- according to the reward rarity.
+	Star = "",
+}
+
+--========================================================
 -- FEATURED PANEL
 --========================================================
 
