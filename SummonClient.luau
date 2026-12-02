@@ -3482,25 +3482,60 @@ local function ShowWarpResults()
 
 	local positions = {}
 	local rows = {}
+	local displayOrder = {}
 	if count == 10 then
-		local topX = {0.17, 0.39, 0.61, 0.83}
-		local topY = {0.285, 0.215, 0.145, 0.075}
-		local middleX = {0.10, 0.365, 0.635, 0.90}
-		local middleY = {0.585, 0.515, 0.445, 0.375}
-		local bottomX = {0.22, 0.50, 0.78}
-		local bottomY = {0.865, 0.795, 0.725}
+		-- HSR-like 4 / 3 / 3 diagonal bands.
+		local top = {
+			Vector2.new(0.13, 0.27), Vector2.new(0.37, 0.20),
+			Vector2.new(0.63, 0.13), Vector2.new(0.87, 0.06),
+		}
+		local middle = {
+			Vector2.new(0.16, 0.59), Vector2.new(0.50, 0.52), Vector2.new(0.84, 0.45),
+		}
+		local bottom = {
+			Vector2.new(0.16, 0.88), Vector2.new(0.50, 0.81), Vector2.new(0.84, 0.74),
+		}
 
-		for i = 1, 4 do
-			positions[i] = Vector2.new(topX[i], topY[i])
-			rows[i] = "Top"
+		-- Put a 4-star reward in the center of the middle band,
+		-- with two 3-star rewards at its ends whenever available.
+		local used = {}
+		local leftThree, centerFour, rightThree
+		for i, reward in ipairs(results) do
+			local rarity = tonumber(reward.Rarity) or 3
+			if rarity == 4 and not centerFour then
+				centerFour = i
+			elseif rarity == 3 then
+				if not leftThree then
+					leftThree = i
+				elseif not rightThree then
+					rightThree = i
+				end
+			end
 		end
-		for i = 1, 3 do
-			positions[i + 4] = Vector2.new(middleX[i], middleY[i])
-			rows[i + 4] = "Middle"
+
+		local middleIndices = {leftThree, centerFour, rightThree}
+		for slot = 1, 3 do
+			local index = middleIndices[slot]
+			if index then
+				positions[index] = middle[slot]
+				rows[index] = "Middle"
+				used[index] = true
+			end
 		end
-		for i = 1, 3 do
-			positions[i + 7] = Vector2.new(bottomX[i], bottomY[i])
-			rows[i + 7] = "Bottom"
+
+		local remaining = {}
+		for i = 1, count do
+			if not used[i] then
+				table.insert(remaining, i)
+			end
+		end
+		local slots = {}
+		for i = 1, 4 do table.insert(slots, {Position = top[i], Row = "Top"}) end
+		for i = 1, 3 do table.insert(slots, {Position = bottom[i], Row = "Bottom"}) end
+		for orderIndex, rewardIndex in ipairs(remaining) do
+			local slot = slots[orderIndex]
+			positions[rewardIndex] = slot.Position
+			rows[rewardIndex] = slot.Row
 		end
 	else
 		local width = math.min(0.78, math.max(0.18, count * 0.16))
@@ -3508,17 +3543,6 @@ local function ShowWarpResults()
 			local x = count == 1 and 0.5 or (0.5 - width / 2 + (i - 1) * width / (count - 1))
 			positions[i] = Vector2.new(x, 0.50 - (x - 0.5) * 0.25)
 			rows[i] = "Middle"
-		end
-	end
-
-	-- The middle lane's best rarity receives the raised gold treatment.
-	local highlightedIndex = 1
-	if count == 10 then
-		highlightedIndex = 5
-		for i = 5, 7 do
-			if (tonumber(results[i].Rarity) or 3) > (tonumber(results[highlightedIndex].Rarity) or 3) then
-				highlightedIndex = i
-			end
 		end
 	end
 
@@ -3536,10 +3560,10 @@ local function ShowWarpResults()
 
 		local target = positions[i] or Vector2.new(0.5, 0.5)
 		local rowName = rows[i] or "Middle"
-		local highlighted = i == highlightedIndex and count >= 5
-		local cardWidth = highlighted and 0.145 or (count == 10 and 0.112 or math.min(0.19, 0.70 / math.max(count, 1)))
-		local cardHeight = highlighted and 0.385 or (count == 10 and 0.315 or 0.58)
-		local cardRotation = highlighted and -12 or -12
+		local highlighted = rarity >= 4
+		local cardWidth = highlighted and 0.235 or (count == 10 and 0.205 or math.min(0.28, 0.70 / math.max(count, 1)))
+		local cardHeight = highlighted and 0.245 or (count == 10 and 0.205 or 0.38)
+		local cardRotation = -12
 		local rarityColor = rarity == 5 and Color3.fromRGB(255, 205, 111)
 			or rarity == 4 and Color3.fromRGB(190, 135, 255)
 			or Color3.fromRGB(105, 177, 255)
@@ -3559,7 +3583,7 @@ local function ShowWarpResults()
 		}, cardArea)
 
 		Corner(card, 4)
-		Border(card, rarityColor, highlighted and 2.5 or 1.2, 0.04)
+		Border(card, rarityColor, rarity == 5 and 3 or rarity == 4 and 2.2 or 1.1, 0.04)
 
 		Create("UIGradient", {
 			Rotation = 90,
@@ -3573,8 +3597,8 @@ local function ShowWarpResults()
 
 		local artwork = Create("ImageLabel", {
 			Name = "RewardArtwork",
-			Position = UDim2.new(0.035, 0, 0.025, 0),
-			Size = UDim2.new(0.93, 0, 0.79, 0),
+			Position = UDim2.new(0.02, 0, 0.02, 0),
+			Size = UDim2.new(0.96, 0, 0.78, 0),
 			BackgroundTransparency = 1,
 			Image = art,
 			ImageTransparency = art == "" and 1 or 0,
@@ -3619,7 +3643,7 @@ local function ShowWarpResults()
 			Name = "NamePlate",
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 0, 1, 0),
-			Size = UDim2.new(1, 0, 0.25, 0),
+			Size = UDim2.new(1, 0, 0.27, 0),
 			BackgroundColor3 = Color3.fromRGB(5, 9, 17),
 			BackgroundTransparency = 0.08,
 			BorderSizePixel = 0,
@@ -3629,8 +3653,8 @@ local function ShowWarpResults()
 		local stars = Create("Frame", {
 			Name = "RarityStarSlots",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 0.78, 0),
-			Size = UDim2.new(0.82, 0, 0.09, 0),
+			Position = UDim2.new(0.5, 0, 0.70, 0),
+			Size = UDim2.new(0.82, 0, 0.10, 0),
 			BackgroundTransparency = 1,
 			ZIndex = card.ZIndex + 5,
 		}, card)
@@ -3646,7 +3670,7 @@ local function ShowWarpResults()
 		for starIndex = 1, rarity do
 			Create("ImageLabel", {
 				Name = "Star_" .. tostring(starIndex),
-				Size = UDim2.fromOffset(9, 9),
+				Size = UDim2.fromOffset(11, 11),
 				BackgroundTransparency = 1,
 				Image = starImage,
 				ImageTransparency = starImage == "" and 1 or 0,
@@ -3659,30 +3683,30 @@ local function ShowWarpResults()
 		end
 
 		local nameText = MakeText(namePlate, itemName, 10, Color3.fromRGB(248, 249, 252), Enum.Font.GothamBold)
-		nameText.Position = UDim2.new(0.04, 0, 0.08, 0)
-		nameText.Size = UDim2.new(0.92, 0, 0.84, 0)
+		nameText.Position = UDim2.new(0.04, 0, 0.06, 0)
+		nameText.Size = UDim2.new(0.92, 0, 0.88, 0)
 		nameText.TextXAlignment = Enum.TextXAlignment.Center
 		nameText.TextYAlignment = Enum.TextYAlignment.Center
 		nameText.TextTruncate = Enum.TextTruncate.AtEnd
 		nameText.TextScaled = true
 		nameText.ZIndex = card.ZIndex + 5
 
-		if rarity == 5 or highlighted then
+		if rarity >= 4 then
 			Create("Frame", {
-				Name = "GoldTopEdge",
-				Size = UDim2.new(1, 0, 0, highlighted and 4 or 2),
-				BackgroundColor3 = Color3.fromRGB(255, 220, 145),
+				Name = "RarityTopEdge",
+				Size = UDim2.new(1, 0, 0, rarity == 5 and 4 or 3),
+				BackgroundColor3 = rarity == 5 and Color3.fromRGB(255, 220, 145) or Color3.fromRGB(210, 157, 255),
 				BorderSizePixel = 0,
 				ZIndex = card.ZIndex + 7,
 			}, card)
 		end
 
-		if highlighted then
+		if rarity >= 4 then
 			local glow = Create("Frame", {
-				Name = "FeaturedGlow",
+				Name = "RarityGlow",
 				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Color3.fromRGB(255, 198, 92),
-				BackgroundTransparency = 0.88,
+				BackgroundColor3 = rarity == 5 and Color3.fromRGB(255, 198, 92) or Color3.fromRGB(174, 105, 255),
+				BackgroundTransparency = rarity == 5 and 0.84 or 0.88,
 				BorderSizePixel = 0,
 				ZIndex = card.ZIndex,
 			}, card)
@@ -3706,7 +3730,7 @@ local function ShowWarpResults()
 				BackgroundTransparency = 0,
 			}):Play()
 			TweenService:Create(scale, TweenInfo.new(0.52, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Scale = highlighted and 1.12 or 1,
+				Scale = rarity == 5 and 1.08 or rarity == 4 and 1.035 or 1,
 			}):Play()
 		end)
 	end
