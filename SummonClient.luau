@@ -330,6 +330,11 @@ local BannerInfo = {
 local selectedBanner = "Stellar"
 local selectedPayment = "Azuras"
 
+local function GetSelectedCurrencyKey()
+	local banner = SummonConfig.Banners and SummonConfig.Banners[selectedBanner]
+	return banner and banner.Category == "Event" and "Astralitas" or "Azuras"
+end
+
 local summonBusy = false
 local RefreshData
 local ShopCurrency
@@ -862,7 +867,7 @@ Create("UIGradient", {
 
 local Currency = Create("Frame", {
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.94, 0.035),
+	Position = UDim2.fromScale(0.965, 0.035),
 	Size = UDim2.fromScale(0.19, 0.055),
 	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
 	BackgroundTransparency = 0.42,
@@ -898,6 +903,33 @@ local CurrencyPlus = MakeButton(Currency, "+", Colors.Panel2)
 CurrencyPlus.Position = UDim2.fromScale(0.82, 0.08)
 CurrencyPlus.Size = UDim2.fromScale(0.16, 0.84)
 CurrencyPlus.ZIndex = 12
+
+-- The ticket counter sits beside the active summon currency.
+local TicketCurrency = Create("Frame", {
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.fromScale(0.755, 0.035),
+	Size = UDim2.fromScale(0.19, 0.055),
+	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+	BackgroundTransparency = 0.42,
+	ZIndex = 10,
+}, MainBanner)
+Corner(TicketCurrency, 18)
+Border(TicketCurrency, Colors.Muted, 1, 0.65)
+
+local TicketCurrencyIcon = Create("ImageLabel", {
+	BackgroundTransparency = 1,
+	Image = GetAsset({"Currency", "GoldenTicket"}),
+	ScaleType = Enum.ScaleType.Fit,
+	Position = UDim2.fromScale(0.06, 0.12),
+	Size = UDim2.fromScale(0.22, 0.76),
+	ZIndex = 11,
+}, TicketCurrency)
+
+local TicketCurrencyText = MakeText(TicketCurrency, "0", 18, Colors.White, Enum.Font.GothamBold)
+TicketCurrencyText.Position = UDim2.fromScale(0.30, 0)
+TicketCurrencyText.Size = UDim2.fromScale(0.64, 1)
+TicketCurrencyText.TextXAlignment = Enum.TextXAlignment.Right
+TicketCurrencyText.ZIndex = 11
 
 --========================================================
 -- BANNER INFORMATION
@@ -1315,8 +1347,8 @@ local PullButtons = Create("Frame", {
 }, FeaturedInfo)
 
 local Pull1 = Create("TextButton", {
-	Position = UDim2.fromScale(0, 1.25),
-	Size = UDim2.fromScale(0.48, 0.78),
+	Position = UDim2.fromScale(0.12, 1.25),
+	Size = UDim2.fromScale(0.40, 0.78),
 	BackgroundTransparency = 1,
 	BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 	Text = "",
@@ -1372,8 +1404,8 @@ Pull1Label.TextXAlignment = Enum.TextXAlignment.Center
 Pull1Label.ZIndex = 2
 
 local Pull10 = Create("TextButton", {
-	Position = UDim2.fromScale(0.51, 1.25),
-	Size = UDim2.fromScale(0.48, 0.78),
+	Position = UDim2.fromScale(0.56, 1.25),
+	Size = UDim2.fromScale(0.40, 0.78),
 	BackgroundTransparency = 1,
 	Text = "",
 	AutoButtonColor = false,
@@ -1442,13 +1474,25 @@ Pull10TicketFallback.TextXAlignment = Enum.TextXAlignment.Center
 Pull10TicketFallback.ZIndex = 3
 Pull10TicketFallback.Visible = false
 
-local PaymentToggle = MakeButton(PullButtons, "PAY WITH: AZURAS", Color3.fromRGB(22, 29, 43))
-PaymentToggle.Position = UDim2.fromScale(0.15, 0.10)
-PaymentToggle.Size = UDim2.fromScale(0.70, 0.72)
-PaymentToggle.TextSize = 12
-PaymentToggle.TextColor3 = Colors.White
-PaymentToggle.ZIndex = 5
+local PaymentToggle = Create("ImageButton", {
+	Name = "PaymentSwitch",
+	Position = UDim2.fromScale(0, 1.25),
+	Size = UDim2.fromScale(0.095, 0.78),
+	BackgroundColor3 = Color3.fromRGB(22, 29, 43),
+	BackgroundTransparency = 0.08,
+	Image = GetAsset({"UI", "PaymentSwitch"}),
+	ScaleType = Enum.ScaleType.Fit,
+	AutoButtonColor = false,
+	ZIndex = 5,
+}, PullButtons)
+Corner(PaymentToggle, 8)
 Border(PaymentToggle, Colors.Muted, 1, 0.35)
+
+local PaymentSwitchFallback = MakeText(PaymentToggle, "⇄", 25, Colors.White, Enum.Font.GothamBold)
+PaymentSwitchFallback.Size = UDim2.fromScale(1, 1)
+PaymentSwitchFallback.TextXAlignment = Enum.TextXAlignment.Center
+PaymentSwitchFallback.ZIndex = 6
+PaymentSwitchFallback.Visible = PaymentToggle.Image == ""
 
 local function GetSelectedTicketType()
 	local banner = SummonConfig.Banners and SummonConfig.Banners[selectedBanner]
@@ -1460,11 +1504,19 @@ local function UpdatePaymentUI()
 	local ticketType = GetSelectedTicketType()
 	local tickets = currentData and currentData.Tickets or {}
 	local ticketCount = tonumber(tickets[ticketType]) or 0
-	local ticketLabel = ticketType == "Blue" and "BLUE TICKET" or "GOLDEN TICKET"
+	local ticketImage = GetAsset({"Currency", ticketType .. "Ticket"})
+	local currencyKey = GetSelectedCurrencyKey()
+	local currencyCount = currentData and tonumber(currentData[currencyKey]) or 0
+	local currencyImage = GetAsset({"Currency", currencyKey})
+
+	CurrencyIcon.Image = currencyImage
+	CurrencyIcon.Visible = currencyImage ~= ""
+	CurrencyText.Text = FormatNumber(currencyCount)
+	TicketCurrencyIcon.Image = ticketImage
+	TicketCurrencyIcon.Visible = ticketImage ~= ""
+	TicketCurrencyText.Text = FormatNumber(ticketCount)
 
 	if selectedPayment == "Ticket" then
-		PaymentToggle.Text = "PAY WITH: " .. ticketLabel .. "  •  " .. FormatNumber(ticketCount)
-		local ticketImage = GetAsset({"Currency", ticketType .. "Ticket"})
 		Pull1Azuras.Image = ticketImage
 		Pull10Azuras.Image = ticketImage
 		Pull1Azuras.Visible = ticketImage ~= ""
@@ -1474,21 +1526,23 @@ local function UpdatePaymentUI()
 		Pull1Price.Text = "1"
 		Pull10Price.Text = "10"
 	else
-		PaymentToggle.Text = "PAY WITH: AZURAS"
-		local azurasImage = GetAsset({"Currency", "Azuras"})
-		Pull1Azuras.Image = azurasImage
-		Pull10Azuras.Image = azurasImage
-		Pull1Azuras.Visible = azurasImage ~= ""
-		Pull10Azuras.Visible = azurasImage ~= ""
+		Pull1Azuras.Image = currencyImage
+		Pull10Azuras.Image = currencyImage
+		Pull1Azuras.Visible = currencyImage ~= ""
+		Pull10Azuras.Visible = currencyImage ~= ""
 		Pull1TicketFallback.Visible = false
 		Pull10TicketFallback.Visible = false
 		Pull1Price.Text = FormatNumber(SINGLE_COST)
 		Pull10Price.Text = FormatNumber(MULTI_COST)
 	end
+
+	if ShopCurrency then
+		ShopCurrency.Text = FormatNumber(currencyCount)
+	end
 end
 
 PaymentToggle.MouseButton1Click:Connect(function()
-	selectedPayment = selectedPayment == "Azuras" and "Ticket" or "Azuras"
+	selectedPayment = selectedPayment == "Ticket" and GetSelectedCurrencyKey() or "Ticket"
 	UpdatePaymentUI()
 end)
 
@@ -1498,6 +1552,9 @@ end)
 
 local function SelectBanner(key)
 	selectedBanner = key
+	if selectedPayment ~= "Ticket" then
+		selectedPayment = GetSelectedCurrencyKey()
+	end
 	UpdatePaymentUI()
 	UpdateFourStarPreview(key, currentData and currentData.FourStarPools)
 
@@ -1561,7 +1618,7 @@ local function SelectBanner(key)
 	Description.Text =
 		"Every 10 Convenes guarantees a 4-Star or above item.\n\n"
 		.. "A 5-Star is guaranteed within 80 Convenes.\n\n"
-		.. "Use Azuras to obtain characters and weapons."
+		.. "Use the banner's featured currency or its matching ticket to summon."
 
 	for bannerKey, button in pairs(BannerButtons) do
 
@@ -1989,10 +2046,13 @@ RefreshData = function()
 	currentData = data
 	UpdateFourStarPreview(selectedBanner, data.FourStarPools)
 
-	CurrencyText.Text = FormatNumber(data.Azuras or 0)
+	CurrencyText.Text = FormatNumber(data[GetSelectedCurrencyKey()] or 0)
+	TicketCurrencyText.Text = FormatNumber(
+		(data.Tickets or {})[GetSelectedTicketType()] or 0
+	)
 
 	if ShopCurrency then
-		ShopCurrency.Text = FormatNumber(data.Azuras or 0)
+		ShopCurrency.Text = FormatNumber(data[GetSelectedCurrencyKey()] or 0)
 	end
 
 	local costs = data.Costs or data.Cost or {}
@@ -2440,8 +2500,8 @@ RatesButton.MouseButton1Click:Connect(function()
 
 	local rows = {
 		"SUMMON COST",
-		"1 Convene: " .. FormatNumber(SINGLE_COST) .. " Azuras",
-		"10 Convenes: " .. FormatNumber(MULTI_COST) .. " Azuras",
+		"1 Convene: " .. FormatNumber(SINGLE_COST) .. " " .. GetSelectedCurrencyKey(),
+		"10 Convenes: " .. FormatNumber(MULTI_COST) .. " " .. GetSelectedCurrencyKey(),
 		"Ticket summons: 1 ticket per summon; 10 tickets for 10 summons.",
 		"",
 		"BASE RATES",
@@ -2509,8 +2569,8 @@ PityButton.MouseButton1Click:Connect(function()
 		"At least one 4-Star or higher item is guaranteed every 10 summons.",
 		"",
 		"SUMMON COST",
-		"1 summon = " .. FormatNumber(SINGLE_COST) .. " Azuras.",
-		"10 summons = " .. FormatNumber(MULTI_COST) .. " Azuras.",
+		"1 summon = " .. FormatNumber(SINGLE_COST) .. " " .. GetSelectedCurrencyKey() .. ".",
+		"10 summons = " .. FormatNumber(MULTI_COST) .. " " .. GetSelectedCurrencyKey() .. ".",
 		"Alternatively: 1 matching ticket per summon or 10 matching tickets for 10 summons.",
 		"",
 		"Pity is separate for permanent and event banners. Promotional I and II banners share pity within their own character or weapon family.",
