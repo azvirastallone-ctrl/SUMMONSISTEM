@@ -2424,7 +2424,7 @@ HistoryButton.MouseButton1Click:Connect(function()
 			Size = UDim2.new(width, -6, 0, 82),
 			BackgroundColor3 = Colors.Panel2,
 			ZIndex = 53,
-		}, Scroll)
+		}, overview)
 		Corner(card, 9)
 		Border(card, Colors.Muted, 1, 0.65)
 		local heading = MakeText(card, title, 11, Colors.Muted, Enum.Font.GothamBold)
