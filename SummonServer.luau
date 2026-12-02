@@ -631,6 +631,7 @@ end
 
 local function InitializePlayerData(data)
 	data.Azuras = tonumber(data.Azuras) or 0
+	data.Astralitas = math.max(0, tonumber(data.Astralitas) or 0)
 
 	data.Tickets = type(data.Tickets) == "table" and data.Tickets or {}
 	data.Tickets.Golden = math.max(0, tonumber(data.Tickets.Golden) or 0)
@@ -1129,6 +1130,7 @@ end
 local function CreateSnapshot(data)
 	return {
 		Azuras = data.Azuras,
+		Astralitas = data.Astralitas,
 		Tickets = DeepCopy(data.Tickets),
 
 		Characters = DeepCopy(data.Characters),
@@ -1147,6 +1149,7 @@ end
 
 local function RestoreSnapshot(data, snapshot)
 	data.Azuras = snapshot.Azuras
+	data.Astralitas = snapshot.Astralitas
 	data.Tickets = snapshot.Tickets
 
 	data.Characters = snapshot.Characters
@@ -1208,6 +1211,7 @@ local function GetClientData(player)
 		Success = true,
 
 		Azuras = data.Azuras,
+		Astralitas = data.Astralitas,
 		Tickets = DeepCopy(data.Tickets),
 
 		Characters = DeepCopy(data.Characters),
@@ -1319,11 +1323,13 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			}
 		end
 
-		paymentType = paymentType == "Ticket" and "Ticket" or "Azuras"
+		local isEventBanner = banner.Category == "Event"
+		local currencyType = isEventBanner and "Astralitas" or "Azuras"
+		paymentType = paymentType == "Ticket" and "Ticket" or currencyType
 
 		local ticketType = banner.TicketType
 		if ticketType ~= "Golden" and ticketType ~= "Blue" then
-			ticketType = "Golden"
+			ticketType = isEventBanner and "Blue" or "Golden"
 		end
 
 		local ticketCost = amount == 10
@@ -1331,6 +1337,7 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			or Config.TicketCosts.Single
 		local ticketBalance = tonumber(data.Tickets[ticketType]) or 0
 		local cost = amount == 10 and Config.Costs.Ten or Config.Costs.Single
+		local currencyBalance = tonumber(data[currencyType]) or 0
 
 		if paymentType == "Ticket" then
 			if ticketBalance < ticketCost then
@@ -1343,13 +1350,13 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 					Current = ticketBalance,
 				}
 			end
-		elseif data.Azuras < cost then
+		elseif currencyBalance < cost then
 			return {
 				Success = false,
-				Error = "NotEnoughAzuras",
-				Message = "Not enough Azuras.",
+				Error = currencyType == "Astralitas" and "NotEnoughAstralitas" or "NotEnoughAzuras",
+				Message = "Not enough " .. currencyType .. ".",
 				Required = cost,
-				Current = data.Azuras,
+				Current = currencyBalance,
 			}
 		end
 
@@ -1360,7 +1367,7 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			if paymentType == "Ticket" then
 				data.Tickets[ticketType] -= ticketCost
 			else
-				data.Azuras -= cost
+				data[currencyType] -= cost
 			end
 
 			for index = 1, amount do
@@ -1440,7 +1447,8 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			PaymentType = paymentType,
 			TicketType = ticketType,
 			TicketCost = paymentType == "Ticket" and ticketCost or 0,
-			Cost = paymentType == "Azuras" and cost or 0,
+			Cost = paymentType ~= "Ticket" and cost or 0,
+			CurrencyType = paymentType == "Ticket" and nil or currencyType,
 
 			Results = rewards,
 			Rewards = rewards,
@@ -1450,6 +1458,7 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			Data = updatedData,
 
 			Azuras = data.Azuras,
+			Astralitas = data.Astralitas,
 			Tickets = DeepCopy(data.Tickets),
 
 			Pity = DeepCopy(data.Pity),
