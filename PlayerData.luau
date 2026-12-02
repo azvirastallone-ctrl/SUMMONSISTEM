@@ -34,6 +34,7 @@ local BannerKeys = {
 
 local DEFAULT_DATA = {
 	Azuras = 100000000000,
+	Astralitas = 0,
 
 	Tickets = {
 		Golden = 0,
@@ -327,6 +328,7 @@ local function MergeDefaults(data)
 	MigrateHistory(data)
 
 	data.Azuras = SafeNumber(data.Azuras, 0)
+	data.Astralitas = SafeNumber(data.Astralitas, 0)
 
 	return data
 
@@ -541,6 +543,30 @@ function PlayerData.RemoveAzuras(player, amount)
 
 	return true
 
+end
+
+--========================================================
+-- ADD / REMOVE ASTRALITAS
+--========================================================
+
+function PlayerData.AddAstralitas(player, amount)
+	local data = Cache[player.UserId]
+	if not data or not data.Loaded then return false end
+	amount = math.floor(tonumber(amount) or 0)
+	if amount <= 0 then return false end
+	data.Astralitas = math.max(0, tonumber(data.Astralitas) or 0) + amount
+	return PlayerData.Save(player)
+end
+
+function PlayerData.RemoveAstralitas(player, amount)
+	local data = Cache[player.UserId]
+	if not data or not data.Loaded then return false end
+	amount = math.floor(tonumber(amount) or 0)
+	if amount <= 0 then return false end
+	local current = math.max(0, tonumber(data.Astralitas) or 0)
+	if current < amount then return false end
+	data.Astralitas = current - amount
+	return PlayerData.Save(player)
 end
 
 --========================================================
