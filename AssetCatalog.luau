@@ -13,10 +13,10 @@ local Assets = {}
 
 Assets.Currency = {
 	Azuras = "130309517988818",
-	Astralitas = "", -- Add the Astralitas currency image ID here.
+	Astralitas = "115225944102888", -- Add the Astralitas currency image ID here.
 	Stardust = "", -- Add the Stardust currency image ID here.
-	GoldenTicket = "", -- Add the golden ticket image ID here.
-	BlueTicket = "", -- Add the blue ticket image ID here.
+	GoldenTicket = "90582667930687", -- Add the golden ticket image ID here.
+	BlueTicket = "97353497392305", -- Add the blue ticket image ID here.
 }
 
 --========================================================
