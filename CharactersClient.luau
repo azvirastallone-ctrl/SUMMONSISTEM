@@ -11,6 +11,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local gui = script.Parent
@@ -243,10 +244,11 @@ local grid = create("ScrollingFrame", {
 	Name = "CharacterRoster", Position = UDim2.new(0.918, 0, 0, 58),
 	Size = UDim2.new(0.105, 0, 1, -116),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
-	ScrollBarThickness = 2, ScrollBarImageColor3 = COLORS.Gold,
-	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ScrollBarThickness = 0, ScrollingEnabled = false,
+	ClipsDescendants = true, CanvasSize = UDim2.new(0, 0, 1, 0),
 }, body)
--- Portraits are positioned manually along a fixed semicircular arc.
+-- Portraits orbit on a full wheel. Only the left/front side is visible;
+-- the top and bottom naturally disappear behind the clipped roster frame.
 
 -- Kept as invisible search/filter state for compatibility with the archive logic.
 local search = create("TextBox", {
@@ -627,10 +629,31 @@ local function makeCard(key)
 		refreshGrid()
 	end)
 end
+local rosterRotation = 0
+local rosterCards = {}
+local rosterDragging = false
+local rosterLastY = 0
+
+local function arrangeRoster()
+	local count = #rosterCards
+	if count == 0 then return end
+	for index, card in ipairs(rosterCards) do
+		local angle = ((index - 1) / count) * math.pi * 2 + rosterRotation
+		-- The wheel's center sits outside the right edge. Its left half
+		-- sweeps through the visible area; top/bottom are clipped naturally.
+		local x = 1.10 - 0.86 * math.cos(angle)
+		local y = 0.50 + 0.86 * math.sin(angle)
+		card.Position = UDim2.fromScale(x, y)
+		local frontness = (math.cos(angle) + 1) * 0.5
+		card.ZIndex = 5 + math.floor(frontness * 10)
+		card.Visible = x > -0.12 and x < 1.18 and y > -0.12 and y < 1.12
+	end
+end
+
 local function refreshGrid()
 	clearGrid()
+	rosterCards = {}
 	local query = string.lower(search.Text or "")
-	local visibleCards = {}
 	for _, key in ipairs(characterKeys) do
 		local info = Assets.GetCharacterInfo(key)
 		local name = string.lower((info and info.Name) or key)
@@ -641,24 +664,44 @@ local function refreshGrid()
 		if matchesFilter and string.find(name, query, 1, true) then
 			makeCard(key)
 			local card = grid:FindFirstChild(key)
-			if card then table.insert(visibleCards, card) end
+			if card then table.insert(rosterCards, card) end
 		end
 	end
-
-	-- Open-left semicircle: top and bottom portraits sit farther right,
-	-- while the middle portrait reaches inward toward the character artwork.
-	local count = #visibleCards
-	for index, card in ipairs(visibleCards) do
-		local t = count == 1 and 0 or ((index - 1) / (count - 1))
-		local angle = math.rad(-72 + t * 144)
-		card.Position = UDim2.fromScale(
-			0.46 - 0.43 * (1 - math.cos(angle)),
-			0.5 + 0.43 * math.sin(angle)
-		)
-		card.ZIndex = 5 + (count - math.abs(index - (count + 1) / 2))
-	end
-	grid.CanvasSize = UDim2.new(0, 0, 1, 0)
+	arrangeRoster()
 end
+
+-- Mouse wheel rotates the character wheel. Dragging up/down does the same.
+grid.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseWheel then
+		rosterRotation += input.Position.Z * 0.18
+		arrangeRoster()
+	end
+end)
+
+grid.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		rosterDragging = true
+		rosterLastY = input.Position.Y
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if rosterDragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch) then
+		local deltaY = input.Position.Y - rosterLastY
+		rosterLastY = input.Position.Y
+		rosterRotation += deltaY * 0.008
+		arrangeRoster()
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+		rosterDragging = false
+	end
+end)
 
 local function makeFilter(text)
 	local button = create("TextButton", {
