@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
 
 local player = Players.LocalPlayer
 local gui = script.Parent
@@ -641,8 +642,8 @@ local function arrangeRoster()
 		-- All portraits share one closed orbit. The ellipse is tighter so
 		-- cards sit closer together; its visible arc now bends inward.
 		local angle = ((index - 1) / count) * math.pi * 2 + rosterRotation
-		local x = 0.02 + 0.62 * math.cos(angle)
-		local y = 0.50 + 0.62 * math.sin(angle)
+		local x = 0.02 + 0.43 * math.cos(angle)
+		local y = 0.50 + 0.48 * math.sin(angle)
 		card.Position = UDim2.fromScale(x, y)
 		local frontness = (math.cos(angle) + 1) * 0.5
 		card.ZIndex = 5 + math.floor(frontness * 10)
@@ -805,11 +806,29 @@ end
 
 Controller.OpenCharacters.Event:Connect(openArchive)
 
+local CAMERA_ZOOM_BLOCK_ACTION = "StellarOdyssey_BlockArchiveCameraZoom"
+
+local function blockArchiveCameraZoom()
+	return Enum.ContextActionResult.Sink
+end
+
 gui:GetPropertyChangedSignal("Enabled"):Connect(function()
 	if gui.Enabled then
+		-- Keep the mouse wheel dedicated to the character roster while this
+		-- archive is open, instead of letting Roblox zoom the player's camera.
+		ContextActionService:BindActionAtPriority(
+			CAMERA_ZOOM_BLOCK_ACTION,
+			blockArchiveCameraZoom,
+			false,
+			Enum.ContextActionPriority.High.Value,
+			Enum.UserInputType.MouseWheel
+		)
 		refreshData()
 		refreshGrid()
 		if selectedKey then showCharacter(selectedKey) end
+	else
+		ContextActionService:UnbindAction(CAMERA_ZOOM_BLOCK_ACTION)
+		rosterDragging = false
 	end
 end)
 
