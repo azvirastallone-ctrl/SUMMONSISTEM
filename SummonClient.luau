@@ -867,7 +867,7 @@ Create("UIGradient", {
 
 local Currency = Create("Frame", {
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.965, 0.035),
+	Position = UDim2.fromScale(0.925, 0.035),
 	Size = UDim2.fromScale(0.19, 0.055),
 	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
 	BackgroundTransparency = 0.42,
@@ -907,7 +907,7 @@ CurrencyPlus.ZIndex = 12
 -- The ticket counter sits beside the active summon currency.
 local TicketCurrency = Create("Frame", {
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.fromScale(0.755, 0.035),
+	Position = UDim2.fromScale(0.715, 0.035),
 	Size = UDim2.fromScale(0.19, 0.055),
 	BackgroundColor3 = Color3.fromRGB(0, 0, 0),
 	BackgroundTransparency = 0.42,
@@ -2249,7 +2249,7 @@ local Modal = Create("Frame", {
 local ModalPanel = Create("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromScale(0.52, 0.68),
+	Size = UDim2.fromScale(0.88, 0.86),
 	BackgroundColor3 = Colors.Panel,
 	ZIndex = 51,
 }, Modal)
@@ -2265,18 +2265,18 @@ local ModalTitle = MakeText(
 	Enum.Font.GothamBold
 )
 
-ModalTitle.Position = UDim2.fromScale(0.05, 0.04)
-ModalTitle.Size = UDim2.fromScale(0.85, 0.1)
+ModalTitle.Position = UDim2.fromScale(0.035, 0.025)
+ModalTitle.Size = UDim2.fromScale(0.85, 0.075)
 ModalTitle.ZIndex = 52
 
 local Close = MakeButton(ModalPanel, "✕", Colors.Panel2)
-Close.Position = UDim2.fromScale(0.88, 0.04)
-Close.Size = UDim2.fromScale(0.08, 0.08)
+Close.Position = UDim2.fromScale(0.94, 0.025)
+Close.Size = UDim2.fromScale(0.045, 0.06)
 Close.ZIndex = 52
 
 local Scroll = Create("ScrollingFrame", {
-	Position = UDim2.fromScale(0.05, 0.16),
-	Size = UDim2.fromScale(0.9, 0.78),
+	Position = UDim2.fromScale(0.035, 0.12),
+	Size = UDim2.fromScale(0.93, 0.84),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	CanvasSize = UDim2.fromScale(0, 0),
@@ -2336,20 +2336,27 @@ end
 HistoryButton.MouseButton1Click:Connect(function()
 	RefreshData()
 
-	local all =
-		currentData
-		and currentData.HistoryByBanner
-		and currentData.HistoryByBanner[selectedBanner]
-		or {}
-
-	local cutoff = os.time() - (180 * 24 * 60 * 60)
+	local all = currentData and currentData.HistoryByBanner or {}
 	local filtered = {}
+	local cutoff = os.time() - (180 * 24 * 60 * 60)
 
-	for _, item in ipairs(all) do
-		local timestamp = GetTimestamp(item)
-
-		if timestamp > 0 and timestamp >= cutoff then
-			table.insert(filtered, item)
+	-- Combine history for a global tracker, avoiding duplicate entries
+	-- created by shared Stellar I / II history.
+	local seen = {}
+	for bannerKey, entries in pairs(all) do
+		if type(entries) == "table" then
+			for _, item in ipairs(entries) do
+				local timestamp = GetTimestamp(item)
+				if timestamp > 0 and timestamp >= cutoff then
+					local uniqueKey = tostring(item.Banner or bannerKey)
+						.. "|" .. tostring(item.Name or item.Item)
+						.. "|" .. tostring(timestamp)
+					if not seen[uniqueKey] then
+						seen[uniqueKey] = true
+						table.insert(filtered, item)
+					end
+				end
+			end
 		end
 	end
 
@@ -2357,120 +2364,225 @@ HistoryButton.MouseButton1Click:Connect(function()
 		return GetTimestamp(a) > GetTimestamp(b)
 	end)
 
-	local page = 1
-	local pageSize = 10
+	local total, fiveCount, fourCount = #filtered, 0, 0
+	local fivePities, fourPities = {}, {}
+	local wins, losses, guaranteed = 0, 0, 0
+	local rarityCounts = {[3] = 0, [4] = 0, [5] = 0}
 
-	local function ShowHistoryPage()
-		local rows = {}
+	for _, item in ipairs(filtered) do
+		local rarity = tonumber(item.Rarity) or 3
+		rarityCounts[rarity] = (rarityCounts[rarity] or 0) + 1
+		if rarity >= 5 then
+			fiveCount += 1
+			local p = tonumber(item.FiveStarPity or item.PityCount or item.PityAtPull or item.Pity)
+			if p then table.insert(fivePities, p) end
+			local outcome = tostring(item.FiveStarOutcome or item.FiftyFifty or item.Outcome or "")
+			if outcome == "WON" then wins += 1
+			elseif outcome == "LOST" then losses += 1
+			elseif outcome == "GUARANTEED" or outcome == "DIRECT" then guaranteed += 1 end
+		elseif rarity == 4 then
+			fourCount += 1
+			local p = tonumber(item.FourStarPity or item.FourPityCount or item.FourPityAtPull or item.FourPity)
+			if p then table.insert(fourPities, p) end
+		end
+	end
 
+	local function Average(values)
+		if #values == 0 then return 0 end
+		local sum = 0
+		for _, value in ipairs(values) do sum += value end
+		return sum / #values
+	end
+	local function Minimum(values)
+		local result = nil
+		for _, value in ipairs(values) do result = result and math.min(result, value) or value end
+		return result or 0
+	end
+	local function Maximum(values)
+		local result = nil
+		for _, value in ipairs(values) do result = result and math.max(result, value) or value end
+		return result or 0
+	end
+
+	Modal.Visible = true
+	ModalTitle.Text = "STELLAR ODYSSEY  /  CONVENE TRACKER"
+	for _, child in ipairs(Scroll:GetChildren()) do
+		if child:IsA("GuiObject") then child:Destroy() end
+	end
+
+	local function Section(text)
+		local label = MakeText(Scroll, text, 15, Colors.Gold, Enum.Font.GothamBold)
+		label.Size = UDim2.new(1, -8, 0, 28)
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.ZIndex = 53
+		return label
+	end
+
+	local function StatCard(title, value, subtitle, x, y, width)
+		local card = Create("Frame", {
+			Position = UDim2.new(x, 0, y, 0),
+			Size = UDim2.new(width, -6, 0, 82),
+			BackgroundColor3 = Colors.Panel2,
+			ZIndex = 53,
+		}, Scroll)
+		Corner(card, 9)
+		Border(card, Colors.Muted, 1, 0.65)
+		local heading = MakeText(card, title, 11, Colors.Muted, Enum.Font.GothamBold)
+		heading.Position = UDim2.fromScale(0.07, 0.10)
+		heading.Size = UDim2.fromScale(0.86, 0.22)
+		heading.ZIndex = 54
+		local number = MakeText(card, value, 23, Colors.White, Enum.Font.GothamBold)
+		number.Position = UDim2.fromScale(0.07, 0.32)
+		number.Size = UDim2.fromScale(0.86, 0.38)
+		number.ZIndex = 54
+		local detail = MakeText(card, subtitle, 10, Colors.Muted, Enum.Font.Gotham)
+		detail.Position = UDim2.fromScale(0.07, 0.73)
+		detail.Size = UDim2.fromScale(0.86, 0.18)
+		detail.ZIndex = 54
+	end
+
+	Section("YOUR CONVENE OVERVIEW")
+	local overview = Create("Frame", {
+		Size = UDim2.new(1, -8, 0, 174),
+		BackgroundTransparency = 1,
+		ZIndex = 53,
+	}, Scroll)
+	StatCard("TOTAL PULLS", tostring(total), "Last 180 days", 0, 0, 0.25)
+	StatCard("5-STAR ITEMS", tostring(fiveCount), string.format("%.2f%% of pulls", total > 0 and fiveCount / total * 100 or 0), 0.25, 0, 0.25)
+	StatCard("4-STAR ITEMS", tostring(fourCount), string.format("%.2f%% of pulls", total > 0 and fourCount / total * 100 or 0), 0.50, 0, 0.25)
+	StatCard("50/50 WINS", tostring(wins), tostring(losses) .. " losses  •  " .. tostring(guaranteed) .. " direct/guaranteed", 0.75, 0, 0.25)
+
+	local luck = Create("Frame", {
+		Position = UDim2.new(0, 0, 0, 90),
+		Size = UDim2.new(1, -6, 0, 76),
+		BackgroundColor3 = Colors.Panel2,
+		ZIndex = 53,
+	}, overview)
+	Corner(luck, 9)
+	local luckText = MakeText(luck,
+		"5★ PITY  •  AVG " .. string.format("%.1f", Average(fivePities))
+		.. "  |  BEST " .. tostring(Minimum(fivePities))
+		.. "  |  WORST " .. tostring(Maximum(fivePities))
+		.. "\n4★ PITY  •  AVG " .. string.format("%.1f", Average(fourPities))
+		.. "  |  BEST " .. tostring(Minimum(fourPities))
+		.. "  |  WORST " .. tostring(Maximum(fourPities)),
+		13, Colors.White, Enum.Font.GothamBold)
+	luckText.Position = UDim2.fromScale(0.035, 0.08)
+	luckText.Size = UDim2.fromScale(0.93, 0.84)
+	luckText.TextXAlignment = Enum.TextXAlignment.Left
+	luckText.ZIndex = 54
+
+	Section("RARITY DISTRIBUTION")
+	local chart = Create("Frame", {
+		Size = UDim2.new(1, -8, 0, 116),
+		BackgroundColor3 = Colors.Panel2,
+		ZIndex = 53,
+	}, Scroll)
+	Corner(chart, 9)
+	for index, rarity in ipairs({5, 4, 3}) do
+		local count = rarityCounts[rarity] or 0
+		local ratio = total > 0 and count / total or 0
+		local y = 0.12 + (index - 1) * 0.29
+		local name = MakeText(chart, tostring(rarity) .. "★", 13, Colors.White, Enum.Font.GothamBold)
+		name.Position = UDim2.fromScale(0.035, y)
+		name.Size = UDim2.fromScale(0.09, 0.22)
+		name.ZIndex = 54
+		local track = Create("Frame", {
+			Position = UDim2.fromScale(0.14, y + 0.025),
+			Size = UDim2.fromScale(0.68, 0.15),
+			BackgroundColor3 = Colors.Panel,
+			ZIndex = 54,
+		}, chart)
+		Corner(track, 5)
+		local fill = Create("Frame", {
+			Size = UDim2.fromScale(ratio, 1),
+			BackgroundColor3 = rarity == 5 and Colors.Gold or (rarity == 4 and Color3.fromRGB(160, 110, 255) or Color3.fromRGB(90, 155, 220)),
+			ZIndex = 55,
+		}, track)
+		Corner(fill, 5)
+		local amount = MakeText(chart, tostring(count) .. "  (" .. string.format("%.1f%%", ratio * 100) .. ")", 11, Colors.Muted, Enum.Font.Gotham)
+		amount.Position = UDim2.fromScale(0.84, y)
+		amount.Size = UDim2.fromScale(0.14, 0.22)
+		amount.ZIndex = 54
+	end
+
+	Section("RECENT CONVENES  •  LAST 6 MONTHS")
+	local page, pageSize = 1, 10
+	local function ShowTrackerPage()
+		for _, child in ipairs(Scroll:GetChildren()) do
+			if child:IsA("Frame") and child.Name == "TrackerEntry" then child:Destroy() end
+			if child:IsA("Frame") and child.Name == "TrackerNavigation" then child:Destroy() end
+		end
 		local first = (page - 1) * pageSize + 1
 		local last = math.min(page * pageSize, #filtered)
-
 		for i = first, last do
 			local item = filtered[i]
-			local timestamp = GetTimestamp(item)
-
-			local date = timestamp > 0
-				and os.date("%Y-%m-%d  %H:%M", timestamp)
-				or "Unknown date"
-
 			local rarity = tonumber(item.Rarity) or 3
-			local pityText = GetPityDescription(item)
-
-			local outcome = ""
-
-			if rarity >= 5 then
-				local fiveStarOutcome =
-					item.FiveStarOutcome
-					or item.FiftyFifty
-					or item.Outcome
-
-				local outcomeLabels = {
-					WON = "50/50 GANADO",
-					LOST = "50/50 PERDIDO",
-					GUARANTEED = "GARANTIZADO",
-					DIRECT = "OBTENCIÓN DIRECTA",
-				}
-
-				if fiveStarOutcome then
-					outcome = " | " .. (
-						outcomeLabels[tostring(fiveStarOutcome)]
-							or tostring(fiveStarOutcome)
-					)
-				elseif item.Featured == true then
-					outcome = " | FEATURED"
-				else
-					outcome = " | RESULTADO NO REGISTRADO"
-				end
-
-			elseif item.Outcome then
-				outcome = " | " .. tostring(item.Outcome)
-
-			elseif item.Featured == true then
-				outcome = " | FEATURED"
-			end
-
-			table.insert(
-				rows,
-				date
-					.. "  |  "
-					.. tostring(item.Name or item.Item or "Unknown")
-					.. "  |  "
-					.. tostring(rarity)
-					.. "★"
-					.. "  |  "
-					.. pityText
-					.. outcome
-			)
+			local timestamp = GetTimestamp(item)
+			local row = Create("Frame", {
+				Name = "TrackerEntry",
+				Size = UDim2.new(1, -8, 0, 58),
+				BackgroundColor3 = Colors.Panel2,
+				ZIndex = 53,
+			}, Scroll)
+			Corner(row, 8)
+			local stripe = Create("Frame", {
+				Size = UDim2.new(0, 4, 1, 0),
+				BackgroundColor3 = rarity >= 5 and Colors.Gold or (rarity == 4 and Color3.fromRGB(160, 110, 255) or Color3.fromRGB(90, 155, 220)),
+				ZIndex = 54,
+			}, row)
+			local name = MakeText(row, tostring(item.Name or item.Item or "Unknown"), 14, Colors.White, Enum.Font.GothamBold)
+			name.Position = UDim2.fromScale(0.035, 0.10)
+			name.Size = UDim2.fromScale(0.48, 0.40)
+			name.TextXAlignment = Enum.TextXAlignment.Left
+			name.ZIndex = 54
+			local meta = MakeText(row,
+				tostring(item.Banner or selectedBanner) .. "  •  " .. (timestamp > 0 and os.date("%d %b %Y  %H:%M", timestamp) or "Unknown date"),
+				10, Colors.Muted, Enum.Font.Gotham)
+			meta.Position = UDim2.fromScale(0.035, 0.54)
+			meta.Size = UDim2.fromScale(0.66, 0.28)
+			meta.TextXAlignment = Enum.TextXAlignment.Left
+			meta.ZIndex = 54
+			local result = MakeText(row, tostring(rarity) .. "★  •  " .. GetPityDescription(item), 12, rarity >= 5 and Colors.Gold or Colors.White, Enum.Font.GothamBold)
+			result.Position = UDim2.fromScale(0.57, 0.22)
+			result.Size = UDim2.fromScale(0.40, 0.56)
+			result.TextXAlignment = Enum.TextXAlignment.Right
+			result.ZIndex = 54
 		end
-
-		if #rows == 0 then
-			rows = {
-				"No summons recorded in the last 6 months."
-			}
-		end
-
-		OpenModal("HISTORY", rows)
-
-		ModalTitle.Text =
-			string.upper(selectedBanner)
-			.. " HISTORY  •  "
-			.. page
-			.. "/"
-			.. math.max(1, math.ceil(#filtered / pageSize))
 
 		local nav = Create("Frame", {
+			Name = "TrackerNavigation",
 			Size = UDim2.new(1, -8, 0, 42),
 			BackgroundTransparency = 1,
-			ZIndex = 52,
+			ZIndex = 53,
 		}, Scroll)
-
-		local prev = MakeButton(nav, "◀", Colors.Panel2)
-		prev.Position = UDim2.fromScale(0.05, 0)
-		prev.Size = UDim2.fromScale(0.25, 1)
-		prev.ZIndex = 53
-
-		local nextButton = MakeButton(nav, "▶", Colors.Panel2)
-		nextButton.Position = UDim2.fromScale(0.70, 0)
-		nextButton.Size = UDim2.fromScale(0.25, 1)
-		nextButton.ZIndex = 53
-
-		prev.MouseButton1Click:Connect(function()
-			if page > 1 then
-				page -= 1
-				ShowHistoryPage()
-			end
+		local previous = MakeButton(nav, "PREVIOUS", Colors.Panel2)
+		previous.Position = UDim2.fromScale(0.05, 0)
+		previous.Size = UDim2.fromScale(0.28, 1)
+		previous.ZIndex = 54
+		local pageLabel = MakeText(nav, tostring(page) .. " / " .. tostring(math.max(1, math.ceil(#filtered / pageSize))), 13, Colors.White, Enum.Font.GothamBold)
+		pageLabel.Position = UDim2.fromScale(0.36, 0)
+		pageLabel.Size = UDim2.fromScale(0.28, 1)
+		pageLabel.ZIndex = 54
+		local next = MakeButton(nav, "NEXT", Colors.Panel2)
+		next.Position = UDim2.fromScale(0.67, 0)
+		next.Size = UDim2.fromScale(0.28, 1)
+		next.ZIndex = 54
+		previous.MouseButton1Click:Connect(function()
+			if page > 1 then page -= 1; ShowTrackerPage() end
 		end)
-
-		nextButton.MouseButton1Click:Connect(function()
-			if page < math.ceil(#filtered / pageSize) then
-				page += 1
-				ShowHistoryPage()
-			end
+		next.MouseButton1Click:Connect(function()
+			if page < math.ceil(#filtered / pageSize) then page += 1; ShowTrackerPage() end
 		end)
 	end
 
-	ShowHistoryPage()
+	if #filtered == 0 then
+		local empty = MakeText(Scroll, "No convenes recorded in the last six months.", 14, Colors.Muted, Enum.Font.Gotham)
+		empty.Size = UDim2.new(1, -8, 0, 48)
+		empty.ZIndex = 53
+	else
+		ShowTrackerPage()
+	end
 end)
 
 --========================================================
@@ -2721,7 +2833,7 @@ CloseSummon.MouseEnter:Connect(function()
 
 		{
 			Size = CloseHoverSize,
-			Rotation = 4,
+			Rotation = 0,
 		}
 
 	):Play()
