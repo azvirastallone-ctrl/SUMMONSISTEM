@@ -3103,7 +3103,7 @@ local ShopTop = Create("Frame", {
 
 local ShopHeading = MakeText(
 	ShopTop,
-	"✧  ITEM EXCHANGE",
+	"✧  STELLAR EXCHANGE",
 	23,
 	Colors.White,
 	Enum.Font.GothamBold
@@ -3184,9 +3184,9 @@ local shopCategories = {
 }
 
 local shopTabs = {
-	"Afterglow Coral",
-	"Oscillated Coral",
-	"Tidal Exchange",
+	"Stardust Exchange",
+	"Ticket Exchange",
+	"Limited Exchange",
 }
 
 local selectedShopCategory = "Item Exchange"
