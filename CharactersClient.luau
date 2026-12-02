@@ -138,10 +138,12 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat stats.
 local left = create("Frame", {
-	Name = "StatsPanel", Position = UDim2.new(0, 12, 0, 74),
-	Size = UDim2.new(0.19, 0, 0.78, 0),
-	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 0.32,
+	Name = "StatsPanel", Position = UDim2.new(0.775, 0, 0.59, 0),
+	Size = UDim2.new(0.205, 0, 0.37, 0),
+	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 0.28,
 }, body)
+corner(left, 10)
+stroke(left, Color3.fromRGB(166, 183, 199), 0.72)
 
 local statHeader = label(left, "CHARACTER STATUS", 10, COLORS.Muted, Enum.Font.GothamBold)
 statHeader.Position = UDim2.fromOffset(10, 0)
@@ -189,7 +191,7 @@ create("UIListLayout", {
 
 -- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.205, 0, 0, -4),
+	Name = "CharacterStage", Position = UDim2.new(0.225, 0, 0, -4),
 	Size = UDim2.new(0.535, 0, 1, 8),
 	BackgroundTransparency = 1, ClipsDescendants = true,
 }, body)
@@ -217,8 +219,8 @@ stageHint.TextXAlignment = Enum.TextXAlignment.Center
 
 -- Right: character identity and vertical section navigation.
 local right = create("Frame", {
-	Name = "DetailPanel", Position = UDim2.new(0.735, 0, 0, 0),
-	Size = UDim2.new(0.175, 0, 1, 0), BackgroundTransparency = 1,
+	Name = "DetailPanel", Position = UDim2.new(0.775, 0, 0, 0),
+	Size = UDim2.new(0.205, 0, 0.55, 0), BackgroundTransparency = 1,
 }, body)
 
 local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
@@ -235,26 +237,56 @@ ownership.Position = UDim2.fromOffset(0, 137)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.fromOffset(-6, 165),
-	Size = UDim2.new(1, 0, 0, 390), BackgroundTransparency = 1,
+	Name = "SectionTabs", Position = UDim2.fromOffset(0, 170),
+	Size = UDim2.new(1, 0, 0, 300), BackgroundTransparency = 1,
 }, right)
--- Section buttons are positioned manually along a second semicircular arc.
+create("UIListLayout", {
+	Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+}, tabs)
 
 -- Far right: circular character portraits.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Position = UDim2.new(0.855, 0, 0, 58),
-	Size = UDim2.new(0.145, 0, 1, -116),
-	BackgroundTransparency = 1, BorderSizePixel = 0,
-	ScrollBarThickness = 0, ScrollingEnabled = false,
-	ClipsDescendants = true, CanvasSize = UDim2.new(0, 0, 1, 0),
+	Name = "CharacterRoster", Position = UDim2.new(0.012, 0, 0, 58),
+	Size = UDim2.new(0.205, 0, 1, -82),
+	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
+	BackgroundTransparency = 0.24, BorderSizePixel = 0,
+	ScrollBarThickness = 3, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
+	ScrollingEnabled = true, AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(), ClipsDescendants = true,
 }, body)
--- Portraits orbit on a full wheel. Only the left/front side is visible;
--- the top and bottom naturally disappear behind the clipped roster frame.
+corner(grid, 9)
+stroke(grid, Color3.fromRGB(166, 183, 199), 0.78)
+local rosterLayout = create("UIGridLayout", {
+	CellSize = UDim2.fromOffset(76, 96),
+	CellPadding = UDim2.fromOffset(7, 8),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+}, grid)
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12),
+	PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5),
+}, grid)
+local rosterTitle = label(body, "RESONATORS", 12, COLORS.Text, Enum.Font.GothamBold)
+rosterTitle.Position = UDim2.new(0.012, 0, 0, 22)
+rosterTitle.Size = UDim2.new(0.205, 0, 0, 25)
+rosterTitle.TextXAlignment = Enum.TextXAlignment.Center
+local rosterDivider = create("Frame", {
+	Position = UDim2.new(0.012, 0, 0, 49), Size = UDim2.new(0.205, 0, 0, 1),
+	BackgroundColor3 = Color3.fromRGB(150, 170, 185), BackgroundTransparency = 0.55,
+}, body)
 
 -- Kept as invisible search/filter state for compatibility with the archive logic.
 local search = create("TextBox", {
-	Name = "Search", Visible = false, Text = "", Parent = root,
+	Name = "Search", Visible = true, Text = "",
+	Position = UDim2.new(0.012, 0, 0, 2), Size = UDim2.new(0.205, 0, 0, 38),
+	BackgroundColor3 = Color3.fromRGB(12, 20, 29), BackgroundTransparency = 0.12,
+	PlaceholderText = "Search resonators...", PlaceholderColor3 = COLORS.Muted,
+	TextColor3 = COLORS.Text, TextSize = 12, Font = Enum.Font.Gotham,
+	ClearTextOnFocus = false, Parent = body,
 })
+corner(search, 7)
+stroke(search, Color3.fromRGB(166, 183, 199), 0.78)
+create("UIPadding", {PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 8)}, search)
 local filters = create("Frame", {
 	Name = "Filters", Visible = false, Parent = root,
 })
@@ -584,13 +616,10 @@ function renderSection(key)
 	end
 end
 
-local centerCharacterOnWheel
-
 local function showCharacter(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	selectedKey = key
-	if centerCharacterOnWheel then centerCharacterOnWheel(key) end
 	detailName.Text = string.upper(info.Name or key)
 	detailMeta.Text = string.format("%s★   •   %s   •   %s",
 		tostring(info.Rarity or "?"),
@@ -615,16 +644,10 @@ end
 
 local function getRarityColor(rarity)
 	rarity = tonumber(rarity) or 4
-	if rarity >= 5 then
-		return Color3.fromRGB(255, 194, 91) -- 5★ gold
-	elseif rarity == 4 then
-		return Color3.fromRGB(190, 132, 255) -- 4★ violet
-	elseif rarity == 3 then
-		return Color3.fromRGB(105, 190, 255) -- 3★ blue
-	elseif rarity == 2 then
-		return Color3.fromRGB(112, 220, 164) -- 2★ green
-	end
-	return Color3.fromRGB(210, 220, 235)
+	if rarity >= 5 then return Color3.fromRGB(242, 205, 132) end
+	if rarity == 4 then return Color3.fromRGB(170, 139, 222) end
+	if rarity == 3 then return Color3.fromRGB(126, 177, 211) end
+	return Color3.fromRGB(135, 185, 160)
 end
 
 local function makeCard(key)
@@ -635,37 +658,44 @@ local function makeCard(key)
 	local rarityColor = getRarityColor(info.Rarity)
 	local card = create("ImageButton", {
 		Name = key,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = selected and UDim2.fromOffset(68, 68) or UDim2.fromOffset(56, 56),
-		BackgroundColor3 = selected and rarityColor:Lerp(Color3.fromRGB(10, 16, 25), 0.68) or Color3.fromRGB(13, 20, 29),
-		BackgroundTransparency = 0.04,
+		Size = UDim2.fromOffset(76, 96),
+		BackgroundColor3 = Color3.fromRGB(17, 23, 31),
+		BackgroundTransparency = 0.06,
 		Image = getImage(key),
-		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(125, 130, 138),
+		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(115, 120, 128),
 		ScaleType = Enum.ScaleType.Crop,
 		AutoButtonColor = true,
-		ZIndex = 5,
+		ClipsDescendants = true,
 	}, grid)
-	corner(card, 100)
+	corner(card, 6)
+	if selected then
+		create("UIStroke", {Color = rarityColor, Thickness = 2.5, Transparency = 0}, card)
+	else
+		create("UIStroke", {Color = Color3.fromRGB(110, 125, 140), Thickness = 1, Transparency = 0.55}, card)
+	end
+
+	local rarityBar = create("Frame", {
+		Name = "RarityAccent", AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.new(1, 0, 0, 3),
+		BackgroundColor3 = rarityColor, BorderSizePixel = 0,
+	}, card)
+
+	local level = owned and tonumber(owned.Level) or 1
+	local levelBack = create("Frame", {
+		Name = "LevelBack", Position = UDim2.new(0, 4, 1, -21),
+		Size = UDim2.new(1, -8, 0, 16),
+		BackgroundColor3 = Color3.fromRGB(5, 9, 14),
+		BackgroundTransparency = 0.22,
+	}, card)
+	corner(levelBack, 3)
+	local levelText = label(levelBack, "Lv. " .. tostring(level), 10, COLORS.Text, Enum.Font.GothamMedium)
+	levelText.Size = UDim2.fromScale(1, 1)
+	levelText.TextXAlignment = Enum.TextXAlignment.Center
 
 	if selected then
-		-- Broad, translucent outer stroke creates the neon bloom.
-		create("UIStroke", {
-			Color = rarityColor,
-			Transparency = 0.62,
-			Thickness = 7,
-		}, card)
-		-- Crisp inner outline in the exact rarity color.
-		create("UIStroke", {
-			Color = rarityColor,
-			Transparency = 0,
-			Thickness = 2.6,
-		}, card)
-	else
-		create("UIStroke", {
-			Color = COLORS.Line,
-			Transparency = 0.2,
-			Thickness = 1,
-		}, card)
+		local selectedMark = label(card, "◆", 10, rarityColor, Enum.Font.GothamBold)
+		selectedMark.Position = UDim2.fromOffset(4, 2)
+		selectedMark.Size = UDim2.fromOffset(14, 14)
 	end
 
 	card.MouseButton1Click:Connect(function()
@@ -674,57 +704,8 @@ local function makeCard(key)
 	end)
 end
 
-local rosterRotation = 0
-local rosterCards = {}
-local rosterDragging = false
-local rosterLastY = 0
-
-local function getRosterAngularStep(count)
-	if count <= 1 then return 0 end
-	-- Keep the portraits close. With a very large roster the spacing
-	-- automatically tightens so every real character still has one slot
-	-- around the circular track and no duplicates are created.
-	return math.min(0.06, (2 * math.pi) / count)
-end
-
-local function arrangeRoster()
-	local count = #rosterCards
-	if count == 0 then return end
-
-	local angularStep = getRosterAngularStep(count)
-	for index, card in ipairs(rosterCards) do
-		local offset = (index - (count + 1) * 0.5) * angularStep
-		local angle = math.pi + offset + rosterRotation
-
-		-- The wheel's axis is far beyond the right edge of this frame.
-		-- Only its left/front arc enters the clipped viewport, like a
-		-- giant circular carousel. Portraits themselves stay upright.
-		local x = 2.40 + 2.00 * math.cos(angle)
-		local y = 0.50 + 1.60 * math.sin(angle)
-
-		card.Position = UDim2.fromScale(x, y)
-		local frontness = (math.cos(angle) + 1) * 0.5
-		card.ZIndex = 5 + math.floor(frontness * 10)
-	end
-end
-
-centerCharacterOnWheel = function(key)
-	local count = #rosterCards
-	if count == 0 then return end
-	local angularStep = getRosterAngularStep(count)
-	for index, card in ipairs(rosterCards) do
-		if card.Name == key then
-			local offset = (index - (count + 1) * 0.5) * angularStep
-			rosterRotation = (-offset) % (2 * math.pi)
-			arrangeRoster()
-			return
-		end
-	end
-end
-
 local function refreshGrid()
 	clearGrid()
-	rosterCards = {}
 	local query = string.lower(search.Text or "")
 	for _, key in ipairs(characterKeys) do
 		local info = Assets.GetCharacterInfo(key)
@@ -735,45 +716,9 @@ local function refreshGrid()
 			or (activeFilter == "4★" and rarity == 4)
 		if matchesFilter and string.find(name, query, 1, true) then
 			makeCard(key)
-			local card = grid:FindFirstChild(key)
-			if card then table.insert(rosterCards, card) end
 		end
 	end
-	arrangeRoster()
 end
-
--- Mouse wheel rotates the character wheel. Dragging up/down does the same.
-grid.InputChanged:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseWheel then
-		rosterRotation = (rosterRotation + input.Position.Z * 0.035) % (2 * math.pi)
-		arrangeRoster()
-	end
-end)
-
-grid.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1
-		or input.UserInputType == Enum.UserInputType.Touch then
-		rosterDragging = true
-		rosterLastY = input.Position.Y
-	end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-	if rosterDragging and (input.UserInputType == Enum.UserInputType.MouseMovement
-		or input.UserInputType == Enum.UserInputType.Touch) then
-		local deltaY = input.Position.Y - rosterLastY
-		rosterLastY = input.Position.Y
-		rosterRotation = (rosterRotation + deltaY * 0.001) % (2 * math.pi)
-		arrangeRoster()
-	end
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1
-		or input.UserInputType == Enum.UserInputType.Touch then
-		rosterDragging = false
-	end
-end)
 
 local function makeFilter(text)
 	local button = create("TextButton", {
@@ -836,24 +781,18 @@ makeTab("ResonanceChain", "RESONANCE CHAIN")
 makeTab("Forte", "SKILL TREE")
 makeTab("Skins", "OUTFITS")
 
--- Match the roster's crescent with a separate, stationary button arc.
+-- Compact vertical navigation, inspired by WuWa's clean menu hierarchy.
 local function arrangeSectionArc()
-	local buttons = {}
-	for _, child in ipairs(tabs:GetChildren()) do
-		if child:IsA("TextButton") then table.insert(buttons, child) end
-	end
-	local count = #buttons
-	for index, button in ipairs(buttons) do
-		local t = count == 1 and 0 or ((index - 1) / (count - 1))
-		local angle = math.rad(-70 + t * 140)
-		button.AnchorPoint = Vector2.new(0.5, 0.5)
-		button.Size = UDim2.new(0.72, 0, 0, 43)
-		button.Position = UDim2.fromScale(
-			0.42 - 0.48 * (1 - math.cos(angle)),
-			0.5 + 0.43 * math.sin(angle)
-		)
-		button.TextXAlignment = Enum.TextXAlignment.Center
-		button.ZIndex = 10
+	for _, button in ipairs(tabs:GetChildren()) do
+		if button:IsA("TextButton") then
+			button.AnchorPoint = Vector2.new(0, 0)
+			button.Size = UDim2.new(1, 0, 0, 39)
+			button.Position = UDim2.new()
+			button.TextXAlignment = Enum.TextXAlignment.Left
+			button.BackgroundColor3 = Color3.fromRGB(12, 19, 27)
+			button.BackgroundTransparency = 0.18
+			corner(button, 5)
+		end
 	end
 end
 arrangeSectionArc()
@@ -876,29 +815,11 @@ end
 
 Controller.OpenCharacters.Event:Connect(openArchive)
 
-local CAMERA_ZOOM_BLOCK_ACTION = "StellarOdyssey_BlockArchiveCameraZoom"
-
-local function blockArchiveCameraZoom()
-	return Enum.ContextActionResult.Sink
-end
-
 gui:GetPropertyChangedSignal("Enabled"):Connect(function()
 	if gui.Enabled then
-		-- Keep the mouse wheel dedicated to the character roster while this
-		-- archive is open, instead of letting Roblox zoom the player's camera.
-		ContextActionService:BindActionAtPriority(
-			CAMERA_ZOOM_BLOCK_ACTION,
-			blockArchiveCameraZoom,
-			false,
-			Enum.ContextActionPriority.High.Value,
-			Enum.UserInputType.MouseWheel
-		)
 		refreshData()
 		refreshGrid()
 		if selectedKey then showCharacter(selectedKey) end
-	else
-		ContextActionService:UnbindAction(CAMERA_ZOOM_BLOCK_ACTION)
-		rosterDragging = false
 	end
 end)
 
