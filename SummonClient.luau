@@ -3071,7 +3071,7 @@ local ShopHeading = MakeText(
 )
 
 ShopHeading.Position = UDim2.new(0, 24, 0, 0)
-ShopHeading.Size = UDim2.new(0.5, 0, 1, 0)
+ShopHeading.Size = UDim2.new(0.28, 0, 1, 0)
 ShopHeading.ZIndex = 72
 
 -- Shop wallet: currencies only (tickets are not shop currencies).
@@ -3086,8 +3086,8 @@ for index, definition in ipairs(shopWalletDefinitions) do
 	local wallet = Create("Frame", {
 		Name = definition.Key .. "ShopWallet",
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, - (72 + (index - 1) * 142), 0.5, 0),
-		Size = UDim2.new(0, 132, 0, 42),
+		Position = UDim2.new(1, - (92 + (index - 1) * 174), 0.5, 0),
+		Size = UDim2.new(0, 158, 0, 42),
 		BackgroundColor3 = Color3.fromRGB(10, 12, 17),
 		BackgroundTransparency = 0.2,
 		ZIndex = 72,
