@@ -584,10 +584,13 @@ function renderSection(key)
 	end
 end
 
+local centerCharacterOnWheel
+
 local function showCharacter(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	selectedKey = key
+	if centerCharacterOnWheel then centerCharacterOnWheel(key) end
 	detailName.Text = string.upper(info.Name or key)
 	detailMeta.Text = string.format("%s★   •   %s   •   %s",
 		tostring(info.Rarity or "?"),
@@ -610,53 +613,112 @@ local function clearGrid()
 	end
 end
 
+local function getRarityColor(rarity)
+	rarity = tonumber(rarity) or 4
+	if rarity >= 5 then
+		return Color3.fromRGB(255, 194, 91) -- 5★ gold
+	elseif rarity == 4 then
+		return Color3.fromRGB(190, 132, 255) -- 4★ violet
+	elseif rarity == 3 then
+		return Color3.fromRGB(105, 190, 255) -- 3★ blue
+	elseif rarity == 2 then
+		return Color3.fromRGB(112, 220, 164) -- 2★ green
+	end
+	return Color3.fromRGB(210, 220, 235)
+end
+
 local function makeCard(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	local owned = ownedInfo(key)
 	local selected = selectedKey == key
-	local rarity = tonumber(info.Rarity) or 4
-	local rarityColor = rarity >= 5
-		and Color3.fromRGB(242, 190, 91)
-		or Color3.fromRGB(177, 133, 255)
+	local rarityColor = getRarityColor(info.Rarity)
 	local card = create("ImageButton", {
-		Name = key, AnchorPoint = Vector2.new(0.5, 0.5),
+		Name = key,
+		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = selected and UDim2.fromOffset(68, 68) or UDim2.fromOffset(56, 56),
-		BackgroundColor3 = selected and rarityColor:Lerp(Color3.fromRGB(18, 24, 34), 0.72) or Color3.fromRGB(13, 20, 29),
-		BackgroundTransparency = 0.08, Image = getImage(key),
+		BackgroundColor3 = selected and rarityColor:Lerp(Color3.fromRGB(10, 16, 25), 0.68) or Color3.fromRGB(13, 20, 29),
+		BackgroundTransparency = 0.04,
+		Image = getImage(key),
 		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(125, 130, 138),
-		ScaleType = Enum.ScaleType.Crop, AutoButtonColor = true,
+		ScaleType = Enum.ScaleType.Crop,
+		AutoButtonColor = true,
+		ZIndex = 5,
 	}, grid)
 	corner(card, 100)
-	local cardStroke = create("UIStroke", {
-		Color = selected and rarityColor or COLORS.Line,
-		Transparency = selected and 0 or 0.3,
-		Thickness = selected and 2.5 or 1,
-	}, card)
+
+	if selected then
+		-- Broad, translucent outer stroke creates the neon bloom.
+		create("UIStroke", {
+			Color = rarityColor,
+			Transparency = 0.62,
+			Thickness = 7,
+		}, card)
+		-- Crisp inner outline in the exact rarity color.
+		create("UIStroke", {
+			Color = rarityColor,
+			Transparency = 0,
+			Thickness = 2.6,
+		}, card)
+	else
+		create("UIStroke", {
+			Color = COLORS.Line,
+			Transparency = 0.2,
+			Thickness = 1,
+		}, card)
+	end
+
 	card.MouseButton1Click:Connect(function()
 		showCharacter(key)
 		refreshGrid()
 	end)
 end
+
 local rosterRotation = 0
 local rosterCards = {}
 local rosterDragging = false
 local rosterLastY = 0
 
+local function getRosterAngularStep(count)
+	if count <= 1 then return 0 end
+	-- Keep the portraits close. With a very large roster the spacing
+	-- automatically tightens so every real character still has one slot
+	-- around the circular track and no duplicates are created.
+	return math.min(0.06, (2 * math.pi) / count)
+end
+
 local function arrangeRoster()
 	local count = #rosterCards
 	if count == 0 then return end
+
+	local angularStep = getRosterAngularStep(count)
 	for index, card in ipairs(rosterCards) do
-		-- Fixed angular spacing keeps portraits nearly touching instead of
-		-- spreading them around the entire circumference. Rotation remains cyclic.
-		local angle = math.pi + ((index - 1) - (count - 1) * 0.5) * 0.15 + rosterRotation
-		-- Keep the orbit inside the roster frame. The previous x offset
-		-- pushed the portraits to negative coordinates, hiding every card.
-		local x = 0.78 + 0.18 * math.cos(angle)
-		local y = 0.50 + 0.48 * math.sin(angle)
+		local offset = (index - (count + 1) * 0.5) * angularStep
+		local angle = math.pi + offset + rosterRotation
+
+		-- The wheel's axis is far beyond the right edge of this frame.
+		-- Only its left/front arc enters the clipped viewport, like a
+		-- giant circular carousel. Portraits themselves stay upright.
+		local x = 2.40 + 2.00 * math.cos(angle)
+		local y = 0.50 + 1.60 * math.sin(angle)
+
 		card.Position = UDim2.fromScale(x, y)
 		local frontness = (math.cos(angle) + 1) * 0.5
 		card.ZIndex = 5 + math.floor(frontness * 10)
+	end
+end
+
+centerCharacterOnWheel = function(key)
+	local count = #rosterCards
+	if count == 0 then return end
+	local angularStep = getRosterAngularStep(count)
+	for index, card in ipairs(rosterCards) do
+		if card.Name == key then
+			local offset = (index - (count + 1) * 0.5) * angularStep
+			rosterRotation = (-offset) % (2 * math.pi)
+			arrangeRoster()
+			return
+		end
 	end
 end
 
@@ -683,7 +745,7 @@ end
 -- Mouse wheel rotates the character wheel. Dragging up/down does the same.
 grid.InputChanged:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseWheel then
-		rosterRotation += input.Position.Z * 0.18
+		rosterRotation = (rosterRotation + input.Position.Z * 0.10) % (2 * math.pi)
 		arrangeRoster()
 	end
 end)
@@ -701,7 +763,7 @@ UserInputService.InputChanged:Connect(function(input)
 		or input.UserInputType == Enum.UserInputType.Touch) then
 		local deltaY = input.Position.Y - rosterLastY
 		rosterLastY = input.Position.Y
-		rosterRotation += deltaY * 0.008
+		rosterRotation = (rosterRotation + deltaY * 0.006) % (2 * math.pi)
 		arrangeRoster()
 	end
 end)
