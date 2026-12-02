@@ -13,6 +13,7 @@ local Assets = {}
 
 Assets.Currency = {
 	Azuras = "130309517988818",
+	Astralitas = "", -- Add the Astralitas currency image ID here.
 	GoldenTicket = "", -- Add the golden ticket image ID here.
 	BlueTicket = "", -- Add the blue ticket image ID here.
 }
@@ -27,6 +28,7 @@ Assets.UI = {
 	Shop = "134681618271334",
 	Rates = "99766876193464",
 	Pity = "119248449667528",
+	PaymentSwitch = "", -- Image used by the small payment switch button.
 
 	Back = "",
 	Close = "79646767624700",
