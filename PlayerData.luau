@@ -544,6 +544,61 @@ function PlayerData.RemoveAzuras(player, amount)
 end
 
 --========================================================
+-- ADD / REMOVE SUMMON TICKETS
+-- ticketType: "Golden" or "Blue"
+--========================================================
+
+function PlayerData.AddTickets(player, ticketType, amount)
+	local data = Cache[player.UserId]
+
+	if not data or not data.Loaded then
+		return false
+	end
+
+	if ticketType ~= "Golden" and ticketType ~= "Blue" then
+		return false
+	end
+
+	amount = math.floor(tonumber(amount) or 0)
+	if amount <= 0 then
+		return false
+	end
+
+	data.Tickets = data.Tickets or { Golden = 0, Blue = 0 }
+	data.Tickets[ticketType] = math.max(0, tonumber(data.Tickets[ticketType]) or 0) + amount
+
+	return PlayerData.Save(player)
+end
+
+function PlayerData.RemoveTickets(player, ticketType, amount)
+	local data = Cache[player.UserId]
+
+	if not data or not data.Loaded then
+		return false
+	end
+
+	if ticketType ~= "Golden" and ticketType ~= "Blue" then
+		return false
+	end
+
+	amount = math.floor(tonumber(amount) or 0)
+	if amount <= 0 then
+		return false
+	end
+
+	data.Tickets = data.Tickets or { Golden = 0, Blue = 0 }
+	local current = math.max(0, tonumber(data.Tickets[ticketType]) or 0)
+
+	if current < amount then
+		return false
+	end
+
+	data.Tickets[ticketType] = current - amount
+
+	return PlayerData.Save(player)
+end
+
+--========================================================
 -- REMOVE CACHE
 --========================================================
 
