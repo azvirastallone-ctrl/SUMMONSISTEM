@@ -337,7 +337,7 @@ end
 
 local summonBusy = false
 local RefreshData
-local ShopCurrency
+local ShopWalletTexts
 local Shop
 
 --========================================================
@@ -931,42 +931,8 @@ TicketCurrencyText.Size = UDim2.fromScale(0.58, 1)
 TicketCurrencyText.TextXAlignment = Enum.TextXAlignment.Right
 TicketCurrencyText.ZIndex = 11
 
--- Persistent five-currency wallet row.
-local function CreateWalletCounter(name, x, iconKey, tint)
-	local frame = Create("Frame", {
-		Name = name,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(x, 0.035),
-		Size = UDim2.fromScale(0.115, 0.055),
-		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-		BackgroundTransparency = 0.42,
-		ZIndex = 10,
-	}, MainBanner)
-	Corner(frame, 18)
-	Border(frame, Colors.Muted, 1, 0.65)
-	local icon = Create("ImageLabel", {
-		Name = "Icon",
-		BackgroundTransparency = 1,
-		Image = GetAsset({"Currency", iconKey}),
-		ScaleType = Enum.ScaleType.Fit,
-		Position = UDim2.fromScale(0.06, 0.12),
-		Size = UDim2.fromScale(0.28, 0.76),
-		ZIndex = 11,
-	}, frame)
-	local value = MakeText(frame, "0", 16, tint or Colors.White, Enum.Font.GothamBold)
-	value.Position = UDim2.fromScale(0.36, 0)
-	value.Size = UDim2.fromScale(0.58, 1)
-	value.TextXAlignment = Enum.TextXAlignment.Right
-	value.ZIndex = 11
-	return frame, icon, value
-end
-
-local AstralitasWallet, AstralitasWalletIcon, AstralitasWalletText =
-	CreateWalletCounter("AstralitasWallet", 0.725, "Astralitas", Colors.White)
-local BlueTicketWallet, BlueTicketWalletIcon, BlueTicketWalletText =
-	CreateWalletCounter("BlueTicketWallet", 0.595, "BlueTicket", Colors.White)
-local StardustWallet, StardustWalletIcon, StardustWalletText =
-	CreateWalletCounter("StardustWallet", 0.465, "Stardust", Colors.White)
+-- Summon HUD intentionally keeps only the two original counters:
+-- active banner currency + matching ticket.
 
 --========================================================
 -- BANNER INFORMATION
@@ -1546,17 +1512,13 @@ local function UpdatePaymentUI()
 	local currencyCount = currentData and tonumber(currentData[currencyKey]) or 0
 	local currencyImage = GetAsset({"Currency", currencyKey})
 
-	-- Wallet balances remain visible regardless of selected banner.
-	CurrencyIcon.Image = GetAsset({"Currency", "Azuras"})
-	CurrencyIcon.Visible = CurrencyIcon.Image ~= ""
-	CurrencyText.Text = FormatNumber(currentData and currentData.Azuras or 0)
-	TicketCurrencyIcon.Image = GetAsset({"Currency", "GoldenTicket"})
-	TicketCurrencyIcon.Visible = TicketCurrencyIcon.Image ~= ""
-	TicketCurrencyText.Text = FormatNumber((currentData and currentData.Tickets or {}).Golden or 0)
-
-	AstralitasWalletText.Text = FormatNumber(currentData and currentData.Astralitas or 0)
-	BlueTicketWalletText.Text = FormatNumber((currentData and currentData.Tickets or {}).Blue or 0)
-	StardustWalletText.Text = FormatNumber(currentData and currentData.Stardust or 0)
+	-- Keep the original two HUD counters and switch both to the selected banner.
+	CurrencyIcon.Image = currencyImage
+	CurrencyIcon.Visible = currencyImage ~= ""
+	CurrencyText.Text = FormatNumber(currencyCount)
+	TicketCurrencyIcon.Image = ticketImage
+	TicketCurrencyIcon.Visible = ticketImage ~= ""
+	TicketCurrencyText.Text = FormatNumber(ticketCount)
 
 	if selectedPayment == "Ticket" then
 		Pull1Azuras.Image = ticketImage
@@ -2085,13 +2047,12 @@ RefreshData = function()
 	currentData = data
 	UpdateFourStarPreview(selectedBanner, data.FourStarPools)
 
-	CurrencyText.Text = FormatNumber(data[GetSelectedCurrencyKey()] or 0)
-	TicketCurrencyText.Text = FormatNumber(
-		(data.Tickets or {})[GetSelectedTicketType()] or 0
-	)
-
-	if ShopCurrency then
-		ShopCurrency.Text = FormatNumber(data.Azuras or 0)
+	UpdatePaymentUI()
+	if ShopWalletTexts then
+		ShopWalletTexts.Azuras.Text = FormatNumber(data.Azuras or 0)
+		ShopWalletTexts.Astralitas.Text = FormatNumber(data.Astralitas or 0)
+		ShopWalletTexts.Stardust.Text = FormatNumber(data.Stardust or 0)
+		ShopWalletTexts.PremiumStardust.Text = FormatNumber(data.PremiumStardust or 0)
 	end
 
 	local costs = data.Costs or data.Cost or {}
@@ -3113,28 +3074,43 @@ ShopHeading.Position = UDim2.new(0, 24, 0, 0)
 ShopHeading.Size = UDim2.new(0.5, 0, 1, 0)
 ShopHeading.ZIndex = 72
 
-local ShopAzurasIcon = Create("ImageLabel", {
-	BackgroundTransparency = 1,
-	Image = GetAsset({"Currency", "Azuras"}),
-	ScaleType = Enum.ScaleType.Fit,
-	Position = UDim2.new(1, -310, 0, 12),
-	Size = UDim2.new(0, 40, 0, 40),
-	ZIndex = 72,
-}, ShopTop)
-
-ShopCurrency = MakeText(
-	ShopTop,
-	FormatNumber(currentData and currentData.Azuras or 0),
-	18,
-	Colors.Gold,
-	Enum.Font.GothamBold
-)
-
-ShopCurrency.AnchorPoint = Vector2.new(1, 0)
-ShopCurrency.Position = UDim2.new(1, -85, 0, 0)
-ShopCurrency.Size = UDim2.new(0, 220, 1, 0)
-ShopCurrency.TextXAlignment = Enum.TextXAlignment.Right
-ShopCurrency.ZIndex = 72
+-- Shop wallet: currencies only (tickets are not shop currencies).
+ShopWalletTexts = {}
+local shopWalletDefinitions = {
+	{Key = "Azuras", Label = "Azuras"},
+	{Key = "Astralitas", Label = "Astralitas"},
+	{Key = "Stardust", Label = "Stardust"},
+	{Key = "PremiumStardust", Label = "Premium Stardust"},
+}
+for index, definition in ipairs(shopWalletDefinitions) do
+	local wallet = Create("Frame", {
+		Name = definition.Key .. "ShopWallet",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, - (72 + (index - 1) * 142), 0.5, 0),
+		Size = UDim2.new(0, 132, 0, 42),
+		BackgroundColor3 = Color3.fromRGB(10, 12, 17),
+		BackgroundTransparency = 0.2,
+		ZIndex = 72,
+	}, ShopTop)
+	Corner(wallet, 12)
+	Border(wallet, Colors.Muted, 1, 0.7)
+	local icon = Create("ImageLabel", {
+		BackgroundTransparency = 1,
+		Image = GetAsset({"Currency", definition.Key}),
+		ScaleType = Enum.ScaleType.Fit,
+		Position = UDim2.new(0, 7, 0, 6),
+		Size = UDim2.new(0, 30, 0, 30),
+		ZIndex = 73,
+	}, wallet)
+	local amount = MakeText(wallet,
+		FormatNumber(currentData and currentData[definition.Key] or 0),
+		14, Colors.White, Enum.Font.GothamBold)
+	amount.Position = UDim2.new(0, 40, 0, 0)
+	amount.Size = UDim2.new(1, -45, 1, 0)
+	amount.TextXAlignment = Enum.TextXAlignment.Right
+	amount.ZIndex = 73
+	ShopWalletTexts[definition.Key] = amount
+end
 
 local ShopClose = MakeButton(ShopTop, "✕", Colors.Panel2)
 ShopClose.AnchorPoint = Vector2.new(1, 0.5)
@@ -3339,8 +3315,11 @@ local function OpenShop()
 	Modal.Visible = false
 	Shop.Visible = true
 
-	ShopAzurasIcon.Image = GetAsset({"Currency", "Azuras"})
-	ShopCurrency.Text = FormatNumber(currentData and currentData.Azuras or 0)
+	if currentData and ShopWalletTexts then
+		for key, label in pairs(ShopWalletTexts) do
+			label.Text = FormatNumber(currentData[key] or 0)
+		end
+	end
 
 	SelectShopCategory(selectedShopCategory)
 	SelectShopTab(selectedShopTab)
