@@ -638,16 +638,16 @@ local function arrangeRoster()
 	local count = #rosterCards
 	if count == 0 then return end
 	for index, card in ipairs(rosterCards) do
+		-- All portraits share one closed orbit. The ellipse is tighter so
+		-- cards sit closer together; its visible arc now bends inward.
 		local angle = ((index - 1) / count) * math.pi * 2 + rosterRotation
-		-- The wheel's center sits outside the right edge. Its left half
-		-- sweeps through the visible area; top/bottom are clipped naturally.
-		local x = 1.00 - 0.72 * math.cos(angle)
-		local y = 0.50 + 0.72 * math.sin(angle)
+		local x = 0.02 + 0.62 * math.cos(angle)
+		local y = 0.50 + 0.62 * math.sin(angle)
 		card.Position = UDim2.fromScale(x, y)
 		local frontness = (math.cos(angle) + 1) * 0.5
 		card.ZIndex = 5 + math.floor(frontness * 10)
-		-- Let the ScrollingFrame clip the hidden half of the wheel.
-		-- Do not manually hide cards: they must re-enter as the wheel turns.
+		-- Angles wrap through 2*pi, so the roster loops continuously:
+		-- after the last character, the first one follows around the wheel.
 	end
 end
 
