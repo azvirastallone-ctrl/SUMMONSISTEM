@@ -1326,7 +1326,9 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 			ticketType = "Golden"
 		end
 
-		local ticketCost = amount
+		local ticketCost = amount == 10
+			and Config.TicketCosts.Ten
+			or Config.TicketCosts.Single
 		local ticketBalance = tonumber(data.Tickets[ticketType]) or 0
 		local cost = amount == 10 and Config.Costs.Ten or Config.Costs.Single
 
