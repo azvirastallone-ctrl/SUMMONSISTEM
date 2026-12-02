@@ -1536,9 +1536,6 @@ local function UpdatePaymentUI()
 		Pull10Price.Text = FormatNumber(MULTI_COST)
 	end
 
-	if ShopCurrency then
-		ShopCurrency.Text = FormatNumber(currencyCount)
-	end
 end
 
 PaymentToggle.MouseButton1Click:Connect(function()
@@ -2052,7 +2049,7 @@ RefreshData = function()
 	)
 
 	if ShopCurrency then
-		ShopCurrency.Text = FormatNumber(data[GetSelectedCurrencyKey()] or 0)
+		ShopCurrency.Text = FormatNumber(data.Azuras or 0)
 	end
 
 	local costs = data.Costs or data.Cost or {}
@@ -3021,10 +3018,8 @@ local function OpenShop()
 	Modal.Visible = false
 	Shop.Visible = true
 
-	ShopAzurasIcon.Image = GetAsset({"Currency", GetSelectedCurrencyKey()})
-	ShopCurrency.Text = FormatNumber(
-		currentData and currentData[GetSelectedCurrencyKey()] or 0
-	)
+	ShopAzurasIcon.Image = GetAsset({"Currency", "Azuras"})
+	ShopCurrency.Text = FormatNumber(currentData and currentData.Azuras or 0)
 
 	SelectShopCategory(selectedShopCategory)
 	SelectShopTab(selectedShopTab)
