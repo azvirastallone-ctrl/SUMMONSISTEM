@@ -650,7 +650,9 @@ local function arrangeRoster()
 		-- Fixed angular spacing keeps portraits nearly touching instead of
 		-- spreading them around the entire circumference. Rotation remains cyclic.
 		local angle = math.pi + ((index - 1) - (count - 1) * 0.5) * 0.15 + rosterRotation
-		local x = 0.02 + 0.43 * math.cos(angle)
+		-- Keep the orbit inside the roster frame. The previous x offset
+		-- pushed the portraits to negative coordinates, hiding every card.
+		local x = 0.78 + 0.18 * math.cos(angle)
 		local y = 0.50 + 0.48 * math.sin(angle)
 		card.Position = UDim2.fromScale(x, y)
 		local frontness = (math.cos(angle) + 1) * 0.5
