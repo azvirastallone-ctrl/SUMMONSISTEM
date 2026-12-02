@@ -36,6 +36,7 @@ local DEFAULT_DATA = {
 	Azuras = 100000000000,
 	Astralitas = 0,
 	Stardust = 0,
+	PremiumStardust = 0,
 
 	Tickets = {
 		Golden = 0,
@@ -292,6 +293,7 @@ local function MergeDefaults(data)
 	data.Tickets.Golden = SafeNumber(data.Tickets.Golden, 0)
 	data.Tickets.Blue = SafeNumber(data.Tickets.Blue, 0)
 	data.Stardust = SafeNumber(data.Stardust, 0)
+	data.PremiumStardust = SafeNumber(data.PremiumStardust, 0)
 
 	if type(data.Pity) ~= "table" then
 		data.Pity = {}
@@ -557,6 +559,30 @@ function PlayerData.AddStardust(player, amount)
 	amount = math.floor(tonumber(amount) or 0)
 	if amount <= 0 then return false end
 	data.Stardust = math.max(0, tonumber(data.Stardust) or 0) + amount
+	return PlayerData.Save(player)
+end
+
+--========================================================
+-- ADD / REMOVE PREMIUM STARDUST
+--========================================================
+
+function PlayerData.AddPremiumStardust(player, amount)
+	local data = Cache[player.UserId]
+	if not data or not data.Loaded then return false end
+	amount = math.floor(tonumber(amount) or 0)
+	if amount <= 0 then return false end
+	data.PremiumStardust = math.max(0, tonumber(data.PremiumStardust) or 0) + amount
+	return PlayerData.Save(player)
+end
+
+function PlayerData.RemovePremiumStardust(player, amount)
+	local data = Cache[player.UserId]
+	if not data or not data.Loaded then return false end
+	amount = math.floor(tonumber(amount) or 0)
+	if amount <= 0 then return false end
+	local current = math.max(0, tonumber(data.PremiumStardust) or 0)
+	if current < amount then return false end
+	data.PremiumStardust = current - amount
 	return PlayerData.Save(player)
 end
 
