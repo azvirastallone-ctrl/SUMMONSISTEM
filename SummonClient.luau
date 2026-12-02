@@ -20,6 +20,7 @@ local GetData = Folder:WaitForChild("GetSummonData")
 local OpenSummon = Folder:WaitForChild("OpenSummon")
 local SummonConfig = require(Folder:WaitForChild("SummonConfig"))
 local AssetCatalog = SummonConfig.AssetCatalog or require(Folder:WaitForChild("AssetCatalog"))
+local UIController = require(Folder:WaitForChild("UIController"))
 
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
@@ -2756,124 +2757,207 @@ HistoryButton.MouseButton1Click:Connect(function()
 end)
 
 --========================================================
--- RATES
+-- GACHA SYSTEM / CHARACTER INFORMATION
 --========================================================
 
 RatesButton.MouseButton1Click:Connect(function()
 	RefreshData()
 
 	local rates = currentData and currentData.Rates or {}
-
 	local fiveRate = GetRateValue(rates, "FiveStar", FIVE_STAR_RATE)
 	local fourRate = GetRateValue(rates, "FourStar", FOUR_STAR_RATE)
 	local threeRate = GetRateValue(rates, "ThreeStar", THREE_STAR_RATE)
 
-	local pityLimit = tonumber(currentData and currentData.PityLimit)
-		or FIVE_STAR_PITY
-
-	local fourLimit = tonumber(currentData and currentData.FourStarLimit)
-		or FOUR_STAR_PITY
-
-	local softPity = tonumber(currentData and currentData.SoftPityStart)
-		or SOFT_PITY_START
-
-	local rows = {
-		"SUMMON COST",
-		"1 Convene: " .. FormatNumber(SINGLE_COST) .. " " .. GetSelectedCurrencyKey(),
-		"10 Convenes: " .. FormatNumber(MULTI_COST) .. " " .. GetSelectedCurrencyKey(),
-		"Ticket summons: 1 ticket per summon; 10 tickets for 10 summons.",
-		"",
-		"BASE RATES",
-		"5-Star base rate: " .. FormatPercent(fiveRate),
-		"4-Star base rate: " .. FormatPercent(fourRate),
-		"3-Star base rate: " .. FormatPercent(threeRate),
-		"",
-		"GUARANTEE SYSTEM",
-		"5-Star guaranteed within " .. tostring(pityLimit) .. " Convenes.",
-		"Soft pity begins around " .. tostring(softPity) .. " Convenes.",
-		"4-Star or higher guaranteed every " .. tostring(fourLimit) .. " Convenes.",
-	}
-
-	if selectedBanner == "Stellar" then
-		table.insert(rows, "")
-		table.insert(rows, "FEATURED CHARACTER")
-		table.insert(rows, "The featured character uses a 50/50 system.")
-		table.insert(rows, "If you lose the 50/50, your next 5-Star is guaranteed to be the featured character.")
-		table.insert(rows, "The featured guarantee applies to Stellar Odyssey.")
-	end
-
-	table.insert(rows, "")
-	table.insert(rows, "Pity is tracked separately for each banner.")
-
-	OpenModal("SUMMON RATES", rows)
-end)
-
---========================================================
--- PITY
---========================================================
-
-PityButton.MouseButton1Click:Connect(function()
-	RefreshData()
-
+	local pityLimit = tonumber(currentData and currentData.PityLimit) or FIVE_STAR_PITY
+	local fourLimit = tonumber(currentData and currentData.FourStarLimit) or FOUR_STAR_PITY
+	local softPity = tonumber(currentData and currentData.SoftPityStart) or SOFT_PITY_START
 	local pityData = currentData and currentData.Pity or {}
 	local fourPityData = currentData and currentData.FourPity or {}
 	local guaranteeData = currentData and (currentData.Guaranteed or currentData.Guarantee) or {}
-
 	local progressKey = GetProgressKey(selectedBanner)
 	local five = tonumber(pityData[progressKey]) or 0
 	local four = tonumber(fourPityData[progressKey]) or 0
-
-	local fiveLimit = tonumber(currentData and currentData.PityLimit)
-		or FIVE_STAR_PITY
-
-	local fourLimit = tonumber(currentData and currentData.FourStarLimit)
-		or FOUR_STAR_PITY
-
-	local softPity = tonumber(currentData and currentData.SoftPityStart)
-		or SOFT_PITY_START
+	local selectedConfig = SummonConfig.Banners and SummonConfig.Banners[selectedBanner]
 
 	local rows = {
-		"CURRENT BANNER: " .. selectedBanner,
-		"",
-		"5★ PITY",
-		tostring(five) .. " / " .. tostring(fiveLimit) .. " summons",
-		tostring(math.max(0, fiveLimit - five)) .. " summons until hard pity.",
-		"",
-		"SOFT PITY",
-		"Soft pity begins around summon " .. tostring(softPity) .. ".",
-		"Your chance of obtaining a 5-Star increases as pity rises.",
-		"",
-		"4★ PITY",
-		tostring(four) .. " / " .. tostring(fourLimit) .. " summons",
-		"At least one 4-Star or higher item is guaranteed every 10 summons.",
+		"STELLAR ODYSSEY  /  GACHA SYSTEM",
 		"",
 		"SUMMON COST",
-		"1 summon = " .. FormatNumber(SINGLE_COST) .. " " .. GetSelectedCurrencyKey() .. ".",
-		"10 summons = " .. FormatNumber(MULTI_COST) .. " " .. GetSelectedCurrencyKey() .. ".",
-		"Alternatively: 1 matching ticket per summon or 10 matching tickets for 10 summons.",
+		"1 Convene: " .. FormatNumber(SINGLE_COST) .. " " .. GetSelectedCurrencyKey(),
+		"10 Convenes: " .. FormatNumber(MULTI_COST) .. " " .. GetSelectedCurrencyKey(),
+		"Matching tickets can also be used: 1 ticket per summon or 10 for a multi.",
 		"",
-		"Pity is separate for permanent and event banners. Promotional I and II banners share pity within their own character or weapon family.",
+		"BASE RATES",
+		"5-Star: " .. FormatPercent(fiveRate),
+		"4-Star: " .. FormatPercent(fourRate),
+		"3-Star: " .. FormatPercent(threeRate),
+		"",
+		"CURRENT BANNER PROGRESS  /  " .. tostring(selectedBanner),
+		"5-Star pity: " .. tostring(five) .. " / " .. tostring(pityLimit),
+		"Remaining until hard pity: " .. tostring(math.max(0, pityLimit - five)),
+		"Soft pity begins at summon " .. tostring(softPity) .. ".",
+		"4-Star pity: " .. tostring(four) .. " / " .. tostring(fourLimit),
+		"At least one 4-Star or higher is guaranteed every " .. tostring(fourLimit) .. " summons.",
+		"",
+		"FEATURED GUARANTEE",
 	}
 
-	local selectedConfig = SummonConfig.Banners
-		and SummonConfig.Banners[selectedBanner]
-
 	if selectedConfig and selectedConfig.GuaranteeMode == "FiftyFifty" then
-		table.insert(rows, "")
-		table.insert(rows, "FEATURED 50/50")
 		if guaranteeData[progressKey] then
 			table.insert(rows, "Your next 5-Star is guaranteed to be the featured item.")
 		else
 			table.insert(rows, "Your next 5-Star has a 50/50 chance to be the featured item.")
 		end
-		table.insert(rows, "If you lose the 50/50, the next 5-Star is guaranteed featured.")
+		table.insert(rows, "If you lose the 50/50, your next 5-Star is guaranteed featured.")
 	else
-		table.insert(rows, "")
-		table.insert(rows, "This banner uses its own independent pity rules.")
+		table.insert(rows, "This banner uses its direct / independent featured reward rules.")
 	end
 
-	OpenModal("PITY INFORMATION", rows)
+	table.insert(rows, "")
+	table.insert(rows, "Stellar Odyssey I and II share character pity. Weapon banners use their own pity.")
+	table.insert(rows, "Permanent and event banners keep independent progress.")
+	OpenModal("GACHA SYSTEM", rows)
 end)
+
+local characterInfoOverlay
+
+local function OpenCharacterInformation()
+	RefreshData()
+
+	if characterInfoOverlay then
+		characterInfoOverlay:Destroy()
+		characterInfoOverlay = nil
+	end
+
+	local bannerData = currentData and currentData.Banners and currentData.Banners[selectedBanner]
+	local featured = bannerData and bannerData.Featured
+	local fourStarPool = currentData and currentData.FourStarPools
+		and currentData.FourStarPools[selectedBanner] or {}
+
+	local characterKeys = {}
+	if featured and AssetCatalog.GetCharacterInfo(featured) then
+		table.insert(characterKeys, featured)
+	end
+	for _, key in ipairs(fourStarPool) do
+		if AssetCatalog.GetCharacterInfo(key) then
+			table.insert(characterKeys, key)
+		end
+	end
+
+	characterInfoOverlay = Create("Frame", {
+		Name = "CharacterInformationOverlay",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(4, 7, 13),
+		BackgroundTransparency = 0.08,
+		ZIndex = 100,
+	}, Screen)
+	Corner(characterInfoOverlay, 12)
+
+	local panel = Create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.72, 0.72),
+		BackgroundColor3 = Colors.Panel,
+		ZIndex = 101,
+	}, characterInfoOverlay)
+	Corner(panel, 14)
+	Border(panel, Colors.Gold, 1, 0.35)
+
+	local heading = MakeText(panel, "CHARACTER INFORMATION", 23, Colors.White, Enum.Font.GothamBold)
+	heading.Position = UDim2.fromScale(0.04, 0.035)
+	heading.Size = UDim2.fromScale(0.78, 0.08)
+	heading.ZIndex = 102
+
+	local bannerTitle = MakeText(panel, tostring(bannerData and bannerData.DisplayName or selectedBanner), 12, Colors.Gold, Enum.Font.GothamMedium)
+	bannerTitle.Position = UDim2.fromScale(0.045, 0.115)
+	bannerTitle.Size = UDim2.fromScale(0.75, 0.05)
+	bannerTitle.ZIndex = 102
+
+	local closeInfo = MakeButton(panel, "×", Colors.Panel2)
+	closeInfo.Position = UDim2.new(1, -52, 0, 14)
+	closeInfo.Size = UDim2.fromOffset(38, 38)
+	closeInfo.ZIndex = 103
+	closeInfo.MouseButton1Click:Connect(function()
+		if characterInfoOverlay then
+			characterInfoOverlay:Destroy()
+			characterInfoOverlay = nil
+		end
+	end)
+
+	local list = Create("ScrollingFrame", {
+		Name = "FeaturedCharacters",
+		Position = UDim2.fromScale(0.035, 0.20),
+		Size = UDim2.fromScale(0.93, 0.75),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 5,
+		ScrollBarImageColor3 = Colors.Gold,
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ZIndex = 102,
+	}, panel)
+
+	Create("UIGridLayout", {
+		CellSize = UDim2.new(0, 190, 0, 230),
+		CellPadding = UDim2.fromOffset(12, 12),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, list)
+
+	if #characterKeys == 0 then
+		local empty = MakeText(list, "No featured character data is available for this banner.", 14, Colors.Muted, Enum.Font.Gotham)
+		empty.Size = UDim2.new(1, -20, 0, 45)
+		empty.ZIndex = 103
+	end
+
+	for index, characterKey in ipairs(characterKeys) do
+		local info = AssetCatalog.GetCharacterInfo(characterKey)
+		local art = AssetCatalog.GetCharacterArt(characterKey, "Portrait")
+		if art == "" then art = AssetCatalog.GetCharacterArt(characterKey, "Banner") end
+
+		local card = Create("TextButton", {
+			Name = characterKey,
+			BackgroundColor3 = Colors.Panel2,
+			Text = "",
+			AutoButtonColor = true,
+			LayoutOrder = index,
+			ZIndex = 103,
+		}, list)
+		Corner(card, 10)
+		Border(card, (info.Rarity or 0) == 5 and Colors.Gold or Colors.Purple, 1, 0.15)
+
+		local image = Create("ImageLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromScale(0.05, 0.035),
+			Size = UDim2.fromScale(0.90, 0.73),
+			Image = art,
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 104,
+		}, card)
+
+		local name = MakeText(card, info.Name or characterKey, 14, Colors.White, Enum.Font.GothamBold)
+		name.Position = UDim2.fromScale(0.06, 0.77)
+		name.Size = UDim2.fromScale(0.88, 0.10)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		name.ZIndex = 104
+
+		local meta = MakeText(card, tostring(info.Rarity or "?") .. "★  •  " .. tostring(info.Element or "Unknown"), 11, Colors.Gold, Enum.Font.GothamMedium)
+		meta.Position = UDim2.fromScale(0.06, 0.88)
+		meta.Size = UDim2.fromScale(0.88, 0.08)
+		meta.TextXAlignment = Enum.TextXAlignment.Center
+		meta.ZIndex = 104
+
+		card.MouseButton1Click:Connect(function()
+			if characterInfoOverlay then
+				characterInfoOverlay:Destroy()
+				characterInfoOverlay = nil
+			end
+			Screen.Visible = false
+			UIController.ShowCharacter(characterKey)
+		end)
+	end
+end
+
+PityButton.MouseButton1Click:Connect(OpenCharacterInformation)
 
 --========================================================
 -- REVEAL SYSTEM
@@ -3313,16 +3397,8 @@ local function OpenShop()
 	end
 
 	Modal.Visible = false
-	Shop.Visible = true
-
-	if currentData and ShopWalletTexts then
-		for key, label in pairs(ShopWalletTexts) do
-			label.Text = FormatNumber(currentData[key] or 0)
-		end
-	end
-
-	SelectShopCategory(selectedShopCategory)
-	SelectShopTab(selectedShopTab)
+	Shop.Visible = false
+	UIController.ShowShop()
 end
 
 local function CloseShop()
