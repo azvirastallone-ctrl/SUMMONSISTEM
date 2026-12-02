@@ -233,28 +233,20 @@ ownership.Position = UDim2.fromOffset(0, 137)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.fromOffset(0, 205),
-	Size = UDim2.new(1, -2, 0, 330), BackgroundTransparency = 1,
+	Name = "SectionTabs", Position = UDim2.fromOffset(-6, 165),
+	Size = UDim2.new(1, 0, 0, 390), BackgroundTransparency = 1,
 }, right)
-create("UIListLayout", {
-	FillDirection = Enum.FillDirection.Vertical,
-	VerticalAlignment = Enum.VerticalAlignment.Top,
-	Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
-}, tabs)
+-- Section buttons are positioned manually along a second semicircular arc.
 
 -- Far right: circular character portraits.
 local grid = create("ScrollingFrame", {
 	Name = "CharacterRoster", Position = UDim2.new(0.918, 0, 0, 58),
-	Size = UDim2.new(0.075, 0, 1, -116),
+	Size = UDim2.new(0.105, 0, 1, -116),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = COLORS.Gold,
 	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, body)
-create("UIListLayout", {
-	FillDirection = Enum.FillDirection.Vertical,
-	HorizontalAlignment = Enum.HorizontalAlignment.Center,
-	Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
-}, grid)
+-- Portraits are positioned manually along a fixed semicircular arc.
 
 -- Kept as invisible search/filter state for compatibility with the archive logic.
 local search = create("TextBox", {
@@ -431,7 +423,7 @@ local function renderOverview(key, info, owned)
 	local level = owned and (tonumber(owned.Level) or 1) or 1
 	levelText.Text = "Lv. " .. tostring(level) .. " / 90"
 	levelBar.Size = UDim2.new(math.clamp(level / 90, 0, 1), 0, 1, 0)
-	rarityText.Text = string.rep("★", math.clamp(tonumber(info.Rarity) or 0, 0, 5))
+	-- Ascension stars are updated from owned.Ascension in showCharacter().
 	if not owned then
 		note("NOT OWNED")
 	else
@@ -601,6 +593,11 @@ local function showCharacter(key)
 	detailArt.Image = getImage(key)
 	local owned = ownedInfo(key)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
+
+	-- Five hollow stars represent ascension, not character rarity.
+	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 5) or 0
+	rarityText.Text = string.rep("★", ascension) .. string.rep("☆", 5 - ascension)
+	rarityText.TextColor3 = COLORS.Gold
 	renderSection(key)
 end
 
@@ -616,30 +613,24 @@ local function makeCard(key)
 	local owned = ownedInfo(key)
 	local selected = selectedKey == key
 	local card = create("ImageButton", {
-		Name = key, Size = UDim2.fromOffset(58, 58),
+		Name = key, AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = selected and UDim2.fromOffset(68, 68) or UDim2.fromOffset(56, 56),
 		BackgroundColor3 = selected and Color3.fromRGB(42, 52, 63) or Color3.fromRGB(13, 20, 29),
-		BackgroundTransparency = 0.12, Image = getImage(key),
+		BackgroundTransparency = 0.08, Image = getImage(key),
 		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(125, 130, 138),
 		ScaleType = Enum.ScaleType.Crop, AutoButtonColor = true,
 	}, grid)
-	corner(card, 29)
-	stroke(card, selected and COLORS.Gold or ((tonumber(info.Rarity) or 0) >= 5 and COLORS.Gold or COLORS.Line), selected and 0 or 0.35)
-	local rarity = label(card, tostring(info.Rarity or "?") .. "★", 9, COLORS.Gold, Enum.Font.GothamBold)
-	rarity.Position = UDim2.new(0, 0, 1, -15)
-	rarity.Size = UDim2.new(1, 0, 0, 13)
-	rarity.TextXAlignment = Enum.TextXAlignment.Center
+	corner(card, 100)
+	stroke(card, selected and COLORS.Gold or COLORS.Line, selected and 0 or 0.3)
 	card.MouseButton1Click:Connect(function()
 		showCharacter(key)
-		for _, item in ipairs(grid:GetChildren()) do
-			if item:IsA("ImageButton") then
-				item.BackgroundColor3 = item.Name == key and Color3.fromRGB(42, 52, 63) or Color3.fromRGB(13, 20, 29)
-			end
-		end
+		refreshGrid()
 	end)
 end
 local function refreshGrid()
 	clearGrid()
 	local query = string.lower(search.Text or "")
+	local visibleCards = {}
 	for _, key in ipairs(characterKeys) do
 		local info = Assets.GetCharacterInfo(key)
 		local name = string.lower((info and info.Name) or key)
@@ -647,8 +638,26 @@ local function refreshGrid()
 		local matchesFilter = activeFilter == "ALL"
 			or (activeFilter == "5★" and rarity == 5)
 			or (activeFilter == "4★" and rarity == 4)
-		if matchesFilter and string.find(name, query, 1, true) then makeCard(key) end
+		if matchesFilter and string.find(name, query, 1, true) then
+			makeCard(key)
+			local card = grid:FindFirstChild(key)
+			if card then table.insert(visibleCards, card) end
+		end
 	end
+
+	-- Open-left semicircle: top and bottom portraits sit farther right,
+	-- while the middle portrait reaches inward toward the character artwork.
+	local count = #visibleCards
+	for index, card in ipairs(visibleCards) do
+		local t = count == 1 and 0 or ((index - 1) / (count - 1))
+		local angle = math.rad(-72 + t * 144)
+		card.Position = UDim2.fromScale(
+			0.46 + 0.43 * (1 - math.cos(angle)),
+			0.5 + 0.43 * math.sin(angle)
+		)
+		card.ZIndex = 5 + (count - math.abs(index - (count + 1) / 2))
+	end
+	grid.CanvasSize = UDim2.new(0, 0, 1, 0)
 end
 
 local function makeFilter(text)
@@ -711,6 +720,28 @@ makeTab("Echoes", "ECHO")
 makeTab("ResonanceChain", "RESONANCE CHAIN")
 makeTab("Forte", "SKILL TREE")
 makeTab("Skins", "OUTFITS")
+
+-- Match the roster's crescent with a separate, stationary button arc.
+local function arrangeSectionArc()
+	local buttons = {}
+	for _, child in ipairs(tabs:GetChildren()) do
+		if child:IsA("TextButton") then table.insert(buttons, child) end
+	end
+	local count = #buttons
+	for index, button in ipairs(buttons) do
+		local t = count == 1 and 0 or ((index - 1) / (count - 1))
+		local angle = math.rad(-70 + t * 140)
+		button.AnchorPoint = Vector2.new(0.5, 0.5)
+		button.Size = UDim2.new(0.72, 0, 0, 43)
+		button.Position = UDim2.fromScale(
+			0.42 + 0.48 * (1 - math.cos(angle)),
+			0.5 + 0.43 * math.sin(angle)
+		)
+		button.TextXAlignment = Enum.TextXAlignment.Center
+		button.ZIndex = 10
+	end
+end
+arrangeSectionArc()
 
 search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 
