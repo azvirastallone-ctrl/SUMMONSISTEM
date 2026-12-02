@@ -28,6 +28,12 @@ Config.Costs = {
 	Ten = 1600,
 }
 
+-- Ticket consumption is one ticket per summon.
+Config.TicketCosts = {
+	Single = 1,
+	Ten = 10,
+}
+
 --========================================================
 -- RATES
 --========================================================
@@ -245,6 +251,7 @@ Config.Banners = {
 	-- CHARACTER BANNERS
 
 	Eternal = {
+		TicketType = "Golden",
 		DisplayName = "Eternal Odyssey",
 		Type = "Character",
 		Category = "Permanent",
@@ -260,6 +267,7 @@ Config.Banners = {
 	},
 
 	Stellar = {
+		TicketType = "Golden",
 		DisplayName = "Stellar Odyssey",
 		Type = "Character",
 		Category = "Promotional",
@@ -277,6 +285,7 @@ Config.Banners = {
 	},
 
 	Stellar2 = {
+		TicketType = "Golden",
 		DisplayName = "Stellar Odyssey II",
 		Type = "Character",
 		Category = "Promotional",
@@ -294,6 +303,7 @@ Config.Banners = {
 	},
 
 	Event = {
+		TicketType = "Blue",
 		DisplayName = "Event Odyssey",
 		Type = "Character",
 		Category = "Event",
@@ -313,6 +323,7 @@ Config.Banners = {
 	-- WEAPON BANNERS
 
 	EternalArmament = {
+		TicketType = "Golden",
 		DisplayName = "Eternal Armament",
 		Type = "Weapon",
 		Category = "Permanent",
@@ -328,6 +339,7 @@ Config.Banners = {
 	},
 
 	Armament = {
+		TicketType = "Golden",
 		DisplayName = "Stellar Armament",
 		Type = "Weapon",
 		Category = "Promotional",
@@ -345,6 +357,7 @@ Config.Banners = {
 	},
 
 	Armament2 = {
+		TicketType = "Golden",
 		DisplayName = "Stellar Armament II",
 		Type = "Weapon",
 		Category = "Promotional",
@@ -362,6 +375,7 @@ Config.Banners = {
 	},
 
 	EventArmament = {
+		TicketType = "Blue",
 		DisplayName = "Event Armament",
 		Type = "Weapon",
 		Category = "Event",
