@@ -632,6 +632,10 @@ end
 local function InitializePlayerData(data)
 	data.Azuras = tonumber(data.Azuras) or 0
 
+	data.Tickets = type(data.Tickets) == "table" and data.Tickets or {}
+	data.Tickets.Golden = math.max(0, tonumber(data.Tickets.Golden) or 0)
+	data.Tickets.Blue = math.max(0, tonumber(data.Tickets.Blue) or 0)
+
 	data.Characters = data.Characters or {}
 	data.Weapons = data.Weapons or {}
 	data.Inventory = data.Inventory or {}
@@ -1125,6 +1129,7 @@ end
 local function CreateSnapshot(data)
 	return {
 		Azuras = data.Azuras,
+		Tickets = DeepCopy(data.Tickets),
 
 		Characters = DeepCopy(data.Characters),
 		Weapons = DeepCopy(data.Weapons),
@@ -1142,6 +1147,7 @@ end
 
 local function RestoreSnapshot(data, snapshot)
 	data.Azuras = snapshot.Azuras
+	data.Tickets = snapshot.Tickets
 
 	data.Characters = snapshot.Characters
 	data.Weapons = snapshot.Weapons
@@ -1202,6 +1208,7 @@ local function GetClientData(player)
 		Success = true,
 
 		Azuras = data.Azuras,
+		Tickets = DeepCopy(data.Tickets),
 
 		Characters = DeepCopy(data.Characters),
 		Weapons = DeepCopy(data.Weapons),
@@ -1268,7 +1275,7 @@ end
 -- SUMMON REQUEST
 --========================================================
 
-SummonRequest.OnServerInvoke = function(player, bannerKey, amount)
+SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 	if Busy[player] then
 		return {
 			Success = false,
@@ -1312,11 +1319,29 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount)
 			}
 		end
 
-		local cost = amount == 10
-			and Config.Costs.Ten
-			or Config.Costs.Single
+		paymentType = paymentType == "Ticket" and "Ticket" or "Azuras"
 
-		if data.Azuras < cost then
+		local ticketType = banner.TicketType
+		if ticketType ~= "Golden" and ticketType ~= "Blue" then
+			ticketType = "Golden"
+		end
+
+		local ticketCost = amount
+		local ticketBalance = tonumber(data.Tickets[ticketType]) or 0
+		local cost = amount == 10 and Config.Costs.Ten or Config.Costs.Single
+
+		if paymentType == "Ticket" then
+			if ticketBalance < ticketCost then
+				return {
+					Success = false,
+					Error = "NotEnoughTickets",
+					Message = "Not enough " .. string.lower(ticketType) .. " tickets.",
+					TicketType = ticketType,
+					Required = ticketCost,
+					Current = ticketBalance,
+				}
+			end
+		elseif data.Azuras < cost then
 			return {
 				Success = false,
 				Error = "NotEnoughAzuras",
@@ -1330,7 +1355,11 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount)
 		local rewards = {}
 
 		local rollSuccess, rollError = pcall(function()
-			data.Azuras -= cost
+			if paymentType == "Ticket" then
+				data.Tickets[ticketType] -= ticketCost
+			else
+				data.Azuras -= cost
+			end
 
 			for index = 1, amount do
 				local reward, errorMessage =
@@ -1406,7 +1435,10 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount)
 
 			Banner = bannerKey,
 			Amount = amount,
-			Cost = cost,
+			PaymentType = paymentType,
+			TicketType = ticketType,
+			TicketCost = paymentType == "Ticket" and ticketCost or 0,
+			Cost = paymentType == "Azuras" and cost or 0,
 
 			Results = rewards,
 			Rewards = rewards,
