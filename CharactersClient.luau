@@ -117,7 +117,7 @@ local top = create("Frame", {
 local overviewMark = label(top, "◉", 26, COLORS.Text, Enum.Font.Gotham)
 overviewMark.Position = UDim2.fromOffset(38, 12)
 overviewMark.Size = UDim2.fromOffset(36, 38)
-local title = label(top, "Overview", 22, COLORS.Text, Enum.Font.GothamMedium)
+local title = label(top, "Resonators", 22, COLORS.Text, Enum.Font.GothamMedium)
 title.Position = UDim2.fromOffset(82, 13)
 title.Size = UDim2.fromOffset(220, 38)
 
@@ -246,8 +246,8 @@ create("UIListLayout", {
 
 -- Far right: circular character portraits.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Position = UDim2.new(0.012, 0, 0, 58),
-	Size = UDim2.new(0.205, 0, 1, -82),
+	Name = "CharacterRoster", Position = UDim2.new(0.012, 0, 0, 72),
+	Size = UDim2.new(0.205, 0, 1, -96),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 0.24, BorderSizePixel = 0,
 	ScrollBarThickness = 3, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -266,19 +266,19 @@ create("UIPadding", {
 	PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12),
 	PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5),
 }, grid)
-local rosterTitle = label(body, "RESONATORS", 12, COLORS.Text, Enum.Font.GothamBold)
-rosterTitle.Position = UDim2.new(0.012, 0, 0, 22)
+local rosterTitle = label(body, "RESONATORS", 11, COLORS.Text, Enum.Font.GothamBold)
+rosterTitle.Position = UDim2.new(0.012, 0, 0, 40)
 rosterTitle.Size = UDim2.new(0.205, 0, 0, 25)
 rosterTitle.TextXAlignment = Enum.TextXAlignment.Center
 local rosterDivider = create("Frame", {
-	Position = UDim2.new(0.012, 0, 0, 49), Size = UDim2.new(0.205, 0, 0, 1),
+	Position = UDim2.new(0.012, 0, 0, 64), Size = UDim2.new(0.205, 0, 0, 1),
 	BackgroundColor3 = Color3.fromRGB(150, 170, 185), BackgroundTransparency = 0.55,
 }, body)
 
 -- Kept as invisible search/filter state for compatibility with the archive logic.
 local search = create("TextBox", {
 	Name = "Search", Visible = true, Text = "",
-	Position = UDim2.new(0.012, 0, 0, 2), Size = UDim2.new(0.205, 0, 0, 38),
+	Position = UDim2.new(0.012, 0, 0, 2), Size = UDim2.new(0.205, 0, 0, 32),
 	BackgroundColor3 = Color3.fromRGB(12, 20, 29), BackgroundTransparency = 0.12,
 	PlaceholderText = "Search resonators...", PlaceholderColor3 = COLORS.Muted,
 	TextColor3 = COLORS.Text, TextSize = 12, Font = Enum.Font.Gotham,
