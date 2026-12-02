@@ -241,8 +241,8 @@ local tabs = create("Frame", {
 
 -- Far right: circular character portraits.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Position = UDim2.new(0.918, 0, 0, 58),
-	Size = UDim2.new(0.105, 0, 1, -116),
+	Name = "CharacterRoster", Position = UDim2.new(0.855, 0, 0, 58),
+	Size = UDim2.new(0.145, 0, 1, -116),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 0, ScrollingEnabled = false,
 	ClipsDescendants = true, CanvasSize = UDim2.new(0, 0, 1, 0),
@@ -641,12 +641,13 @@ local function arrangeRoster()
 		local angle = ((index - 1) / count) * math.pi * 2 + rosterRotation
 		-- The wheel's center sits outside the right edge. Its left half
 		-- sweeps through the visible area; top/bottom are clipped naturally.
-		local x = 1.10 - 0.86 * math.cos(angle)
-		local y = 0.50 + 0.86 * math.sin(angle)
+		local x = 1.00 - 0.72 * math.cos(angle)
+		local y = 0.50 + 0.72 * math.sin(angle)
 		card.Position = UDim2.fromScale(x, y)
 		local frontness = (math.cos(angle) + 1) * 0.5
 		card.ZIndex = 5 + math.floor(frontness * 10)
-		card.Visible = x > -0.12 and x < 1.18 and y > -0.12 and y < 1.12
+		-- Let the ScrollingFrame clip the hidden half of the wheel.
+		-- Do not manually hide cards: they must re-enter as the wheel turns.
 	end
 end
 
