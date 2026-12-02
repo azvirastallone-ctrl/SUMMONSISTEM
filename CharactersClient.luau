@@ -615,16 +615,24 @@ local function makeCard(key)
 	if not info then return end
 	local owned = ownedInfo(key)
 	local selected = selectedKey == key
+	local rarity = tonumber(info.Rarity) or 4
+	local rarityColor = rarity >= 5
+		and Color3.fromRGB(242, 190, 91)
+		or Color3.fromRGB(177, 133, 255)
 	local card = create("ImageButton", {
 		Name = key, AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = selected and UDim2.fromOffset(68, 68) or UDim2.fromOffset(56, 56),
-		BackgroundColor3 = selected and Color3.fromRGB(42, 52, 63) or Color3.fromRGB(13, 20, 29),
+		BackgroundColor3 = selected and rarityColor:Lerp(Color3.fromRGB(18, 24, 34), 0.72) or Color3.fromRGB(13, 20, 29),
 		BackgroundTransparency = 0.08, Image = getImage(key),
 		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(125, 130, 138),
 		ScaleType = Enum.ScaleType.Crop, AutoButtonColor = true,
 	}, grid)
 	corner(card, 100)
-	stroke(card, selected and COLORS.Gold or COLORS.Line, selected and 0 or 0.3)
+	local cardStroke = create("UIStroke", {
+		Color = selected and rarityColor or COLORS.Line,
+		Transparency = selected and 0 or 0.3,
+		Thickness = selected and 2.5 or 1,
+	}, card)
 	card.MouseButton1Click:Connect(function()
 		showCharacter(key)
 		refreshGrid()
@@ -639,16 +647,14 @@ local function arrangeRoster()
 	local count = #rosterCards
 	if count == 0 then return end
 	for index, card in ipairs(rosterCards) do
-		-- All portraits share one closed orbit. The ellipse is tighter so
-		-- cards sit closer together; its visible arc now bends inward.
-		local angle = ((index - 1) / count) * math.pi * 2 + rosterRotation
+		-- Fixed angular spacing keeps portraits nearly touching instead of
+		-- spreading them around the entire circumference. Rotation remains cyclic.
+		local angle = math.pi + ((index - 1) - (count - 1) * 0.5) * 0.15 + rosterRotation
 		local x = 0.02 + 0.43 * math.cos(angle)
 		local y = 0.50 + 0.48 * math.sin(angle)
 		card.Position = UDim2.fromScale(x, y)
 		local frontness = (math.cos(angle) + 1) * 0.5
 		card.ZIndex = 5 + math.floor(frontness * 10)
-		-- Angles wrap through 2*pi, so the roster loops continuously:
-		-- after the last character, the first one follows around the wheel.
 	end
 end
 
