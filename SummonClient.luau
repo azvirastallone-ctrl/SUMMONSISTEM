@@ -3482,60 +3482,37 @@ local function ShowWarpResults()
 
 	local positions = {}
 	local rows = {}
-	local displayOrder = {}
 	if count == 10 then
-		-- HSR-like 4 / 3 / 3 diagonal bands.
+		-- HSR arrangement: 3 cards / 4 cards / 3 cards.
+		-- Each lane follows the same diagonal rhythm and spacing.
 		local top = {
-			Vector2.new(0.13, 0.27), Vector2.new(0.37, 0.20),
-			Vector2.new(0.63, 0.13), Vector2.new(0.87, 0.06),
+			Vector2.new(0.17, 0.285),
+			Vector2.new(0.50, 0.215),
+			Vector2.new(0.83, 0.145),
 		}
 		local middle = {
-			Vector2.new(0.16, 0.59), Vector2.new(0.50, 0.52), Vector2.new(0.84, 0.45),
+			Vector2.new(0.105, 0.615),
+			Vector2.new(0.365, 0.545),
+			Vector2.new(0.635, 0.475),
+			Vector2.new(0.895, 0.405),
 		}
 		local bottom = {
-			Vector2.new(0.16, 0.88), Vector2.new(0.50, 0.81), Vector2.new(0.84, 0.74),
+			Vector2.new(0.17, 0.895),
+			Vector2.new(0.50, 0.825),
+			Vector2.new(0.83, 0.755),
 		}
 
-		-- Put a 4-star reward in the center of the middle band,
-		-- with two 3-star rewards at its ends whenever available.
-		local used = {}
-		local leftThree, centerFour, rightThree
-		for i, reward in ipairs(results) do
-			local rarity = tonumber(reward.Rarity) or 3
-			if rarity == 4 and not centerFour then
-				centerFour = i
-			elseif rarity == 3 then
-				if not leftThree then
-					leftThree = i
-				elseif not rightThree then
-					rightThree = i
-				end
-			end
+		for i = 1, 3 do
+			positions[i] = top[i]
+			rows[i] = "Top"
 		end
-
-		local middleIndices = {leftThree, centerFour, rightThree}
-		for slot = 1, 3 do
-			local index = middleIndices[slot]
-			if index then
-				positions[index] = middle[slot]
-				rows[index] = "Middle"
-				used[index] = true
-			end
+		for i = 1, 4 do
+			positions[i + 3] = middle[i]
+			rows[i + 3] = "Middle"
 		end
-
-		local remaining = {}
-		for i = 1, count do
-			if not used[i] then
-				table.insert(remaining, i)
-			end
-		end
-		local slots = {}
-		for i = 1, 4 do table.insert(slots, {Position = top[i], Row = "Top"}) end
-		for i = 1, 3 do table.insert(slots, {Position = bottom[i], Row = "Bottom"}) end
-		for orderIndex, rewardIndex in ipairs(remaining) do
-			local slot = slots[orderIndex]
-			positions[rewardIndex] = slot.Position
-			rows[rewardIndex] = slot.Row
+		for i = 1, 3 do
+			positions[i + 7] = bottom[i]
+			rows[i + 7] = "Bottom"
 		end
 	else
 		local width = math.min(0.78, math.max(0.18, count * 0.16))
@@ -3560,10 +3537,11 @@ local function ShowWarpResults()
 
 		local target = positions[i] or Vector2.new(0.5, 0.5)
 		local rowName = rows[i] or "Middle"
-		local highlighted = rarity >= 4
-		local cardWidth = highlighted and 0.235 or (count == 10 and 0.205 or math.min(0.28, 0.70 / math.max(count, 1)))
-		local cardHeight = highlighted and 0.245 or (count == 10 and 0.205 or 0.38)
+		local featuredFiveStar = rarity == 5
+		local cardWidth = featuredFiveStar and 0.235 or (count == 10 and 0.205 or math.min(0.28, 0.70 / math.max(count, 1)))
+		local cardHeight = featuredFiveStar and 0.235 or (count == 10 and 0.205 or 0.38)
 		local cardRotation = -12
+		local finalY = target.Y - (featuredFiveStar and 0.045 or 0)
 		local rarityColor = rarity == 5 and Color3.fromRGB(255, 205, 111)
 			or rarity == 4 and Color3.fromRGB(190, 135, 255)
 			or Color3.fromRGB(105, 177, 255)
@@ -3579,7 +3557,7 @@ local function ShowWarpResults()
 			BorderSizePixel = 0,
 			Rotation = cardRotation,
 			ClipsDescendants = true,
-			ZIndex = highlighted and 140 or 127,
+			ZIndex = featuredFiveStar and 140 or (rarity == 4 and 132 or 127),
 		}, cardArea)
 
 		Corner(card, 4)
@@ -3726,11 +3704,11 @@ local function ShowWarpResults()
 				return
 			end
 			TweenService:Create(card, TweenInfo.new(0.52, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-				Position = UDim2.new(target.X, 0, target.Y, 0),
+				Position = UDim2.new(target.X, 0, finalY, 0),
 				BackgroundTransparency = 0,
 			}):Play()
 			TweenService:Create(scale, TweenInfo.new(0.52, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Scale = rarity == 5 and 1.08 or rarity == 4 and 1.035 or 1,
+				Scale = featuredFiveStar and 1.13 or 1,
 			}):Play()
 		end)
 	end
