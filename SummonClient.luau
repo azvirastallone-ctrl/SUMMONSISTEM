@@ -2441,6 +2441,7 @@ RatesButton.MouseButton1Click:Connect(function()
 		"SUMMON COST",
 		"1 Convene: " .. FormatNumber(SINGLE_COST) .. " Azuras",
 		"10 Convenes: " .. FormatNumber(MULTI_COST) .. " Azuras",
+		"Ticket summons: 1 ticket per summon; 10 tickets for 10 summons.",
 		"",
 		"BASE RATES",
 		"5-Star base rate: " .. FormatPercent(fiveRate),
@@ -2509,6 +2510,7 @@ PityButton.MouseButton1Click:Connect(function()
 		"SUMMON COST",
 		"1 summon = " .. FormatNumber(SINGLE_COST) .. " Azuras.",
 		"10 summons = " .. FormatNumber(MULTI_COST) .. " Azuras.",
+		"Alternatively: 1 matching ticket per summon or 10 matching tickets for 10 summons.",
 		"",
 		"Pity is separate for permanent and event banners. Promotional I and II banners share pity within their own character or weapon family.",
 	}
