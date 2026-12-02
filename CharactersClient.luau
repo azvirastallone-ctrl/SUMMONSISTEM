@@ -652,7 +652,7 @@ local function refreshGrid()
 		local t = count == 1 and 0 or ((index - 1) / (count - 1))
 		local angle = math.rad(-72 + t * 144)
 		card.Position = UDim2.fromScale(
-			0.46 + 0.43 * (1 - math.cos(angle)),
+			0.46 - 0.43 * (1 - math.cos(angle)),
 			0.5 + 0.43 * math.sin(angle)
 		)
 		card.ZIndex = 5 + (count - math.abs(index - (count + 1) / 2))
@@ -734,7 +734,7 @@ local function arrangeSectionArc()
 		button.AnchorPoint = Vector2.new(0.5, 0.5)
 		button.Size = UDim2.new(0.72, 0, 0, 43)
 		button.Position = UDim2.fromScale(
-			0.42 + 0.48 * (1 - math.cos(angle)),
+			0.42 - 0.48 * (1 - math.cos(angle)),
 			0.5 + 0.43 * math.sin(angle)
 		)
 		button.TextXAlignment = Enum.TextXAlignment.Center
