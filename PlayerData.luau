@@ -47,6 +47,14 @@ local DEFAULT_DATA = {
 	Weapons = {},
 	Inventory = {},
 
+	-- Character archive progression (versioned and backward-compatible).
+	CharacterProgress = {},
+	EquippedWeapons = {},
+	UnlockedSkins = {},
+	EquippedSkins = {},
+	Echoes = {},
+	CharacterDataVersion = 1,
+
 	Pity = {},
 	FourPity = {},
 	Guaranteed = {},
@@ -285,6 +293,49 @@ local function MergeDefaults(data)
 	if type(data.Inventory) ~= "table" then
 		data.Inventory = {}
 	end
+
+	-- Expand older save files without resetting existing summon inventory.
+	local expandableTables = {
+		"CharacterProgress",
+		"EquippedWeapons",
+		"UnlockedSkins",
+		"EquippedSkins",
+		"Echoes",
+	}
+
+	for _, key in ipairs(expandableTables) do
+		if type(data[key]) ~= "table" then
+			data[key] = {}
+		end
+	end
+
+	-- Create progression records for characters already owned by the player.
+	-- Stats are intentionally data-driven and are not fabricated here.
+	for characterKey, copies in pairs(data.Characters) do
+		if type(characterKey) == "string"
+			and (tonumber(copies) or 0) > 0
+			and type(data.CharacterProgress[characterKey]) ~= "table" then
+
+			data.CharacterProgress[characterKey] = {
+				Level = 1,
+				Experience = 0,
+				Ascension = 0,
+				Skills = {
+					BasicAttack = 1,
+					ResonanceSkill = 1,
+					ResonanceLiberation = 1,
+					IntroSkill = 1,
+					Passive = 1,
+				},
+				LastUpdated = os.time(),
+			}
+		end
+	end
+
+	data.CharacterDataVersion = math.max(
+		1,
+		math.floor(tonumber(data.CharacterDataVersion) or 1)
+	)
 
 	if type(data.Tickets) ~= "table" then
 		data.Tickets = {}
