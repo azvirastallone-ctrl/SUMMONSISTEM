@@ -382,7 +382,7 @@ local function renderViewport(key)
 	currentModel = nil
 	viewport.Visible = false
 	detailArt.Visible = true
-	stageHint.Visible = true
+	stageHint.Visible = detailArt.Image == ""
 
 	if not Config.CharacterPresentation.Enabled then return end
 	local modelFolder = folder:FindFirstChild(Config.CharacterPresentation.ModelFolder)
@@ -694,7 +694,11 @@ local function makeTab(sectionKey, displayText)
 				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(27, 39, 50) or Color3.fromRGB(8, 14, 22)
 				tabButton.BackgroundTransparency = isSelected and 0.12 or 0.58
 				tabButton.TextColor3 = isSelected and COLORS.Gold or COLORS.Text
-				tabButton.Text = tabButton.Name:upper() .. (isSelected and "   ◈" or "")
+				local displayNames = {
+					Overview = "OVERVIEW", Weapon = "WEAPON", Echoes = "ECHO",
+					ResonanceChain = "RESONANCE CHAIN", Forte = "SKILL TREE", Skins = "OUTFITS",
+				}
+				tabButton.Text = (displayNames[tabButton.Name] or tabButton.Name:upper()) .. (isSelected and "   ◈" or "")
 			end
 		end
 		if selectedKey then renderSection(selectedKey) end
