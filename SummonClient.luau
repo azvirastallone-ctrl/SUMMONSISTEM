@@ -3357,7 +3357,7 @@ OpenSummon.OnClientEvent:Connect(function()
 end)
 
 --========================================================
--- WARP RESULT SCREEN - HONKAI: STAR RAIL INSPIRED
+-- WARP RESULT SCREEN - HSR-INSPIRED DIAGONAL LAYOUT
 --========================================================
 
 local function ShowWarpResults()
@@ -3385,8 +3385,7 @@ local function ShowWarpResults()
 		ZIndex = 120,
 	}, Reveal)
 
-	-- Atmospheric banner artwork behind the reward cards.
-	local backdropImage = Create("ImageLabel", {
+	Create("ImageLabel", {
 		Name = "WarpBackdrop",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
@@ -3419,20 +3418,9 @@ local function ShowWarpResults()
 		}),
 	}, backdropShade)
 
-	-- Thin top and bottom highlights create the polished HSR-style frame.
-	local topLine = Create("Frame", {
-		Position = UDim2.new(0, 0, 0, 0),
-		Size = UDim2.new(1, 0, 0, 2),
-		BackgroundColor3 = Color3.fromRGB(190, 211, 230),
-		BackgroundTransparency = 0.55,
-		BorderSizePixel = 0,
-		ZIndex = 123,
-	}, panel)
-
 	local heading = MakeText(panel, "WARP RESULT", 25, Color3.fromRGB(245, 247, 250), Enum.Font.GothamBold)
 	heading.Position = UDim2.new(0, 38, 0, 27)
 	heading.Size = UDim2.new(0.48, 0, 0, 34)
-	heading.TextXAlignment = Enum.TextXAlignment.Left
 	heading.ZIndex = 125
 
 	local subtitle = MakeText(panel, string.format("%02d  /  %02d", count, count), 12, Color3.fromRGB(174, 190, 208), Enum.Font.GothamMedium)
@@ -3453,38 +3441,63 @@ local function ShowWarpResults()
 	close.Size = UDim2.fromOffset(42, 42)
 	close.BackgroundTransparency = 0.12
 	close.TextSize = 19
-	close.ZIndex = 130
+	close.ZIndex = 150
 	Border(close, Color3.fromRGB(160, 180, 203), 1, 0.68)
 
-	-- Ten tall reward panels in one horizontal row, with a slight diagonal rhythm.
 	local cardArea = Create("Frame", {
 		Name = "RewardCards",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.53),
-		Size = UDim2.new(0.97, 0, 0.67, 0),
+		Size = UDim2.new(0.97, 0, 0.76, 0),
 		BackgroundTransparency = 1,
 		ClipsDescendants = false,
 		ZIndex = 124,
 	}, panel)
 
-	local cardWidth
-	local cardGap
-	if count >= 8 then
-		cardWidth = 0.091
-		cardGap = 0.006
-	elseif count >= 5 then
-		cardWidth = 0.15
-		cardGap = 0.018
-	elseif count >= 2 then
-		cardWidth = 0.19
-		cardGap = 0.025
+	-- A ten-pull uses the HSR-like 3 / 4 / 3 diagonal arrangement.
+	-- Smaller pulls use a centered row without changing the card design.
+	local positions = {}
+	local rowNames = {}
+	if count == 10 then
+		local topX = {0.245, 0.5, 0.755}
+		local middleX = {0.125, 0.375, 0.625, 0.875}
+		local bottomX = {0.245, 0.5, 0.755}
+
+		for i = 1, 3 do
+			positions[i] = Vector2.new(topX[i], 0.205)
+			rowNames[i] = "Top"
+		end
+		for i = 1, 4 do
+			positions[i + 3] = Vector2.new(middleX[i], 0.5)
+			rowNames[i + 3] = "Middle"
+		end
+		for i = 1, 3 do
+			positions[i + 7] = Vector2.new(bottomX[i], 0.795)
+			rowNames[i + 7] = "Bottom"
+		end
 	else
-		cardWidth = 0.27
-		cardGap = 0
+		local rowWidth = math.min(0.78, math.max(0.18, count * 0.19))
+		local gap = count > 1 and rowWidth / (count - 1) or 0
+		for i = 1, count do
+			local x = count == 1 and 0.5 or (0.5 - rowWidth / 2 + (i - 1) * gap)
+			positions[i] = Vector2.new(x, 0.5)
+			rowNames[i] = "Middle"
+		end
 	end
 
-	local totalWidth = count * cardWidth + math.max(0, count - 1) * cardGap
-	local startX = (1 - totalWidth) / 2
+	-- Keep one central reward lifted above the rest, like the highlighted
+	-- center reward in the Star Rail results presentation.
+	local highlightedIndex = 1
+	if count == 10 then
+		highlightedIndex = 5
+		for i = 4, 7 do
+			local candidateRarity = tonumber(results[i].Rarity) or 3
+			local currentRarity = tonumber(results[highlightedIndex].Rarity) or 3
+			if candidateRarity > currentRarity then
+				highlightedIndex = i
+			end
+		end
+	end
 
 	for i, item in ipairs(results) do
 		local rarity = math.clamp(tonumber(item.Rarity) or 3, 3, 5)
@@ -3496,24 +3509,36 @@ local function ShowWarpResults()
 		end
 
 		local rarityColor = RarityColors[rarity] or Colors.Blue
-		local x = startX + (i - 1) * (cardWidth + cardGap)
-		local stagger = (i % 2 == 0) and 0.025 or -0.025
+		local target = positions[i] or Vector2.new(0.5, 0.5)
+		local rowName = rowNames[i] or "Middle"
+		local isHighlighted = i == highlightedIndex and count >= 5
+
+		local cardWidth = isHighlighted and 0.178 or (count == 10 and 0.158 or math.min(0.2, 0.76 / math.max(count, 1)))
+		local cardHeight = isHighlighted and 0.46 or (count == 10 and 0.415 or 0.72)
+		local targetY = target.Y + (isHighlighted and -0.045 or 0)
+		local rotation = (i % 2 == 0) and 3.2 or -3.2
+		if isHighlighted then
+			rotation = -1.2
+		end
+
+		local startOffset = rowName == "Middle" and -0.24 or 0.24
 		local card = Create("Frame", {
 			Name = "ResultCard_" .. tostring(i),
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(x + cardWidth / 2, 0, 0.5 + stagger, 0),
-			Size = UDim2.new(cardWidth, 0, 0.83, 0),
+			Position = UDim2.new(target.X + startOffset, 0, targetY + 0.025, 0),
+			Size = UDim2.new(cardWidth, 0, cardHeight, 0),
 			BackgroundColor3 = rarity == 5 and Color3.fromRGB(80, 58, 34)
 				or rarity == 4 and Color3.fromRGB(62, 48, 91)
 				or Color3.fromRGB(35, 55, 76),
+			BackgroundTransparency = 0.12,
 			BorderSizePixel = 0,
-			Rotation = (i % 2 == 0) and 1.6 or -1.6,
+			Rotation = rotation,
 			ClipsDescendants = true,
-			ZIndex = 125,
+			ZIndex = isHighlighted and 140 or 126,
 		}, cardArea)
 
 		Corner(card, 5)
-		local stroke = Border(card, rarityColor, rarity == 5 and 2.4 or 1.35, 0.08)
+		Border(card, rarityColor, isHighlighted and 3 or (rarity == 5 and 2.4 or 1.35), 0.06)
 
 		Create("UIGradient", {
 			Rotation = 90,
@@ -3528,7 +3553,6 @@ local function ShowWarpResults()
 			}),
 		}, card)
 
-		-- Character / weapon artwork fills most of the card.
 		local artwork = Create("ImageLabel", {
 			Name = "RewardArtwork",
 			Position = UDim2.new(0.035, 0, 0.025, 0),
@@ -3538,17 +3562,31 @@ local function ShowWarpResults()
 			ImageTransparency = art == "" and 1 or 0,
 			ScaleType = Enum.ScaleType.Crop,
 			BorderSizePixel = 0,
-			ZIndex = 126,
+			ZIndex = card.ZIndex + 1,
 		}, card)
 
-		-- Dark fade behind the item name for legibility.
+		-- Empty image slot for the character's Path emblem.
+		-- Add your own Image ID to this ImageLabel later.
+		local pathSlot = Create("ImageLabel", {
+			Name = "PathEmblemSlot",
+			Position = UDim2.new(0.055, 0, 0.045, 0),
+			Size = UDim2.new(0.22, 0, 0.15, 0),
+			BackgroundTransparency = 1,
+			Image = "",
+			ImageTransparency = 0,
+			ImageColor3 = Color3.fromRGB(255, 255, 255),
+			ScaleType = Enum.ScaleType.Fit,
+			BorderSizePixel = 0,
+			ZIndex = card.ZIndex + 4,
+		}, card)
+
 		local nameFade = Create("Frame", {
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 0, 1, 0),
 			Size = UDim2.new(1, 0, 0.34, 0),
 			BackgroundColor3 = Color3.fromRGB(8, 12, 20),
 			BorderSizePixel = 0,
-			ZIndex = 127,
+			ZIndex = card.ZIndex + 2,
 		}, card)
 		Create("UIGradient", {
 			Rotation = 90,
@@ -3559,13 +3597,35 @@ local function ShowWarpResults()
 			}),
 		}, nameFade)
 
-		local rarityText = MakeText(card, string.rep("★", rarity), 15, rarityColor, Enum.Font.GothamBold)
-		rarityText.Position = UDim2.new(0.04, 0, 0.79, 0)
-		rarityText.Size = UDim2.new(0.92, 0, 0.075, 0)
-		rarityText.TextXAlignment = Enum.TextXAlignment.Center
-		rarityText.TextYAlignment = Enum.TextYAlignment.Center
-		rarityText.TextScaled = true
-		rarityText.ZIndex = 129
+		-- Blank gold star image slots: set Image on each slot when your
+		-- star asset is ready. The number of slots matches the rarity.
+		local starHolder = Create("Frame", {
+			Name = "RarityStarSlots",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0.79, 0),
+			Size = UDim2.new(0.82, 0, 0.075, 0),
+			BackgroundTransparency = 1,
+			ZIndex = card.ZIndex + 4,
+		}, card)
+
+		local starWidth = math.min(0.19, 0.72 / rarity)
+		local starGap = 0.045
+		local totalStarWidth = rarity * starWidth + (rarity - 1) * starGap
+		for starIndex = 1, rarity do
+			Create("ImageLabel", {
+				Name = "RarityStarSlot_" .. tostring(starIndex),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5, (starIndex - (rarity + 1) / 2) * (totalStarWidth / rarity) * 100, 0.5, 0),
+				Size = UDim2.new(0, 18, 0, 18),
+				BackgroundTransparency = 1,
+				Image = "",
+				ImageTransparency = 0,
+				ImageColor3 = Color3.fromRGB(255, 214, 112),
+				ScaleType = Enum.ScaleType.Fit,
+				BorderSizePixel = 0,
+				ZIndex = card.ZIndex + 5,
+			}, starHolder)
+		end
 
 		local nameText = MakeText(card, itemName, 13, Color3.fromRGB(247, 248, 250), Enum.Font.GothamBold)
 		nameText.Position = UDim2.new(0.055, 0, 0.865, 0)
@@ -3574,22 +3634,27 @@ local function ShowWarpResults()
 		nameText.TextYAlignment = Enum.TextYAlignment.Center
 		nameText.TextTruncate = Enum.TextTruncate.AtEnd
 		nameText.TextScaled = true
-		nameText.ZIndex = 129
+		nameText.ZIndex = card.ZIndex + 5
 
-		if rarity == 5 then
-			local topAccent = Create("Frame", {
+		if rarity == 5 or isHighlighted then
+			Create("Frame", {
+				Name = "TopAccent",
 				Position = UDim2.new(0, 0, 0, 0),
-				Size = UDim2.new(1, 0, 0, 3),
+				Size = UDim2.new(1, 0, 0, isHighlighted and 4 or 3),
 				BackgroundColor3 = Color3.fromRGB(255, 225, 157),
 				BorderSizePixel = 0,
-				ZIndex = 130,
+				ZIndex = card.ZIndex + 6,
 			}, card)
+		end
+
+		if rarity == 5 or isHighlighted then
 			local glow = Create("Frame", {
+				Name = "CardGlow",
 				Size = UDim2.fromScale(1, 1),
 				BackgroundColor3 = Color3.fromRGB(255, 206, 115),
-				BackgroundTransparency = 0.92,
+				BackgroundTransparency = isHighlighted and 0.87 or 0.92,
 				BorderSizePixel = 0,
-				ZIndex = 125,
+				ZIndex = card.ZIndex,
 			}, card)
 			Create("UIGradient", {
 				Rotation = 90,
@@ -3598,21 +3663,34 @@ local function ShowWarpResults()
 					NumberSequenceKeypoint.new(1, 1),
 				}),
 			}, glow)
-			glow.ZIndex = 125
 		end
 
-		local scale = Create("UIScale", {Scale = 0.88}, card)
-		TweenService:Create(
-			scale,
-			TweenInfo.new(0.32 + (i - 1) * 0.035, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-			{Scale = 1}
-		):Play()
+		local scale = Create("UIScale", {Scale = 0.84}, card)
+		local tweenDelay = rowName == "Middle" and 0.08 or 0.16
+		task.delay(tweenDelay + i * 0.045, function()
+			if not card.Parent then
+				return
+			end
+			TweenService:Create(
+				card,
+				TweenInfo.new(0.48, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+				{
+					Position = UDim2.new(target.X, 0, targetY, 0),
+					BackgroundTransparency = 0,
+				}
+			):Play()
+			TweenService:Create(
+				scale,
+				TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+				{Scale = isHighlighted and 1.06 or 1}
+			):Play()
+		end)
 	end
 
 	local footer = MakeText(panel, "STELLAR ODYSSEY  •  " .. tostring(count) .. " WARPS", 11, Color3.fromRGB(156, 174, 195), Enum.Font.GothamBold)
 	footer.Position = UDim2.new(0, 40, 1, -52)
 	footer.Size = UDim2.new(0.42, 0, 0, 20)
-	footer.ZIndex = 126
+	footer.ZIndex = 146
 
 	local confirm = MakeButton(panel, "CONFIRM", Color3.fromRGB(232, 235, 239))
 	confirm.AnchorPoint = Vector2.new(1, 1)
@@ -3621,7 +3699,7 @@ local function ShowWarpResults()
 	confirm.BackgroundColor3 = Color3.fromRGB(225, 230, 237)
 	confirm.TextColor3 = Color3.fromRGB(27, 35, 47)
 	confirm.TextSize = 14
-	confirm.ZIndex = 130
+	confirm.ZIndex = 150
 	Corner(confirm, 4)
 
 	local function CloseResults()
