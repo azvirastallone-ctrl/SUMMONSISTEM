@@ -745,7 +745,7 @@ end
 -- Mouse wheel rotates the character wheel. Dragging up/down does the same.
 grid.InputChanged:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseWheel then
-		rosterRotation = (rosterRotation + input.Position.Z * 0.10) % (2 * math.pi)
+		rosterRotation = (rosterRotation + input.Position.Z * 0.035) % (2 * math.pi)
 		arrangeRoster()
 	end
 end)
@@ -763,7 +763,7 @@ UserInputService.InputChanged:Connect(function(input)
 		or input.UserInputType == Enum.UserInputType.Touch) then
 		local deltaY = input.Position.Y - rosterLastY
 		rosterLastY = input.Position.Y
-		rosterRotation = (rosterRotation + deltaY * 0.006) % (2 * math.pi)
+		rosterRotation = (rosterRotation + deltaY * 0.001) % (2 * math.pi)
 		arrangeRoster()
 	end
 end)
