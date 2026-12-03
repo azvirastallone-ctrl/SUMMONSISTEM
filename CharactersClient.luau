@@ -235,7 +235,11 @@ local nextCharacter = create("TextButton", {
 corner(nextCharacter, 21)
 stroke(nextCharacter, Color3.fromRGB(166, 183, 199), 0.55)
 
+previousCharacter.Visible = false
+nextCharacter.Visible = false
+
 local characterCounter = label(stage, "— / —", 10, COLORS.Muted, Enum.Font.GothamMedium)
+characterCounter.Visible = false
 characterCounter.AnchorPoint = Vector2.new(0.5, 1)
 characterCounter.Position = UDim2.new(0.5, 0, 1, -29)
 characterCounter.Size = UDim2.fromOffset(100, 18)
@@ -532,14 +536,15 @@ local function renderWeapons(key, owned)
 end
 
 local function renderForte(key, owned)
-	sectionLabel("FORTE CIRCUIT", COLORS.Gold)
+	sectionLabel("RESONATOR SKILLS", COLORS.Gold)
 	if not owned then note("Character skills become available after obtaining this character.") return end
 	local names = {
 		BasicAttack = "Basic Attack",
 		ResonanceSkill = "Resonance Skill",
 		ResonanceLiberation = "Resonance Liberation",
+		ForteCircuit = "Forte Circuit",
 		IntroSkill = "Intro Skill",
-		Passive = "Passive Skill",
+		OutroSkill = "Outro Skill",
 	}
 	for _, skillKey in ipairs(Config.Progression.SkillKeys) do
 		infoRow(names[skillKey] or skillKey, "LEVEL " .. tostring((owned.Skills or {})[skillKey] or 1))
