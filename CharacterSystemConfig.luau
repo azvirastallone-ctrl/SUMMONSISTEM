@@ -18,7 +18,6 @@ Config.Sections = {
 	"Forte",
 	"ResonanceChain",
 	"Echoes",
-	"Skins",
 }
 
 Config.Progression = {
@@ -30,8 +29,9 @@ Config.Progression = {
 		"BasicAttack",
 		"ResonanceSkill",
 		"ResonanceLiberation",
+		"ForteCircuit",
 		"IntroSkill",
-		"Passive",
+		"OutroSkill",
 	},
 }
 
