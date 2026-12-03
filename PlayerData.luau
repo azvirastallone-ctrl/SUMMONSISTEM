@@ -34,6 +34,7 @@ local BannerKeys = {
 
 local DEFAULT_DATA = {
 	Azuras = 100000000000,
+	Oro = 0,
 	Astralitas = 0,
 	Stardust = 0,
 	PremiumStardust = 0,
@@ -383,6 +384,7 @@ local function MergeDefaults(data)
 	MigrateHistory(data)
 
 	data.Azuras = SafeNumber(data.Azuras, 0)
+	data.Oro = SafeNumber(data.Oro, 0)
 	data.Astralitas = SafeNumber(data.Astralitas, 0)
 
 	return data
