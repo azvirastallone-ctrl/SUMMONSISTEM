@@ -1058,9 +1058,11 @@ local function makeCard(key)
 		LayoutOrder = table.find(characterKeys, key) or 1,
 	}, grid)
 	local rosterIndex = table.find(characterKeys, key) or 1
-	-- Straight portrait rail with consistent spacing and hitboxes.
+	-- Curved portrait rail; images remain upright and hitboxes stay circular.
+	local rosterT = #characterKeys > 1 and ((rosterIndex - 1) / (#characterKeys - 1) * 2 - 1) or 0
+	local inwardOffset = (1 - rosterT * rosterT) * 12
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 62)
+	card.Position = UDim2.new(0.5, -inwardOffset, 0, 10 + (rosterIndex - 1) * 62)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
@@ -1215,9 +1217,11 @@ local function arrangeSectionNavigation()
 	local totalHeight = (#buttons - 1) * step + 48
 	local startY = math.max(0, (height - totalHeight) / 2)
 	for index, button in ipairs(buttons) do
+		local t = #buttons > 1 and ((index - 1) / (#buttons - 1) * 2 - 1) or 0
+		local inwardOffset = (1 - t * t) * 14
 		button.AnchorPoint = Vector2.new(0, 0)
 		button.Size = UDim2.fromOffset(48, 48)
-		button.Position = UDim2.fromOffset(3, startY + (index - 1) * step)
+		button.Position = UDim2.fromOffset(3 + inwardOffset, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 		local tabCaption = label(button, string.upper(SECTION_TITLES[button.Name] or button.Name), 7, COLORS.Muted, Enum.Font.GothamBold)
 		tabCaption.AnchorPoint = Vector2.new(0.5, 0)
