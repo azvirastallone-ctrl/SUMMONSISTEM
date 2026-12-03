@@ -18,6 +18,7 @@ Config.Sections = {
 	"Forte",
 	"ResonanceChain",
 	"Echoes",
+	"Outfits",
 }
 
 Config.Progression = {
@@ -130,6 +131,8 @@ Config.CharacterStats = {
 	-- }
 	-- Base is the unmodified value, Bonus contains equipment/passive additions.
 	-- GrowthPerLevel is used only for the upgrade preview; never guessed by UI.
+	-- AscensionBonuses is keyed by ascension number (1-6) and contains only
+	-- real stat changes granted by that ascension.
 }
 
 return Config
