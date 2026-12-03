@@ -128,6 +128,9 @@ if not archiveBlur then
 	archiveBlur.Parent = Lighting
 end
 
+local launcherGui
+local closeArchive
+
 local close = create("TextButton", {
 	Name = "Close", Size = UDim2.fromOffset(42, 42),
 	Position = UDim2.new(1, -62, 0, 12),
@@ -1238,8 +1241,7 @@ body:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeSectionNavigation)
 search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 
 
-local launcherGui
-local function closeArchive()
+closeArchive = function()
 	TweenService:Create(archiveBlur, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 0}):Play()
 	gui.Enabled = false
 	if launcherGui then launcherGui.Enabled = true end
