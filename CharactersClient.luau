@@ -30,17 +30,17 @@ local GetCharacterData = folder:WaitForChild("GetCharacterData")
 local CharacterAction = folder:WaitForChild("CharacterAction")
 
 local COLORS = {
-	Background = Color3.fromRGB(7, 10, 16),
-	Panel = Color3.fromRGB(15, 20, 30),
-	Panel2 = Color3.fromRGB(22, 29, 42),
-	Panel3 = Color3.fromRGB(29, 38, 54),
-	Line = Color3.fromRGB(55, 67, 87),
-	Text = Color3.fromRGB(239, 243, 250),
-	Muted = Color3.fromRGB(143, 155, 174),
-	Gold = Color3.fromRGB(224, 185, 105),
-	Blue = Color3.fromRGB(105, 170, 225),
-	Green = Color3.fromRGB(116, 202, 158),
-	Red = Color3.fromRGB(218, 112, 112),
+	Background = Color3.fromRGB(5, 10, 20),
+	Panel = Color3.fromRGB(12, 20, 32),
+	Panel2 = Color3.fromRGB(20, 30, 44),
+	Panel3 = Color3.fromRGB(32, 43, 58),
+	Line = Color3.fromRGB(119, 139, 160),
+	Text = Color3.fromRGB(239, 243, 248),
+	Muted = Color3.fromRGB(169, 183, 198),
+	Gold = Color3.fromRGB(224, 231, 239),
+	Blue = Color3.fromRGB(176, 201, 222),
+	Green = Color3.fromRGB(190, 213, 201),
+	Red = Color3.fromRGB(218, 180, 180),
 }
 
 local function create(className, properties, parent)
@@ -117,7 +117,7 @@ local top = create("Frame", {
 local overviewMark = label(top, "◉", 26, COLORS.Text, Enum.Font.Gotham)
 overviewMark.Position = UDim2.fromOffset(38, 12)
 overviewMark.Size = UDim2.fromOffset(36, 38)
-local title = label(top, "RESONATOR ARCHIVE", 18, COLORS.Text, Enum.Font.GothamBold)
+local title = label(top, "Overview", 18, COLORS.Text, Enum.Font.GothamBold)
 title.Position = UDim2.fromOffset(82, 13)
 title.Size = UDim2.fromOffset(260, 38)
 
@@ -138,23 +138,21 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "StatsPanel", Position = UDim2.new(0.145, 0, 0.075, 0),
-	Size = UDim2.new(0.215, 0, 0.84, 0),
-	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 0.28,
+	Name = "StatsPanel", Position = UDim2.new(0.125, 0, 0.205, 0),
+	Size = UDim2.new(0.235, 0, 0.76, 0),
+	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
-corner(left, 10)
-stroke(left, Color3.fromRGB(166, 183, 199), 0.72)
 
-local statHeader = label(left, "CHARACTER ATTRIBUTES", 10, COLORS.Muted, Enum.Font.GothamBold)
+local statHeader = label(left, "Combat Attributes", 12, COLORS.Text, Enum.Font.GothamBold)
 statHeader.Position = UDim2.fromOffset(10, 0)
 statHeader.Size = UDim2.new(1, -20, 0, 18)
 
-local levelText = label(left, "Lv. 1 / 90", 25, COLORS.Text, Enum.Font.GothamBold)
-levelText.Position = UDim2.fromOffset(10, 22)
-levelText.Size = UDim2.new(1, -20, 0, 34)
+local levelText = label(left, "Lv. 1 / 90", 20, COLORS.Text, Enum.Font.GothamMedium)
+levelText.Position = UDim2.fromOffset(8, 22)
+levelText.Size = UDim2.new(1, -16, 0, 30)
 
 local levelBarBack = create("Frame", {
-	Name = "LevelBarBack", Position = UDim2.fromOffset(10, 61),
+	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 52),
 	Size = UDim2.new(1, -20, 0, 5), BackgroundColor3 = Color3.fromRGB(50, 61, 72),
 }, left)
 corner(levelBarBack, 3)
@@ -164,18 +162,18 @@ local levelBar = create("Frame", {
 }, levelBarBack)
 corner(levelBar, 3)
 
-local rarityText = label(left, "☆☆☆☆☆", 20, COLORS.Gold, Enum.Font.GothamBold)
-rarityText.Position = UDim2.fromOffset(10, 76)
-rarityText.Size = UDim2.new(1, -20, 0, 26)
+local rarityText = label(left, "◇  ◇  ◇  ◇  ◇", 17, COLORS.Text, Enum.Font.GothamBold)
+rarityText.Position = UDim2.fromOffset(8, 58)
+rarityText.Size = UDim2.new(1, -16, 0, 24)
 
 local statusLine = create("Frame", {
-	Position = UDim2.fromOffset(10, 110), Size = UDim2.new(1, -20, 0, 1),
+	Position = UDim2.fromOffset(8, 88), Size = UDim2.new(1, -16, 0, 1),
 	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.2,
 }, left)
 
 local statContent = create("ScrollingFrame", {
-	Name = "SectionContent", Position = UDim2.fromOffset(0, 120),
-	Size = UDim2.new(1, 0, 1, -120), BackgroundTransparency = 1,
+	Name = "SectionContent", Position = UDim2.fromOffset(0, 96),
+	Size = UDim2.new(1, 0, 1, -96), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 2,
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -191,8 +189,8 @@ create("UIListLayout", {
 
 -- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.375, 0, 0, -4),
-	Size = UDim2.new(0.475, 0, 1, 8),
+	Name = "CharacterStage", Position = UDim2.new(0.285, 0, 0, -4),
+	Size = UDim2.new(0.605, 0, 1, 8),
 	BackgroundTransparency = 1, ClipsDescendants = true,
 }, body)
 
@@ -247,8 +245,8 @@ characterCounter.TextXAlignment = Enum.TextXAlignment.Center
 
 -- Right: character identity and vertical section navigation.
 local right = create("Frame", {
-	Name = "DetailPanel", Position = UDim2.new(0.395, 0, 0.025, 0),
-	Size = UDim2.new(0.43, 0, 0.16, 0), BackgroundTransparency = 1,
+	Name = "DetailPanel", Position = UDim2.new(0.125, 0, 0.005, 0),
+	Size = UDim2.new(0.25, 0, 0.19, 0), BackgroundTransparency = 1,
 }, body)
 
 local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
@@ -258,31 +256,30 @@ detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
 local detailMeta = label(right, "—", 12, COLORS.Gold, Enum.Font.GothamMedium)
-detailMeta.Position = UDim2.fromOffset(0, 40)
-detailMeta.Size = UDim2.new(1, -4, 0, 22)
+detailMeta.Position = UDim2.fromOffset(0, 42)
+detailMeta.Size = UDim2.new(1, -4, 0, 24)
 
 local ownership = label(right, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
-ownership.Position = UDim2.fromOffset(0, 63)
+ownership.Position = UDim2.fromOffset(0, 68)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
 	Name = "SectionTabs", Position = UDim2.new(0.012, 0, 0.12, 0),
-	Size = UDim2.new(0, 82, 0.72, 0), BackgroundTransparency = 1,
+	Size = UDim2.new(0, 58, 0.76, 0), BackgroundTransparency = 1,
 }, body)
 -- Section buttons are manually positioned on an inward-facing arc.
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.875, 0, 0.025, 0),
-	Size = UDim2.new(0.115, 0, 0.94, 0),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.905, 0, 0.11, 0),
+	Size = UDim2.new(0.082, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
-	BackgroundTransparency = 0.42, BorderSizePixel = 0,
+	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
 	ScrollingEnabled = true, AutomaticCanvasSize = Enum.AutomaticSize.None,
 	CanvasSize = UDim2.new(0, 0, 0, 0), ClipsDescendants = true,
 }, body)
-corner(grid, 9)
-stroke(grid, Color3.fromRGB(166, 183, 199), 0.78)
+-- Portrait rail without a container panel, as in the reference.
 local rosterLayout = nil -- Portraits are positioned manually on an arc.
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 12),
@@ -364,8 +361,8 @@ local function infoRow(titleText, valueText)
 		BackgroundTransparency = 0.89,
 		BorderSizePixel = 0,
 	}, content)
-	corner(row, 8)
-	stroke(row, Color3.fromRGB(190, 207, 220), 0.86)
+	corner(row, 4)
+	stroke(row, Color3.fromRGB(190, 207, 220), 0.94)
 	local accent = create("Frame", {
 		Position = UDim2.fromOffset(0, 7), Size = UDim2.new(0, 2, 1, -14),
 		BackgroundColor3 = COLORS.Gold, BackgroundTransparency = 0.18,
@@ -507,7 +504,7 @@ local function renderOverview(key, info, owned)
 	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
 
 	-- Header strip inspired by the Resonator attribute panel.
-	local heading = sectionLabel("RESONATOR  /  COMBAT PROFILE", COLORS.Gold)
+	local heading = sectionLabel("Combat Roles", COLORS.Text)
 	heading.Size = UDim2.new(1, -8, 0, 25)
 	local combatType = stats.CombatType or stats.CombatStyle or info.CombatType or info.CombatStyle or "—"
 	local typeCard = create("Frame", {
@@ -518,14 +515,14 @@ local function renderOverview(key, info, owned)
 	}, content)
 	corner(typeCard, 6)
 	stroke(typeCard, Color3.fromRGB(190, 207, 220), 0.88)
-	local typeCaption = label(typeCard, "COMBAT TYPE", 9, COLORS.Muted, Enum.Font.GothamBold)
+	local typeCaption = label(typeCard, "WEAPON TYPE", 9, COLORS.Muted, Enum.Font.GothamBold)
 	typeCaption.Position = UDim2.fromOffset(11, 4)
 	typeCaption.Size = UDim2.new(1, -22, 0, 14)
 	local typeValue = label(typeCard, tostring(combatType), 14, COLORS.Text, Enum.Font.GothamBold)
 	typeValue.Position = UDim2.fromOffset(11, 17)
 	typeValue.Size = UDim2.new(1, -22, 0, 21)
 
-	sectionLabel("BASE ATTRIBUTES", COLORS.Text)
+	sectionLabel(" ", COLORS.Text)
 	infoRow("HP", tostring(stats.HP or "—"))
 	infoRow("ATK", tostring(stats.ATK or "—"))
 	infoRow("DEF", tostring(stats.DEF or "—"))
@@ -924,18 +921,15 @@ local function showCharacter(key)
 	local selectedIndex = table.find(characterKeys, key) or 1
 	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
-	detailMeta.Text = string.format("%s★   •   %s   •   %s",
-		tostring(info.Rarity or "?"),
-		tostring(info.Element or "Unknown"),
-		tostring(info.Class ~= "" and info.Class or "Unassigned"))
+	detailMeta.Text = tostring(info.Element or "Unknown")
 	detailArt.Image = getImage(key)
 	local owned = ownedInfo(key)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 
 	-- Hollow stars represent ascension stages, not character rarity.
 	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
-	rarityText.Text = string.rep("★", math.min(ascension, 5)) .. string.rep("☆", 5 - math.min(ascension, 5))
-	rarityText.TextColor3 = COLORS.Gold
+	rarityText.Text = string.rep("◆", math.min(ascension, 5)) .. string.rep("◇", 5 - math.min(ascension, 5))
+	rarityText.TextColor3 = COLORS.Text
 	renderSection(key)
 	if refreshGrid then refreshGrid() end
 end
@@ -974,7 +968,7 @@ local function makeCard(key)
 	local card = create("ImageButton", {
 		Name = key,
 		AnchorPoint = Vector2.new(0, 0),
-		Size = UDim2.fromOffset(58, 58),
+		Size = UDim2.fromOffset(54, 54),
 		BackgroundColor3 = Color3.fromRGB(17, 23, 31),
 		BackgroundTransparency = 0.04,
 		Image = getImage(key),
@@ -987,8 +981,8 @@ local function makeCard(key)
 	local rosterIndex = table.find(characterKeys, key) or 1
 	local rosterT = #characterKeys > 1 and ((rosterIndex - 1) / (#characterKeys - 1)) or 0.5
 	local rosterAngle = (rosterT * 2 - 1) * math.rad(68)
-	local arcX = 27 * (1 - math.cos(rosterAngle)) + 8
-	local arcY = 12 + (rosterIndex - 1) * 66
+	local arcX = 7
+	local arcY = 12 + (rosterIndex - 1) * 62
 	card.Position = UDim2.fromOffset(arcX, arcY)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
@@ -1037,7 +1031,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 66 + 24))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 62 + 24))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
@@ -1131,7 +1125,7 @@ for _, sectionKey in ipairs(SECTION_ORDER) do
 	makeTab(sectionKey)
 end
 
-local function arrangeSectionArc()
+local function arrangeSectionNavigation()
 	local buttons = {}
 	for _, sectionKey in ipairs(SECTION_ORDER) do
 		local button = tabs:FindFirstChild(sectionKey)
@@ -1139,21 +1133,21 @@ local function arrangeSectionArc()
 	end
 	local height = tabs.AbsoluteSize.Y
 	if height <= 0 then height = 430 end
-	local step = 62
+	local step = 70
 	local totalHeight = (#buttons - 1) * step + 46
 	local startY = math.max(0, (height - totalHeight) / 2)
 	for index, button in ipairs(buttons) do
 		local t = (#buttons > 1) and ((index - 1) / (#buttons - 1)) or 0.5
-		local arcX = 30 * math.sin(math.pi * t)
+		local arcX = 0
 		button.AnchorPoint = Vector2.new(0, 0)
 		button.Size = UDim2.fromOffset(46, 46)
 		button.Position = UDim2.fromOffset(arcX, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 	end
 end
-arrangeSectionArc()
-tabs:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeSectionArc)
-body:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeSectionArc)
+arrangeSectionNavigation()
+tabs:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeSectionNavigation)
+body:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeSectionNavigation)
 
 search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 
