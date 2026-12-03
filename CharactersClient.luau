@@ -102,11 +102,17 @@ local backgroundGlow = create("Frame", {
 	BackgroundColor3 = Color3.fromRGB(2, 4, 7), BackgroundTransparency = 0,
 }, root)
 local glowGradient = create("UIGradient", {
-	Rotation = 0,
+	Rotation = 90,
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(2, 4, 7)),
-		ColorSequenceKeypoint.new(0.52, Color3.fromRGB(5, 8, 12)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(2, 4, 7)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(3, 7, 13)),
+		ColorSequenceKeypoint.new(0.58, Color3.fromRGB(9, 20, 31)),
+		ColorSequenceKeypoint.new(0.82, Color3.fromRGB(31, 58, 70)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(133, 161, 163)),
+	}),
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.03),
+		NumberSequenceKeypoint.new(0.72, 0.08),
+		NumberSequenceKeypoint.new(1, 0.32),
 	}),
 }, backgroundGlow)
 
@@ -590,26 +596,6 @@ local function renderOverview(key, info, owned)
 	levelText.Text = "Lv. " .. tostring(level) .. " / " .. tostring(maxLevel)
 	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
 
-	-- Header strip inspired by the Resonator attribute panel.
-	local heading = sectionLabel("Combat Roles", COLORS.Text)
-	heading.Size = UDim2.new(1, -8, 0, 25)
-	local combatType = stats.CombatType or stats.CombatStyle or info.CombatType or info.CombatStyle or "—"
-	local typeCard = create("Frame", {
-		Size = UDim2.new(1, -8, 0, 43),
-		BackgroundColor3 = Color3.fromRGB(175, 195, 213),
-		BackgroundTransparency = 0.91,
-		BorderSizePixel = 0,
-	}, content)
-	corner(typeCard, 6)
-	stroke(typeCard, Color3.fromRGB(190, 207, 220), 0.88)
-	local typeCaption = label(typeCard, "WEAPON TYPE", 9, COLORS.Muted, Enum.Font.GothamBold)
-	typeCaption.Position = UDim2.fromOffset(11, 4)
-	typeCaption.Size = UDim2.new(1, -22, 0, 14)
-	local typeValue = label(typeCard, tostring(combatType), 14, COLORS.Text, Enum.Font.GothamBold)
-	typeValue.Position = UDim2.fromOffset(11, 17)
-	typeValue.Size = UDim2.new(1, -22, 0, 21)
-
-	sectionLabel(" ", COLORS.Text)
 	infoRow("HP", tostring(stats.HP or "—"))
 	infoRow("ATK", tostring(stats.ATK or "—"))
 	infoRow("DEF", tostring(stats.DEF or "—"))
