@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
+local Lighting = game:GetService("Lighting")
 
 local player = Players.LocalPlayer
 local gui = script.Parent
@@ -121,6 +122,14 @@ local title = label(top, "Overview", 18, COLORS.Text, Enum.Font.GothamBold)
 title.Position = UDim2.fromOffset(82, 13)
 title.Size = UDim2.fromOffset(260, 38)
 
+local archiveBlur = Lighting:FindFirstChild("CharacterArchiveBlur")
+if not archiveBlur then
+	archiveBlur = Instance.new("BlurEffect")
+	archiveBlur.Name = "CharacterArchiveBlur"
+	archiveBlur.Size = 0
+	archiveBlur.Parent = Lighting
+end
+
 local close = create("TextButton", {
 	Name = "Close", Size = UDim2.fromOffset(42, 42),
 	Position = UDim2.new(1, -62, 0, 12),
@@ -129,7 +138,12 @@ local close = create("TextButton", {
 	TextColor3 = COLORS.Text, TextSize = 29, Font = Enum.Font.Gotham,
 }, top)
 corner(close, 21)
-close.MouseButton1Click:Connect(function() gui.Enabled = false end)
+close.MouseButton1Click:Connect(function()
+	TweenService:Create(archiveBlur, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 0}):Play()
+	task.delay(0.16, function()
+		if gui.Parent then gui.Enabled = false end
+	end)
+end)
 
 local body = create("Frame", {
 	Name = "Body", Position = UDim2.fromOffset(28, 70),
@@ -1203,6 +1217,11 @@ local function arrangeSectionNavigation()
 		button.Size = UDim2.fromOffset(48, 48)
 		button.Position = UDim2.fromOffset(3, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
+		local tabCaption = label(button, string.upper(SECTION_TITLES[button.Name] or button.Name), 7, COLORS.Muted, Enum.Font.GothamBold)
+		tabCaption.AnchorPoint = Vector2.new(0.5, 0)
+		tabCaption.Position = UDim2.new(0.5, 0, 1, -1)
+		tabCaption.Size = UDim2.new(0, 76, 0, 12)
+		tabCaption.TextXAlignment = Enum.TextXAlignment.Center
 	end
 end
 arrangeSectionNavigation()
@@ -1215,6 +1234,7 @@ search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 local function openArchive(characterKey)
 	refreshData()
 	gui.Enabled = true
+	TweenService:Create(archiveBlur, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 16}):Play()
 	refreshGrid()
 	if characterKey and Assets.GetCharacterInfo(characterKey) then
 		showCharacter(characterKey)
@@ -1273,7 +1293,13 @@ end)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or UserInputService:GetFocusedTextBox() then return end
 	if input.KeyCode == Enum.KeyCode.C then
-		openArchive(selectedKey)
+		if gui.Enabled then
+			close:Activate()
+		else
+			openArchive(selectedKey)
+		end
+	elseif input.KeyCode == Enum.KeyCode.Escape and gui.Enabled then
+		close:Activate()
 	end
 end)
 
