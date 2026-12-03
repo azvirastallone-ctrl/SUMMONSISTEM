@@ -640,7 +640,7 @@ local function renderOverview(key, info, owned)
 			sectionLabel(nextAscension == 6 and "LIMIT BREAK  /  LEVEL 95" or ("ASCENSION " .. tostring(nextAscension)), COLORS.Gold)
 			infoRow("REQUIRED LEVEL", tostring(requiredLevel))
 			infoRow("ORO COST", formatNumber(requirement.Gold or 0))
-			local flowerKey = (Config.Progression.CharacterFlowers or {})[key]
+			local flowerKey = (Config.Progression.CharacterFlowers or {})[key] or (key .. "Flower")
 			local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
 			if flowerKey then
 				infoRow("CHARACTER FLOWER", tostring(inventory[flowerKey] or 0) .. " / " .. tostring(flowerCount))
@@ -830,7 +830,7 @@ local function showCharacter(key)
 	local owned = ownedInfo(key)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 
-	-- Five hollow stars represent ascension, not character rarity.
+	-- Hollow stars represent ascension stages, not character rarity.
 	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
 	rarityText.Text = string.rep("★", ascension) .. string.rep("☆", 6 - ascension)
 	rarityText.TextColor3 = COLORS.Gold
