@@ -97,9 +97,20 @@ local root = create("Frame", {
 	BackgroundColor3 = COLORS.Background, BackgroundTransparency = 0,
 }, gui)
 
+local archiveBackground = create("ImageLabel", {
+	Name = "ArchiveBackground",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(4, 9, 16),
+	BackgroundTransparency = 0,
+	Image = Assets.Image((Assets.Backgrounds or {}).ResonatorArchive),
+	ImageTransparency = 0.08,
+	ScaleType = Enum.ScaleType.Crop,
+	BorderSizePixel = 0,
+}, root)
+
 local backgroundGlow = create("Frame", {
 	Name = "Atmosphere", Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(2, 4, 7), BackgroundTransparency = 0,
+	BackgroundColor3 = Color3.fromRGB(2, 4, 7), BackgroundTransparency = 0.28,
 }, root)
 local glowGradient = create("UIGradient", {
 	Rotation = 90,
@@ -203,33 +214,13 @@ create("UIListLayout", {
 	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
 }, leftSummaryContent)
 
--- Center: large character artwork / optional 3D viewport.
+-- Center stage is intentionally clear: the reference uses a live 3D Resonator.
+-- Until character rigs exist, only the shared environment background is shown.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.225, 0, -0.025, 0),
-	Size = UDim2.new(0.59, 0, 1.05, 0),
-	BackgroundTransparency = 1, ClipsDescendants = true,
+	Name = "CharacterStage", Position = UDim2.new(0.285, 0, 0, 0),
+	Size = UDim2.new(0.43, 0, 1, 0),
+	BackgroundTransparency = 1,
 }, body)
-
-local detailArt = create("ImageLabel", {
-	Name = "CharacterArtFallback", Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Fit,
-}, stage)
-
-local viewport = create("ViewportFrame", {
-	Name = "CharacterViewport3D", Size = UDim2.fromScale(1, 1),
-	BackgroundTransparency = 1, Visible = false,
-	Ambient = Color3.fromRGB(170, 170, 180),
-	LightColor = Color3.fromRGB(255, 244, 220),
-	LightDirection = Vector3.new(-1, -1, -1),
-}, stage)
-local viewportWorld = create("WorldModel", {Name = "World"}, viewport)
-local viewportCamera = create("Camera", {Name = "Camera"}, viewport)
-viewport.CurrentCamera = viewportCamera
-
-local stageHint = label(stage, "CHARACTER ARTWORK NOT CONFIGURED", 10, COLORS.Muted, Enum.Font.GothamMedium)
-stageHint.Position = UDim2.new(0, 12, 1, -28)
-stageHint.Size = UDim2.new(1, -24, 0, 18)
-stageHint.TextXAlignment = Enum.TextXAlignment.Center
 
 local previousCharacter = create("TextButton", {
 	Name = "PreviousCharacter", AnchorPoint = Vector2.new(0, 1),
@@ -533,60 +524,14 @@ local function ownedInfo(key)
 	return archiveData.Characters and archiveData.Characters[key]
 end
 
-local function renderViewport(key)
+local function renderViewport(_key)
+	-- No character portraits, banner art or placeholder model in the stage.
+	-- The central scene stays clean until a real 3D rig is provided.
 	if currentTrack then
 		pcall(function() currentTrack:Stop() currentTrack:Destroy() end)
 		currentTrack = nil
 	end
-	for _, child in ipairs(viewportWorld:GetChildren()) do child:Destroy() end
 	currentModel = nil
-	viewport.Visible = false
-	detailArt.Visible = true
-	stageHint.Visible = detailArt.Image == ""
-
-	if not Config.CharacterPresentation.Enabled then return end
-	local modelFolder = folder:FindFirstChild(Config.CharacterPresentation.ModelFolder)
-	if not modelFolder then return end
-	local source = modelFolder:FindFirstChild(key)
-	if not source or not source:IsA("Model") then return end
-
-	local clone = source:Clone()
-	clone.Parent = viewportWorld
-	currentModel = clone
-	local primary = clone.PrimaryPart or clone:FindFirstChildWhichIsA("BasePart", true)
-	if not primary then clone:Destroy() return end
-	clone.PrimaryPart = primary
-	clone:PivotTo(CFrame.new(0, 0, 0))
-	local _, size = clone:GetBoundingBox()
-	local largest = math.max(size.X, size.Y, size.Z)
-	local distance = math.max(5, largest * 2.2)
-	viewportCamera.CFrame = CFrame.lookAt(Vector3.new(distance * 0.15, size.Y * 0.12, distance), Vector3.new(0, size.Y * 0.12, 0))
-	viewport.Visible = true
-	detailArt.Visible = false
-	stageHint.Visible = false
-
-	local animationKey = activeSection
-	if activeSection == "SkillTree" then animationKey = "Forte" end
-	if activeSection == "Outfits" then animationKey = "Skins" end
-	local animationId = Config.CharacterPresentation.IdleAnimations[activeSection] or Config.CharacterPresentation.IdleAnimations[animationKey]
-	if animationId and tostring(animationId) ~= "" then
-		local humanoid = clone:FindFirstChildOfClass("Humanoid")
-		local animator
-		if humanoid then
-			animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
-		else
-			local controller = clone:FindFirstChildOfClass("AnimationController") or Instance.new("AnimationController", clone)
-			animator = controller:FindFirstChildOfClass("Animator") or Instance.new("Animator", controller)
-		end
-		local animation = Instance.new("Animation")
-		animation.AnimationId = tostring(animationId)
-		local ok, track = pcall(function() return animator:LoadAnimation(animation) end)
-		if ok and track then
-			currentTrack = track
-			track.Looped = true
-			track:Play()
-		end
-	end
 end
 
 local function renderOverview(key, info, owned)
@@ -995,7 +940,7 @@ local function showCharacter(key)
 	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
 	detailMeta.Text = tostring(info.Element or "Unknown") .. "   •   " .. tostring(info.Rarity or "—") .. "★"
-	detailArt.Image = getImage(key, "Artwork")
+	-- The character artwork is intentionally not displayed.
 	local owned = ownedInfo(key)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 
