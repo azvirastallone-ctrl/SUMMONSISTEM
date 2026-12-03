@@ -87,8 +87,8 @@ local function formatNumber(value)
 end
 
 --========================================================
--- WUTHERING WAVES-INSPIRED CHARACTER SCREEN
--- Full-screen character presentation: stats / artwork / menu / roster.
+-- WUTHERING WAVES-INSPIRED CHARACTER OVERVIEW
+-- Individual character presentation: attributes / artwork / section navigation.
 --========================================================
 
 local root = create("Frame", {
@@ -117,7 +117,7 @@ local top = create("Frame", {
 local overviewMark = label(top, "◉", 26, COLORS.Text, Enum.Font.Gotham)
 overviewMark.Position = UDim2.fromOffset(38, 12)
 overviewMark.Size = UDim2.fromOffset(36, 38)
-local title = label(top, "Resonators", 22, COLORS.Text, Enum.Font.GothamMedium)
+local title = label(top, "CHARACTER OVERVIEW", 18, COLORS.Text, Enum.Font.GothamBold)
 title.Position = UDim2.fromOffset(82, 13)
 title.Size = UDim2.fromOffset(220, 38)
 
@@ -136,16 +136,16 @@ local body = create("Frame", {
 	Size = UDim2.new(1, -56, 1, -92), BackgroundTransparency = 1,
 }, root)
 
--- Left: level, progress and combat stats.
+-- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "StatsPanel", Position = UDim2.new(0.775, 0, 0.59, 0),
-	Size = UDim2.new(0.205, 0, 0.37, 0),
+	Name = "StatsPanel", Position = UDim2.new(0.012, 0, 0.075, 0),
+	Size = UDim2.new(0.225, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 0.28,
 }, body)
 corner(left, 10)
 stroke(left, Color3.fromRGB(166, 183, 199), 0.72)
 
-local statHeader = label(left, "CHARACTER STATUS", 10, COLORS.Muted, Enum.Font.GothamBold)
+local statHeader = label(left, "CHARACTER ATTRIBUTES", 10, COLORS.Muted, Enum.Font.GothamBold)
 statHeader.Position = UDim2.fromOffset(10, 0)
 statHeader.Size = UDim2.new(1, -20, 0, 18)
 
@@ -191,7 +191,7 @@ create("UIListLayout", {
 
 -- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.225, 0, 0, -4),
+	Name = "CharacterStage", Position = UDim2.new(0.245, 0, 0, -4),
 	Size = UDim2.new(0.535, 0, 1, 8),
 	BackgroundTransparency = 1, ClipsDescendants = true,
 }, body)
@@ -217,36 +217,61 @@ stageHint.Position = UDim2.new(0, 12, 1, -28)
 stageHint.Size = UDim2.new(1, -24, 0, 18)
 stageHint.TextXAlignment = Enum.TextXAlignment.Center
 
+local previousCharacter = create("TextButton", {
+	Name = "PreviousCharacter", AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 18, 1, -18), Size = UDim2.fromOffset(42, 42),
+	BackgroundColor3 = Color3.fromRGB(12, 20, 29), BackgroundTransparency = 0.16,
+	Text = "‹", TextColor3 = COLORS.Text, TextSize = 30, Font = Enum.Font.Gotham,
+}, stage)
+corner(previousCharacter, 21)
+stroke(previousCharacter, Color3.fromRGB(166, 183, 199), 0.55)
+
+local nextCharacter = create("TextButton", {
+	Name = "NextCharacter", AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -18, 1, -18), Size = UDim2.fromOffset(42, 42),
+	BackgroundColor3 = Color3.fromRGB(12, 20, 29), BackgroundTransparency = 0.16,
+	Text = "›", TextColor3 = COLORS.Text, TextSize = 30, Font = Enum.Font.Gotham,
+}, stage)
+corner(nextCharacter, 21)
+stroke(nextCharacter, Color3.fromRGB(166, 183, 199), 0.55)
+
+local characterCounter = label(stage, "— / —", 10, COLORS.Muted, Enum.Font.GothamMedium)
+characterCounter.AnchorPoint = Vector2.new(0.5, 1)
+characterCounter.Position = UDim2.new(0.5, 0, 1, -29)
+characterCounter.Size = UDim2.fromOffset(100, 18)
+characterCounter.TextXAlignment = Enum.TextXAlignment.Center
+
 -- Right: character identity and vertical section navigation.
 local right = create("Frame", {
-	Name = "DetailPanel", Position = UDim2.new(0.775, 0, 0, 0),
-	Size = UDim2.new(0.205, 0, 0.55, 0), BackgroundTransparency = 1,
+	Name = "DetailPanel", Position = UDim2.new(0.785, 0, 0, 0),
+	Size = UDim2.new(0.195, 0, 0.92, 0), BackgroundTransparency = 1,
 }, body)
 
 local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
-detailName.Position = UDim2.fromOffset(0, 72)
-detailName.Size = UDim2.new(1, -4, 0, 36)
+detailName.Position = UDim2.fromOffset(0, 28)
+detailName.Size = UDim2.new(1, -4, 0, 54)
+detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
 local detailMeta = label(right, "—", 12, COLORS.Gold, Enum.Font.GothamMedium)
-detailMeta.Position = UDim2.fromOffset(0, 111)
-detailMeta.Size = UDim2.new(1, -4, 0, 22)
+detailMeta.Position = UDim2.fromOffset(0, 86)
+detailMeta.Size = UDim2.new(1, -4, 0, 26)
 
 local ownership = label(right, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
-ownership.Position = UDim2.fromOffset(0, 137)
+ownership.Position = UDim2.fromOffset(0, 116)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.fromOffset(0, 170),
+	Name = "SectionTabs", Position = UDim2.fromOffset(0, 190),
 	Size = UDim2.new(1, 0, 0, 300), BackgroundTransparency = 1,
 }, right)
 create("UIListLayout", {
 	Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
 }, tabs)
 
--- Far right: circular character portraits.
+-- Hidden archive roster retained for character-data compatibility.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Position = UDim2.new(0.012, 0, 0, 72),
+	Name = "CharacterRoster", Visible = false, Position = UDim2.new(0.012, 0, 0, 72),
 	Size = UDim2.new(0.205, 0, 1, -96),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 0.24, BorderSizePixel = 0,
@@ -267,17 +292,19 @@ create("UIPadding", {
 	PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5),
 }, grid)
 local rosterTitle = label(body, "RESONATORS", 11, COLORS.Text, Enum.Font.GothamBold)
+rosterTitle.Visible = false
 rosterTitle.Position = UDim2.new(0.012, 0, 0, 40)
 rosterTitle.Size = UDim2.new(0.205, 0, 0, 25)
 rosterTitle.TextXAlignment = Enum.TextXAlignment.Center
 local rosterDivider = create("Frame", {
+	Visible = false,
 	Position = UDim2.new(0.012, 0, 0, 64), Size = UDim2.new(0.205, 0, 0, 1),
 	BackgroundColor3 = Color3.fromRGB(150, 170, 185), BackgroundTransparency = 0.55,
 }, body)
 
 -- Kept as invisible search/filter state for compatibility with the archive logic.
 local search = create("TextBox", {
-	Name = "Search", Visible = true, Text = "",
+	Name = "Search", Visible = false, Text = "",
 	Position = UDim2.new(0.012, 0, 0, 2), Size = UDim2.new(0.205, 0, 0, 32),
 	BackgroundColor3 = Color3.fromRGB(12, 20, 29), BackgroundTransparency = 0.12,
 	PlaceholderText = "Search resonators...", PlaceholderColor3 = COLORS.Muted,
@@ -620,6 +647,8 @@ local function showCharacter(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	selectedKey = key
+	local selectedIndex = table.find(characterKeys, key) or 1
+	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
 	detailMeta.Text = string.format("%s★   •   %s   •   %s",
 		tostring(info.Rarity or "?"),
@@ -635,6 +664,17 @@ local function showCharacter(key)
 	rarityText.TextColor3 = COLORS.Gold
 	renderSection(key)
 end
+
+local function cycleCharacter(direction)
+	if #characterKeys == 0 then return end
+	local currentIndex = table.find(characterKeys, selectedKey) or 1
+	local nextIndex = ((currentIndex - 1 + direction) % #characterKeys) + 1
+	showCharacter(characterKeys[nextIndex])
+	characterCounter.Text = string.format("%02d / %02d", nextIndex, #characterKeys)
+end
+
+previousCharacter.MouseButton1Click:Connect(function() cycleCharacter(-1) end)
+nextCharacter.MouseButton1Click:Connect(function() cycleCharacter(1) end)
 
 local function clearGrid()
 	for _, child in ipairs(grid:GetChildren()) do
@@ -705,6 +745,7 @@ local function makeCard(key)
 end
 
 local function refreshGrid()
+	return -- Character switching is handled by the Overview arrows; archive grid is intentionally hidden.
 	clearGrid()
 	local query = string.lower(search.Text or "")
 	for _, key in ipairs(characterKeys) do
