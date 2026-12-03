@@ -266,11 +266,12 @@ ownership.Position = UDim2.fromOffset(0, 63)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.new(0, 0, 0.12, 0),
-	Size = UDim2.new(0.13, 0, 0.72, 0), BackgroundTransparency = 1,
+	Name = "SectionTabs", Position = UDim2.new(0.012, 0, 0.12, 0),
+	Size = UDim2.new(0, 48, 0.72, 0), BackgroundTransparency = 1,
 }, body)
 create("UIListLayout", {
-	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
+	Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
 }, tabs)
 
 -- Right-side vertical Resonator carousel.
@@ -366,16 +367,23 @@ end
 local function infoRow(titleText, valueText)
 	local row = create("Frame", {
 		Size = UDim2.new(1, -8, 0, 34),
-		BackgroundColor3 = COLORS.Panel3,
+		BackgroundColor3 = Color3.fromRGB(13, 21, 31),
+		BackgroundTransparency = 0.42,
+		BorderSizePixel = 0,
 	}, content)
-	corner(row, 7)
-	local leftText = label(row, titleText, 11, COLORS.Muted, Enum.Font.GothamMedium)
+	corner(row, 4)
+	local leftText = label(row, string.upper(titleText), 10, COLORS.Muted, Enum.Font.GothamMedium)
 	leftText.Position = UDim2.fromOffset(10, 0)
-	leftText.Size = UDim2.new(0.52, -10, 1, 0)
+	leftText.Size = UDim2.new(0.57, -10, 1, 0)
 	local rightText = label(row, tostring(valueText), 12, COLORS.Text, Enum.Font.GothamBold)
-	rightText.Position = UDim2.new(0.52, 0, 0, 0)
-	rightText.Size = UDim2.new(0.48, -10, 1, 0)
+	rightText.Position = UDim2.new(0.57, 0, 0, 0)
+	rightText.Size = UDim2.new(0.43, -10, 1, 0)
 	rightText.TextXAlignment = Enum.TextXAlignment.Right
+	create("Frame", {
+		AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, 0),
+		Size = UDim2.new(1, -16, 0, 1), BackgroundColor3 = COLORS.Line,
+		BackgroundTransparency = 0.48, BorderSizePixel = 0,
+	}, row)
 	return row
 end
 
@@ -485,26 +493,27 @@ local function renderViewport(key)
 end
 
 local function renderOverview(key, info, owned)
-	sectionLabel("COMBAT ATTRIBUTES", COLORS.Gold)
+	sectionLabel("RESONATOR ATTRIBUTES", COLORS.Gold)
 	local level = owned and (tonumber(owned.Level) or 1) or 1
 	levelText.Text = "Lv. " .. tostring(level) .. " / 90"
 	levelBar.Size = UDim2.new(math.clamp(level / 90, 0, 1), 0, 1, 0)
-	-- Ascension stars are updated from owned.Ascension in showCharacter().
-	if not owned then
-		note("NOT OWNED")
-	else
-		infoRow("HP", tostring((Config.CharacterStats[key] or {}).HP or "—"))
-		infoRow("ATK", tostring((Config.CharacterStats[key] or {}).ATK or "—"))
-		infoRow("DEF", tostring((Config.CharacterStats[key] or {}).DEF or "—"))
-		infoRow("ENERGY REGEN", tostring((Config.CharacterStats[key] or {}).EnergyRegen or "—"))
-		infoRow("CRIT. RATE", tostring((Config.CharacterStats[key] or {}).CritRate or "—"))
-		infoRow("CRIT. DMG", tostring((Config.CharacterStats[key] or {}).CritDamage or "—"))
-		infoRow("ASCENSION", tostring(owned.Ascension or 0))
-		infoRow("DUPLICATE COPIES", tostring(math.max(0, (owned.Copies or 1) - 1)) .. " / 6")
+
+	local stats = Config.CharacterStats[key] or {}
+	infoRow("HP", tostring(stats.HP or "—"))
+	infoRow("ATK", tostring(stats.ATK or "—"))
+	infoRow("DEF", tostring(stats.DEF or "—"))
+	infoRow("ENERGY REGEN", tostring(stats.EnergyRegen or "—"))
+	infoRow("CRIT. RATE", tostring(stats.CritRate or "—"))
+	infoRow("CRIT. DMG", tostring(stats.CritDamage or "—"))
+	infoRow("ASCENSION", tostring(owned and owned.Ascension or 0))
+	infoRow("RESONANCE CHAIN", tostring(owned and owned.ResonanceNodes or 0) .. " / 6")
+	if owned then
 		infoRow("EQUIPPED WEAPON", owned.EquippedWeapon or "None")
+	else
+		note("PREVIEW MODE  •  CHARACTER NOT OWNED")
 	end
 	if type(Config.CharacterStats[key]) ~= "table" then
-		note("Combat values will appear when base stats are registered in CharacterSystemConfig.")
+		note("Base combat attributes have not been registered for this Resonator yet.")
 	end
 end
 local function renderWeapons(key, owned)
@@ -704,16 +713,18 @@ local function makeCard(key)
 	local rarityColor = getRarityColor(info.Rarity)
 	local card = create("ImageButton", {
 		Name = key,
-		Size = UDim2.new(1, -12, 0, 112),
+		Size = UDim2.fromOffset(70, 70),
 		BackgroundColor3 = Color3.fromRGB(17, 23, 31),
-		BackgroundTransparency = 0.06,
+		BackgroundTransparency = 0.04,
 		Image = getImage(key),
-		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(115, 120, 128),
+		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(130, 134, 142),
 		ScaleType = Enum.ScaleType.Crop,
 		AutoButtonColor = true,
 		ClipsDescendants = true,
+		LayoutOrder = table.find(characterKeys, key) or 1,
 	}, grid)
-	corner(card, 6)
+	corner(card, 35)
+	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
 		create("UIStroke", {Color = rarityColor, Thickness = 2.5, Transparency = 0}, card)
 	else
@@ -722,19 +733,21 @@ local function makeCard(key)
 
 	local rarityBar = create("Frame", {
 		Name = "RarityAccent", AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.new(1, 0, 0, 3),
+		Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.new(0.5, 0, 0, 3),
 		BackgroundColor3 = rarityColor, BorderSizePixel = 0,
 	}, card)
+	corner(rarityBar, 2)
 
 	local level = owned and tonumber(owned.Level) or 1
 	local levelBack = create("Frame", {
-		Name = "LevelBack", Position = UDim2.new(0, 4, 1, -21),
-		Size = UDim2.new(1, -8, 0, 16),
+		Name = "LevelBack", AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -5),
+		Size = UDim2.fromOffset(42, 14),
 		BackgroundColor3 = Color3.fromRGB(5, 9, 14),
-		BackgroundTransparency = 0.22,
+		BackgroundTransparency = 0.12,
 	}, card)
-	corner(levelBack, 3)
-	local levelText = label(levelBack, "Lv. " .. tostring(level), 10, COLORS.Text, Enum.Font.GothamMedium)
+	corner(levelBack, 7)
+	local levelText = label(levelBack, "Lv." .. tostring(level), 9, COLORS.Text, Enum.Font.GothamMedium)
 	levelText.Size = UDim2.fromScale(1, 1)
 	levelText.TextXAlignment = Enum.TextXAlignment.Center
 
@@ -782,32 +795,46 @@ local function makeFilter(text)
 	end)
 end
 
+local SECTION_ICONS = {
+	Overview = "⌂",
+	Weapon = "⚔",
+	Forte = "✧",
+	ResonanceChain = "◇",
+	Echoes = "◉",
+}
+local SECTION_TITLES = {
+	Overview = "Overview",
+	Weapon = "Weapon",
+	Forte = "Forte",
+	ResonanceChain = "Resonance Chain",
+	Echoes = "Echo",
+}
 local function makeTab(sectionKey, displayText)
 	local selected = activeSection == sectionKey
 	local button = create("TextButton", {
-		Name = sectionKey, Size = UDim2.new(1, 0, 0, 48),
-		BackgroundColor3 = selected and Color3.fromRGB(27, 39, 50) or Color3.fromRGB(8, 14, 22),
-		BackgroundTransparency = selected and 0.12 or 0.58,
-		Text = "◇   " .. displayText .. (selected and "   ●" or ""),
-		TextColor3 = selected and COLORS.Gold or COLORS.Text,
-		TextSize = 13, Font = selected and Enum.Font.GothamBold or Enum.Font.GothamMedium,
-		TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = true,
+		Name = sectionKey, Size = UDim2.fromOffset(42, 42),
+		BackgroundColor3 = selected and Color3.fromRGB(45, 57, 70) or Color3.fromRGB(8, 14, 22),
+		BackgroundTransparency = selected and 0.05 or 0.48,
+		Text = SECTION_ICONS[sectionKey] or "•",
+		TextColor3 = selected and COLORS.Gold or COLORS.Muted,
+		TextSize = 22, Font = Enum.Font.GothamMedium,
+		TextXAlignment = Enum.TextXAlignment.Center, AutoButtonColor = true,
 	}, tabs)
-	button.TextXAlignment = Enum.TextXAlignment.Left
-	create("UIPadding", {PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 5)}, button)
+	button:SetAttribute("SectionTitle", SECTION_TITLES[sectionKey] or displayText)
+	corner(button, 21)
+	if selected then stroke(button, COLORS.Gold, 0.25) end
 	button.MouseButton1Click:Connect(function()
 		activeSection = sectionKey
 		for _, tabButton in ipairs(tabs:GetChildren()) do
 			if tabButton:IsA("TextButton") then
 				local isSelected = tabButton.Name == sectionKey
-				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(27, 39, 50) or Color3.fromRGB(8, 14, 22)
-				tabButton.BackgroundTransparency = isSelected and 0.12 or 0.58
-				tabButton.TextColor3 = isSelected and COLORS.Gold or COLORS.Text
-				local displayNames = {
-					Overview = "OVERVIEW", Weapon = "WEAPON", Echoes = "ECHO",
-					ResonanceChain = "RESONANCE CHAIN", Forte = "FORTE",
-				}
-				tabButton.Text = "◇   " .. (displayNames[tabButton.Name] or tabButton.Name:upper()) .. (isSelected and "   ●" or "")
+				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(45, 57, 70) or Color3.fromRGB(8, 14, 22)
+				tabButton.BackgroundTransparency = isSelected and 0.05 or 0.48
+				tabButton.TextColor3 = isSelected and COLORS.Gold or COLORS.Muted
+				tabButton.Text = SECTION_ICONS[tabButton.Name] or "•"
+				local existingStroke = tabButton:FindFirstChildOfClass("UIStroke")
+				if existingStroke then existingStroke:Destroy() end
+				if isSelected then stroke(tabButton, COLORS.Gold, 0.25) end
 			end
 		end
 		if selectedKey then renderSection(selectedKey) end
@@ -825,12 +852,9 @@ local function arrangeSectionArc()
 	for _, button in ipairs(tabs:GetChildren()) do
 		if button:IsA("TextButton") then
 			button.AnchorPoint = Vector2.new(0, 0)
-			button.Size = UDim2.new(1, 0, 0, 46)
+			button.Size = UDim2.fromOffset(42, 42)
 			button.Position = UDim2.new()
-			button.TextXAlignment = Enum.TextXAlignment.Left
-			button.BackgroundColor3 = Color3.fromRGB(12, 19, 27)
-			button.BackgroundTransparency = 0.18
-			corner(button, 5)
+			button.TextXAlignment = Enum.TextXAlignment.Center
 		end
 	end
 end
