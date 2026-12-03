@@ -497,8 +497,9 @@ end
 local function renderOverview(key, info, owned)
 	local stats = Config.CharacterStats[key] or {}
 	local level = owned and (tonumber(owned.Level) or 1) or 1
-	levelText.Text = "Lv. " .. tostring(level) .. " / 90"
-	levelBar.Size = UDim2.new(math.clamp(level / 90, 0, 1), 0, 1, 0)
+	local maxLevel = owned and (tonumber(owned.MaxLevel) or 15) or 15
+	levelText.Text = "Lv. " .. tostring(level) .. " / " .. tostring(maxLevel)
+	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
 
 	-- Header strip inspired by the Resonator attribute panel.
 	local heading = sectionLabel("RESONATOR  /  COMBAT PROFILE", COLORS.Gold)
@@ -586,6 +587,86 @@ local function renderOverview(key, info, owned)
 	infoRow("RESONANCE CHAIN", tostring(owned and owned.ResonanceNodes or 0) .. " / 6")
 	if owned then
 		infoRow("EQUIPPED WEAPON", owned.EquippedWeapon or "None")
+		sectionLabel("CHARACTER DEVELOPMENT", COLORS.Gold)
+		local inventory = archiveData.Inventory or {}
+		local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
+		local ascension = tonumber(owned.Ascension) or 0
+		local costs = Config.Progression.LevelCosts or {Base = 250, PerLevel = 175}
+		local targetDefault = math.min(maxLevel, level + 1)
+		local targetBox = create("TextBox", {
+			Size = UDim2.new(1, -8, 0, 38),
+			BackgroundColor3 = COLORS.Panel3,
+			TextColor3 = COLORS.Text,
+			PlaceholderColor3 = COLORS.Muted,
+			Text = tostring(targetDefault),
+			PlaceholderText = "Target level",
+			TextSize = 13,
+			Font = Enum.Font.GothamBold,
+			ClearTextOnFocus = false,
+			}, content)
+		corner(targetBox, 7)
+		stroke(targetBox, COLORS.Line, 0.35)
+		local levelCostLabel = label(content, "ORO REQUIRED: —  •  AVAILABLE: " .. formatNumber(oro), 10, COLORS.Gold, Enum.Font.GothamBold)
+		levelCostLabel.Size = UDim2.new(1, -8, 0, 22)
+		local function updateLevelCost()
+			local target = math.floor(tonumber(targetBox.Text) or 0)
+			if target <= level or target > maxLevel then
+				levelCostLabel.Text = "SELECT A LEVEL BETWEEN " .. tostring(level + 1) .. " AND " .. tostring(maxLevel)
+				return
+			end
+			local total = 0
+			for nextLevel = level + 1, target do
+				total += math.floor((tonumber(costs.Base) or 0) + nextLevel * (tonumber(costs.PerLevel) or 0))
+			end
+			levelCostLabel.Text = "ORO REQUIRED: " .. formatNumber(total) .. "  •  AVAILABLE: " .. formatNumber(oro)
+		end
+		targetBox:GetPropertyChangedSignal("Text"):Connect(updateLevelCost)
+		updateLevelCost()
+		actionButton("LEVEL UP TO SELECTED LEVEL", function()
+			local target = math.floor(tonumber(targetBox.Text) or 0)
+			local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = target})
+			if ok then
+				refreshGrid()
+				renderSection(key)
+			else
+				local messages = {InsufficientOro = "Not enough Oro.", LevelCapReached = "You have reached the current level cap.", TargetNotHigher = "Choose a higher target level.", InvalidTargetLevel = "Enter a valid target level."}
+				note(messages[err] or ("Level up failed: " .. tostring(err)))
+			end
+		end, level < maxLevel)
+		local nextAscension = ascension + 1
+		if nextAscension <= 6 then
+			local requirement = (Config.Progression.AscensionCosts or {})[nextAscension] or {}
+			local requiredLevel = nextAscension == 6 and 90 or nextAscension * 15
+			sectionLabel(nextAscension == 6 and "LIMIT BREAK  /  LEVEL 95" or ("ASCENSION " .. tostring(nextAscension)), COLORS.Gold)
+			infoRow("REQUIRED LEVEL", tostring(requiredLevel))
+			infoRow("ORO COST", formatNumber(requirement.Gold or 0))
+			local flowerKey = (Config.Progression.CharacterFlowers or {})[key]
+			local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
+			if flowerKey then
+				infoRow("CHARACTER FLOWER", tostring(inventory[flowerKey] or 0) .. " / " .. tostring(flowerCount))
+			else
+				note("Character flower not configured for this character yet.")
+			end
+			for itemKey, amount in pairs(requirement.Materials or {}) do
+				infoRow(itemKey, tostring(inventory[itemKey] or 0) .. " / " .. tostring(amount))
+			end
+			local canAttempt = level >= requiredLevel
+			actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND CHARACTER", function()
+				local ok, err = requestAction("AscendCharacter", {Character = key})
+				if ok then
+					refreshGrid()
+					renderSection(key)
+				else
+					local message = tostring(err)
+					if err == "InsufficientOro" then message = "Not enough Oro."
+					elseif err == "RequiredLevel" then message = "The required character level has not been reached."
+					elseif string.sub(message, 1, 15) == "MissingMaterial" then message = "Missing material: " .. string.sub(message, 17)
+					elseif err == "AscensionNotConfigured" then message = "Ascension costs are not configured."
+					end
+					note("Ascension failed: " .. message)
+				end
+			end, canAttempt)
+		end
 	else
 		note("PREVIEW MODE  •  CHARACTER NOT OWNED")
 	end
@@ -750,8 +831,8 @@ local function showCharacter(key)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 
 	-- Five hollow stars represent ascension, not character rarity.
-	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 5) or 0
-	rarityText.Text = string.rep("★", ascension) .. string.rep("☆", 5 - ascension)
+	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
+	rarityText.Text = string.rep("★", ascension) .. string.rep("☆", 6 - ascension)
 	rarityText.TextColor3 = COLORS.Gold
 	renderSection(key)
 	if refreshGrid then refreshGrid() end
