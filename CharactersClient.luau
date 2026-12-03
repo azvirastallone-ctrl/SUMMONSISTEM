@@ -269,10 +269,7 @@ local tabs = create("Frame", {
 	Name = "SectionTabs", Position = UDim2.new(0.012, 0, 0.12, 0),
 	Size = UDim2.new(0, 48, 0.72, 0), BackgroundTransparency = 1,
 }, body)
-create("UIListLayout", {
-	Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder,
-	HorizontalAlignment = Enum.HorizontalAlignment.Center,
-}, tabs)
+-- Section buttons are manually positioned on an inward-facing arc.
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
