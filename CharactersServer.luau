@@ -108,7 +108,7 @@ local function GetAscensionRequirements(characterKey, nextAscension)
 	for itemKey, amount in pairs(definition.Materials or {}) do
 		materials[itemKey] = math.max(0, math.floor(tonumber(amount) or 0))
 	end
-	local flowerKey = (Config.Progression.CharacterFlowers or {})[characterKey]
+	local flowerKey = (Config.Progression.CharacterFlowers or {})[characterKey] or (characterKey .. "Flower")
 	local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
 	if flowerKey and flowerCount > 0 then materials[flowerKey] = flowerCount end
 	return {Gold = math.max(0, math.floor(tonumber(definition.Gold) or 0)), Materials = materials}
