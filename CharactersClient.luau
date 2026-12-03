@@ -745,20 +745,7 @@ local function makeCard(key)
 end
 
 local function refreshGrid()
-	return -- Character switching is handled by the Overview arrows; archive grid is intentionally hidden.
-	clearGrid()
-	local query = string.lower(search.Text or "")
-	for _, key in ipairs(characterKeys) do
-		local info = Assets.GetCharacterInfo(key)
-		local name = string.lower((info and info.Name) or key)
-		local rarity = tonumber(info and info.Rarity) or 0
-		local matchesFilter = activeFilter == "ALL"
-			or (activeFilter == "5★" and rarity == 5)
-			or (activeFilter == "4★" and rarity == 4)
-		if matchesFilter and string.find(name, query, 1, true) then
-			makeCard(key)
-		end
-	end
+	-- Character selection now uses the discreet Overview arrows.
 end
 
 local function makeFilter(text)
