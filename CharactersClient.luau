@@ -217,8 +217,8 @@ create("UIListLayout", {
 -- Center stage is intentionally clear: the reference uses a live 3D Resonator.
 -- Until character rigs exist, only the shared environment background is shown.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.285, 0, 0, 0),
-	Size = UDim2.new(0.43, 0, 1, 0),
+	Name = "CharacterStage", Position = UDim2.new(0.295, 0, 0, 0),
+	Size = UDim2.new(0.40, 0, 1, 0),
 	BackgroundTransparency = 1,
 }, body)
 
@@ -701,6 +701,14 @@ local function renderUpgrade(key, owned)
 		for itemKey, amount in pairs(requirement.Materials or {}) do
 			if itemKey ~= flowerKey then infoRow(itemKey, tostring(inventory[itemKey] or 0) .. " / " .. amount) end
 		end
+		sectionLabel("ASCENSION EFFECT PREVIEW", COLORS.Gold)
+		local ascensionEffects = (stats.AscensionBonuses or {})[nextAscension]
+		local effectCount = 0
+		for statName, amount in pairs(ascensionEffects or {}) do
+			infoRow("+" .. string.upper(tostring(statName)), tostring(amount))
+			effectCount += 1
+		end
+		if effectCount == 0 then note("No ascension stat changes are configured for this Resonator and stage. Add AscensionBonuses in CharacterSystemConfig; the UI will not invent bonuses.") end
 		contextButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND RESONATOR", function()
 			local ok, err = requestAction("AscendCharacter", {Character = key})
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
