@@ -205,7 +205,6 @@ local statContent = create("ScrollingFrame", {
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, left)
-local leftSummaryContent = statContent
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10),
 	PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
@@ -392,45 +391,6 @@ local function clearContent()
 	for _, child in ipairs(content:GetChildren()) do
 		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
 	end
-end
-
-local function clearLeftSummary()
-	for _, child in ipairs(leftSummaryContent:GetChildren()) do
-		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
-			child:Destroy()
-		end
-	end
-end
-
-local function renderLeftSummary(key, info, owned)
-	clearLeftSummary()
-	local stats = Config.CharacterStats[key] or {}
-	local rows = {
-		{"HP", stats.HP or "—"},
-		{"ATK", stats.ATK or "—"},
-		{"DEF", stats.DEF or "—"},
-		{"CRIT. RATE", stats.CritRate or "—"},
-		{"CRIT. DMG", stats.CritDamage or "—"},
-		{"ENERGY REGEN", stats.EnergyRegen or "—"},
-	}
-	for _, entry in ipairs(rows) do
-		local row = create("Frame", {
-			Size = UDim2.new(1, -6, 0, 34),
-			BackgroundColor3 = Color3.fromRGB(170, 190, 207),
-			BackgroundTransparency = 0.93,
-			BorderSizePixel = 0,
-		}, leftSummaryContent)
-		local name = label(row, entry[1], 9, COLORS.Muted, Enum.Font.GothamMedium)
-		name.Position = UDim2.fromOffset(7, 0)
-		name.Size = UDim2.new(0.58, -7, 1, 0)
-		local value = label(row, tostring(entry[2]), 11, COLORS.Text, Enum.Font.GothamBold)
-		value.Position = UDim2.new(0.58, 0, 0, 0)
-		value.Size = UDim2.new(0.42, -7, 1, 0)
-		value.TextXAlignment = Enum.TextXAlignment.Right
-	end
-	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
-	local ascensionLabel = label(leftSummaryContent, "ASCENSION  " .. tostring(ascension) .. " / 6", 10, COLORS.Text, Enum.Font.GothamBold)
-	ascensionLabel.Size = UDim2.new(1, -6, 0, 24)
 end
 
 local function sectionLabel(text, color)
