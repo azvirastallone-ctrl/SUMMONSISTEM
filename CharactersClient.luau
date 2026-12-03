@@ -278,10 +278,10 @@ local tabs = create("Frame", {
 
 -- Dedicated section workspace, separate from the left stats panel.
 local sectionContent = create("ScrollingFrame", {
-	Name = "LegacySectionWorkspace",
+	Name = "ResonatorContextPanel",
 	Visible = false,
-	Position = UDim2.new(0.705, 0, 0.225, 0),
-	Size = UDim2.new(0.19, 0, 0.735, 0),
+	Position = UDim2.new(0.705, 0, 0.13, 0),
+	Size = UDim2.new(0.205, 0, 0.76, 0),
 	BackgroundColor3 = Color3.fromRGB(5, 9, 14),
 	BackgroundTransparency = 0.16,
 	BorderSizePixel = 0,
@@ -294,13 +294,14 @@ local sectionContent = create("ScrollingFrame", {
 corner(sectionContent, 5)
 stroke(sectionContent, Color3.fromRGB(150, 170, 188), 0.82)
 local content = statContent
+local contextContent = sectionContent
 create("UIPadding", {
-	PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 14),
-	PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 9),
-}, sectionContent)
+	PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14),
+	PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
+}, contextContent)
 create("UIListLayout", {
-	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
-}, sectionContent)
+	Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+}, contextContent)
 -- Section buttons are manually positioned on an inward-facing arc.
 
 -- Right-side vertical Resonator carousel.
@@ -534,166 +535,203 @@ local function renderViewport(_key)
 	currentModel = nil
 end
 
+local overviewPage = "Summary"
+
+local function getStatParts(stats, statKey)
+	local base = (stats.Base and stats.Base[statKey]) or stats[statKey]
+	local bonus = (stats.Bonus and stats.Bonus[statKey]) or (stats.Additional and stats.Additional[statKey]) or 0
+	local function asNumber(value)
+		if type(value) == "number" then return value end
+		if type(value) == "string" then return tonumber(value:match("[-%d%.]+")) end
+		return nil
+	end
+	local b, a = asNumber(base), asNumber(bonus)
+	local suffix = type(base) == "string" and base:match("%%$") and "%" or ""
+	local total = "—"
+	if b then total = tostring(b + (a or 0)) .. suffix elseif base ~= nil then total = tostring(base) end
+	return base ~= nil and tostring(base) or "—", bonus ~= nil and tostring(bonus) or "0", total
+end
+
+local function clearContext()
+	for _, child in ipairs(contextContent:GetChildren()) do
+		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
+	end
+end
+
+local function contextHeading(text)
+	local item = label(contextContent, string.upper(text), 13, COLORS.Text, Enum.Font.GothamBold)
+	item.Size = UDim2.new(1, -6, 0, 25)
+	return item
+end
+
+local function contextRow(name, value, noteText)
+	local row = create("Frame", {
+		Size = UDim2.new(1, -6, 0, noteText and 56 or 42),
+		BackgroundColor3 = Color3.fromRGB(170, 190, 207),
+		BackgroundTransparency = 0.91,
+		BorderSizePixel = 0,
+	}, contextContent)
+	corner(row, 5)
+	local titleLabel = label(row, string.upper(name), 9, COLORS.Muted, Enum.Font.GothamMedium)
+	titleLabel.Position = UDim2.fromOffset(10, 2)
+	titleLabel.Size = UDim2.new(1, -20, 0, 16)
+	local valueLabel = label(row, tostring(value), 12, COLORS.Text, Enum.Font.GothamBold)
+	valueLabel.Position = UDim2.fromOffset(10, 18)
+	valueLabel.Size = UDim2.new(1, -20, 0, 19)
+	if noteText then
+		local detail = label(row, noteText, 9, COLORS.Muted, Enum.Font.Gotham)
+		detail.Position = UDim2.fromOffset(10, 37)
+		detail.Size = UDim2.new(1, -20, 0, 16)
+	end
+	return row
+end
+
+local function contextNote(text)
+	local item = label(contextContent, text, 10, COLORS.Muted, Enum.Font.Gotham)
+	item.Size = UDim2.new(1, -8, 0, 48)
+	item.TextWrapped = true
+	item.TextYAlignment = Enum.TextYAlignment.Top
+	return item
+end
+
+local function contextButton(text, callback, enabled)
+	local button = create("TextButton", {
+		Size = UDim2.new(1, -6, 0, 38),
+		BackgroundColor3 = enabled == false and COLORS.Panel3 or Color3.fromRGB(222, 231, 239),
+		BackgroundTransparency = enabled == false and 0.12 or 0,
+		Text = text,
+		TextColor3 = enabled == false and COLORS.Muted or COLORS.Background,
+		TextSize = 10,
+		Font = Enum.Font.GothamBold,
+		Active = enabled ~= false,
+	}, contextContent)
+	corner(button, 5)
+	if enabled ~= false then button.MouseButton1Click:Connect(callback) end
+	return button
+end
+
+local function renderMoreStats(key)
+	local stats = Config.CharacterStats[key] or {}
+	sectionLabel("COMBAT ATTRIBUTES / DETAILS", COLORS.Text)
+	sectionLabel("BASE ATTRIBUTES", COLORS.Gold)
+	local keys = {"HP", "ATK", "DEF", "CritRate", "CritDamage", "EnergyRegen"}
+	local names = {CritRate = "CRIT. RATE", CritDamage = "CRIT. DMG", EnergyRegen = "ENERGY REGEN"}
+	for _, statKey in ipairs(keys) do
+		local base, bonus, total = getStatParts(stats, statKey)
+		infoRow(names[statKey] or statKey, base)
+		infoRow("BONUS / " .. (names[statKey] or statKey), bonus)
+		infoRow("TOTAL / " .. (names[statKey] or statKey), total)
+	end
+	sectionLabel("ADDITIONAL ATTRIBUTES", COLORS.Gold)
+	local other = stats.Other or stats
+	local extra = {
+		{"ELEMENTAL DAMAGE", other.ElementalDamage or other.ElementDamage},
+		{"COOLDOWN TIME", other.CooldownTime or other.Cooldown},
+		{"DODGE CHANCE", other.DodgeChance},
+		{"COUNTERATTACK CHANCE", other.CounterattackChance or other.CounterAttackChance},
+	}
+	local count = 0
+	for _, item in ipairs(extra) do if item[2] ~= nil then infoRow(item[1], item[2]) count += 1 end end
+	if count == 0 then note("No additional attributes are configured for this Resonator.") end
+	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
+end
+
+local function renderUpgrade(key, owned)
+	sectionLabel("RESONATOR DEVELOPMENT", COLORS.Text)
+	if not owned then
+		note("This Resonator must be owned before it can be improved.")
+		actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
+		return
+	end
+	local stats = Config.CharacterStats[key] or {}
+	local level = tonumber(owned.Level) or 1
+	local maxLevel = tonumber(owned.MaxLevel) or 15
+	local ascension = tonumber(owned.Ascension) or 0
+	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
+	local costs = Config.Progression.LevelCosts or {Base = 250, PerLevel = 175}
+	local targetBox = create("TextBox", {
+		Size = UDim2.new(1, -8, 0, 38), BackgroundColor3 = COLORS.Panel3,
+		TextColor3 = COLORS.Text, PlaceholderColor3 = COLORS.Muted,
+		Text = tostring(math.min(maxLevel, level + 1)), PlaceholderText = "Target level",
+		TextSize = 13, Font = Enum.Font.GothamBold, ClearTextOnFocus = false,
+	}, content)
+	corner(targetBox, 6)
+	local costLabel = label(content, "ORO REQUIRED: —  |  AVAILABLE: " .. formatNumber(oro), 10, COLORS.Muted, Enum.Font.GothamBold)
+	costLabel.Size = UDim2.new(1, -8, 0, 22)
+	local function updateCost()
+		local target = math.floor(tonumber(targetBox.Text) or 0)
+		if target <= level or target > maxLevel then costLabel.Text = "TARGET MUST BE " .. (level + 1) .. " - " .. maxLevel return end
+		local total = 0
+		for nextLevel = level + 1, target do total += math.floor((tonumber(costs.Base) or 0) + nextLevel * (tonumber(costs.PerLevel) or 0)) end
+		costLabel.Text = "ORO REQUIRED: " .. formatNumber(total) .. "  |  AVAILABLE: " .. formatNumber(oro)
+	end
+	targetBox:GetPropertyChangedSignal("Text"):Connect(updateCost)
+	updateCost()
+	actionButton("CONFIRM LEVEL UP", function()
+		local target = math.floor(tonumber(targetBox.Text) or 0)
+		local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = target})
+		if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
+	end, level < maxLevel)
+
+	sectionLabel("NEXT LEVEL PREVIEW", COLORS.Gold)
+	local growth = stats.GrowthPerLevel or {}
+	local hasGrowth = false
+	for _, statKey in ipairs({"HP", "ATK", "DEF"}) do
+		local amount = tonumber(growth[statKey])
+		if amount then
+			hasGrowth = true
+			local base = tonumber((stats.Base and stats.Base[statKey]) or stats[statKey]) or 0
+			infoRow(statKey .. " / NEXT LEVEL", formatNumber(base + amount * level))
+		end
+	end
+	if not hasGrowth then note("Per-level stat growth is not configured. Add GrowthPerLevel values to CharacterSystemConfig; no stat increases are guessed.") end
+
+	local nextAscension = ascension + 1
+	if nextAscension <= 6 then
+		local requirement = (Config.Progression.AscensionCosts or {})[nextAscension] or {}
+		local requiredLevel = nextAscension == 6 and 90 or nextAscension * 15
+		sectionLabel(nextAscension == 6 and "LIMIT BREAK" or ("ASCENSION " .. nextAscension), COLORS.Gold)
+		infoRow("REQUIRED LEVEL", requiredLevel)
+		infoRow("CURRENT LEVEL", level)
+		infoRow("ORO REQUIRED", formatNumber(requirement.Gold or 0))
+		local inventory = archiveData.Inventory or {}
+		local flowerKey = (Config.Progression.CharacterFlowers or {})[key] or (key .. "Flower")
+		local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
+		infoRow("CHARACTER FLOWER", tostring(inventory[flowerKey] or 0) .. " / " .. flowerCount)
+		for itemKey, amount in pairs(requirement.Materials or {}) do
+			if itemKey ~= flowerKey then infoRow(itemKey, tostring(inventory[itemKey] or 0) .. " / " .. amount) end
+		end
+		contextButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND RESONATOR", function()
+			local ok, err = requestAction("AscendCharacter", {Character = key})
+			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
+		end, level >= requiredLevel)
+	else
+		sectionLabel("MAXIMUM ASCENSION REACHED", COLORS.Green)
+	end
+	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
+end
+
 local function renderOverview(key, info, owned)
 	local stats = Config.CharacterStats[key] or {}
 	local level = owned and (tonumber(owned.Level) or 1) or 1
 	local maxLevel = owned and (tonumber(owned.MaxLevel) or 15) or 15
-	levelText.Text = "Lv. " .. tostring(level) .. " / " .. tostring(maxLevel)
+	levelText.Text = "Lv. " .. level .. " / " .. maxLevel
 	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
-
-	infoRow("HP", tostring(stats.HP or "—"))
-	infoRow("ATK", tostring(stats.ATK or "—"))
-	infoRow("DEF", tostring(stats.DEF or "—"))
-	infoRow("CRIT. RATE", tostring(stats.CritRate or "—"))
-	infoRow("CRIT. DMG", tostring(stats.CritDamage or "—"))
-	infoRow("ENERGY REGEN", tostring(stats.EnergyRegen or "—"))
-
-	local expanded = false
-	local extraHolder
-	local moreButton = create("TextButton", {
-		Size = UDim2.new(1, -8, 0, 37),
-		BackgroundColor3 = Color3.fromRGB(184, 199, 214),
-		BackgroundTransparency = 0.88,
-		BorderSizePixel = 0,
-		Text = "＋   MORE COMBAT STATS",
-		TextColor3 = COLORS.Gold,
-		TextSize = 10,
-		Font = Enum.Font.GothamBold,
-		AutoButtonColor = true,
-	}, content)
-	corner(moreButton, 5)
-	stroke(moreButton, Color3.fromRGB(165, 190, 210), 0.72)
-	moreButton.MouseButton1Click:Connect(function()
-		expanded = not expanded
-		moreButton.Text = expanded and "－   HIDE COMBAT STATS" or "＋   MORE COMBAT STATS"
-		if extraHolder then extraHolder:Destroy() extraHolder = nil end
-		if expanded then
-			extraHolder = create("Frame", {
-				Name = "AdditionalCombatStats",
-				Size = UDim2.new(1, -8, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-			}, content)
-			create("UIListLayout", {
-				Padding = UDim.new(0, 7),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-			}, extraHolder)
-			local function extraRow(titleText, value)
-				local row = create("Frame", {
-					Size = UDim2.new(1, 0, 0, 36),
-					BackgroundColor3 = Color3.fromRGB(177, 196, 211),
-					BackgroundTransparency = 0.91,
-					BorderSizePixel = 0,
-				}, extraHolder)
-				corner(row, 5)
-				stroke(row, Color3.fromRGB(190, 207, 220), 0.92)
-				local leftText = label(row, titleText, 9, Color3.fromRGB(169, 184, 199), Enum.Font.GothamMedium)
-				leftText.Position = UDim2.fromOffset(10, 0)
-				leftText.Size = UDim2.new(0.64, -10, 1, 0)
-				local rightText = label(row, tostring(value), 11, COLORS.Text, Enum.Font.GothamBold)
-				rightText.Position = UDim2.new(0.64, 0, 0, 0)
-				rightText.Size = UDim2.new(0.36, -10, 1, 0)
-				rightText.TextXAlignment = Enum.TextXAlignment.Right
-			end
-			extraRow("ELEMENTAL DAMAGE", stats.ElementalDamage or stats.ElementDamage or "—")
-			extraRow("COOLDOWN TIME", stats.CooldownTime or stats.Cooldown or "—")
-			extraRow("DODGE CHANCE", stats.DodgeChance or "—")
-			extraRow("COUNTERATTACK CHANCE", stats.CounterattackChance or stats.CounterAttackChance or "—")
-		end
-	end)
-
-	sectionLabel("RESONATOR PROGRESSION", COLORS.Text)
-	infoRow("ASCENSION", tostring(owned and owned.Ascension or 0))
-	infoRow("RESONANCE CHAIN", tostring(owned and owned.ResonanceNodes or 0) .. " / 6")
-	if owned then
-		infoRow("EQUIPPED WEAPON", owned.EquippedWeapon or "None")
-		sectionLabel("CHARACTER DEVELOPMENT", COLORS.Gold)
-		local inventory = archiveData.Inventory or {}
-		local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
-		local ascension = tonumber(owned.Ascension) or 0
-		local costs = Config.Progression.LevelCosts or {Base = 250, PerLevel = 175}
-		local targetDefault = math.min(maxLevel, level + 1)
-		local targetBox = create("TextBox", {
-			Size = UDim2.new(1, -8, 0, 38),
-			BackgroundColor3 = COLORS.Panel3,
-			TextColor3 = COLORS.Text,
-			PlaceholderColor3 = COLORS.Muted,
-			Text = tostring(targetDefault),
-			PlaceholderText = "Target level",
-			TextSize = 13,
-			Font = Enum.Font.GothamBold,
-			ClearTextOnFocus = false,
-			}, content)
-		corner(targetBox, 7)
-		stroke(targetBox, COLORS.Line, 0.35)
-		local levelCostLabel = label(content, "ORO REQUIRED: —  •  AVAILABLE: " .. formatNumber(oro), 10, COLORS.Gold, Enum.Font.GothamBold)
-		levelCostLabel.Size = UDim2.new(1, -8, 0, 22)
-		local function updateLevelCost()
-			local target = math.floor(tonumber(targetBox.Text) or 0)
-			if target <= level or target > maxLevel then
-				levelCostLabel.Text = "SELECT A LEVEL BETWEEN " .. tostring(level + 1) .. " AND " .. tostring(maxLevel)
-				return
-			end
-			local total = 0
-			for nextLevel = level + 1, target do
-				total += math.floor((tonumber(costs.Base) or 0) + nextLevel * (tonumber(costs.PerLevel) or 0))
-			end
-			levelCostLabel.Text = "ORO REQUIRED: " .. formatNumber(total) .. "  •  AVAILABLE: " .. formatNumber(oro)
-		end
-		targetBox:GetPropertyChangedSignal("Text"):Connect(updateLevelCost)
-		updateLevelCost()
-		actionButton("LEVEL UP TO SELECTED LEVEL", function()
-			local target = math.floor(tonumber(targetBox.Text) or 0)
-			local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = target})
-			if ok then
-				refreshGrid()
-				renderSection(key)
-			else
-				local messages = {InsufficientOro = "Not enough Oro.", LevelCapReached = "You have reached the current level cap.", TargetNotHigher = "Choose a higher target level.", InvalidTargetLevel = "Enter a valid target level."}
-				note(messages[err] or ("Level up failed: " .. tostring(err)))
-			end
-		end, level < maxLevel)
-		local nextAscension = ascension + 1
-		if nextAscension <= 6 then
-			local requirement = (Config.Progression.AscensionCosts or {})[nextAscension] or {}
-			local requiredLevel = nextAscension == 6 and 90 or nextAscension * 15
-			sectionLabel(nextAscension == 6 and "LIMIT BREAK  /  LEVEL 95" or ("ASCENSION " .. tostring(nextAscension)), COLORS.Gold)
-			infoRow("REQUIRED LEVEL", tostring(requiredLevel))
-			infoRow("ORO COST", formatNumber(requirement.Gold or 0))
-			local flowerKey = (Config.Progression.CharacterFlowers or {})[key] or (key .. "Flower")
-			local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
-			if flowerKey then
-				infoRow("CHARACTER FLOWER", tostring(inventory[flowerKey] or 0) .. " / " .. tostring(flowerCount))
-			else
-				note("Character flower not configured for this character yet.")
-			end
-			for itemKey, amount in pairs(requirement.Materials or {}) do
-				infoRow(itemKey, tostring(inventory[itemKey] or 0) .. " / " .. tostring(amount))
-			end
-			local canAttempt = level >= requiredLevel
-			actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND CHARACTER", function()
-				local ok, err = requestAction("AscendCharacter", {Character = key})
-				if ok then
-					refreshGrid()
-					renderSection(key)
-				else
-					local message = tostring(err)
-					if err == "InsufficientOro" then message = "Not enough Oro."
-					elseif err == "RequiredLevel" then message = "The required character level has not been reached."
-					elseif string.sub(message, 1, 15) == "MissingMaterial" then message = "Missing material: " .. string.sub(message, 17)
-					elseif err == "AscensionNotConfigured" then message = "Ascension costs are not configured."
-					end
-					note("Ascension failed: " .. message)
-				end
-			end, canAttempt)
-		end
-	else
-		note("PREVIEW MODE  •  CHARACTER NOT OWNED")
+	if overviewPage == "MoreStats" then renderMoreStats(key) return end
+	if overviewPage == "Upgrade" then renderUpgrade(key, owned) return end
+	sectionLabel("COMBAT ATTRIBUTES", COLORS.Text)
+	local keys = {"HP", "ATK", "DEF", "CritRate", "CritDamage", "EnergyRegen"}
+	local names = {CritRate = "CRIT. RATE", CritDamage = "CRIT. DMG", EnergyRegen = "ENERGY REGEN"}
+	for _, statKey in ipairs(keys) do
+		local _, _, total = getStatParts(stats, statKey)
+		infoRow(names[statKey] or statKey, total)
 	end
-	if type(Config.CharacterStats[key]) ~= "table" then
-		note("Base combat attributes have not been registered for this Resonator yet. Add their values in CharacterSystemConfig.")
-	end
+	actionButton("＋  MORE COMBAT STATS", function() overviewPage = "MoreStats" renderSection(key) end, true)
+	actionButton("✧  IMPROVE RESONATOR", function() overviewPage = "Upgrade" renderSection(key) end, owned ~= nil)
+	if not owned then note("PREVIEW MODE / CHARACTER NOT OWNED") end
+	if type(Config.CharacterStats[key]) ~= "table" then note("Base attributes are not registered for this Resonator yet. Add them to CharacterSystemConfig.") end
 end
+
 local function renderWeapons(key, owned)
 	sectionLabel("WEAPON EQUIPMENT", COLORS.Gold)
 	if not owned then note("Obtain this character before equipping a weapon.") return end
