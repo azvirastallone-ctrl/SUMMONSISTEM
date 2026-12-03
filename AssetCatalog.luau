@@ -748,6 +748,10 @@ Assets.ThreeStarWeapons = {
 
 Assets.Backgrounds = {
 
+	-- Shared Resonator archive environment background. Upload the generated
+	-- landscape to Roblox and paste its numeric image asset ID here.
+	ResonatorArchive = "",
+
 	Summon = "",
 	SummonPanel = "89093892681529",
 	History = "",
