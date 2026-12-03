@@ -136,12 +136,7 @@ local close = create("TextButton", {
 	TextColor3 = COLORS.Text, TextSize = 29, Font = Enum.Font.Gotham,
 }, top)
 corner(close, 21)
-close.MouseButton1Click:Connect(function()
-	TweenService:Create(archiveBlur, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 0}):Play()
-	task.delay(0.16, function()
-		if gui.Parent then gui.Enabled = false end
-	end)
-end)
+close.MouseButton1Click:Connect(closeArchive)
 
 local body = create("Frame", {
 	Name = "Body", Position = UDim2.fromOffset(28, 70),
@@ -150,21 +145,21 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "StatsPanel", Position = UDim2.new(0.065, 0, 0.16, 0),
-	Size = UDim2.new(0.19, 0, 0.78, 0),
+	Name = "ResonatorContentPanel", Position = UDim2.new(0.055, 0, 0.105, 0),
+	Size = UDim2.new(0.235, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
 local statHeader = label(left, "Combat Attributes", 12, COLORS.Text, Enum.Font.GothamBold)
-statHeader.Position = UDim2.fromOffset(10, 0)
+statHeader.Position = UDim2.fromOffset(10, 88)
 statHeader.Size = UDim2.new(1, -20, 0, 18)
 
 local levelText = label(left, "Lv. 1 / 90", 20, COLORS.Text, Enum.Font.GothamMedium)
-levelText.Position = UDim2.fromOffset(8, 22)
+levelText.Position = UDim2.fromOffset(8, 108)
 levelText.Size = UDim2.new(1, -16, 0, 30)
 
 local levelBarBack = create("Frame", {
-	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 52),
+	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 138),
 	Size = UDim2.new(1, -20, 0, 5), BackgroundColor3 = Color3.fromRGB(50, 61, 72),
 }, left)
 corner(levelBarBack, 3)
@@ -175,17 +170,17 @@ local levelBar = create("Frame", {
 corner(levelBar, 3)
 
 local rarityText = label(left, "◇  ◇  ◇  ◇  ◇", 17, COLORS.Text, Enum.Font.GothamBold)
-rarityText.Position = UDim2.fromOffset(8, 58)
+rarityText.Position = UDim2.fromOffset(8, 144)
 rarityText.Size = UDim2.new(1, -16, 0, 24)
 
 local statusLine = create("Frame", {
-	Position = UDim2.fromOffset(8, 88), Size = UDim2.new(1, -16, 0, 1),
+	Position = UDim2.fromOffset(8, 174), Size = UDim2.new(1, -16, 0, 1),
 	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.2,
 }, left)
 
 local statContent = create("ScrollingFrame", {
-	Name = "LeftSummaryContent", Position = UDim2.fromOffset(0, 96),
-	Size = UDim2.new(1, 0, 1, -96), BackgroundTransparency = 1,
+	Name = "ResonatorSectionContent", Position = UDim2.fromOffset(0, 182),
+	Size = UDim2.new(1, 0, 1, -182), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 2,
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -201,8 +196,8 @@ create("UIListLayout", {
 
 -- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.245, 0, -0.015, 0),
-	Size = UDim2.new(0.445, 0, 1.03, 0),
+	Name = "CharacterStage", Position = UDim2.new(0.225, 0, -0.025, 0),
+	Size = UDim2.new(0.59, 0, 1.05, 0),
 	BackgroundTransparency = 1, ClipsDescendants = true,
 }, body)
 
@@ -257,23 +252,24 @@ characterCounter.TextXAlignment = Enum.TextXAlignment.Center
 
 -- Right: character identity and vertical section navigation.
 local right = create("Frame", {
-	Name = "DetailPanel", Position = UDim2.new(0.705, 0, 0.055, 0),
+	Name = "LegacyDetailPanel", Position = UDim2.new(0.705, 0, 0.055, 0),
 	Size = UDim2.new(0.19, 0, 0.16, 0), BackgroundTransparency = 1,
+	Visible = false,
 }, body)
 
-local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
-detailName.Position = UDim2.fromOffset(0, 0)
-detailName.Size = UDim2.new(1, -4, 0, 38)
+local detailName = label(left, "SELECT A CHARACTER", 23, COLORS.Text, Enum.Font.GothamBold)
+detailName.Position = UDim2.fromOffset(8, 2)
+detailName.Size = UDim2.new(1, -16, 0, 34)
 detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
-local detailMeta = label(right, "—", 12, COLORS.Gold, Enum.Font.GothamMedium)
-detailMeta.Position = UDim2.fromOffset(0, 42)
-detailMeta.Size = UDim2.new(1, -4, 0, 24)
+local detailMeta = label(left, "—", 11, COLORS.Muted, Enum.Font.GothamMedium)
+detailMeta.Position = UDim2.fromOffset(8, 36)
+detailMeta.Size = UDim2.new(1, -16, 0, 20)
 
-local ownership = label(right, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
-ownership.Position = UDim2.fromOffset(0, 68)
-ownership.Size = UDim2.new(1, -4, 0, 18)
+local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
+ownership.Position = UDim2.fromOffset(8, 58)
+ownership.Size = UDim2.new(1, -16, 0, 16)
 
 local tabs = create("Frame", {
 	Name = "SectionTabs", Position = UDim2.new(0.002, 0, 0.13, 0),
@@ -282,7 +278,8 @@ local tabs = create("Frame", {
 
 -- Dedicated section workspace, separate from the left stats panel.
 local sectionContent = create("ScrollingFrame", {
-	Name = "SectionWorkspace",
+	Name = "LegacySectionWorkspace",
+	Visible = false,
 	Position = UDim2.new(0.705, 0, 0.225, 0),
 	Size = UDim2.new(0.19, 0, 0.735, 0),
 	BackgroundColor3 = Color3.fromRGB(5, 9, 14),
@@ -296,7 +293,7 @@ local sectionContent = create("ScrollingFrame", {
 }, body)
 corner(sectionContent, 5)
 stroke(sectionContent, Color3.fromRGB(150, 170, 188), 0.82)
-local content = sectionContent
+local content = statContent
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 14),
 	PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 9),
@@ -309,7 +306,7 @@ create("UIListLayout", {
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
 	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.915, 0, 0.11, 0),
-	Size = UDim2.new(0.075, 0, 0.84, 0),
+	Size = UDim2.new(0.07, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -1011,7 +1008,6 @@ local function showCharacter(key)
 	detailMeta.Text = tostring(info.Element or "Unknown") .. "   •   " .. tostring(info.Rarity or "—") .. "★"
 	detailArt.Image = getImage(key, "Artwork")
 	local owned = ownedInfo(key)
-	renderLeftSummary(key, info, owned)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 
 	-- Hollow stars represent ascension stages, not character rarity.
@@ -1067,11 +1063,9 @@ local function makeCard(key)
 		LayoutOrder = table.find(characterKeys, key) or 1,
 	}, grid)
 	local rosterIndex = table.find(characterKeys, key) or 1
-	-- Curved portrait rail; images remain upright and hitboxes stay circular.
-	local rosterT = #characterKeys > 1 and ((rosterIndex - 1) / (#characterKeys - 1) * 2 - 1) or 0
-	local inwardOffset = (1 - rosterT * rosterT) * 12
+	-- Straight vertical portrait rail; keep every portrait aligned.
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, -inwardOffset, 0, 10 + (rosterIndex - 1) * 66)
+	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 66)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
@@ -1226,11 +1220,9 @@ local function arrangeSectionNavigation()
 	local totalHeight = (#buttons - 1) * step + 60
 	local startY = math.max(0, (height - totalHeight) / 2)
 	for index, button in ipairs(buttons) do
-		local t = #buttons > 1 and ((index - 1) / (#buttons - 1) * 2 - 1) or 0
-		local inwardOffset = (1 - t * t) * 14
 		button.AnchorPoint = Vector2.new(0, 0)
 		button.Size = UDim2.fromOffset(48, 48)
-		button.Position = UDim2.fromOffset(2 + inwardOffset, startY + (index - 1) * step)
+		button.Position = UDim2.fromOffset(2, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 		local tabCaption = label(button, string.upper(SECTION_TITLES[button.Name] or button.Name), 7, COLORS.Muted, Enum.Font.GothamBold)
 		tabCaption.AnchorPoint = Vector2.new(0.5, 0)
@@ -1246,8 +1238,16 @@ body:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeSectionNavigation)
 search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 
 
+local launcherGui
+local function closeArchive()
+	TweenService:Create(archiveBlur, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 0}):Play()
+	gui.Enabled = false
+	if launcherGui then launcherGui.Enabled = true end
+end
+
 local function openArchive(characterKey)
 	refreshData()
+	if launcherGui then launcherGui.Enabled = false end
 	gui.Enabled = true
 	TweenService:Create(archiveBlur, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 16}):Play()
 	refreshGrid()
@@ -1267,7 +1267,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local oldLauncher = playerGui:FindFirstChild("CharacterArchiveLauncher")
 if oldLauncher then oldLauncher:Destroy() end
 
-local launcherGui = create("ScreenGui", {
+launcherGui = create("ScreenGui", {
 	Name = "CharacterArchiveLauncher",
 	ResetOnSpawn = false,
 	IgnoreGuiInset = true,
@@ -1308,15 +1308,9 @@ end)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or UserInputService:GetFocusedTextBox() then return end
 	if input.KeyCode == Enum.KeyCode.C then
-		if gui.Enabled then
-			TweenService:Create(archiveBlur, TweenInfo.new(0.16), {Size = 0}):Play()
-			task.delay(0.16, function() if gui.Parent then gui.Enabled = false end end)
-		else
-			openArchive(selectedKey)
-		end
+		if gui.Enabled then closeArchive() else openArchive(selectedKey) end
 	elseif input.KeyCode == Enum.KeyCode.Escape and gui.Enabled then
-		TweenService:Create(archiveBlur, TweenInfo.new(0.16), {Size = 0}):Play()
-		task.delay(0.16, function() if gui.Parent then gui.Enabled = false end end)
+		closeArchive()
 	end
 end)
 
