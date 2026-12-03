@@ -622,7 +622,7 @@ local function renderOverview(key, info, owned)
 		AutoButtonColor = true,
 	}, content)
 	corner(moreButton, 5)
-	stroke(moreButton, Color3.fromRGB(224, 185, 105), 0.72)
+	stroke(moreButton, Color3.fromRGB(165, 190, 210), 0.72)
 	moreButton.MouseButton1Click:Connect(function()
 		expanded = not expanded
 		moreButton.Text = expanded and "－   HIDE COMBAT STATS" or "＋   MORE COMBAT STATS"
@@ -999,7 +999,7 @@ local function showCharacter(key)
 	local selectedIndex = table.find(characterKeys, key) or 1
 	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
-	detailMeta.Text = tostring(info.Element or "Unknown")
+	detailMeta.Text = tostring(info.Element or "Unknown") .. "   •   " .. tostring(info.Rarity or "—") .. "★"
 	detailArt.Image = getImage(key)
 	local owned = ownedInfo(key)
 	renderLeftSummary(key, info, owned)
@@ -1059,7 +1059,8 @@ local function makeCard(key)
 	}, grid)
 	local rosterIndex = table.find(characterKeys, key) or 1
 	-- Straight portrait rail with consistent spacing and hitboxes.
-	card.Position = UDim2.fromOffset(5, 10 + (rosterIndex - 1) * 62)
+	card.AnchorPoint = Vector2.new(0.5, 0)
+	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 62)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
@@ -1178,6 +1179,7 @@ local function makeTab(sectionKey)
 	end)
 	button.MouseButton1Click:Connect(function()
 		activeSection = sectionKey
+		title.Text = SECTION_TITLES[sectionKey] or sectionKey
 		for _, tabButton in ipairs(tabs:GetChildren()) do
 			if tabButton:IsA("TextButton") then
 				local isSelected = tabButton.Name == sectionKey
@@ -1294,12 +1296,14 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or UserInputService:GetFocusedTextBox() then return end
 	if input.KeyCode == Enum.KeyCode.C then
 		if gui.Enabled then
-			close:Activate()
+			TweenService:Create(archiveBlur, TweenInfo.new(0.16), {Size = 0}):Play()
+			task.delay(0.16, function() if gui.Parent then gui.Enabled = false end end)
 		else
 			openArchive(selectedKey)
 		end
 	elseif input.KeyCode == Enum.KeyCode.Escape and gui.Enabled then
-		close:Activate()
+		TweenService:Create(archiveBlur, TweenInfo.new(0.16), {Size = 0}):Play()
+		task.delay(0.16, function() if gui.Parent then gui.Enabled = false end end)
 	end
 end)
 
