@@ -709,7 +709,7 @@ local function renderUpgrade(key, owned)
 			effectCount += 1
 		end
 		if effectCount == 0 then note("No ascension stat changes are configured for this Resonator and stage. Add AscensionBonuses in CharacterSystemConfig; the UI will not invent bonuses.") end
-		contextButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND RESONATOR", function()
+		actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND RESONATOR", function()
 			local ok, err = requestAction("AscendCharacter", {Character = key})
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
 		end, level >= requiredLevel)
@@ -750,8 +750,8 @@ local function renderWeapons(key, owned)
 	sectionLabel("WEAPON INVENTORY", COLORS.Text)
 	if not owned then
 		note("Obtain this Resonator before equipping weapons.")
-		contextHeading("Weapon details")
-		contextNote("Weapon attributes and equipment controls will appear here.")
+		contextHeading("WEAPON DETAILS")
+		contextNote("Weapon attributes and equipment controls will appear here after this Resonator is obtained.")
 		return
 	end
 	local equipped = owned.EquippedWeapon
@@ -765,11 +765,17 @@ local function renderWeapons(key, owned)
 		return (tonumber(ia.Rarity) or 0) > (tonumber(ib.Rarity) or 0)
 	end)
 	if not selectedWeaponKey or not table.find(weaponKeys, selectedWeaponKey) then selectedWeaponKey = equipped or weaponKeys[1] end
-	local gridLayout = create("UIGridLayout", {
+	local weaponGrid = create("Frame", {
+		Name = "WeaponGrid",
+		Size = UDim2.new(1, -8, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, content)
+	create("UIGridLayout", {
 		CellSize = UDim2.fromOffset(104, 112),
 		CellPadding = UDim2.fromOffset(8, 8),
 		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, content)
+	}, weaponGrid)
 	for index, weaponKey in ipairs(weaponKeys) do
 		local weaponInfo = Assets.GetWeaponInfo(weaponKey)
 		local rarity = tonumber(weaponInfo.Rarity) or 3
@@ -780,7 +786,7 @@ local function renderWeapons(key, owned)
 			BackgroundColor3 = chosen and Color3.fromRGB(49, 65, 78) or Color3.fromRGB(15, 24, 34),
 			BackgroundTransparency = chosen and 0.02 or 0.18,
 			Text = "", AutoButtonColor = false, LayoutOrder = index,
-		}, content)
+		}, weaponGrid)
 		corner(card, 5)
 		stroke(card, chosen and COLORS.Gold or rarityColor, chosen and 0.12 or 0.58)
 		local icon = create("ImageLabel", {
@@ -842,7 +848,12 @@ local FORTE_INFO = {
 
 local function renderForte(key, owned)
 	sectionLabel("FORTE / SKILL DEVELOPMENT", COLORS.Text)
-	if not owned then note("Obtain this Resonator to inspect their Forte abilities.") return end
+	if not owned then
+		note("Obtain this Resonator to inspect their Forte abilities.")
+		contextHeading("FORTE DETAILS")
+		contextNote("Skill details become available when this Resonator is owned.")
+		return
+	end
 	for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
 		local info = FORTE_INFO[skillKey] or {skillKey, "Ability details are not configured."}
 		local selected = selectedSkillKey == skillKey
@@ -937,7 +948,12 @@ end
 
 local function renderEchoes(key, owned)
 	sectionLabel("ECHO LOADOUT", COLORS.Text)
-	if not owned then note("Obtain this Resonator to prepare an Echo loadout.") return end
+	if not owned then
+		note("Obtain this Resonator to prepare an Echo loadout.")
+		contextHeading("ECHO DETAILS")
+		contextNote("Echo loadout details become available when this Resonator is owned.")
+		return
+	end
 	local equipped = (archiveData.Echoes or {})[key] or {}
 	for index, slot in ipairs(Config.EchoSlots or {}) do
 		local itemName = equipped[slot]
