@@ -1137,7 +1137,7 @@ end
 local SECTION_ICONS = {
 	Overview = "⌂",
 	Weapon = "⚔",
-	SkillTree = "✧",
+	Forte = "✧",
 	ResonanceChain = "◇",
 	Echoes = "◉",
 	Outfits = "✦",
@@ -1145,12 +1145,12 @@ local SECTION_ICONS = {
 local SECTION_TITLES = {
 	Overview = "Overview",
 	Weapon = "Weapon",
-	SkillTree = "Skill Tree",
+	Forte = "Forte",
 	ResonanceChain = "Resonance Chain",
 	Echoes = "Echo",
 	Outfits = "Outfits",
 }
-local SECTION_ORDER = {"Overview", "Weapon", "SkillTree", "ResonanceChain", "Echoes", "Outfits"}
+local SECTION_ORDER = {"Overview", "Weapon", "Forte", "ResonanceChain", "Echoes", "Outfits"}
 
 local function makeTab(sectionKey)
 	local selected = activeSection == sectionKey
