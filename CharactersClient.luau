@@ -31,11 +31,11 @@ local GetCharacterData = folder:WaitForChild("GetCharacterData")
 local CharacterAction = folder:WaitForChild("CharacterAction")
 
 local COLORS = {
-	Background = Color3.fromRGB(5, 10, 20),
-	Panel = Color3.fromRGB(12, 20, 32),
-	Panel2 = Color3.fromRGB(20, 30, 44),
-	Panel3 = Color3.fromRGB(32, 43, 58),
-	Line = Color3.fromRGB(119, 139, 160),
+	Background = Color3.fromRGB(2, 4, 7),
+	Panel = Color3.fromRGB(8, 13, 19),
+	Panel2 = Color3.fromRGB(17, 24, 32),
+	Panel3 = Color3.fromRGB(27, 35, 44),
+	Line = Color3.fromRGB(105, 120, 135),
 	Text = Color3.fromRGB(239, 243, 248),
 	Muted = Color3.fromRGB(169, 183, 198),
 	Gold = Color3.fromRGB(224, 231, 239),
@@ -99,14 +99,14 @@ local root = create("Frame", {
 
 local backgroundGlow = create("Frame", {
 	Name = "Atmosphere", Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(12, 22, 35), BackgroundTransparency = 0.18,
+	BackgroundColor3 = Color3.fromRGB(2, 4, 7), BackgroundTransparency = 0,
 }, root)
 local glowGradient = create("UIGradient", {
 	Rotation = 0,
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(5, 9, 16)),
-		ColorSequenceKeypoint.new(0.52, Color3.fromRGB(13, 25, 39)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 8, 14)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(2, 4, 7)),
+		ColorSequenceKeypoint.new(0.52, Color3.fromRGB(5, 8, 12)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(2, 4, 7)),
 	}),
 }, backgroundGlow)
 
@@ -115,12 +115,10 @@ local top = create("Frame", {
 	BackgroundTransparency = 1,
 }, root)
 
-local overviewMark = label(top, "◉", 26, COLORS.Text, Enum.Font.Gotham)
-overviewMark.Position = UDim2.fromOffset(38, 12)
-overviewMark.Size = UDim2.fromOffset(36, 38)
-local title = label(top, "Overview", 18, COLORS.Text, Enum.Font.GothamBold)
-title.Position = UDim2.fromOffset(82, 13)
-title.Size = UDim2.fromOffset(260, 38)
+local overviewMark = label(top, "", 1, COLORS.Text, Enum.Font.Gotham)
+overviewMark.Visible = false
+local title = label(top, "", 1, COLORS.Text, Enum.Font.GothamBold)
+title.Visible = false
 
 local archiveBlur = Lighting:FindFirstChild("CharacterArchiveBlur")
 if not archiveBlur then
@@ -152,8 +150,8 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "StatsPanel", Position = UDim2.new(0.075, 0, 0.145, 0),
-	Size = UDim2.new(0.205, 0, 0.82, 0),
+	Name = "StatsPanel", Position = UDim2.new(0.065, 0, 0.16, 0),
+	Size = UDim2.new(0.19, 0, 0.78, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
@@ -196,15 +194,15 @@ local leftSummaryContent = statContent
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10),
 	PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
-}, content)
+}, leftSummaryContent)
 create("UIListLayout", {
 	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
-}, content)
+}, leftSummaryContent)
 
 -- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.285, 0, 0, -4),
-	Size = UDim2.new(0.385, 0, 1, 8),
+	Name = "CharacterStage", Position = UDim2.new(0.245, 0, -0.015, 0),
+	Size = UDim2.new(0.445, 0, 1.03, 0),
 	BackgroundTransparency = 1, ClipsDescendants = true,
 }, body)
 
@@ -259,8 +257,8 @@ characterCounter.TextXAlignment = Enum.TextXAlignment.Center
 
 -- Right: character identity and vertical section navigation.
 local right = create("Frame", {
-	Name = "DetailPanel", Position = UDim2.new(0.685, 0, 0.025, 0),
-	Size = UDim2.new(0.205, 0, 0.18, 0), BackgroundTransparency = 1,
+	Name = "DetailPanel", Position = UDim2.new(0.705, 0, 0.055, 0),
+	Size = UDim2.new(0.19, 0, 0.16, 0), BackgroundTransparency = 1,
 }, body)
 
 local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
@@ -278,17 +276,17 @@ ownership.Position = UDim2.fromOffset(0, 68)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.new(0.008, 0, 0.13, 0),
-	Size = UDim2.new(0, 58, 0.76, 0), BackgroundTransparency = 1,
+	Name = "SectionTabs", Position = UDim2.new(0.002, 0, 0.13, 0),
+	Size = UDim2.new(0, 62, 0.76, 0), BackgroundTransparency = 1,
 }, body)
 
 -- Dedicated section workspace, separate from the left stats panel.
 local sectionContent = create("ScrollingFrame", {
 	Name = "SectionWorkspace",
-	Position = UDim2.new(0.685, 0, 0.235, 0),
-	Size = UDim2.new(0.205, 0, 0.725, 0),
-	BackgroundColor3 = Color3.fromRGB(7, 13, 21),
-	BackgroundTransparency = 0.32,
+	Position = UDim2.new(0.705, 0, 0.225, 0),
+	Size = UDim2.new(0.19, 0, 0.735, 0),
+	BackgroundColor3 = Color3.fromRGB(5, 9, 14),
+	BackgroundTransparency = 0.16,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 3,
 	ScrollBarImageColor3 = Color3.fromRGB(170, 190, 207),
@@ -310,8 +308,8 @@ create("UIListLayout", {
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.91, 0, 0.11, 0),
-	Size = UDim2.new(0.082, 0, 0.84, 0),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.915, 0, 0.11, 0),
+	Size = UDim2.new(0.075, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -374,11 +372,18 @@ local currentTrack = nil
 local currentModel = nil
 local refreshGrid
 
-local function getImage(key)
-	local art = Assets.GetCharacterArt(key, "Profile")
-	if art == "" then art = Assets.GetCharacterArt(key, "Portrait") end
-	if art == "" then art = Assets.GetCharacterArt(key, "Banner") end
-	return art
+local function getImage(key, presentation)
+	local entry = (Assets.Characters or {})[key] or {}
+	local art = ""
+	if presentation == "Artwork" then
+		art = entry.Summon or entry.Banner or entry.Profile or entry.Portrait or ""
+	else
+		art = entry.Profile or entry.Portrait or entry.Icon or ""
+	end
+	if art == "" and Assets.GetCharacterArt then
+		art = Assets.GetCharacterArt(key, presentation == "Artwork" and "Banner" or "Portrait")
+	end
+	return tostring(art or "")
 end
 
 local function clearContent()
@@ -1000,7 +1005,7 @@ local function showCharacter(key)
 	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
 	detailMeta.Text = tostring(info.Element or "Unknown") .. "   •   " .. tostring(info.Rarity or "—") .. "★"
-	detailArt.Image = getImage(key)
+	detailArt.Image = getImage(key, "Artwork")
 	local owned = ownedInfo(key)
 	renderLeftSummary(key, info, owned)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
@@ -1062,7 +1067,7 @@ local function makeCard(key)
 	local rosterT = #characterKeys > 1 and ((rosterIndex - 1) / (#characterKeys - 1) * 2 - 1) or 0
 	local inwardOffset = (1 - rosterT * rosterT) * 12
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, -inwardOffset, 0, 10 + (rosterIndex - 1) * 62)
+	card.Position = UDim2.new(0.5, -inwardOffset, 0, 10 + (rosterIndex - 1) * 66)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
@@ -1110,7 +1115,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 62 + 24))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 66 + 24))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
@@ -1159,7 +1164,7 @@ local function makeTab(sectionKey)
 	local button = create("TextButton", {
 		Name = sectionKey,
 		Size = UDim2.fromOffset(46, 46),
-		BackgroundColor3 = selected and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(8, 14, 22),
+		BackgroundColor3 = selected and Color3.fromRGB(48, 61, 73) or Color3.fromRGB(5, 9, 14),
 		BackgroundTransparency = selected and 0.04 or 0.34,
 		Text = SECTION_ICONS[sectionKey] or "•",
 		TextColor3 = selected and COLORS.Gold or COLORS.Muted,
@@ -1214,14 +1219,14 @@ local function arrangeSectionNavigation()
 	local height = tabs.AbsoluteSize.Y
 	if height <= 0 then height = 430 end
 	local step = 66
-	local totalHeight = (#buttons - 1) * step + 48
+	local totalHeight = (#buttons - 1) * step + 60
 	local startY = math.max(0, (height - totalHeight) / 2)
 	for index, button in ipairs(buttons) do
 		local t = #buttons > 1 and ((index - 1) / (#buttons - 1) * 2 - 1) or 0
 		local inwardOffset = (1 - t * t) * 14
 		button.AnchorPoint = Vector2.new(0, 0)
 		button.Size = UDim2.fromOffset(48, 48)
-		button.Position = UDim2.fromOffset(3 + inwardOffset, startY + (index - 1) * step)
+		button.Position = UDim2.fromOffset(2 + inwardOffset, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 		local tabCaption = label(button, string.upper(SECTION_TITLES[button.Name] or button.Name), 7, COLORS.Muted, Enum.Font.GothamBold)
 		tabCaption.AnchorPoint = Vector2.new(0.5, 0)
