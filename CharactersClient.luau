@@ -366,24 +366,26 @@ end
 
 local function infoRow(titleText, valueText)
 	local row = create("Frame", {
-		Size = UDim2.new(1, -8, 0, 34),
-		BackgroundColor3 = Color3.fromRGB(13, 21, 31),
-		BackgroundTransparency = 0.42,
+		Size = UDim2.new(1, -8, 0, 36),
+		BackgroundColor3 = Color3.fromRGB(177, 196, 211),
+		BackgroundTransparency = 0.91,
 		BorderSizePixel = 0,
 	}, content)
-	corner(row, 4)
-	local leftText = label(row, string.upper(titleText), 10, COLORS.Muted, Enum.Font.GothamMedium)
-	leftText.Position = UDim2.fromOffset(10, 0)
-	leftText.Size = UDim2.new(0.57, -10, 1, 0)
-	local rightText = label(row, tostring(valueText), 12, COLORS.Text, Enum.Font.GothamBold)
-	rightText.Position = UDim2.new(0.57, 0, 0, 0)
-	rightText.Size = UDim2.new(0.43, -10, 1, 0)
-	rightText.TextXAlignment = Enum.TextXAlignment.Right
-	create("Frame", {
-		AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, 0),
-		Size = UDim2.new(1, -16, 0, 1), BackgroundColor3 = COLORS.Line,
-		BackgroundTransparency = 0.48, BorderSizePixel = 0,
+	corner(row, 5)
+	stroke(row, Color3.fromRGB(190, 207, 220), 0.91)
+	local accent = create("Frame", {
+		Position = UDim2.fromOffset(0, 7), Size = UDim2.new(0, 2, 1, -14),
+		BackgroundColor3 = COLORS.Gold, BackgroundTransparency = 0.18,
+		BorderSizePixel = 0,
 	}, row)
+	corner(accent, 2)
+	local leftText = label(row, string.upper(titleText), 10, Color3.fromRGB(169, 184, 199), Enum.Font.GothamMedium)
+	leftText.Position = UDim2.fromOffset(12, 0)
+	leftText.Size = UDim2.new(0.58, -12, 1, 0)
+	local rightText = label(row, tostring(valueText), 12, COLORS.Text, Enum.Font.GothamBold)
+	rightText.Position = UDim2.new(0.58, 0, 0, 0)
+	rightText.Size = UDim2.new(0.42, -12, 1, 0)
+	rightText.TextXAlignment = Enum.TextXAlignment.Right
 	return row
 end
 
@@ -493,18 +495,93 @@ local function renderViewport(key)
 end
 
 local function renderOverview(key, info, owned)
-	sectionLabel("RESONATOR ATTRIBUTES", COLORS.Gold)
+	local stats = Config.CharacterStats[key] or {}
 	local level = owned and (tonumber(owned.Level) or 1) or 1
 	levelText.Text = "Lv. " .. tostring(level) .. " / 90"
 	levelBar.Size = UDim2.new(math.clamp(level / 90, 0, 1), 0, 1, 0)
 
-	local stats = Config.CharacterStats[key] or {}
+	-- Header strip inspired by the Resonator attribute panel.
+	local heading = sectionLabel("RESONATOR  /  COMBAT PROFILE", COLORS.Gold)
+	heading.Size = UDim2.new(1, -8, 0, 25)
+	local combatType = stats.CombatType or stats.CombatStyle or info.CombatType or info.CombatStyle or "—"
+	local typeCard = create("Frame", {
+		Size = UDim2.new(1, -8, 0, 43),
+		BackgroundColor3 = Color3.fromRGB(175, 195, 213),
+		BackgroundTransparency = 0.91,
+		BorderSizePixel = 0,
+	}, content)
+	corner(typeCard, 6)
+	stroke(typeCard, Color3.fromRGB(190, 207, 220), 0.88)
+	local typeCaption = label(typeCard, "COMBAT TYPE", 9, COLORS.Muted, Enum.Font.GothamBold)
+	typeCaption.Position = UDim2.fromOffset(11, 4)
+	typeCaption.Size = UDim2.new(1, -22, 0, 14)
+	local typeValue = label(typeCard, tostring(combatType), 14, COLORS.Text, Enum.Font.GothamBold)
+	typeValue.Position = UDim2.fromOffset(11, 17)
+	typeValue.Size = UDim2.new(1, -22, 0, 21)
+
+	sectionLabel("BASE ATTRIBUTES", COLORS.Text)
 	infoRow("HP", tostring(stats.HP or "—"))
 	infoRow("ATK", tostring(stats.ATK or "—"))
 	infoRow("DEF", tostring(stats.DEF or "—"))
-	infoRow("ENERGY REGEN", tostring(stats.EnergyRegen or "—"))
 	infoRow("CRIT. RATE", tostring(stats.CritRate or "—"))
 	infoRow("CRIT. DMG", tostring(stats.CritDamage or "—"))
+	infoRow("ENERGY REGEN", tostring(stats.EnergyRegen or "—"))
+
+	local expanded = false
+	local extraHolder
+	local moreButton = create("TextButton", {
+		Size = UDim2.new(1, -8, 0, 37),
+		BackgroundColor3 = Color3.fromRGB(184, 199, 214),
+		BackgroundTransparency = 0.88,
+		BorderSizePixel = 0,
+		Text = "＋   MORE COMBAT STATS",
+		TextColor3 = COLORS.Gold,
+		TextSize = 10,
+		Font = Enum.Font.GothamBold,
+		AutoButtonColor = true,
+	}, content)
+	corner(moreButton, 5)
+	stroke(moreButton, Color3.fromRGB(224, 185, 105), 0.72)
+	moreButton.MouseButton1Click:Connect(function()
+		expanded = not expanded
+		moreButton.Text = expanded and "－   HIDE COMBAT STATS" or "＋   MORE COMBAT STATS"
+		if extraHolder then extraHolder:Destroy() extraHolder = nil end
+		if expanded then
+			extraHolder = create("Frame", {
+				Name = "AdditionalCombatStats",
+				Size = UDim2.new(1, -8, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y,
+				BackgroundTransparency = 1,
+			}, content)
+			create("UIListLayout", {
+				Padding = UDim.new(0, 7),
+				SortOrder = Enum.SortOrder.LayoutOrder,
+			}, extraHolder)
+			local function extraRow(titleText, value)
+				local row = create("Frame", {
+					Size = UDim2.new(1, 0, 0, 36),
+					BackgroundColor3 = Color3.fromRGB(177, 196, 211),
+					BackgroundTransparency = 0.91,
+					BorderSizePixel = 0,
+				}, extraHolder)
+				corner(row, 5)
+				stroke(row, Color3.fromRGB(190, 207, 220), 0.92)
+				local leftText = label(row, titleText, 9, Color3.fromRGB(169, 184, 199), Enum.Font.GothamMedium)
+				leftText.Position = UDim2.fromOffset(10, 0)
+				leftText.Size = UDim2.new(0.64, -10, 1, 0)
+				local rightText = label(row, tostring(value), 11, COLORS.Text, Enum.Font.GothamBold)
+				rightText.Position = UDim2.new(0.64, 0, 0, 0)
+				rightText.Size = UDim2.new(0.36, -10, 1, 0)
+				rightText.TextXAlignment = Enum.TextXAlignment.Right
+			end
+			extraRow("ELEMENTAL DAMAGE", stats.ElementalDamage or stats.ElementDamage or "—")
+			extraRow("COOLDOWN TIME", stats.CooldownTime or stats.Cooldown or "—")
+			extraRow("DODGE CHANCE", stats.DodgeChance or "—")
+			extraRow("COUNTERATTACK CHANCE", stats.CounterattackChance or stats.CounterAttackChance or "—")
+		end
+	end)
+
+	sectionLabel("RESONATOR PROGRESSION", COLORS.Text)
 	infoRow("ASCENSION", tostring(owned and owned.Ascension or 0))
 	infoRow("RESONANCE CHAIN", tostring(owned and owned.ResonanceNodes or 0) .. " / 6")
 	if owned then
@@ -513,7 +590,7 @@ local function renderOverview(key, info, owned)
 		note("PREVIEW MODE  •  CHARACTER NOT OWNED")
 	end
 	if type(Config.CharacterStats[key]) ~= "table" then
-		note("Base combat attributes have not been registered for this Resonator yet.")
+		note("Base combat attributes have not been registered for this Resonator yet. Add their values in CharacterSystemConfig.")
 	end
 end
 local function renderWeapons(key, owned)
