@@ -35,6 +35,33 @@ Config.Progression = {
 	},
 }
 
+-- Character leveling and ascension economy.
+-- Item keys below are inventory identifiers, not asset IDs.
+Config.Progression.LevelCapByAscension = {15, 30, 45, 60, 75, 90, 95}
+Config.Progression.LevelCosts = {
+	Base = 250,
+	PerLevel = 175,
+}
+Config.Progression.AscensionCosts = {
+	[1] = {Gold = 5000, Materials = {AscensionFragment = 3}},
+	[2] = {Gold = 12000, Materials = {AscensionFragment = 6, ElementCore = 2}},
+	[3] = {Gold = 25000, Materials = {AscensionFragment = 10, ElementCore = 4}},
+	[4] = {Gold = 45000, Materials = {AscensionFragment = 15, ElementCore = 8}},
+	[5] = {Gold = 80000, Materials = {AscensionFragment = 20, ElementCore = 12}},
+	[6] = {Gold = 250000, Materials = {LimitBreak = 1, AscensionFragment = 30, ElementCore = 20}},
+}
+Config.Progression.CharacterFlowers = {
+	Kafka = "KafkaFlower",
+	Seele = "SeeleFlower",
+	March7th = "March7thFlower",
+	Amber = "AmberFlower",
+	Baizhi = "BaizhiFlower",
+	EventCharacter1 = "EventCharacter1Flower",
+	EventCharacter2 = "EventCharacter2Flower",
+}
+Config.Progression.AscensionFlowerCount = {[1] = 2, [2] = 4, [3] = 6, [4] = 8, [5] = 12, [6] = 20}
+Config.Progression.LevelUpCurrency = "Oro"
+
 -- Echo equipment slots are prepared as data only.
 -- Combat bonuses will be assigned once the Echo system is designed.
 Config.EchoSlots = {
