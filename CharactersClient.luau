@@ -373,17 +373,21 @@ local currentModel = nil
 local refreshGrid
 
 local function getImage(key, presentation)
-	local entry = (Assets.Characters or {})[key] or {}
-	local art = ""
+	-- GetCharacterArt also converts catalog IDs into Roblox image URLs.
+	-- Empty strings are skipped explicitly because Lua treats them as true.
+	local candidates
 	if presentation == "Artwork" then
-		art = entry.Summon or entry.Banner or entry.Profile or entry.Portrait or ""
+		candidates = {"Summon", "Banner", "Profile", "Portrait"}
 	else
-		art = entry.Profile or entry.Portrait or entry.Icon or ""
+		candidates = {"Profile", "Portrait", "Icon", "Summon"}
 	end
-	if art == "" and Assets.GetCharacterArt then
-		art = Assets.GetCharacterArt(key, presentation == "Artwork" and "Banner" or "Portrait")
+	for _, artType in ipairs(candidates) do
+		local art = Assets.GetCharacterArt(key, artType)
+		if type(art) == "string" and art ~= "" then
+			return art
+		end
 	end
-	return tostring(art or "")
+	return ""
 end
 
 local function clearContent()
