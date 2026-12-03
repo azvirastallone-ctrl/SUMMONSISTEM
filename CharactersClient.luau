@@ -138,8 +138,8 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "StatsPanel", Position = UDim2.new(0.125, 0, 0.205, 0),
-	Size = UDim2.new(0.235, 0, 0.76, 0),
+	Name = "StatsPanel", Position = UDim2.new(0.075, 0, 0.145, 0),
+	Size = UDim2.new(0.205, 0, 0.82, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
@@ -172,13 +172,13 @@ local statusLine = create("Frame", {
 }, left)
 
 local statContent = create("ScrollingFrame", {
-	Name = "SectionContent", Position = UDim2.fromOffset(0, 96),
+	Name = "LeftSummaryContent", Position = UDim2.fromOffset(0, 96),
 	Size = UDim2.new(1, 0, 1, -96), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 2,
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, left)
-local content = statContent
+local leftSummaryContent = statContent
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10),
 	PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
@@ -190,7 +190,7 @@ create("UIListLayout", {
 -- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
 	Name = "CharacterStage", Position = UDim2.new(0.285, 0, 0, -4),
-	Size = UDim2.new(0.605, 0, 1, 8),
+	Size = UDim2.new(0.385, 0, 1, 8),
 	BackgroundTransparency = 1, ClipsDescendants = true,
 }, body)
 
@@ -245,8 +245,8 @@ characterCounter.TextXAlignment = Enum.TextXAlignment.Center
 
 -- Right: character identity and vertical section navigation.
 local right = create("Frame", {
-	Name = "DetailPanel", Position = UDim2.new(0.125, 0, 0.005, 0),
-	Size = UDim2.new(0.25, 0, 0.19, 0), BackgroundTransparency = 1,
+	Name = "DetailPanel", Position = UDim2.new(0.685, 0, 0.025, 0),
+	Size = UDim2.new(0.205, 0, 0.18, 0), BackgroundTransparency = 1,
 }, body)
 
 local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
@@ -264,14 +264,39 @@ ownership.Position = UDim2.fromOffset(0, 68)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.new(0.012, 0, 0.12, 0),
+	Name = "SectionTabs", Position = UDim2.new(0.008, 0, 0.13, 0),
 	Size = UDim2.new(0, 58, 0.76, 0), BackgroundTransparency = 1,
 }, body)
+
+-- Dedicated section workspace, separate from the left stats panel.
+local sectionContent = create("ScrollingFrame", {
+	Name = "SectionWorkspace",
+	Position = UDim2.new(0.685, 0, 0.235, 0),
+	Size = UDim2.new(0.205, 0, 0.725, 0),
+	BackgroundColor3 = Color3.fromRGB(7, 13, 21),
+	BackgroundTransparency = 0.32,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 3,
+	ScrollBarImageColor3 = Color3.fromRGB(170, 190, 207),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	ClipsDescendants = true,
+}, body)
+corner(sectionContent, 5)
+stroke(sectionContent, Color3.fromRGB(150, 170, 188), 0.82)
+local content = sectionContent
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 14),
+	PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 9),
+}, sectionContent)
+create("UIListLayout", {
+	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
+}, sectionContent)
 -- Section buttons are manually positioned on an inward-facing arc.
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.905, 0, 0.11, 0),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.91, 0, 0.11, 0),
 	Size = UDim2.new(0.082, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -346,6 +371,45 @@ local function clearContent()
 	for _, child in ipairs(content:GetChildren()) do
 		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
 	end
+end
+
+local function clearLeftSummary()
+	for _, child in ipairs(leftSummaryContent:GetChildren()) do
+		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+			child:Destroy()
+		end
+	end
+end
+
+local function renderLeftSummary(key, info, owned)
+	clearLeftSummary()
+	local stats = Config.CharacterStats[key] or {}
+	local rows = {
+		{"HP", stats.HP or "—"},
+		{"ATK", stats.ATK or "—"},
+		{"DEF", stats.DEF or "—"},
+		{"CRIT. RATE", stats.CritRate or "—"},
+		{"CRIT. DMG", stats.CritDamage or "—"},
+		{"ENERGY REGEN", stats.EnergyRegen or "—"},
+	}
+	for _, entry in ipairs(rows) do
+		local row = create("Frame", {
+			Size = UDim2.new(1, -6, 0, 34),
+			BackgroundColor3 = Color3.fromRGB(170, 190, 207),
+			BackgroundTransparency = 0.93,
+			BorderSizePixel = 0,
+		}, leftSummaryContent)
+		local name = label(row, entry[1], 9, COLORS.Muted, Enum.Font.GothamMedium)
+		name.Position = UDim2.fromOffset(7, 0)
+		name.Size = UDim2.new(0.58, -7, 1, 0)
+		local value = label(row, tostring(entry[2]), 11, COLORS.Text, Enum.Font.GothamBold)
+		value.Position = UDim2.new(0.58, 0, 0, 0)
+		value.Size = UDim2.new(0.42, -7, 1, 0)
+		value.TextXAlignment = Enum.TextXAlignment.Right
+	end
+	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
+	local ascensionLabel = label(leftSummaryContent, "ASCENSION  " .. tostring(ascension) .. " / 6", 10, COLORS.Text, Enum.Font.GothamBold)
+	ascensionLabel.Size = UDim2.new(1, -6, 0, 24)
 end
 
 local function sectionLabel(text, color)
@@ -924,6 +988,7 @@ local function showCharacter(key)
 	detailMeta.Text = tostring(info.Element or "Unknown")
 	detailArt.Image = getImage(key)
 	local owned = ownedInfo(key)
+	renderLeftSummary(key, info, owned)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 
 	-- Hollow stars represent ascension stages, not character rarity.
@@ -979,11 +1044,8 @@ local function makeCard(key)
 		LayoutOrder = table.find(characterKeys, key) or 1,
 	}, grid)
 	local rosterIndex = table.find(characterKeys, key) or 1
-	local rosterT = #characterKeys > 1 and ((rosterIndex - 1) / (#characterKeys - 1)) or 0.5
-	local rosterAngle = (rosterT * 2 - 1) * math.rad(68)
-	local arcX = 7
-	local arcY = 12 + (rosterIndex - 1) * 62
-	card.Position = UDim2.fromOffset(arcX, arcY)
+	-- Straight portrait rail with consistent spacing and hitboxes.
+	card.Position = UDim2.fromOffset(5, 10 + (rosterIndex - 1) * 62)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
@@ -1133,15 +1195,13 @@ local function arrangeSectionNavigation()
 	end
 	local height = tabs.AbsoluteSize.Y
 	if height <= 0 then height = 430 end
-	local step = 70
-	local totalHeight = (#buttons - 1) * step + 46
+	local step = 66
+	local totalHeight = (#buttons - 1) * step + 48
 	local startY = math.max(0, (height - totalHeight) / 2)
 	for index, button in ipairs(buttons) do
-		local t = (#buttons > 1) and ((index - 1) / (#buttons - 1)) or 0.5
-		local arcX = 0
 		button.AnchorPoint = Vector2.new(0, 0)
-		button.Size = UDim2.fromOffset(46, 46)
-		button.Position = UDim2.fromOffset(arcX, startY + (index - 1) * step)
+		button.Size = UDim2.fromOffset(48, 48)
+		button.Position = UDim2.fromOffset(3, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 	end
 end
@@ -1154,8 +1214,8 @@ search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 
 local function openArchive(characterKey)
 	refreshData()
-	refreshGrid()
 	gui.Enabled = true
+	refreshGrid()
 	if characterKey and Assets.GetCharacterInfo(characterKey) then
 		showCharacter(characterKey)
 	elseif not selectedKey and characterKeys[1] then
@@ -1167,11 +1227,53 @@ end
 
 Controller.OpenCharacters.Event:Connect(openArchive)
 
-gui:GetPropertyChangedSignal("Enabled"):Connect(function()
-	if gui.Enabled then
-		refreshData()
-		refreshGrid()
-		if selectedKey then showCharacter(selectedKey) else refreshGrid() end
+-- Standalone launcher remains visible while the archive ScreenGui is closed.
+local playerGui = player:WaitForChild("PlayerGui")
+local oldLauncher = playerGui:FindFirstChild("CharacterArchiveLauncher")
+if oldLauncher then oldLauncher:Destroy() end
+
+local launcherGui = create("ScreenGui", {
+	Name = "CharacterArchiveLauncher",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 20,
+}, playerGui)
+
+local launcher = create("TextButton", {
+	Name = "OpenCharacters",
+	AnchorPoint = Vector2.new(0, 0.5),
+	Position = UDim2.new(0, 14, 0.5, 0),
+	Size = UDim2.fromOffset(54, 54),
+	BackgroundColor3 = Color3.fromRGB(13, 22, 32),
+	BackgroundTransparency = 0.12,
+	BorderSizePixel = 0,
+	Text = "◈",
+	TextColor3 = Color3.fromRGB(232, 239, 245),
+	TextSize = 25,
+	Font = Enum.Font.GothamMedium,
+	AutoButtonColor = true,
+}, launcherGui)
+corner(launcher, 27)
+stroke(launcher, Color3.fromRGB(180, 199, 215), 0.32)
+
+local launcherHint = create("TextLabel", {
+	BackgroundTransparency = 1,
+	Position = UDim2.new(0, 0, 1, 3),
+	Size = UDim2.new(1, 0, 0, 16),
+	Text = "RESONATORS",
+	TextColor3 = Color3.fromRGB(220, 229, 237),
+	TextSize = 8,
+	Font = Enum.Font.GothamBold,
+}, launcher)
+
+launcher.MouseButton1Click:Connect(function()
+	openArchive(selectedKey)
+end)
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed or UserInputService:GetFocusedTextBox() then return end
+	if input.KeyCode == Enum.KeyCode.C then
+		openArchive(selectedKey)
 	end
 end)
 
