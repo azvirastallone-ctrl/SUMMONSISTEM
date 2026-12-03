@@ -732,220 +732,278 @@ local function renderOverview(key, info, owned)
 	if type(Config.CharacterStats[key]) ~= "table" then note("Base attributes are not registered for this Resonator yet. Add them to CharacterSystemConfig.") end
 end
 
+local selectedWeaponKey = nil
+local selectedSkillKey = "BasicAttack"
+local selectedEchoSlot = "Cost4"
+local selectedResonanceNode = 1
+local selectedSkinKey = nil
+
 local function renderWeapons(key, owned)
-	sectionLabel("WEAPON EQUIPMENT", COLORS.Gold)
-	if not owned then note("Obtain this character before equipping a weapon.") return end
-	local equipped = owned.EquippedWeapon
-	infoRow("CURRENT WEAPON", equipped or "None")
-	actionButton("UNEQUIP WEAPON", function()
-		local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = ""})
-		if ok then renderSection(key) else note("Could not unequip weapon: " .. tostring(err)) end
-	end, equipped ~= nil)
-
-	local found = 0
-	for weaponKey, count in pairs(archiveData.Weapons or {}) do
-		local weaponInfo = Assets.GetWeaponInfo(weaponKey)
-		if weaponInfo then
-			found += 1
-			local rarity = tonumber(weaponInfo.Rarity) or 0
-			local buttonText = (equipped == weaponKey and "EQUIPPED  •  " or "EQUIP  •  ")
-				.. tostring(weaponInfo.Name or weaponKey)
-				.. "  •  " .. tostring(rarity) .. "★  •  x" .. tostring(count)
-			actionButton(buttonText, function()
-				local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = weaponKey})
-				if ok then renderSection(key) else note("Could not equip weapon: " .. tostring(err)) end
-			end, equipped ~= weaponKey)
-		end
-	end
-	if found == 0 then note("You do not own any registered weapons yet. Weapons obtained from Summon will appear here.") end
-end
-
-local function renderForte(key, owned)
-	sectionLabel("RESONANCE SKILL TREE", COLORS.Gold)
+	sectionLabel("WEAPON INVENTORY", COLORS.Text)
 	if not owned then
-		note("Obtain this Resonator to view and develop their skills.")
+		note("Obtain this Resonator before equipping weapons.")
+		contextHeading("Weapon details")
+		contextNote("Weapon attributes and equipment controls will appear here.")
 		return
 	end
-
-	local names = {
-		BasicAttack = "Basic Attack",
-		ResonanceSkill = "Resonance Skill",
-		ResonanceLiberation = "Resonance Liberation",
-		ForteCircuit = "Forte Circuit",
-		IntroSkill = "Intro Skill",
-		OutroSkill = "Outro Skill",
-	}
-	local descriptions = {
-		BasicAttack = "Standard attack sequence",
-		ResonanceSkill = "Resonance ability",
-		ResonanceLiberation = "Ultimate ability",
-		ForteCircuit = "Core mechanic",
-		IntroSkill = "Entry ability",
-		OutroSkill = "Exit ability",
-	}
-
-	for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
-		local skillLevel = tonumber((owned.Skills or {})[skillKey]) or 1
-		local card = create("Frame", {
-			Name = skillKey,
-			Size = UDim2.new(1, -8, 0, 58),
-			BackgroundColor3 = Color3.fromRGB(18, 28, 40),
-			BackgroundTransparency = 0.12,
-			BorderSizePixel = 0,
-		}, content)
-		corner(card, 9)
-		stroke(card, Color3.fromRGB(112, 143, 166), 0.76)
-
-		local node = create("Frame", {
-			Position = UDim2.fromOffset(10, 10),
-			Size = UDim2.fromOffset(38, 38),
-			BackgroundColor3 = Color3.fromRGB(37, 53, 68),
-			BorderSizePixel = 0,
-		}, card)
-		corner(node, 19)
-		stroke(node, COLORS.Gold, 0.62)
-		local nodeText = label(node, string.format("%02d", index), 12, COLORS.Gold, Enum.Font.GothamBold)
-		nodeText.Size = UDim2.fromScale(1, 1)
-		nodeText.TextXAlignment = Enum.TextXAlignment.Center
-
-		local skillName = label(card, string.upper(names[skillKey] or skillKey), 10, COLORS.Text, Enum.Font.GothamBold)
-		skillName.Position = UDim2.fromOffset(58, 8)
-		skillName.Size = UDim2.new(1, -126, 0, 18)
-		local skillHint = label(card, descriptions[skillKey] or "Resonator ability", 9, COLORS.Muted, Enum.Font.Gotham)
-		skillHint.Position = UDim2.fromOffset(58, 28)
-		skillHint.Size = UDim2.new(1, -126, 0, 16)
-
-		local levelPill = create("Frame", {
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -10, 0.5, 0),
-			Size = UDim2.fromOffset(52, 28),
-			BackgroundColor3 = Color3.fromRGB(45, 58, 70),
-			BorderSizePixel = 0,
-		}, card)
-		corner(levelPill, 14)
-		local levelValue = label(levelPill, "Lv. " .. tostring(skillLevel), 10, COLORS.Gold, Enum.Font.GothamBold)
-		levelValue.Size = UDim2.fromScale(1, 1)
-		levelValue.TextXAlignment = Enum.TextXAlignment.Center
+	local equipped = owned.EquippedWeapon
+	local weaponKeys = {}
+	for weaponKey, count in pairs(archiveData.Weapons or {}) do
+		if tonumber(count) and tonumber(count) > 0 and Assets.GetWeaponInfo(weaponKey) then table.insert(weaponKeys, weaponKey) end
 	end
-	note("Skill levels are shown here. Skill upgrade actions will appear when their progression rules are connected.")
+	table.sort(weaponKeys, function(a,b)
+		local ia, ib = Assets.GetWeaponInfo(a), Assets.GetWeaponInfo(b)
+		if tonumber(ia.Rarity) == tonumber(ib.Rarity) then return tostring(ia.Name) < tostring(ib.Name) end
+		return (tonumber(ia.Rarity) or 0) > (tonumber(ib.Rarity) or 0)
+	end)
+	if not selectedWeaponKey or not table.find(weaponKeys, selectedWeaponKey) then selectedWeaponKey = equipped or weaponKeys[1] end
+	local gridLayout = create("UIGridLayout", {
+		CellSize = UDim2.fromOffset(104, 112),
+		CellPadding = UDim2.fromOffset(8, 8),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, content)
+	for index, weaponKey in ipairs(weaponKeys) do
+		local weaponInfo = Assets.GetWeaponInfo(weaponKey)
+		local rarity = tonumber(weaponInfo.Rarity) or 3
+		local chosen = selectedWeaponKey == weaponKey
+		local card = create("TextButton", {
+			Name = weaponKey, Size = UDim2.fromOffset(104, 112),
+			BackgroundColor3 = chosen and Color3.fromRGB(49, 65, 78) or Color3.fromRGB(15, 24, 34),
+			BackgroundTransparency = chosen and 0.02 or 0.18,
+			Text = "", AutoButtonColor = false, LayoutOrder = index,
+		}, content)
+		corner(card, 5)
+		stroke(card, chosen and COLORS.Gold or getRarityColor(rarity), chosen and 0.12 or 0.58)
+		local icon = create("ImageLabel", {
+			BackgroundTransparency = 1, Position = UDim2.fromOffset(19, 7),
+			Size = UDim2.fromOffset(66, 66),
+			Image = Assets.GetWeaponArt(weaponKey, "Icon"),
+			ScaleType = Enum.ScaleType.Fit,
+		}, card)
+		local name = label(card, weaponInfo.Name or weaponKey, 9, COLORS.Text, Enum.Font.GothamBold)
+		name.Position = UDim2.fromOffset(4, 76)
+		name.Size = UDim2.new(1, -8, 0, 18)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		name.TextTruncate = Enum.TextTruncate.AtEnd
+		local meta = label(card, tostring(rarity) .. "★  •  x" .. tostring(archiveData.Weapons[weaponKey]), 9, getRarityColor(rarity), Enum.Font.GothamBold)
+		meta.Position = UDim2.fromOffset(4, 94)
+		meta.Size = UDim2.new(1, -8, 0, 14)
+		meta.TextXAlignment = Enum.TextXAlignment.Center
+		if equipped == weaponKey then
+			local tag = label(card, "EQUIPPED", 7, COLORS.Green, Enum.Font.GothamBold)
+			tag.Position = UDim2.fromOffset(3, 2)
+			tag.Size = UDim2.new(1, -6, 0, 12)
+			tag.TextXAlignment = Enum.TextXAlignment.Center
+		end
+		card.MouseButton1Click:Connect(function()
+			selectedWeaponKey = weaponKey
+			renderSection(key)
+		end)
+	end
+	if #weaponKeys == 0 then note("No registered weapons in your inventory.") end
+
+	clearContext()
+	contextHeading("WEAPON DETAILS")
+	local selectedInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
+	if selectedInfo then
+		contextRow("NAME", selectedInfo.Name or selectedWeaponKey)
+		contextRow("RARITY", tostring(selectedInfo.Rarity or "—") .. "★")
+		contextRow("CLASS", selectedInfo.Class or "—")
+		contextRow("CATEGORY", selectedInfo.Category or "—")
+		contextNote(selectedInfo.Description ~= "" and (selectedInfo.Description or "") or "No weapon description has been registered.")
+		contextButton(equipped == selectedWeaponKey and "CURRENTLY EQUIPPED" or "EQUIP WEAPON", function()
+			local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = selectedWeaponKey})
+			if ok then refreshGrid() renderSection(key) else contextNote("Could not equip weapon: " .. tostring(err)) end
+		end, equipped ~= selectedWeaponKey)
+	end
+	contextButton("UNEQUIP WEAPON", function()
+		local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = ""})
+		if ok then refreshGrid() renderSection(key) else contextNote("Could not unequip weapon: " .. tostring(err)) end
+	end, equipped ~= nil)
+end
+
+local FORTE_INFO = {
+	BasicAttack = {"Basic Attack", "The Resonator's standard attack sequence and its enhanced variations."},
+	ResonanceSkill = {"Resonance Skill", "A signature ability with its own cooldown and combat effect."},
+	ResonanceLiberation = {"Resonance Liberation", "The Resonator's ultimate ability, activated after building Resonance Energy."},
+	ForteCircuit = {"Forte Circuit", "The central mechanic that defines the Resonator's unique combat flow."},
+	IntroSkill = {"Intro Skill", "An entry ability triggered when the Resonator enters the field."},
+	OutroSkill = {"Outro Skill", "An exit ability triggered when the Resonator leaves the field."},
+}
+
+local function renderForte(key, owned)
+	sectionLabel("FORTE / SKILL DEVELOPMENT", COLORS.Text)
+	if not owned then note("Obtain this Resonator to inspect their Forte abilities.") return end
+	for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
+		local info = FORTE_INFO[skillKey] or {skillKey, "Ability details are not configured."}
+		local selected = selectedSkillKey == skillKey
+		local level = tonumber((owned.Skills or {})[skillKey]) or 1
+		local button = create("TextButton", {
+			Size = UDim2.new(1, -8, 0, 48),
+			BackgroundColor3 = selected and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(16, 25, 35),
+			BackgroundTransparency = selected and 0.04 or 0.18,
+			Text = "", AutoButtonColor = false,
+		}, content)
+		corner(button, 4)
+		stroke(button, selected and COLORS.Gold or COLORS.Line, selected and 0.25 or 0.82)
+		local number = label(button, string.format("%02d", index), 12, selected and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
+		number.Position = UDim2.fromOffset(10, 0)
+		number.Size = UDim2.fromOffset(28, 48)
+		local name = label(button, string.upper(info[1]), 9, COLORS.Text, Enum.Font.GothamBold)
+		name.Position = UDim2.fromOffset(43, 4)
+		name.Size = UDim2.new(1, -98, 0, 18)
+		local levelLabel = label(button, "Lv. " .. level, 10, COLORS.Gold, Enum.Font.GothamBold)
+		levelLabel.Position = UDim2.new(1, -54, 0, 0)
+		levelLabel.Size = UDim2.fromOffset(45, 48)
+		levelLabel.TextXAlignment = Enum.TextXAlignment.Right
+		button.MouseButton1Click:Connect(function() selectedSkillKey = skillKey renderSection(key) end)
+	end
+	clearContext()
+	contextHeading("FORTE DETAILS")
+	local info = FORTE_INFO[selectedSkillKey] or {selectedSkillKey, "Ability details are not configured."}
+	contextRow("ABILITY", info[1])
+	contextRow("CURRENT LEVEL", "Lv. " .. tostring((owned.Skills or {})[selectedSkillKey] or 1))
+	contextNote(info[2])
+	contextNote("Skill upgrade costs and server actions have not been implemented yet. This panel will not display fake upgrade buttons.")
 end
 
 local function renderResonance(key, owned)
-	sectionLabel("RESONANCE CHAIN", COLORS.Gold)
-	if not owned then
-		note("Resonance nodes unlock as you obtain additional copies of this character.")
-		return
+	for _, child in ipairs(stage:GetChildren()) do child:Destroy() end
+	local unlocked = owned and math.clamp(tonumber(owned.ResonanceNodes) or 0, 0, 6) or 0
+	local positions = {
+		UDim2.new(0.5, -23, 0.12, 0),
+		UDim2.new(0.27, -23, 0.34, 0),
+		UDim2.new(0.73, -23, 0.34, 0),
+		UDim2.new(0.27, -23, 0.60, 0),
+		UDim2.new(0.73, -23, 0.60, 0),
+		UDim2.new(0.5, -23, 0.82, 0),
+	}
+	local links = {{1,2},{1,3},{2,4},{3,5},{4,6},{5,6}}
+	for _, link in ipairs(links) do
+		local p1, p2 = positions[link[1]], positions[link[2]]
+		local x1, y1 = p1.X.Scale, p1.Y.Scale
+		local x2, y2 = p2.X.Scale, p2.Y.Scale
+		local dx, dy = (x2-x1)*stage.AbsoluteSize.X, (y2-y1)*stage.AbsoluteSize.Y
+		local length = math.sqrt(dx*dx+dy*dy)
+		local line = create("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new((x1+x2)/2, 0, (y1+y2)/2, 0),
+			Size = UDim2.fromOffset(length, 2),
+			Rotation = math.deg(math.atan2(dy, dx)),
+			BackgroundColor3 = Color3.fromRGB(183, 207, 222),
+			BackgroundTransparency = 0.58,
+			BorderSizePixel = 0,
+		}, stage)
+		line.ZIndex = 1
 	end
-	local unlocked = math.clamp(tonumber(owned.ResonanceNodes) or 0, 0, 6)
-	infoRow("UNLOCKED NODES", tostring(unlocked) .. " / 6")
-
-	for index = 1, 6 do
+	for index, position in ipairs(positions) do
 		local isUnlocked = index <= unlocked
-		local card = create("Frame", {
-			Size = UDim2.new(1, -8, 0, 52),
-			BackgroundColor3 = isUnlocked and Color3.fromRGB(25, 49, 48) or Color3.fromRGB(18, 26, 37),
-			BackgroundTransparency = isUnlocked and 0.08 or 0.18,
-			BorderSizePixel = 0,
-		}, content)
-		corner(card, 9)
-		stroke(card, isUnlocked and COLORS.Green or COLORS.Line, isUnlocked and 0.48 or 0.72)
-
-		local node = create("Frame", {
-			Position = UDim2.fromOffset(10, 8),
-			Size = UDim2.fromOffset(36, 36),
-			BackgroundColor3 = isUnlocked and Color3.fromRGB(57, 91, 77) or COLORS.Panel3,
-			BorderSizePixel = 0,
-		}, card)
-		corner(node, 18)
-		local nodeLabel = label(node, "R" .. tostring(index), 11, isUnlocked and COLORS.Green or COLORS.Muted, Enum.Font.GothamBold)
-		nodeLabel.Size = UDim2.fromScale(1, 1)
-		nodeLabel.TextXAlignment = Enum.TextXAlignment.Center
-
-		local state = label(card, isUnlocked and "RESONANCE UNLOCKED" or "RESONANCE SEALED", 9, isUnlocked and COLORS.Green or COLORS.Muted, Enum.Font.GothamBold)
-		state.Position = UDim2.fromOffset(56, 0)
-		state.Size = UDim2.new(1, -68, 1, 0)
+		local selected = selectedResonanceNode == index
+		local node = create("TextButton", {
+			Name = "ResonanceNode" .. index,
+			Position = position,
+			Size = UDim2.fromOffset(46, 46),
+			BackgroundColor3 = isUnlocked and Color3.fromRGB(184, 207, 217) or Color3.fromRGB(21, 32, 45),
+			BackgroundTransparency = isUnlocked and 0.02 or 0.08,
+			Text = isUnlocked and "✦" or "◇",
+			TextColor3 = isUnlocked and Color3.fromRGB(15, 29, 41) or COLORS.Muted,
+			TextSize = 20,
+			Font = Enum.Font.GothamBold,
+			ZIndex = 2,
+		}, stage)
+		corner(node, 23)
+		stroke(node, selected and COLORS.Text or (isUnlocked and COLORS.Blue or COLORS.Line), selected and 0 or 0.42)
+		node.MouseButton1Click:Connect(function() selectedResonanceNode = index renderSection(key) end)
 	end
-	note("Each additional copy unlocks one Resonance node. Locked nodes remain visible as progression milestones.")
+	clearContent()
+	sectionLabel("RESONANCE CHAIN", COLORS.Text)
+	infoRow("UNLOCKED NODES", tostring(unlocked) .. " / 6")
+	if not owned then note("Additional copies unlock Resonance nodes.") end
+	clearContext()
+	contextHeading("RESONANCE " .. tostring(selectedResonanceNode))
+	contextRow("STATUS", selectedResonanceNode <= unlocked and "UNLOCKED" or "SEALED")
+	contextRow("COPIES REQUIRED", tostring(selectedResonanceNode + 1))
+	contextNote(selectedResonanceNode <= unlocked and "This Resonance node is active for this Resonator." or "Obtain additional copies of this Resonator to unlock this node.")
 end
 
 local function renderEchoes(key, owned)
-	sectionLabel("ECHO LOADOUT", COLORS.Gold)
-	if not owned then
-		note("Obtain this Resonator to prepare their Echo loadout.")
-		return
-	end
+	sectionLabel("ECHO LOADOUT", COLORS.Text)
+	if not owned then note("Obtain this Resonator to prepare an Echo loadout.") return end
 	local equipped = (archiveData.Echoes or {})[key] or {}
 	for index, slot in ipairs(Config.EchoSlots or {}) do
 		local itemName = equipped[slot]
-		local card = create("Frame", {
-			Size = UDim2.new(1, -8, 0, 58),
-			BackgroundColor3 = Color3.fromRGB(17, 27, 39),
-			BackgroundTransparency = 0.12,
-			BorderSizePixel = 0,
+		local selected = selectedEchoSlot == slot
+		local button = create("TextButton", {
+			Size = UDim2.new(1, -8, 0, 54),
+			BackgroundColor3 = selected and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(16, 25, 35),
+			BackgroundTransparency = selected and 0.04 or 0.18,
+			Text = "", AutoButtonColor = false,
 		}, content)
-		corner(card, 9)
-		stroke(card, itemName and COLORS.Blue or COLORS.Line, itemName and 0.58 or 0.76)
-
-		local icon = create("Frame", {
-			Position = UDim2.fromOffset(10, 9),
-			Size = UDim2.fromOffset(40, 40),
-			BackgroundColor3 = itemName and Color3.fromRGB(40, 61, 78) or COLORS.Panel3,
-			BorderSizePixel = 0,
-		}, card)
-		corner(icon, 8)
-		local iconText = label(icon, tostring(index), 13, itemName and COLORS.Blue or COLORS.Muted, Enum.Font.GothamBold)
-		iconText.Size = UDim2.fromScale(1, 1)
-		iconText.TextXAlignment = Enum.TextXAlignment.Center
-
-		local slotName = label(card, string.upper(tostring(slot)), 10, COLORS.Text, Enum.Font.GothamBold)
-		slotName.Position = UDim2.fromOffset(60, 7)
-		slotName.Size = UDim2.new(1, -72, 0, 18)
-		local itemLabel = label(card, itemName and tostring(itemName) or "EMPTY SLOT", 9, itemName and COLORS.Blue or COLORS.Muted, Enum.Font.GothamMedium)
-		itemLabel.Position = UDim2.fromOffset(60, 28)
-		itemLabel.Size = UDim2.new(1, -72, 0, 17)
+		corner(button, 4)
+		stroke(button, selected and COLORS.Gold or COLORS.Line, selected and 0.25 or 0.82)
+		local slotName = label(button, string.upper(slot), 10, COLORS.Text, Enum.Font.GothamBold)
+		slotName.Position = UDim2.fromOffset(12, 3)
+		slotName.Size = UDim2.new(1, -24, 0, 20)
+		local itemLabel = label(button, itemName and tostring(itemName) or "EMPTY ECHO SLOT", 9, COLORS.Muted, Enum.Font.Gotham)
+		itemLabel.Position = UDim2.fromOffset(12, 25)
+		itemLabel.Size = UDim2.new(1, -24, 0, 18)
+		button.MouseButton1Click:Connect(function() selectedEchoSlot = slot renderSection(key) end)
 	end
-	note("Echo equipment slots are displayed here. Inventory, main stats and set bonuses will be shown when those systems are connected.")
+	clearContext()
+	contextHeading("ECHO DETAILS")
+	contextRow("SELECTED SLOT", selectedEchoSlot)
+	contextRow("EQUIPPED ECHO", equipped[selectedEchoSlot] or "EMPTY")
+	contextNote("Echo inventory, equip selection, main-stat rolls and set bonuses are not connected to the server yet. The five Wuthering Waves-style slots are displayed without fabricating Echo data.")
 end
 
 local function renderSkins(key, owned)
-	sectionLabel("OUTFIT COLLECTION", COLORS.Gold)
-	if not owned then note("Obtain this character to manage their outfits.") return end
-	local found = 0
+	sectionLabel("OUTFIT COLLECTION", COLORS.Text)
+	local skins = {}
 	for skinKey, skinInfo in pairs(Config.Skins or {}) do
-		if type(skinInfo) == "table" and skinInfo.Character == key then
-			found += 1
-			local unlocked = archiveData.UnlockedSkins and archiveData.UnlockedSkins[skinKey] == true
-			local equipped = owned.EquippedSkin == skinKey
-			infoRow(skinInfo.DisplayName or skinKey, unlocked and (equipped and "EQUIPPED" or "OWNED") or tostring(skinInfo.Source or "UNAVAILABLE"))
-			if unlocked then
-				actionButton(equipped and "CURRENT SKIN" or "EQUIP SKIN", function()
-					local ok, err = requestAction("EquipSkin", {Character = key, Skin = skinKey})
-					if ok then renderSection(key) else note("Could not equip skin: " .. tostring(err)) end
-				end, not equipped)
-			elseif skinInfo.Source == "Shop" then
-				local priceText = tostring(skinInfo.Price or "—") .. " " .. tostring(skinInfo.Currency or "")
-				actionButton("PURCHASE  •  " .. priceText, function()
-					local ok, err = requestAction("PurchaseSkin", {Character = key, Skin = skinKey})
-					if ok then
-						renderSection(key)
-					else
-						local messages = {
-							InsufficientCurrency = "You do not have enough currency.",
-							SkinPriceNotConfigured = "This skin has no valid price configured yet.",
-							SkinAlreadyOwned = "You already own this skin.",
-						}
-						note(messages[err] or ("Purchase failed: " .. tostring(err)))
-					end
-				end, (tonumber(skinInfo.Price) or 0) > 0 and type(skinInfo.Currency) == "string")
-			elseif skinInfo.Source == "Robux" then
-				actionButton("ROBUX PURCHASE  •  SETUP PENDING", function() end, false)
-			else
-				actionButton(string.upper(tostring(skinInfo.Source or "UNAVAILABLE")) .. " REWARD", function() end, false)
-			end
-		end
+		if type(skinInfo) == "table" and skinInfo.Character == key then table.insert(skins, skinKey) end
 	end
-	if found == 0 then
-		note("No skins have been registered for this character yet. The system supports Shop, Event, Reward and Robux acquisitions. Skin entries will appear here once their assets and unlock details are configured.")
+	table.sort(skins)
+	if not selectedSkinKey or not table.find(skins, selectedSkinKey) then selectedSkinKey = skins[1] end
+	for _, skinKey in ipairs(skins) do
+		local skinInfo = Config.Skins[skinKey]
+		local unlocked = archiveData.UnlockedSkins and archiveData.UnlockedSkins[skinKey] == true
+		local selected = selectedSkinKey == skinKey
+		local button = create("TextButton", {
+			Size = UDim2.new(1, -8, 0, 48),
+			BackgroundColor3 = selected and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(16, 25, 35),
+			BackgroundTransparency = selected and 0.04 or 0.18,
+			Text = (unlocked and "◆  " or "◇  ") .. string.upper(skinInfo.DisplayName or skinKey),
+			TextColor3 = COLORS.Text, TextSize = 10, Font = Enum.Font.GothamBold,
+			TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false,
+		}, content)
+		corner(button, 4)
+		stroke(button, selected and COLORS.Gold or COLORS.Line, selected and 0.25 or 0.82)
+		create("UIPadding", {PaddingLeft = UDim.new(0, 12)}, button)
+		button.MouseButton1Click:Connect(function() selectedSkinKey = skinKey renderSection(key) end)
+	end
+	if #skins == 0 then note("No outfits have been registered for this Resonator.") end
+	clearContext()
+	contextHeading("OUTFIT DETAILS")
+	local skinInfo = selectedSkinKey and Config.Skins[selectedSkinKey]
+	if not skinInfo then contextNote("No outfit selected.") return end
+	local unlocked = archiveData.UnlockedSkins and archiveData.UnlockedSkins[selectedSkinKey] == true
+	local equipped = owned and owned.EquippedSkin == selectedSkinKey
+	contextRow("OUTFIT", skinInfo.DisplayName or selectedSkinKey)
+	contextRow("ACQUISITION", skinInfo.Source or "Unavailable")
+	contextRow("STATUS", equipped and "EQUIPPED" or (unlocked and "OWNED" or "LOCKED"))
+	if not owned then contextNote("Obtain this Resonator before managing outfits.")
+	elseif unlocked then
+		contextButton(equipped and "CURRENT OUTFIT" or "EQUIP OUTFIT", function()
+			local ok, err = requestAction("EquipSkin", {Character = key, Skin = selectedSkinKey})
+			if ok then renderSection(key) else contextNote("Could not equip outfit: " .. tostring(err)) end
+		end, not equipped)
+	elseif skinInfo.Source == "Shop" then
+		contextButton("PURCHASE  /  " .. tostring(skinInfo.Price or "—") .. " " .. tostring(skinInfo.Currency or ""), function()
+			local ok, err = requestAction("PurchaseSkin", {Character = key, Skin = selectedSkinKey})
+			if ok then renderSection(key) else contextNote("Purchase failed: " .. tostring(err)) end
+		end, (tonumber(skinInfo.Price) or 0) > 0 and type(skinInfo.Currency) == "string")
+	else
+		contextNote("This outfit is not currently available for direct purchase.")
 	end
 end
 
