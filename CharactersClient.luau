@@ -138,8 +138,8 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "StatsPanel", Position = UDim2.new(0.012, 0, 0.075, 0),
-	Size = UDim2.new(0.225, 0, 0.84, 0),
+	Name = "StatsPanel", Position = UDim2.new(0.145, 0, 0.075, 0),
+	Size = UDim2.new(0.215, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 0.28,
 }, body)
 corner(left, 10)
@@ -191,8 +191,8 @@ create("UIListLayout", {
 
 -- Center: large character artwork / optional 3D viewport.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.245, 0, 0, -4),
-	Size = UDim2.new(0.535, 0, 1, 8),
+	Name = "CharacterStage", Position = UDim2.new(0.375, 0, 0, -4),
+	Size = UDim2.new(0.475, 0, 1, 8),
 	BackgroundTransparency = 1, ClipsDescendants = true,
 }, body)
 
@@ -243,52 +243,51 @@ characterCounter.TextXAlignment = Enum.TextXAlignment.Center
 
 -- Right: character identity and vertical section navigation.
 local right = create("Frame", {
-	Name = "DetailPanel", Position = UDim2.new(0.785, 0, 0, 0),
-	Size = UDim2.new(0.195, 0, 0.92, 0), BackgroundTransparency = 1,
+	Name = "DetailPanel", Position = UDim2.new(0.395, 0, 0.025, 0),
+	Size = UDim2.new(0.43, 0, 0.16, 0), BackgroundTransparency = 1,
 }, body)
 
 local detailName = label(right, "SELECT A CHARACTER", 25, COLORS.Text, Enum.Font.GothamBold)
-detailName.Position = UDim2.fromOffset(0, 28)
-detailName.Size = UDim2.new(1, -4, 0, 54)
+detailName.Position = UDim2.fromOffset(0, 0)
+detailName.Size = UDim2.new(1, -4, 0, 38)
 detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
 local detailMeta = label(right, "—", 12, COLORS.Gold, Enum.Font.GothamMedium)
-detailMeta.Position = UDim2.fromOffset(0, 86)
-detailMeta.Size = UDim2.new(1, -4, 0, 26)
+detailMeta.Position = UDim2.fromOffset(0, 40)
+detailMeta.Size = UDim2.new(1, -4, 0, 22)
 
 local ownership = label(right, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
-ownership.Position = UDim2.fromOffset(0, 116)
+ownership.Position = UDim2.fromOffset(0, 63)
 ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.fromOffset(0, 190),
-	Size = UDim2.new(1, 0, 0, 300), BackgroundTransparency = 1,
-}, right)
+	Name = "SectionTabs", Position = UDim2.new(0, 0, 0.12, 0),
+	Size = UDim2.new(0.13, 0, 0.72, 0), BackgroundTransparency = 1,
+}, body)
 create("UIListLayout", {
-	Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
 }, tabs)
 
--- Hidden archive roster retained for character-data compatibility.
+-- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = false, Position = UDim2.new(0.012, 0, 0, 72),
-	Size = UDim2.new(0.205, 0, 1, -96),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.865, 0, 0.025, 0),
+	Size = UDim2.new(0.12, 0, 0.94, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
-	BackgroundTransparency = 0.24, BorderSizePixel = 0,
-	ScrollBarThickness = 3, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
+	BackgroundTransparency = 0.42, BorderSizePixel = 0,
+	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
 	ScrollingEnabled = true, AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	CanvasSize = UDim2.new(), ClipsDescendants = true,
 }, body)
 corner(grid, 9)
 stroke(grid, Color3.fromRGB(166, 183, 199), 0.78)
-local rosterLayout = create("UIGridLayout", {
-	CellSize = UDim2.fromOffset(76, 96),
-	CellPadding = UDim2.fromOffset(7, 8),
+local rosterLayout = create("UIListLayout", {
+	Padding = UDim.new(0, 8),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	HorizontalAlignment = Enum.HorizontalAlignment.Center,
 }, grid)
 create("UIPadding", {
-	PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12),
+	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 12),
 	PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5),
 }, grid)
 local rosterTitle = label(body, "RESONATORS", 11, COLORS.Text, Enum.Font.GothamBold)
@@ -339,6 +338,7 @@ local selectedKey = nil
 local archiveData = {Characters = {}, Weapons = {}, UnlockedSkins = {}, Echoes = {}}
 local currentTrack = nil
 local currentModel = nil
+local refreshGrid
 
 local function getImage(key)
 	local art = Assets.GetCharacterArt(key, "Profile")
@@ -663,6 +663,7 @@ local function showCharacter(key)
 	rarityText.Text = string.rep("★", ascension) .. string.rep("☆", 5 - ascension)
 	rarityText.TextColor3 = COLORS.Gold
 	renderSection(key)
+	if refreshGrid then refreshGrid() end
 end
 
 local function cycleCharacter(direction)
@@ -698,7 +699,7 @@ local function makeCard(key)
 	local rarityColor = getRarityColor(info.Rarity)
 	local card = create("ImageButton", {
 		Name = key,
-		Size = UDim2.fromOffset(76, 96),
+		Size = UDim2.new(1, -12, 0, 112),
 		BackgroundColor3 = Color3.fromRGB(17, 23, 31),
 		BackgroundTransparency = 0.06,
 		Image = getImage(key),
@@ -744,8 +745,14 @@ local function makeCard(key)
 	end)
 end
 
-local function refreshGrid()
-	-- Character selection now uses the discreet Overview arrows.
+refreshGrid = function()
+	clearGrid()
+	for index, key in ipairs(characterKeys) do
+		makeCard(key)
+		local card = grid:FindFirstChild(key)
+		if card then card.LayoutOrder = index end
+	end
+	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
 local function makeFilter(text)
@@ -776,13 +783,13 @@ local function makeTab(sectionKey, displayText)
 		Name = sectionKey, Size = UDim2.new(1, 0, 0, 48),
 		BackgroundColor3 = selected and Color3.fromRGB(27, 39, 50) or Color3.fromRGB(8, 14, 22),
 		BackgroundTransparency = selected and 0.12 or 0.58,
-		Text = displayText .. (selected and "   ◈" or ""),
+		Text = "◇   " .. displayText .. (selected and "   ●" or ""),
 		TextColor3 = selected and COLORS.Gold or COLORS.Text,
 		TextSize = 13, Font = selected and Enum.Font.GothamBold or Enum.Font.GothamMedium,
-		TextXAlignment = Enum.TextXAlignment.Right, AutoButtonColor = true,
+		TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = true,
 	}, tabs)
-	button.TextXAlignment = Enum.TextXAlignment.Right
-	create("UIPadding", {PaddingRight = UDim.new(0, 12)}, button)
+	button.TextXAlignment = Enum.TextXAlignment.Left
+	create("UIPadding", {PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 5)}, button)
 	button.MouseButton1Click:Connect(function()
 		activeSection = sectionKey
 		for _, tabButton in ipairs(tabs:GetChildren()) do
@@ -793,9 +800,9 @@ local function makeTab(sectionKey, displayText)
 				tabButton.TextColor3 = isSelected and COLORS.Gold or COLORS.Text
 				local displayNames = {
 					Overview = "OVERVIEW", Weapon = "WEAPON", Echoes = "ECHO",
-					ResonanceChain = "RESONANCE CHAIN", Forte = "SKILL TREE", Skins = "OUTFITS",
+					ResonanceChain = "RESONANCE CHAIN", Forte = "FORTE",
 				}
-				tabButton.Text = (displayNames[tabButton.Name] or tabButton.Name:upper()) .. (isSelected and "   ◈" or "")
+				tabButton.Text = "◇   " .. (displayNames[tabButton.Name] or tabButton.Name:upper()) .. (isSelected and "   ●" or "")
 			end
 		end
 		if selectedKey then renderSection(selectedKey) end
@@ -804,17 +811,16 @@ end
 
 makeTab("Overview", "OVERVIEW")
 makeTab("Weapon", "WEAPON")
-makeTab("Echoes", "ECHO")
+makeTab("Forte", "FORTE")
 makeTab("ResonanceChain", "RESONANCE CHAIN")
-makeTab("Forte", "SKILL TREE")
-makeTab("Skins", "OUTFITS")
+makeTab("Echoes", "ECHO")
 
 -- Compact vertical navigation, inspired by WuWa's clean menu hierarchy.
 local function arrangeSectionArc()
 	for _, button in ipairs(tabs:GetChildren()) do
 		if button:IsA("TextButton") then
 			button.AnchorPoint = Vector2.new(0, 0)
-			button.Size = UDim2.new(1, 0, 0, 39)
+			button.Size = UDim2.new(1, 0, 0, 46)
 			button.Position = UDim2.new()
 			button.TextXAlignment = Enum.TextXAlignment.Left
 			button.BackgroundColor3 = Color3.fromRGB(12, 19, 27)
@@ -847,7 +853,7 @@ gui:GetPropertyChangedSignal("Enabled"):Connect(function()
 	if gui.Enabled then
 		refreshData()
 		refreshGrid()
-		if selectedKey then showCharacter(selectedKey) end
+		if selectedKey then showCharacter(selectedKey) else refreshGrid() end
 	end
 end)
 
