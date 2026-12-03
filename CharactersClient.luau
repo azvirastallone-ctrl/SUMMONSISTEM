@@ -765,6 +765,7 @@ local function renderWeapons(key, owned)
 	for index, weaponKey in ipairs(weaponKeys) do
 		local weaponInfo = Assets.GetWeaponInfo(weaponKey)
 		local rarity = tonumber(weaponInfo.Rarity) or 3
+		local rarityColor = rarity >= 5 and Color3.fromRGB(242, 205, 132) or (rarity == 4 and Color3.fromRGB(170, 139, 222) or Color3.fromRGB(126, 177, 211))
 		local chosen = selectedWeaponKey == weaponKey
 		local card = create("TextButton", {
 			Name = weaponKey, Size = UDim2.fromOffset(104, 112),
@@ -773,7 +774,7 @@ local function renderWeapons(key, owned)
 			Text = "", AutoButtonColor = false, LayoutOrder = index,
 		}, content)
 		corner(card, 5)
-		stroke(card, chosen and COLORS.Gold or getRarityColor(rarity), chosen and 0.12 or 0.58)
+		stroke(card, chosen and COLORS.Gold or rarityColor, chosen and 0.12 or 0.58)
 		local icon = create("ImageLabel", {
 			BackgroundTransparency = 1, Position = UDim2.fromOffset(19, 7),
 			Size = UDim2.fromOffset(66, 66),
@@ -785,7 +786,7 @@ local function renderWeapons(key, owned)
 		name.Size = UDim2.new(1, -8, 0, 18)
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		local meta = label(card, tostring(rarity) .. "★  •  x" .. tostring(archiveData.Weapons[weaponKey]), 9, getRarityColor(rarity), Enum.Font.GothamBold)
+		local meta = label(card, tostring(rarity) .. "★  •  x" .. tostring(archiveData.Weapons[weaponKey]), 9, rarityColor, Enum.Font.GothamBold)
 		meta.Position = UDim2.fromOffset(4, 94)
 		meta.Size = UDim2.new(1, -8, 0, 14)
 		meta.TextXAlignment = Enum.TextXAlignment.Center
@@ -1012,12 +1013,15 @@ function renderSection(key)
 	if not info then return end
 	local owned = ownedInfo(key)
 	clearContent()
+	clearContext()
+	sectionContent.Visible = activeSection ~= "Overview"
+	for _, child in ipairs(stage:GetChildren()) do child:Destroy() end
 	renderViewport(key)
 	if activeSection == "Overview" then
 		renderOverview(key, info, owned)
 	elseif activeSection == "Weapon" then
 		renderWeapons(key, owned)
-	elseif activeSection == "SkillTree" or activeSection == "Forte" then
+	elseif activeSection == "Forte" or activeSection == "SkillTree" then
 		renderForte(key, owned)
 	elseif activeSection == "ResonanceChain" then
 		renderResonance(key, owned)
@@ -1032,6 +1036,12 @@ local function showCharacter(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	selectedKey = key
+	overviewPage = "Summary"
+	selectedWeaponKey = nil
+	selectedSkillKey = "BasicAttack"
+	selectedEchoSlot = "Cost4"
+	selectedResonanceNode = 1
+	selectedSkinKey = nil
 	local selectedIndex = table.find(characterKeys, key) or 1
 	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
