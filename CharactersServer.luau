@@ -58,6 +58,7 @@ local function GetOwnedCharacterData(player)
 	data.UnlockedSkins = type(data.UnlockedSkins) == "table" and data.UnlockedSkins or {}
 	data.EquippedSkins = type(data.EquippedSkins) == "table" and data.EquippedSkins or {}
 	data.Echoes = type(data.Echoes) == "table" and data.Echoes or {}
+	data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
 
 	return data
 end
@@ -80,10 +81,37 @@ local function EnsureProgress(data, characterKey)
 	for _, skillKey in ipairs(Config.Progression.SkillKeys) do
 		progress.Skills[skillKey] = math.max(1, math.floor(tonumber(progress.Skills[skillKey]) or 1))
 	end
-	progress.Level = math.clamp(math.floor(tonumber(progress.Level) or 1), 1, 90)
-	progress.Ascension = math.max(0, math.floor(tonumber(progress.Ascension) or 0))
+	progress.Ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
+	local maxLevel = (Config.Progression.LevelCapByAscension or {15,30,45,60,75,90,95})[progress.Ascension + 1] or 15
+	progress.Level = math.clamp(math.floor(tonumber(progress.Level) or 1), 1, maxLevel)
 	progress.Experience = math.max(0, tonumber(progress.Experience) or 0)
 	return progress
+end
+
+local function GetLevelCap(ascension)
+	return (Config.Progression.LevelCapByAscension or {15,30,45,60,75,90,95})[math.clamp(ascension, 0, 6) + 1] or 15
+end
+
+local function GetLevelCost(currentLevel, targetLevel)
+	local costs = Config.Progression.LevelCosts or {}
+	local total = 0
+	for level = currentLevel + 1, targetLevel do
+		total += math.floor((tonumber(costs.Base) or 0) + level * (tonumber(costs.PerLevel) or 0))
+	end
+	return total
+end
+
+local function GetAscensionRequirements(characterKey, nextAscension)
+	local definition = (Config.Progression.AscensionCosts or {})[nextAscension]
+	if type(definition) ~= "table" then return nil end
+	local materials = {}
+	for itemKey, amount in pairs(definition.Materials or {}) do
+		materials[itemKey] = math.max(0, math.floor(tonumber(amount) or 0))
+	end
+	local flowerKey = (Config.Progression.CharacterFlowers or {})[characterKey]
+	local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
+	if flowerKey and flowerCount > 0 then materials[flowerKey] = flowerCount end
+	return {Gold = math.max(0, math.floor(tonumber(definition.Gold) or 0)), Materials = materials}
 end
 
 local function BuildClientData(player)
@@ -105,6 +133,7 @@ local function BuildClientData(player)
 				EquippedWeapon = data.EquippedWeapons[key],
 				EquippedSkin = data.EquippedSkins[key],
 				ResonanceNodes = math.clamp(math.floor(tonumber(count) or 1) - 1, 0, Config.Progression.MaxResonanceNodes),
+			MaxLevel = GetLevelCap(progress.Ascension),
 			}
 		end
 	end
@@ -138,8 +167,10 @@ local function BuildClientData(player)
 		EquippedSkins = data.EquippedSkins,
 		EquippedWeapons = data.EquippedWeapons,
 		Echoes = echoes,
+		Inventory = data.Inventory,
 		Currencies = {
 			Azuras = data.Azuras or 0,
+			Oro = data.Oro or 0,
 			Astralitas = data.Astralitas or 0,
 			Stardust = data.Stardust or 0,
 			PremiumStardust = data.PremiumStardust or 0,
@@ -169,7 +200,57 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		return {Success = false, Error = "CharacterNotOwned"}
 	end
 
-	if action == "EquipWeapon" then
+	if action == "LevelUp" then
+		local progress = EnsureProgress(data, characterKey)
+		local target = tonumber(payload.TargetLevel)
+		if not target or target ~= math.floor(target) then return {Success = false, Error = "InvalidTargetLevel"} end
+		target = math.floor(target)
+		local cap = GetLevelCap(progress.Ascension)
+		if target <= progress.Level then return {Success = false, Error = "TargetNotHigher"} end
+		if target > cap then return {Success = false, Error = "LevelCapReached"} end
+		local cost = GetLevelCost(progress.Level, target)
+		local balance = math.max(0, tonumber(data.Oro) or 0)
+		if balance < cost then return {Success = false, Error = "InsufficientOro"} end
+		local oldLevel, oldGold = progress.Level, data.Oro
+		progress.Level = target
+		data.Oro = balance - cost
+		if not PlayerData.Save(player) then
+			progress.Level, data.Oro = oldLevel, oldGold
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+
+	elseif action == "AscendCharacter" then
+		local progress = EnsureProgress(data, characterKey)
+		local nextAscension = progress.Ascension + 1
+		if nextAscension > 6 then return {Success = false, Error = "MaxAscension"} end
+		local requiredLevel = nextAscension == 6 and 90 or (nextAscension * 15)
+		if progress.Level < requiredLevel then return {Success = false, Error = "RequiredLevel"} end
+		local requirements = GetAscensionRequirements(characterKey, nextAscension)
+		if not requirements then return {Success = false, Error = "AscensionNotConfigured"} end
+		local gold = math.max(0, tonumber(data.Oro) or 0)
+		if gold < requirements.Gold then return {Success = false, Error = "InsufficientOro"} end
+		for itemKey, amount in pairs(requirements.Materials) do
+			if (tonumber(data.Inventory[itemKey]) or 0) < amount then
+				return {Success = false, Error = "MissingMaterial:" .. itemKey}
+			end
+		end
+		local oldGold, oldAscension = data.Oro, progress.Ascension
+		local oldItems = {}
+		data.Oro = gold - requirements.Gold
+		for itemKey, amount in pairs(requirements.Materials) do
+			oldItems[itemKey] = data.Inventory[itemKey]
+			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - amount
+		end
+		progress.Ascension = nextAscension
+		if not PlayerData.Save(player) then
+			data.Oro, progress.Ascension = oldGold, oldAscension
+			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+
+	elseif action == "EquipWeapon" then
 		local weaponKey = payload.Weapon
 		if weaponKey == nil or weaponKey == "" then
 			data.EquippedWeapons[characterKey] = nil
