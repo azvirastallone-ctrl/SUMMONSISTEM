@@ -267,7 +267,7 @@ ownership.Size = UDim2.new(1, -4, 0, 18)
 
 local tabs = create("Frame", {
 	Name = "SectionTabs", Position = UDim2.new(0.012, 0, 0.12, 0),
-	Size = UDim2.new(0, 48, 0.72, 0), BackgroundTransparency = 1,
+	Size = UDim2.new(0, 82, 0.72, 0), BackgroundTransparency = 1,
 }, body)
 -- Section buttons are manually positioned on an inward-facing arc.
 
