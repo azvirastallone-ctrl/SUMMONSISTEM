@@ -597,14 +597,30 @@ local function ownedInfo(key)
 	return archiveData.Characters and archiveData.Characters[key]
 end
 
-local function renderViewport(_key)
-	-- No character portraits, banner art or placeholder model in the stage.
-	-- The central scene stays clean until a real 3D rig is provided.
+local function renderViewport(key)
+	-- Display the registered full character artwork as the central stage
+	-- until a 3D Resonator rig is assigned in CharacterSystemConfig.
 	if currentTrack then
 		pcall(function() currentTrack:Stop() currentTrack:Destroy() end)
 		currentTrack = nil
 	end
 	currentModel = nil
+
+	local artwork = getImage(key, "Artwork")
+	if artwork ~= "" then
+		local portrait = create("ImageLabel", {
+			Name = "ResonatorArtwork",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0.51, 0),
+			Size = UDim2.new(1.38, 0, 1.08, 0),
+			BackgroundTransparency = 1,
+			Image = artwork,
+			ImageTransparency = 0,
+			ScaleType = Enum.ScaleType.Fit,
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		}, stage)
+	end
 end
 
 local function getStatParts(stats, statKey)
