@@ -174,8 +174,8 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "ResonatorContentPanel", Position = UDim2.new(0.07, 0, 0.025, 0),
-	Size = UDim2.new(0.20, 0, 0.91, 0),
+	Name = "ResonatorContentPanel", Position = UDim2.new(0.075, 0, 0.025, 0),
+	Size = UDim2.new(0.225, 0, 0.91, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
@@ -198,9 +198,9 @@ local levelBar = create("Frame", {
 }, levelBarBack)
 corner(levelBar, 3)
 
-local rarityText = label(left, "◇  ◇  ◇  ◇  ◇", 17, COLORS.Text, Enum.Font.GothamBold)
+local rarityText = label(left, "◇  ◇  ◇  ◇  ◇  ◇", 21, COLORS.Text, Enum.Font.GothamBold)
 rarityText.Position = UDim2.fromOffset(8, 144)
-rarityText.Size = UDim2.new(1, -16, 0, 24)
+rarityText.Size = UDim2.new(1, -16, 0, 28)
 
 local statusLine = create("Frame", {
 	Position = UDim2.fromOffset(8, 174), Size = UDim2.new(1, -16, 0, 1),
@@ -209,7 +209,7 @@ local statusLine = create("Frame", {
 
 local statContent = create("ScrollingFrame", {
 	Name = "ResonatorSectionContent", Position = UDim2.fromOffset(0, 182),
-	Size = UDim2.new(1, 0, 1, -182), BackgroundTransparency = 1,
+	Size = UDim2.new(1, 0, 1, -238), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 2,
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -225,8 +225,8 @@ create("UIListLayout", {
 -- Center stage: use the character's registered banner background and summon
 -- artwork as a 2D presentation until a live 3D Resonator rig is configured.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.275, 0, 0, 0),
-	Size = UDim2.new(0.445, 0, 1, 0),
+	Name = "CharacterStage", Position = UDim2.new(0.285, 0, 0, 0),
+	Size = UDim2.new(0.625, 0, 1, 0),
 	BackgroundTransparency = 1,
 	ClipsDescendants = true,
 }, body)
@@ -332,6 +332,29 @@ local contextContent = sectionContent
 local overviewPage = "Summary"
 local selectedKey = nil
 
+-- Fixed Overview action: separate from the scrollable combat-statistics group.
+local upgradeCharacterButton = create("TextButton", {
+	Name = "UpgradeCharacterButton",
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 10, 1, -8),
+	Size = UDim2.new(1, -20, 0, 46),
+	BackgroundColor3 = Color3.fromRGB(224, 232, 240),
+	BackgroundTransparency = 0,
+	Text = "UPGRADE CHARACTER",
+	TextColor3 = Color3.fromRGB(8, 15, 23),
+	TextSize = 12,
+	Font = Enum.Font.GothamBold,
+	AutoButtonColor = true,
+	Visible = false,
+}, left)
+corner(upgradeCharacterButton, 5)
+upgradeCharacterButton.MouseButton1Click:Connect(function()
+	if selectedKey then
+		overviewPage = "Upgrade"
+		renderSection(selectedKey)
+	end
+end)
+
 -- Full-screen detail workspace: More Stats, Combat Style and Upgrade Character
 -- are separate translucent screens, not nested in the compact overview column.
 local detailOverlay = create("Frame", {
@@ -423,6 +446,44 @@ local function closeDetailPanel()
 end
 
 detailClose.Activated:Connect(closeDetailPanel)
+
+ascensionPlannerButton.MouseButton1Click:Connect(function()
+	openDetailPanel("Ascension Planner", "RESONATOR ARCHIVE  /  ASCENSION PROGRESSION OVERVIEW")
+	sectionLabel("CHARACTER ASCENSION STATUS", COLORS.Text)
+	for _, characterKey in ipairs(characterKeys) do
+		local characterInfo = Assets.GetCharacterInfo(characterKey)
+		local owned = ownedInfo(characterKey)
+		if owned then
+			local ascension = math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6)
+			local row = create("Frame", {
+				Size = UDim2.new(1, -8, 0, 54),
+				BackgroundColor3 = Color3.fromRGB(17, 29, 42),
+				BackgroundTransparency = 0.35,
+				BorderSizePixel = 0,
+			}, detailScroll)
+			local portrait = create("ImageLabel", {
+				Position = UDim2.fromOffset(8, 5), Size = UDim2.fromOffset(44, 44),
+				BackgroundTransparency = 1, Image = getImage(characterKey),
+				ScaleType = Enum.ScaleType.Crop,
+			}, row)
+			corner(portrait, 22)
+			local name = label(row, string.upper(characterInfo and characterInfo.Name or characterKey), 12, COLORS.Text, Enum.Font.GothamBold)
+			name.Position = UDim2.fromOffset(62, 4)
+			name.Size = UDim2.new(0.48, -62, 0, 22)
+			local stageText = label(row, "ASCENSION  " .. ascension .. " / 6", 9, COLORS.Muted, Enum.Font.GothamMedium)
+			stageText.Position = UDim2.fromOffset(62, 27)
+			stageText.Size = UDim2.new(0.48, -62, 0, 17)
+			local progress = label(row, string.rep("◆", ascension) .. string.rep("◇", 6 - ascension), 15, COLORS.Gold, Enum.Font.GothamBold)
+			progress.AnchorPoint = Vector2.new(1, 0.5)
+			progress.Position = UDim2.new(1, -12, 0.5, 0)
+			progress.Size = UDim2.new(0.42, 0, 0, 24)
+			progress.TextXAlignment = Enum.TextXAlignment.Right
+		end
+	end
+	if #detailScroll:GetChildren() <= 2 then
+		note("No owned Resonators are available for the ascension planner yet.")
+	end
+end)
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14),
 	PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
@@ -434,8 +495,8 @@ create("UIListLayout", {
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.915, 0, 0.11, 0),
-	Size = UDim2.new(0.07, 0, 0.84, 0),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.925, 0, 0.10, 0),
+	Size = UDim2.new(0.065, 0, 0.82, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -475,6 +536,90 @@ local filters = create("Frame", {
 	Name = "Filters", Visible = false, Parent = root,
 })
 
+-- Full-screen Resonator selector opened from the bottom roster button.
+local rosterDrawer = create("Frame", {
+	Name = "ResonatorRosterDrawer",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(3, 8, 15),
+	BackgroundTransparency = 0.10,
+	Visible = false,
+	ZIndex = 140,
+}, root)
+local rosterDrawerTitle = label(rosterDrawer, "RESONATORS", 22, COLORS.Text, Enum.Font.GothamBold)
+rosterDrawerTitle.Position = UDim2.new(0.08, 0, 0.07, 0)
+rosterDrawerTitle.Size = UDim2.new(0.5, 0, 0, 34)
+rosterDrawerTitle.ZIndex = 142
+local rosterDrawerClose = create("TextButton", {
+	Size = UDim2.fromOffset(42, 42),
+	Position = UDim2.new(1, -62, 0, 18),
+	BackgroundColor3 = Color3.fromRGB(20, 31, 44),
+	Text = "×", TextColor3 = COLORS.Text, TextSize = 26,
+	Font = Enum.Font.Gotham, BorderSizePixel = 0, ZIndex = 142,
+}, rosterDrawer)
+corner(rosterDrawerClose, 21)
+local rosterDrawerSearch = create("TextBox", {
+	Position = UDim2.new(0.08, 0, 0.14, 0),
+	Size = UDim2.new(0.34, 0, 0, 40),
+	BackgroundColor3 = Color3.fromRGB(15, 25, 37),
+	BackgroundTransparency = 0.12,
+	Text = "", PlaceholderText = "Search Resonators...",
+	PlaceholderColor3 = COLORS.Muted, TextColor3 = COLORS.Text,
+	TextSize = 14, Font = Enum.Font.Gotham,
+	ClearTextOnFocus = false, BorderSizePixel = 0, ZIndex = 142,
+}, rosterDrawer)
+corner(rosterDrawerSearch, 6)
+local rosterDrawerGrid = create("ScrollingFrame", {
+	Position = UDim2.new(0.08, 0, 0.22, 0),
+	Size = UDim2.new(0.84, 0, 0.70, 0),
+	BackgroundTransparency = 1, BorderSizePixel = 0,
+	ScrollBarThickness = 4, ScrollBarImageColor3 = Color3.fromRGB(127, 204, 239),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y, CanvasSize = UDim2.new(),
+	ZIndex = 142,
+}, rosterDrawer)
+create("UIGridLayout", {
+	CellSize = UDim2.fromOffset(142, 170),
+	CellPadding = UDim2.fromOffset(14, 14),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, rosterDrawerGrid)
+
+local rosterDrawerRefresh
+local function openRosterDrawer()
+	rosterDrawer.Visible = true
+	if rosterDrawerRefresh then rosterDrawerRefresh() end
+end
+rosterDrawerClose.MouseButton1Click:Connect(function() rosterDrawer.Visible = false end)
+rosterDrawerSearch:GetPropertyChangedSignal("Text"):Connect(function()
+	if rosterDrawerRefresh then rosterDrawerRefresh() end
+end)
+
+local rosterDrawerButton = create("TextButton", {
+	Name = "OpenAllResonators",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -14),
+	Size = UDim2.fromOffset(58, 58),
+	BackgroundColor3 = Color3.fromRGB(231, 240, 248),
+	Text = "▦", TextColor3 = Color3.fromRGB(8, 15, 23),
+	TextSize = 29, Font = Enum.Font.GothamBold,
+	BorderSizePixel = 0, ZIndex = 110,
+}, root)
+corner(rosterDrawerButton, 29)
+stroke(rosterDrawerButton, Color3.fromRGB(248, 252, 255), 0.12)
+rosterDrawerButton.MouseButton1Click:Connect(openRosterDrawer)
+
+local ascensionPlannerButton = create("TextButton", {
+	Name = "AscensionPlannerButton",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -112, 0, 18),
+	Size = UDim2.fromOffset(178, 36),
+	BackgroundColor3 = Color3.fromRGB(14, 25, 38),
+	BackgroundTransparency = 0.18,
+	Text = "✧  ASCENSION PLANNER",
+	TextColor3 = COLORS.Text, TextSize = 10,
+	Font = Enum.Font.GothamBold, BorderSizePixel = 0, ZIndex = 95,
+}, top)
+corner(ascensionPlannerButton, 18)
+stroke(ascensionPlannerButton, Color3.fromRGB(169, 197, 219), 0.72)
+
 local characterKeys = {}
 for key, info in pairs(Assets.CharacterInfo or {}) do
 	if type(info) == "table" and info.Type ~= "Weapon" then
@@ -491,6 +636,49 @@ table.sort(characterKeys, function(a, b)
 end)
 
 local activeFilter = "ALL"
+
+rosterDrawerRefresh = function()
+	for _, child in ipairs(rosterDrawerGrid:GetChildren()) do
+		if child:IsA("GuiObject") and not child:IsA("UIGridLayout") then child:Destroy() end
+	end
+	local query = string.lower(rosterDrawerSearch.Text or "")
+	for index, key in ipairs(characterKeys) do
+		local info = Assets.GetCharacterInfo(key)
+		local displayName = tostring(info and info.Name or key)
+		if query == "" or string.find(string.lower(displayName), query, 1, true) or string.find(string.lower(key), query, 1, true) then
+			local owned = ownedInfo(key)
+			local tile = create("ImageButton", {
+				Name = "Roster_" .. key,
+				BackgroundColor3 = Color3.fromRGB(15, 25, 38),
+				BackgroundTransparency = 0.08,
+				Image = getImage(key),
+				ImageColor3 = owned and Color3.new(1,1,1) or Color3.fromRGB(130,136,145),
+				ScaleType = Enum.ScaleType.Crop,
+				LayoutOrder = index,
+				AutoButtonColor = true,
+				ZIndex = 143,
+			}, rosterDrawerGrid)
+			corner(tile, 8)
+			local rarity = getRarityColor(info and info.Rarity)
+			stroke(tile, rarity, 0.35)
+			local tileName = label(tile, string.upper(displayName), 11, COLORS.Text, Enum.Font.GothamBold)
+			tileName.Position = UDim2.new(0, 8, 1, -34)
+			tileName.Size = UDim2.new(1, -16, 0, 18)
+			tileName.TextXAlignment = Enum.TextXAlignment.Center
+			tileName.ZIndex = 144
+			local tileLevel = label(tile, owned and ("LV. " .. tostring(owned.Level or 1)) or "NOT OWNED", 9, COLORS.Muted, Enum.Font.GothamMedium)
+			tileLevel.Position = UDim2.new(0, 8, 1, -18)
+			tileLevel.Size = UDim2.new(1, -16, 0, 13)
+			tileLevel.TextXAlignment = Enum.TextXAlignment.Center
+			tileLevel.ZIndex = 144
+			tile.MouseButton1Click:Connect(function()
+				rosterDrawer.Visible = false
+				showCharacter(key)
+				refreshGrid()
+			end)
+		end
+	end
+end
 local activeSection = "Overview"
 local archiveData = {Characters = {}, Weapons = {}, UnlockedSkins = {}, Echoes = {}}
 local currentTrack = nil
@@ -543,9 +731,17 @@ local function infoRow(titleText, valueText)
 		BorderSizePixel = 0,
 	}, row)
 	corner(accent, 2)
+	local statIcon = create("ImageLabel", {
+		Name = "StatIcon",
+		Position = UDim2.fromOffset(10, 9),
+		Size = UDim2.fromOffset(24, 24),
+		BackgroundTransparency = 1,
+		Image = Assets.Image(((Assets.CharacterUI or {}).StatIcons or {})[titleText] or ((Assets.CharacterUI or {}).StatIcons or {})[string.upper(titleText)]),
+		ScaleType = Enum.ScaleType.Fit,
+	}, row)
 	local leftText = label(row, titleText, 13, Color3.fromRGB(218, 226, 233), Enum.Font.GothamMedium)
-	leftText.Position = UDim2.fromOffset(14, 0)
-	leftText.Size = UDim2.new(0.58, -14, 1, 0)
+	leftText.Position = UDim2.fromOffset(42, 0)
+	leftText.Size = UDim2.new(0.58, -42, 1, 0)
 	local rightText = label(row, tostring(valueText), 13, COLORS.Text, Enum.Font.GothamSemibold)
 	rightText.Position = UDim2.new(0.58, 0, 0, 0)
 	rightText.Size = UDim2.new(0.42, -14, 1, 0)
@@ -623,17 +819,13 @@ local function renderViewport(key)
 	end
 	currentModel = nil
 
-	local background = Assets.GetCharacterArt(key, "Background")
-	if background ~= "" then
-		archiveBackground.Image = background
-		archiveBackground.ImageTransparency = 0.10
-	end
+	local background = Assets.Backgrounds and Assets.Backgrounds.ResonatorArchive or ""
 	local characterArt = Assets.GetCharacterArt(key, "Summon")
 	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Banner") end
 	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Portrait") end
 
-	stageBackground.Image = background
-	stageBackground.Visible = background ~= ""
+	stageBackground.Image = ""
+	stageBackground.Visible = false
 	stageArtwork.Image = characterArt
 	stageArtwork.Visible = characterArt ~= ""
 end
@@ -1028,10 +1220,11 @@ local function renderOverview(key, info, owned)
 	roleValue.Position = UDim2.fromOffset(12, 0)
 	roleValue.Size = UDim2.new(1, -24, 1, 0)
 
-	actionButton("UPGRADE CHARACTER", function()
-		overviewPage = "Upgrade"
-		renderSection(key)
-	end, owned ~= nil)
+	upgradeCharacterButton.Visible = true
+	upgradeCharacterButton.Active = owned ~= nil
+	upgradeCharacterButton.AutoButtonColor = owned ~= nil
+	upgradeCharacterButton.BackgroundTransparency = owned ~= nil and 0 or 0.35
+	upgradeCharacterButton.TextColor3 = owned ~= nil and Color3.fromRGB(8, 15, 23) or COLORS.Muted
 	if not owned then note("PREVIEW MODE / CHARACTER NOT OWNED") end
 	if type(Config.CharacterStats[key]) ~= "table" then note("Base attributes are not registered for this Resonator yet. Add them to CharacterSystemConfig.") end
 end
@@ -1333,6 +1526,14 @@ function renderSection(key)
 	content = statContent
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
+	local isOverview = activeSection == "Overview"
+	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
+	for _, item in ipairs({detailName, detailMeta, ownership, statHeader, levelText, levelBarBack, rarityText, statusLine}) do
+		item.Visible = isOverview
+	end
+	statContent.Visible = isOverview
+	sectionContent.Position = isOverview and UDim2.new(0.705, 0, 0.13, 0) or UDim2.new(0.30, 0, 0.10, 0)
+	sectionContent.Size = isOverview and UDim2.new(0.205, 0, 0.76, 0) or UDim2.new(0.60, 0, 0.80, 0)
 	-- Keep the main Resonator stats panel fixed at all times.
 	-- More Stats, Combat Style and Upgrade Character open in the
 	-- independent full-screen detail overlay and must never resize this panel.
@@ -1341,7 +1542,8 @@ function renderSection(key)
 	clearContent()
 	clearContext()
 	sectionContent.Visible = activeSection ~= "Overview"
-	for _, child in ipairs(stage:GetChildren()) do child:Destroy() end
+	-- Keep the stage's persistent image layers and carousel controls alive.
+	-- renderViewport only updates their Image properties for the selected character.
 	renderViewport(key)
 	if activeSection == "Overview" then
 		renderOverview(key, info, owned)
@@ -1378,7 +1580,7 @@ local function showCharacter(key)
 
 	-- Hollow stars represent ascension stages, not character rarity.
 	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
-	rarityText.Text = string.rep("◆", math.min(ascension, 5)) .. string.rep("◇", 5 - math.min(ascension, 5))
+	rarityText.Text = string.rep("◆", math.min(ascension, 6)) .. string.rep("◇", 6 - math.min(ascension, 6))
 	rarityText.TextColor3 = COLORS.Text
 	renderSection(key)
 	if refreshGrid then refreshGrid() end
@@ -1418,7 +1620,7 @@ local function makeCard(key)
 	local card = create("ImageButton", {
 		Name = key,
 		AnchorPoint = Vector2.new(0, 0),
-		Size = UDim2.fromOffset(62, 62),
+		Size = UDim2.fromOffset(68, 68),
 		BackgroundColor3 = Color3.fromRGB(17, 23, 31),
 		BackgroundTransparency = 0.04,
 		Image = getImage(key),
@@ -1431,11 +1633,11 @@ local function makeCard(key)
 	local rosterIndex = table.find(characterKeys, key) or 1
 	-- Straight vertical portrait rail; keep every portrait aligned.
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 74)
+	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 82)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
-		create("UIStroke", {Color = rarityColor, Thickness = 2.5, Transparency = 0}, card)
+		create("UIStroke", {Color = rarityColor, Thickness = 3.5, Transparency = 0}, card)
 	else
 		create("UIStroke", {Color = Color3.fromRGB(110, 125, 140), Thickness = 1, Transparency = 0.55}, card)
 	end
@@ -1479,7 +1681,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 74 + 24))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 82 + 24))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
@@ -1530,9 +1732,9 @@ local function makeTab(sectionKey)
 		Size = UDim2.fromOffset(46, 46),
 		BackgroundColor3 = selected and Color3.fromRGB(53, 72, 88) or Color3.fromRGB(7, 13, 20),
 		BackgroundTransparency = selected and 0.02 or 0.42,
-		Text = SECTION_ICONS[sectionKey] or "•",
+		Text = "",
 		TextColor3 = selected and Color3.fromRGB(236, 244, 250) or Color3.fromRGB(159, 179, 196),
-		TextSize = 20,
+		TextSize = 1,
 		Font = Enum.Font.GothamMedium,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		AutoButtonColor = false,
@@ -1540,15 +1742,26 @@ local function makeTab(sectionKey)
 	button:SetAttribute("SectionTitle", SECTION_TITLES[sectionKey] or sectionKey)
 	corner(button, 23)
 	local outline = stroke(button, selected and Color3.fromRGB(216, 231, 243) or Color3.fromRGB(130, 153, 171), selected and 0.08 or 0.84)
+	local sectionIcon = create("ImageLabel", {
+		Name = "SectionIcon",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.62, 0.62),
+		BackgroundTransparency = 1,
+		Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]),
+		ImageColor3 = selected and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199),
+		ScaleType = Enum.ScaleType.Fit,
+	}, button)
 	local activeMark = create("Frame", {
 		Name = "ActiveMark",
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, -5, 0.5, 0),
-		Size = UDim2.new(0, 3, 0, selected and 25 or 0),
-		BackgroundColor3 = Color3.fromRGB(226, 238, 247),
+		Position = UDim2.new(0, -6, 0.5, 0),
+		Size = UDim2.new(0, 4, 0, selected and 34 or 0),
+		BackgroundColor3 = Color3.fromRGB(114, 211, 255),
 		BorderSizePixel = 0,
 	}, button)
 	corner(activeMark, 2)
+	stroke(activeMark, Color3.fromRGB(114, 211, 255), 0.18)
 
 	button.MouseEnter:Connect(function()
 		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = 0.05}):Play()
@@ -1567,7 +1780,9 @@ local function makeTab(sectionKey)
 				tabButton.BackgroundTransparency = isSelected and 0.02 or 0.42
 				tabButton.TextColor3 = isSelected and Color3.fromRGB(236, 244, 250) or Color3.fromRGB(159, 179, 196)
 					local mark = tabButton:FindFirstChild("ActiveMark")
-				if mark then mark.Size = UDim2.new(0, 3, 0, isSelected and 25 or 0) end
+				if mark then mark.Size = UDim2.new(0, 4, 0, isSelected and 34 or 0) end
+				local icon = tabButton:FindFirstChild("SectionIcon")
+				if icon then icon.ImageColor3 = isSelected and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199) end
 				local tabStroke = tabButton:FindFirstChildOfClass("UIStroke")
 				if tabStroke then
 					tabStroke.Color = isSelected and Color3.fromRGB(216, 231, 243) or Color3.fromRGB(130, 153, 171)
@@ -1601,11 +1816,11 @@ local function arrangeSectionNavigation()
 		button.Size = UDim2.fromOffset(48, 48)
 		button.Position = UDim2.fromOffset(2, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
-		local tabCaption = label(button, string.upper(SECTION_TITLES[button.Name] or button.Name), 8, button.Name == activeSection and Color3.fromRGB(232, 241, 248) or COLORS.Muted, Enum.Font.GothamBold)
-		tabCaption.AnchorPoint = Vector2.new(0.5, 0)
-		tabCaption.Position = UDim2.new(0.5, 0, 1, -1)
-		tabCaption.Size = UDim2.new(0, 76, 0, 12)
-		tabCaption.TextXAlignment = Enum.TextXAlignment.Center
+		local icon = button:FindFirstChild("SectionIcon")
+		if icon then
+			icon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name])
+			icon.ImageColor3 = button.Name == activeSection and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199)
+		end
 	end
 end
 arrangeSectionNavigation()
