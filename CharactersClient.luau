@@ -447,43 +447,7 @@ end
 
 detailClose.Activated:Connect(closeDetailPanel)
 
-ascensionPlannerButton.MouseButton1Click:Connect(function()
-	openDetailPanel("Ascension Planner", "RESONATOR ARCHIVE  /  ASCENSION PROGRESSION OVERVIEW")
-	sectionLabel("CHARACTER ASCENSION STATUS", COLORS.Text)
-	for _, characterKey in ipairs(characterKeys) do
-		local characterInfo = Assets.GetCharacterInfo(characterKey)
-		local owned = ownedInfo(characterKey)
-		if owned then
-			local ascension = math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6)
-			local row = create("Frame", {
-				Size = UDim2.new(1, -8, 0, 54),
-				BackgroundColor3 = Color3.fromRGB(17, 29, 42),
-				BackgroundTransparency = 0.35,
-				BorderSizePixel = 0,
-			}, detailScroll)
-			local portrait = create("ImageLabel", {
-				Position = UDim2.fromOffset(8, 5), Size = UDim2.fromOffset(44, 44),
-				BackgroundTransparency = 1, Image = getImage(characterKey),
-				ScaleType = Enum.ScaleType.Crop,
-			}, row)
-			corner(portrait, 22)
-			local name = label(row, string.upper(characterInfo and characterInfo.Name or characterKey), 12, COLORS.Text, Enum.Font.GothamBold)
-			name.Position = UDim2.fromOffset(62, 4)
-			name.Size = UDim2.new(0.48, -62, 0, 22)
-			local stageText = label(row, "ASCENSION  " .. ascension .. " / 6", 9, COLORS.Muted, Enum.Font.GothamMedium)
-			stageText.Position = UDim2.fromOffset(62, 27)
-			stageText.Size = UDim2.new(0.48, -62, 0, 17)
-			local progress = label(row, string.rep("◆", ascension) .. string.rep("◇", 6 - ascension), 15, COLORS.Gold, Enum.Font.GothamBold)
-			progress.AnchorPoint = Vector2.new(1, 0.5)
-			progress.Position = UDim2.new(1, -12, 0.5, 0)
-			progress.Size = UDim2.new(0.42, 0, 0, 24)
-			progress.TextXAlignment = Enum.TextXAlignment.Right
-		end
-	end
-	if #detailScroll:GetChildren() <= 2 then
-		note("No owned Resonators are available for the ascension planner yet.")
-	end
-end)
+
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14),
 	PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
@@ -637,48 +601,6 @@ end)
 
 local activeFilter = "ALL"
 
-rosterDrawerRefresh = function()
-	for _, child in ipairs(rosterDrawerGrid:GetChildren()) do
-		if child:IsA("GuiObject") and not child:IsA("UIGridLayout") then child:Destroy() end
-	end
-	local query = string.lower(rosterDrawerSearch.Text or "")
-	for index, key in ipairs(characterKeys) do
-		local info = Assets.GetCharacterInfo(key)
-		local displayName = tostring(info and info.Name or key)
-		if query == "" or string.find(string.lower(displayName), query, 1, true) or string.find(string.lower(key), query, 1, true) then
-			local owned = ownedInfo(key)
-			local tile = create("ImageButton", {
-				Name = "Roster_" .. key,
-				BackgroundColor3 = Color3.fromRGB(15, 25, 38),
-				BackgroundTransparency = 0.08,
-				Image = getImage(key),
-				ImageColor3 = owned and Color3.new(1,1,1) or Color3.fromRGB(130,136,145),
-				ScaleType = Enum.ScaleType.Crop,
-				LayoutOrder = index,
-				AutoButtonColor = true,
-				ZIndex = 143,
-			}, rosterDrawerGrid)
-			corner(tile, 8)
-			local rarity = getRarityColor(info and info.Rarity)
-			stroke(tile, rarity, 0.35)
-			local tileName = label(tile, string.upper(displayName), 11, COLORS.Text, Enum.Font.GothamBold)
-			tileName.Position = UDim2.new(0, 8, 1, -34)
-			tileName.Size = UDim2.new(1, -16, 0, 18)
-			tileName.TextXAlignment = Enum.TextXAlignment.Center
-			tileName.ZIndex = 144
-			local tileLevel = label(tile, owned and ("LV. " .. tostring(owned.Level or 1)) or "NOT OWNED", 9, COLORS.Muted, Enum.Font.GothamMedium)
-			tileLevel.Position = UDim2.new(0, 8, 1, -18)
-			tileLevel.Size = UDim2.new(1, -16, 0, 13)
-			tileLevel.TextXAlignment = Enum.TextXAlignment.Center
-			tileLevel.ZIndex = 144
-			tile.MouseButton1Click:Connect(function()
-				rosterDrawer.Visible = false
-				showCharacter(key)
-				refreshGrid()
-			end)
-		end
-	end
-end
 local activeSection = "Overview"
 local archiveData = {Characters = {}, Weapons = {}, UnlockedSkins = {}, Echoes = {}}
 local currentTrack = nil
@@ -827,7 +749,7 @@ local function renderViewport(key)
 	stageBackground.Image = ""
 	stageBackground.Visible = false
 	stageArtwork.Image = characterArt
-	stageArtwork.Visible = characterArt ~= ""
+	stageArtwork.Visible = characterArt ~= "" and Config.CharacterPresentation.ShowArtwork == true
 end
 
 local function getStatParts(stats, statKey)
@@ -1531,13 +1453,15 @@ function renderSection(key)
 	for _, item in ipairs({detailName, detailMeta, ownership, statHeader, levelText, levelBarBack, rarityText, statusLine}) do
 		item.Visible = isOverview
 	end
-	statContent.Visible = isOverview
+	statContent.Visible = true
+	statContent.Position = isOverview and UDim2.fromOffset(0, 182) or UDim2.fromOffset(0, 0)
+	statContent.Size = isOverview and UDim2.new(1, 0, 1, -238) or UDim2.new(1, 0, 1, 0)
 	sectionContent.Position = isOverview and UDim2.new(0.705, 0, 0.13, 0) or UDim2.new(0.30, 0, 0.10, 0)
 	sectionContent.Size = isOverview and UDim2.new(0.205, 0, 0.76, 0) or UDim2.new(0.60, 0, 0.80, 0)
 	-- Keep the main Resonator stats panel fixed at all times.
 	-- More Stats, Combat Style and Upgrade Character open in the
 	-- independent full-screen detail overlay and must never resize this panel.
-	left.Size = UDim2.new(0.235, 0, 0.84, 0)
+	left.Size = UDim2.new(0.225, 0, 0.91, 0)
 	local owned = ownedInfo(key)
 	clearContent()
 	clearContext()
@@ -1585,6 +1509,45 @@ local function showCharacter(key)
 	renderSection(key)
 	if refreshGrid then refreshGrid() end
 end
+
+
+ascensionPlannerButton.MouseButton1Click:Connect(function()
+	openDetailPanel("Ascension Planner", "RESONATOR ARCHIVE  /  ASCENSION PROGRESSION OVERVIEW")
+	sectionLabel("CHARACTER ASCENSION STATUS", COLORS.Text)
+	for _, characterKey in ipairs(characterKeys) do
+		local characterInfo = Assets.GetCharacterInfo(characterKey)
+		local owned = ownedInfo(characterKey)
+		if owned then
+			local ascension = math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6)
+			local row = create("Frame", {
+				Size = UDim2.new(1, -8, 0, 54),
+				BackgroundColor3 = Color3.fromRGB(17, 29, 42),
+				BackgroundTransparency = 0.35,
+				BorderSizePixel = 0,
+			}, detailScroll)
+			local portrait = create("ImageLabel", {
+				Position = UDim2.fromOffset(8, 5), Size = UDim2.fromOffset(44, 44),
+				BackgroundTransparency = 1, Image = getImage(characterKey),
+				ScaleType = Enum.ScaleType.Crop,
+			}, row)
+			corner(portrait, 22)
+			local name = label(row, string.upper(characterInfo and characterInfo.Name or characterKey), 12, COLORS.Text, Enum.Font.GothamBold)
+			name.Position = UDim2.fromOffset(62, 4)
+			name.Size = UDim2.new(0.48, -62, 0, 22)
+			local stageText = label(row, "ASCENSION  " .. ascension .. " / 6", 9, COLORS.Muted, Enum.Font.GothamMedium)
+			stageText.Position = UDim2.fromOffset(62, 27)
+			stageText.Size = UDim2.new(0.48, -62, 0, 17)
+			local progress = label(row, string.rep("◆", ascension) .. string.rep("◇", 6 - ascension), 15, COLORS.Gold, Enum.Font.GothamBold)
+			progress.AnchorPoint = Vector2.new(1, 0.5)
+			progress.Position = UDim2.new(1, -12, 0.5, 0)
+			progress.Size = UDim2.new(0.42, 0, 0, 24)
+			progress.TextXAlignment = Enum.TextXAlignment.Right
+		end
+	end
+	if #detailScroll:GetChildren() <= 2 then
+		note("No owned Resonators are available for the ascension planner yet.")
+	end
+end)
 
 local function cycleCharacter(direction)
 	if #characterKeys == 0 then return end
@@ -1674,6 +1637,51 @@ local function makeCard(key)
 	end)
 end
 
+
+rosterDrawerRefresh = function()
+	for _, child in ipairs(rosterDrawerGrid:GetChildren()) do
+		if child:IsA("GuiObject") and not child:IsA("UIGridLayout") then child:Destroy() end
+	end
+	local query = string.lower(rosterDrawerSearch.Text or "")
+	for index, key in ipairs(characterKeys) do
+		local info = Assets.GetCharacterInfo(key)
+		local displayName = tostring(info and info.Name or key)
+		if query == "" or string.find(string.lower(displayName), query, 1, true) or string.find(string.lower(key), query, 1, true) then
+			local owned = ownedInfo(key)
+			local tile = create("ImageButton", {
+				Name = "Roster_" .. key,
+				BackgroundColor3 = Color3.fromRGB(15, 25, 38),
+				BackgroundTransparency = 0.08,
+				Image = getImage(key),
+				ImageColor3 = owned and Color3.new(1,1,1) or Color3.fromRGB(130,136,145),
+				ScaleType = Enum.ScaleType.Crop,
+				LayoutOrder = index,
+				AutoButtonColor = true,
+				ZIndex = 143,
+			}, rosterDrawerGrid)
+			corner(tile, 8)
+			local rarity = getRarityColor(info and info.Rarity)
+			stroke(tile, rarity, 0.35)
+			local tileName = label(tile, string.upper(displayName), 11, COLORS.Text, Enum.Font.GothamBold)
+			tileName.Position = UDim2.new(0, 8, 1, -34)
+			tileName.Size = UDim2.new(1, -16, 0, 18)
+			tileName.TextXAlignment = Enum.TextXAlignment.Center
+			tileName.ZIndex = 144
+			local tileLevel = label(tile, owned and ("LV. " .. tostring(owned.Level or 1)) or "NOT OWNED", 9, COLORS.Muted, Enum.Font.GothamMedium)
+			tileLevel.Position = UDim2.new(0, 8, 1, -18)
+			tileLevel.Size = UDim2.new(1, -16, 0, 13)
+			tileLevel.TextXAlignment = Enum.TextXAlignment.Center
+			tileLevel.ZIndex = 144
+			tile.MouseButton1Click:Connect(function()
+				rosterDrawer.Visible = false
+				showCharacter(key)
+				refreshGrid()
+			end)
+		end
+	end
+end
+
+
 refreshGrid = function()
 	clearGrid()
 	for index, key in ipairs(characterKeys) do
@@ -1732,9 +1740,9 @@ local function makeTab(sectionKey)
 		Size = UDim2.fromOffset(46, 46),
 		BackgroundColor3 = selected and Color3.fromRGB(53, 72, 88) or Color3.fromRGB(7, 13, 20),
 		BackgroundTransparency = selected and 0.02 or 0.42,
-		Text = "",
+		Text = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]) ~= "" and "" or (SECTION_ICONS[sectionKey] or "◇"),
 		TextColor3 = selected and Color3.fromRGB(236, 244, 250) or Color3.fromRGB(159, 179, 196),
-		TextSize = 1,
+		TextSize = 22,
 		Font = Enum.Font.GothamMedium,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		AutoButtonColor = false,
