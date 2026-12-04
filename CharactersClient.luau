@@ -303,6 +303,98 @@ corner(sectionContent, 5)
 stroke(sectionContent, Color3.fromRGB(150, 170, 188), 0.82)
 local content = statContent
 local contextContent = sectionContent
+
+-- Full-screen detail workspace: More Stats, Combat Style and Upgrade Character
+-- are separate translucent screens, not nested in the compact overview column.
+local detailOverlay = create("Frame", {
+	Name = "CharacterDetailOverlay",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(1, 4, 8),
+	BackgroundTransparency = 0.28,
+	Visible = false,
+	ZIndex = 120,
+}, root)
+
+local detailPanel = create("Frame", {
+	Name = "DetailPanel",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.new(1, -104, 1, -88),
+	BackgroundColor3 = Color3.fromRGB(7, 14, 22),
+	BackgroundTransparency = 0.13,
+	BorderSizePixel = 0,
+	ZIndex = 121,
+}, detailOverlay)
+corner(detailPanel, 5)
+stroke(detailPanel, Color3.fromRGB(174, 197, 215), 0.68)
+
+local detailTitle = label(detailPanel, "CHARACTER DETAILS", 20, COLORS.Text, Enum.Font.GothamBold)
+detailTitle.Position = UDim2.fromOffset(28, 18)
+detailTitle.Size = UDim2.new(1, -100, 0, 32)
+detailTitle.ZIndex = 123
+
+local detailSubtitle = label(detailPanel, "RESONATOR ARCHIVE  /  CHARACTER DATA", 9, COLORS.Muted, Enum.Font.GothamMedium)
+detailSubtitle.Position = UDim2.fromOffset(29, 49)
+detailSubtitle.Size = UDim2.new(1, -100, 0, 18)
+detailSubtitle.ZIndex = 123
+
+local detailClose = create("TextButton", {
+	Name = "DetailClose",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -20, 0, 18),
+	Size = UDim2.fromOffset(38, 38),
+	BackgroundColor3 = Color3.fromRGB(24, 36, 49),
+	BackgroundTransparency = 0.12,
+	Text = "×",
+	TextColor3 = COLORS.Text,
+	TextSize = 25,
+	Font = Enum.Font.Gotham,
+	BorderSizePixel = 0,
+	ZIndex = 124,
+}, detailPanel)
+corner(detailClose, 19)
+stroke(detailClose, Color3.fromRGB(174, 197, 215), 0.76)
+
+local detailScroll = create("ScrollingFrame", {
+	Name = "DetailContent",
+	Position = UDim2.fromOffset(24, 78),
+	Size = UDim2.new(1, -48, 1, -102),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 3,
+	ScrollBarImageColor3 = Color3.fromRGB(180, 203, 220),
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	ZIndex = 122,
+}, detailPanel)
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 18),
+	PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8),
+}, detailScroll)
+create("UIListLayout", {
+	Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+}, detailScroll)
+
+local function openDetailPanel(panelTitle, subtitle)
+	detailTitle.Text = string.upper(panelTitle)
+	detailSubtitle.Text = subtitle or "RESONATOR ARCHIVE  /  CHARACTER DATA"
+	detailOverlay.Visible = true
+	content = detailScroll
+	for _, child in ipairs(detailScroll:GetChildren()) do
+		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+			child:Destroy()
+		end
+	end
+end
+
+local function closeDetailPanel()
+	detailOverlay.Visible = false
+	content = statContent
+	overviewPage = "Summary"
+	if selectedKey then renderSection(selectedKey) end
+end
+
+detailClose.Activated:Connect(closeDetailPanel)
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 14),
 	PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12),
@@ -582,6 +674,7 @@ local function contextButton(text, callback, enabled)
 end
 
 local function renderMoreStats(key)
+	openDetailPanel("More Stats", "RESONATOR ARCHIVE  /  COMPLETE COMBAT ATTRIBUTES")
 	local stats = Config.CharacterStats[key] or {}
 	local function display(value)
 		if value == nil then return "—" end
@@ -701,7 +794,8 @@ local function renderMoreStats(key)
 end
 
 local function renderUpgrade(key, owned)
-	sectionLabel("RESONATOR DEVELOPMENT", COLORS.Text)
+	openDetailPanel("Upgrade Character", "RESONATOR ARCHIVE  /  LEVELS  •  ASCENSION  •  LIMIT BREAK")
+	sectionLabel("UPGRADE CHARACTER", COLORS.Text)
 	if not owned then
 		note("This Resonator must be owned before it can be improved.")
 		actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
@@ -829,11 +923,12 @@ local function overviewSectionHeader(titleText, callback)
 end
 
 local function renderCombatRole(key, info)
+	openDetailPanel("Combat Style", "RESONATOR ARCHIVE  /  ROLE  •  COMBAT CLASSIFICATION")
 	local stats = Config.CharacterStats[key] or {}
 	local role = stats.CombatType or info.CombatRole or info.Role or info.CombatType or "UNASSIGNED"
 	local roleText = tostring(role)
 	local roleDescription = stats.CombatRoleDescription or info.CombatRoleDescription or info.RoleDescription or ROLE_DESCRIPTIONS[roleText]
-	sectionLabel("COMBAT ROLE / CLASSIFICATION", COLORS.Text)
+	sectionLabel("COMBAT STYLE / CLASSIFICATION", COLORS.Text)
 	local roleCard = create("Frame", {
 		Size = UDim2.new(1, -8, 0, 92),
 		BackgroundColor3 = Color3.fromRGB(13, 23, 33),
@@ -894,7 +989,7 @@ local function renderOverview(key, info, owned)
 	roleValue.Position = UDim2.fromOffset(12, 0)
 	roleValue.Size = UDim2.new(1, -24, 1, 0)
 
-	actionButton("IMPROVE RESONATOR", function()
+	actionButton("UPGRADE CHARACTER", function()
 		overviewPage = "Upgrade"
 		renderSection(key)
 	end, owned ~= nil)
@@ -1195,6 +1290,8 @@ local function renderSkins(key, owned)
 end
 
 function renderSection(key)
+	detailOverlay.Visible = false
+	content = statContent
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	-- Detail pages use a wider information sheet; the compact Overview
