@@ -1197,6 +1197,10 @@ end
 function renderSection(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
+	-- Detail pages use a wider information sheet; the compact Overview
+	-- summary keeps its original footprint.
+	local isOverviewDetail = activeSection == "Overview" and overviewPage ~= "Summary"
+	left.Size = UDim2.new(isOverviewDetail and 0.36 or 0.235, 0, 0.84, 0)
 	local owned = ownedInfo(key)
 	clearContent()
 	clearContext()
