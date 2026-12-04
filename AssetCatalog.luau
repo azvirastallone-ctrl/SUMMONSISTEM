@@ -271,6 +271,16 @@ Assets.CharacterUI = {
 		Unlocked = "",
 		Locked = "",
 	},
+	RoleIcons = {
+		MainDPS = "",
+		SubDPS = "",
+		Support = "",
+		Sustain = "",
+		Tank = "",
+		Nuke = "",
+		Farm = "",
+		Summon = "",
+	},
 	PlannerIcon = "",
 	RosterGridIcon = "",
 }
