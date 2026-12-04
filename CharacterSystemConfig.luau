@@ -107,6 +107,7 @@ Config.Skins = {
 -- have been created and published.
 Config.CharacterPresentation = {
 	Enabled = false,
+	ShowArtwork = false, -- Enable only after each Resonator has unique approved artwork.
 	ModelFolder = "CharacterModels",
 	IdleAnimations = {
 		Overview = nil,
