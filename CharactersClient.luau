@@ -569,10 +569,11 @@ end)
 local rosterDrawerButton = create("TextButton", {
 	Name = "OpenAllResonators",
 	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -14),
+	Position = UDim2.new(0.955, 0, 1, -24),
 	Size = UDim2.fromOffset(58, 58),
 	BackgroundColor3 = Color3.fromRGB(231, 240, 248),
-	Text = "▦", TextColor3 = Color3.fromRGB(8, 15, 23),
+	Text = Assets.Image(((Assets.CharacterUI or {}).RosterGridIcon)) ~= "" and "" or "▦",
+	TextColor3 = Color3.fromRGB(8, 15, 23),
 	TextSize = 29, Font = Enum.Font.GothamBold,
 	BorderSizePixel = 0, ZIndex = 110,
 }, root)
@@ -618,6 +619,11 @@ local currentModel = nil
 local refreshGrid
 
 local function getImage(key, presentation)
+	-- Do not display the temporary repeated catalog images. Turn this on
+	-- after each Resonator has its own approved portrait/artwork.
+	if not Config.CharacterPresentation or Config.CharacterPresentation.ShowArtwork ~= true then
+		return ""
+	end
 	-- GetCharacterArt also converts catalog IDs into Roblox image URLs.
 	-- Empty strings are skipped explicitly because Lua treats them as true.
 	local candidates
@@ -1135,7 +1141,18 @@ local function renderOverview(key, info, owned)
 		infoRow(names[statKey] or statKey, total)
 	end
 
-	local roleHeader = overviewSectionHeader("COMBAT STYLE", function()
+	local roleSpacer = create("Frame", {
+	Size = UDim2.new(1, -8, 0, 12),
+	BackgroundTransparency = 1,
+}, content)
+local roleDivider = create("Frame", {
+	Size = UDim2.new(1, -8, 0, 1),
+	BackgroundColor3 = Color3.fromRGB(151, 177, 198),
+	BackgroundTransparency = 0.62,
+	BorderSizePixel = 0,
+}, content)
+
+local roleHeader = overviewSectionHeader("COMBAT ROLES", function()
 		overviewPage = "Role"
 		renderSection(key)
 	end)
@@ -1549,7 +1566,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			local stageText = label(row, "ASCENSION  " .. ascension .. " / 6", 9, COLORS.Muted, Enum.Font.GothamMedium)
 			stageText.Position = UDim2.fromOffset(62, 27)
 			stageText.Size = UDim2.new(0.48, -62, 0, 17)
-			local progress = label(row, string.rep("◆", ascension) .. string.rep("◇", 6 - ascension), 15, COLORS.Gold, Enum.Font.GothamBold)
+			local progress = label(row, string.rep("◆", ascension) .. string.rep("◇", 6 - ascension), 17, COLORS.Gold, Enum.Font.GothamBold)
 			progress.AnchorPoint = Vector2.new(1, 0.5)
 			progress.Position = UDim2.new(1, -12, 0.5, 0)
 			progress.Size = UDim2.new(0.42, 0, 0, 24)
