@@ -624,6 +624,10 @@ local function renderViewport(key)
 	currentModel = nil
 
 	local background = Assets.GetCharacterArt(key, "Background")
+	if background ~= "" then
+		archiveBackground.Image = background
+		archiveBackground.ImageTransparency = 0.10
+	end
 	local characterArt = Assets.GetCharacterArt(key, "Summon")
 	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Banner") end
 	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Portrait") end
