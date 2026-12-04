@@ -116,15 +116,15 @@ local backgroundGlow = create("Frame", {
 local glowGradient = create("UIGradient", {
 	Rotation = 90,
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(3, 7, 13)),
-		ColorSequenceKeypoint.new(0.58, Color3.fromRGB(9, 20, 31)),
-		ColorSequenceKeypoint.new(0.82, Color3.fromRGB(31, 58, 70)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(133, 161, 163)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(3, 7, 16)),
+		ColorSequenceKeypoint.new(0.58, Color3.fromRGB(7, 17, 34)),
+		ColorSequenceKeypoint.new(0.82, Color3.fromRGB(13, 30, 54)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(25, 43, 65)),
 	}),
 	Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.03),
-		NumberSequenceKeypoint.new(0.72, 0.08),
-		NumberSequenceKeypoint.new(1, 0.32),
+		NumberSequenceKeypoint.new(0, 0.08),
+		NumberSequenceKeypoint.new(0.72, 0.12),
+		NumberSequenceKeypoint.new(1, 0.18),
 	}),
 }, backgroundGlow)
 
@@ -174,8 +174,8 @@ local body = create("Frame", {
 
 -- Left: level, progress and combat attributes.
 local left = create("Frame", {
-	Name = "ResonatorContentPanel", Position = UDim2.new(0.055, 0, 0.105, 0),
-	Size = UDim2.new(0.235, 0, 0.84, 0),
+	Name = "ResonatorContentPanel", Position = UDim2.new(0.07, 0, 0.025, 0),
+	Size = UDim2.new(0.20, 0, 0.91, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
@@ -222,13 +222,39 @@ create("UIListLayout", {
 	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
 }, statContent)
 
--- Center stage is intentionally clear: the reference uses a live 3D Resonator.
--- Until character rigs exist, only the shared environment background is shown.
+-- Center stage: use the character's registered banner background and summon
+-- artwork as a 2D presentation until a live 3D Resonator rig is configured.
 local stage = create("Frame", {
-	Name = "CharacterStage", Position = UDim2.new(0.295, 0, 0, 0),
-	Size = UDim2.new(0.40, 0, 1, 0),
+	Name = "CharacterStage", Position = UDim2.new(0.275, 0, 0, 0),
+	Size = UDim2.new(0.445, 0, 1, 0),
 	BackgroundTransparency = 1,
+	ClipsDescendants = true,
 }, body)
+
+local stageBackground = create("ImageLabel", {
+	Name = "CharacterStageBackground",
+	Size = UDim2.fromScale(1.12, 1.08),
+	Position = UDim2.new(-0.06, 0, -0.04, 0),
+	BackgroundTransparency = 1,
+	Image = "",
+	ImageTransparency = 0.18,
+	ScaleType = Enum.ScaleType.Crop,
+	BorderSizePixel = 0,
+	ZIndex = 1,
+}, stage)
+
+local stageArtwork = create("ImageLabel", {
+	Name = "CharacterStageArtwork",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(0.52, 0, 0.53, 0),
+	Size = UDim2.new(0.96, 0, 0.98, 0),
+	BackgroundTransparency = 1,
+	Image = "",
+	ImageTransparency = 0,
+	ScaleType = Enum.ScaleType.Fit,
+	BorderSizePixel = 0,
+	ZIndex = 2,
+}, stage)
 
 local previousCharacter = create("TextButton", {
 	Name = "PreviousCharacter", AnchorPoint = Vector2.new(0, 1),
@@ -588,14 +614,24 @@ local function ownedInfo(key)
 	return archiveData.Characters and archiveData.Characters[key]
 end
 
-local function renderViewport(_key)
-	-- No character portraits, banner art or placeholder model in the stage.
-	-- The central scene stays clean until a real 3D rig is provided.
+local function renderViewport(key)
+	-- Prefer real registered character art. A 3D model can replace this
+	-- presentation later without changing the surrounding archive layout.
 	if currentTrack then
 		pcall(function() currentTrack:Stop() currentTrack:Destroy() end)
 		currentTrack = nil
 	end
 	currentModel = nil
+
+	local background = Assets.GetCharacterArt(key, "Background")
+	local characterArt = Assets.GetCharacterArt(key, "Summon")
+	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Banner") end
+	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Portrait") end
+
+	stageBackground.Image = background
+	stageBackground.Visible = background ~= ""
+	stageArtwork.Image = characterArt
+	stageArtwork.Visible = characterArt ~= ""
 end
 
 local function getStatParts(stats, statKey)
