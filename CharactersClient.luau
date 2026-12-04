@@ -256,6 +256,15 @@ local stageArtwork = create("ImageLabel", {
 	ZIndex = 2,
 }, stage)
 
+-- Isolated overlay for Resonance Chain nodes. Never clear the stage itself,
+-- because it owns the persistent character presentation and navigation controls.
+local resonanceLayer = create("Frame", {
+	Name = "ResonanceNodeLayer",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	ZIndex = 5,
+}, stage)
+
 local previousCharacter = create("TextButton", {
 	Name = "PreviousCharacter", AnchorPoint = Vector2.new(0, 1),
 	Position = UDim2.new(0, 18, 1, -18), Size = UDim2.fromOffset(42, 42),
@@ -1326,7 +1335,7 @@ local function renderForte(key, owned)
 end
 
 local function renderResonance(key, owned)
-	for _, child in ipairs(stage:GetChildren()) do child:Destroy() end
+	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 	local unlocked = owned and math.clamp(tonumber(owned.ResonanceNodes) or 0, 0, 6) or 0
 	local positions = {
 		UDim2.new(0.5, -23, 0.12, 0),
@@ -1351,7 +1360,7 @@ local function renderResonance(key, owned)
 			BackgroundColor3 = Color3.fromRGB(183, 207, 222),
 			BackgroundTransparency = 0.58,
 			BorderSizePixel = 0,
-		}, stage)
+		}, resonanceLayer)
 		line.ZIndex = 1
 	end
 	for index, position in ipairs(positions) do
@@ -1368,7 +1377,7 @@ local function renderResonance(key, owned)
 			TextSize = 20,
 			Font = Enum.Font.GothamBold,
 			ZIndex = 2,
-		}, stage)
+		}, resonanceLayer)
 		corner(node, 23)
 		stroke(node, selected and COLORS.Text or (isUnlocked and COLORS.Blue or COLORS.Line), selected and 0 or 0.42)
 		node.MouseButton1Click:Connect(function() selectedResonanceNode = index renderSection(key) end)
@@ -1493,6 +1502,7 @@ function renderSection(key)
 	clearContent()
 	clearContext()
 	sectionContent.Visible = activeSection ~= "Overview"
+	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 	-- Keep the stage's persistent image layers and carousel controls alive.
 	-- renderViewport only updates their Image properties for the selected character.
 	renderViewport(key)
