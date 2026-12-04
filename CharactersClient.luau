@@ -690,6 +690,82 @@ local function renderUpgrade(key, owned)
 	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
 end
 
+local ROLE_DESCRIPTIONS = {
+	["Main DPS"] = "Primary damage dealer. Stays active on the field and provides the largest share of the team's damage.",
+	["Sub DPS"] = "Secondary damage dealer. Adds damage through off-field abilities, coordinated attacks or short rotations.",
+	["Support"] = "Improves the team's performance through buffs, utility, control or ability-based support.",
+	["Sustain"] = "Keeps the team alive through healing, shielding or damage mitigation.",
+	["Tank"] = "Absorbs or mitigates incoming damage and protects the rest of the team.",
+	["Nuke"] = "Specializes in powerful burst damage during short damage windows.",
+	["Farm"] = "Specializes in resource collection or economy generation.",
+	["Summon"] = "Deals damage or provides utility through summoned units."
+}
+
+local function overviewDotsButton(callback)
+	local button = create("TextButton", {
+		Size = UDim2.fromOffset(34, 27),
+		BackgroundColor3 = Color3.fromRGB(18, 29, 40),
+		BackgroundTransparency = 0.08,
+		BorderSizePixel = 0,
+		Text = "•••",
+		TextColor3 = Color3.fromRGB(196, 211, 224),
+		TextSize = 11,
+		Font = Enum.Font.GothamBold,
+		AutoButtonColor = true,
+		ZIndex = 3,
+	}, content)
+	corner(button, 5)
+	stroke(button, Color3.fromRGB(142, 164, 183), 0.78)
+	button.MouseButton1Click:Connect(callback)
+	return button
+end
+
+local function overviewSectionHeader(titleText, callback)
+	local header = create("Frame", {
+		Size = UDim2.new(1, -8, 0, 30),
+		BackgroundTransparency = 1,
+	}, content)
+	local title = label(header, titleText, 11, COLORS.Text, Enum.Font.GothamBold)
+	title.Position = UDim2.fromOffset(0, 0)
+	title.Size = UDim2.new(1, -42, 1, 0)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	local dots = overviewDotsButton(callback)
+	dots.AnchorPoint = Vector2.new(1, 0.5)
+	dots.Position = UDim2.new(1, 0, 0.5, 0)
+	return header
+end
+
+local function renderCombatRole(key, info)
+	local stats = Config.CharacterStats[key] or {}
+	local role = stats.CombatType or info.CombatRole or info.Role or info.CombatType or "UNASSIGNED"
+	local roleText = tostring(role)
+	local roleDescription = stats.CombatRoleDescription or info.CombatRoleDescription or info.RoleDescription or ROLE_DESCRIPTIONS[roleText]
+	sectionLabel("COMBAT ROLE / CLASSIFICATION", COLORS.Text)
+	local roleCard = create("Frame", {
+		Size = UDim2.new(1, -8, 0, 92),
+		BackgroundColor3 = Color3.fromRGB(13, 23, 33),
+		BackgroundTransparency = 0.08,
+		BorderSizePixel = 0,
+	}, content)
+	corner(roleCard, 5)
+	stroke(roleCard, Color3.fromRGB(142, 164, 183), 0.78)
+	local eyebrow = label(roleCard, "ROLE NOMENCLATURE", 8, COLORS.Muted, Enum.Font.GothamBold)
+	eyebrow.Position = UDim2.fromOffset(12, 9)
+	eyebrow.Size = UDim2.new(1, -24, 0, 14)
+	local roleName = label(roleCard, string.upper(roleText), 16, COLORS.Text, Enum.Font.GothamBold)
+	roleName.Position = UDim2.fromOffset(12, 25)
+	roleName.Size = UDim2.new(1, -24, 0, 23)
+	local description = label(roleCard, roleDescription or "No role description has been configured for this Resonator yet.", 9, COLORS.Muted, Enum.Font.Gotham)
+	description.Position = UDim2.fromOffset(12, 51)
+	description.Size = UDim2.new(1, -24, 0, 32)
+	description.TextWrapped = true
+	description.TextYAlignment = Enum.TextYAlignment.Top
+	if roleText == "UNASSIGNED" then
+		contextNote -- keep this view informational; no role is guessed
+	end
+	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
+end
+
 local function renderOverview(key, info, owned)
 	local stats = Config.CharacterStats[key] or {}
 	local level = owned and (tonumber(owned.Level) or 1) or 1
@@ -697,16 +773,41 @@ local function renderOverview(key, info, owned)
 	levelText.Text = "Lv. " .. level .. " / " .. maxLevel
 	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
 	if overviewPage == "MoreStats" then renderMoreStats(key) return end
+	if overviewPage == "Role" then renderCombatRole(key, info) return end
 	if overviewPage == "Upgrade" then renderUpgrade(key, owned) return end
-	sectionLabel("COMBAT ATTRIBUTES", COLORS.Text)
+
+	overviewSectionHeader("COMBAT ATTRIBUTES", function()
+		overviewPage = "MoreStats"
+		renderSection(key)
+	end)
 	local keys = {"HP", "ATK", "DEF", "CritRate", "CritDamage", "EnergyRegen"}
 	local names = {CritRate = "CRIT. RATE", CritDamage = "CRIT. DMG", EnergyRegen = "ENERGY REGEN"}
 	for _, statKey in ipairs(keys) do
 		local _, _, total = getStatParts(stats, statKey)
 		infoRow(names[statKey] or statKey, total)
 	end
-	actionButton("＋  MORE COMBAT STATS", function() overviewPage = "MoreStats" renderSection(key) end, true)
-	actionButton("✧  IMPROVE RESONATOR", function() overviewPage = "Upgrade" renderSection(key) end, owned ~= nil)
+
+	local roleHeader = overviewSectionHeader("COMBAT ROLE", function()
+		overviewPage = "Role"
+		renderSection(key)
+	end)
+	local role = stats.CombatType or info.CombatRole or info.Role or info.CombatType or "UNASSIGNED"
+	local roleCard = create("Frame", {
+		Size = UDim2.new(1, -8, 0, 43),
+		BackgroundColor3 = Color3.fromRGB(13, 23, 33),
+		BackgroundTransparency = 0.08,
+		BorderSizePixel = 0,
+	}, content)
+	corner(roleCard, 5)
+	stroke(roleCard, Color3.fromRGB(142, 164, 183), 0.82)
+	local roleValue = label(roleCard, string.upper(tostring(role)), 11, COLORS.Text, Enum.Font.GothamBold)
+	roleValue.Position = UDim2.fromOffset(12, 0)
+	roleValue.Size = UDim2.new(1, -24, 1, 0)
+
+	actionButton("IMPROVE RESONATOR", function()
+		overviewPage = "Upgrade"
+		renderSection(key)
+	end, owned ~= nil)
 	if not owned then note("PREVIEW MODE / CHARACTER NOT OWNED") end
 	if type(Config.CharacterStats[key]) ~= "table" then note("Base attributes are not registered for this Resonator yet. Add them to CharacterSystemConfig.") end
 end
@@ -1087,7 +1188,7 @@ local function makeCard(key)
 	local card = create("ImageButton", {
 		Name = key,
 		AnchorPoint = Vector2.new(0, 0),
-		Size = UDim2.fromOffset(54, 54),
+		Size = UDim2.fromOffset(62, 62),
 		BackgroundColor3 = Color3.fromRGB(17, 23, 31),
 		BackgroundTransparency = 0.04,
 		Image = getImage(key),
@@ -1100,7 +1201,7 @@ local function makeCard(key)
 	local rosterIndex = table.find(characterKeys, key) or 1
 	-- Straight vertical portrait rail; keep every portrait aligned.
 	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 66)
+	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 74)
 	corner(card, 35)
 	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
 	if selected then
@@ -1120,7 +1221,7 @@ local function makeCard(key)
 	local levelBack = create("Frame", {
 		Name = "LevelBack", AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -5),
-		Size = UDim2.fromOffset(42, 14),
+		Size = UDim2.fromOffset(48, 15),
 		BackgroundColor3 = Color3.fromRGB(5, 9, 14),
 		BackgroundTransparency = 0.12,
 	}, card)
@@ -1148,7 +1249,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 66 + 24))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 74 + 24))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
@@ -1235,7 +1336,7 @@ local function makeTab(sectionKey)
 				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(53, 72, 88) or Color3.fromRGB(7, 13, 20)
 				tabButton.BackgroundTransparency = isSelected and 0.02 or 0.42
 				tabButton.TextColor3 = isSelected and Color3.fromRGB(236, 244, 250) or Color3.fromRGB(159, 179, 196)
-				local mark = tabButton:FindFirstChild("ActiveMark")
+					local mark = tabButton:FindFirstChild("ActiveMark")
 				if mark then mark.Size = UDim2.new(0, 3, 0, isSelected and 25 or 0) end
 				local tabStroke = tabButton:FindFirstChildOfClass("UIStroke")
 				if tabStroke then
