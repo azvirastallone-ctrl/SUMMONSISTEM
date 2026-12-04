@@ -20,6 +20,7 @@ local gui = script.Parent
 gui.Name = "CharactersGui"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
+gui.DisplayOrder = 30
 gui.Enabled = false
 
 local folder = ReplicatedStorage:WaitForChild("StellarOdyssey")
@@ -129,7 +130,7 @@ local glowGradient = create("UIGradient", {
 
 local top = create("Frame", {
 	Name = "TopBar", Size = UDim2.new(1, 0, 0, 66),
-	BackgroundTransparency = 1,
+	BackgroundTransparency = 1, ZIndex = 90,
 }, root)
 
 local overviewMark = label(top, "", 1, COLORS.Text, Enum.Font.Gotham)
@@ -154,9 +155,17 @@ local close = create("TextButton", {
 	BackgroundColor3 = Color3.fromRGB(18, 27, 39),
 	BackgroundTransparency = 0.22, Text = "×",
 	TextColor3 = COLORS.Text, TextSize = 29, Font = Enum.Font.Gotham,
+	BorderSizePixel = 0, Active = true, Selectable = true, AutoButtonColor = false,
+	ZIndex = 100,
 }, top)
 corner(close, 21)
-close.MouseButton1Click:Connect(closeArchive)
+stroke(close, Color3.fromRGB(190, 208, 224), 0.78)
+close.MouseEnter:Connect(function()
+	TweenService:Create(close, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(46, 61, 76), BackgroundTransparency = 0.04}):Play()
+end)
+close.MouseLeave:Connect(function()
+	TweenService:Create(close, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(18, 27, 39), BackgroundTransparency = 0.22}):Play()
+end)
 
 local body = create("Frame", {
 	Name = "Body", Position = UDim2.fromOffset(28, 70),
@@ -208,10 +217,10 @@ local statContent = create("ScrollingFrame", {
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10),
 	PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
-}, leftSummaryContent)
+}, statContent)
 create("UIListLayout", {
 	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
-}, leftSummaryContent)
+}, statContent)
 
 -- Center stage is intentionally clear: the reference uses a live 3D Resonator.
 -- Until character rigs exist, only the shared environment background is shown.
@@ -394,30 +403,31 @@ local function clearContent()
 end
 
 local function sectionLabel(text, color)
-	local item = label(content, text, 13, color or COLORS.Text, Enum.Font.GothamBold)
-	item.Size = UDim2.new(1, -8, 0, 24)
+	local item = label(content, text, 12, color or COLORS.Text, Enum.Font.GothamBold)
+	item.Size = UDim2.new(1, -8, 0, 26)
+	item.TextXAlignment = Enum.TextXAlignment.Left
 	return item
 end
 
 local function infoRow(titleText, valueText)
 	local row = create("Frame", {
-		Size = UDim2.new(1, -8, 0, 42),
-		BackgroundColor3 = Color3.fromRGB(177, 196, 211),
-		BackgroundTransparency = 0.89,
+		Size = UDim2.new(1, -8, 0, 38),
+		BackgroundColor3 = Color3.fromRGB(13, 22, 31),
+		BackgroundTransparency = 0.16,
 		BorderSizePixel = 0,
 	}, content)
-	corner(row, 4)
-	stroke(row, Color3.fromRGB(190, 207, 220), 0.94)
+	corner(row, 3)
+	stroke(row, Color3.fromRGB(142, 164, 183), 0.91)
 	local accent = create("Frame", {
-		Position = UDim2.fromOffset(0, 7), Size = UDim2.new(0, 2, 1, -14),
-		BackgroundColor3 = COLORS.Gold, BackgroundTransparency = 0.18,
+		Position = UDim2.fromOffset(0, 6), Size = UDim2.new(0, 2, 1, -12),
+		BackgroundColor3 = Color3.fromRGB(190, 211, 226), BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
 	}, row)
 	corner(accent, 2)
-	local leftText = label(row, string.upper(titleText), 10, Color3.fromRGB(169, 184, 199), Enum.Font.GothamMedium)
+	local leftText = label(row, string.upper(titleText), 9, Color3.fromRGB(159, 177, 193), Enum.Font.GothamMedium)
 	leftText.Position = UDim2.fromOffset(12, 0)
 	leftText.Size = UDim2.new(0.58, -12, 1, 0)
-	local rightText = label(row, tostring(valueText), 12, COLORS.Text, Enum.Font.GothamBold)
+	local rightText = label(row, tostring(valueText), 12, COLORS.Text, Enum.Font.GothamSemibold)
 	rightText.Position = UDim2.new(0.58, 0, 0, 0)
 	rightText.Size = UDim2.new(0.42, -12, 1, 0)
 	rightText.TextXAlignment = Enum.TextXAlignment.Right
@@ -519,19 +529,20 @@ local function clearContext()
 end
 
 local function contextHeading(text)
-	local item = label(contextContent, string.upper(text), 13, COLORS.Text, Enum.Font.GothamBold)
-	item.Size = UDim2.new(1, -6, 0, 25)
+	local item = label(contextContent, string.upper(text), 12, COLORS.Text, Enum.Font.GothamBold)
+	item.Size = UDim2.new(1, -6, 0, 30)
 	return item
 end
 
 local function contextRow(name, value, noteText)
 	local row = create("Frame", {
-		Size = UDim2.new(1, -6, 0, noteText and 56 or 42),
-		BackgroundColor3 = Color3.fromRGB(170, 190, 207),
-		BackgroundTransparency = 0.91,
+		Size = UDim2.new(1, -6, 0, noteText and 58 or 44),
+		BackgroundColor3 = Color3.fromRGB(15, 25, 35),
+		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
 	}, contextContent)
-	corner(row, 5)
+	corner(row, 4)
+	stroke(row, Color3.fromRGB(142, 164, 183), 0.92)
 	local titleLabel = label(row, string.upper(name), 9, COLORS.Muted, Enum.Font.GothamMedium)
 	titleLabel.Position = UDim2.fromOffset(10, 2)
 	titleLabel.Size = UDim2.new(1, -20, 0, 16)
@@ -1263,10 +1274,16 @@ search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 
 
 closeArchive = function()
-	TweenService:Create(archiveBlur, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 0}):Play()
+	if not gui.Enabled then
+		if launcherGui then launcherGui.Enabled = true end
+		return
+	end
+	local blurTween = TweenService:Create(archiveBlur, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 0})
+	blurTween:Play()
 	gui.Enabled = false
 	if launcherGui then launcherGui.Enabled = true end
 end
+close.Activated:Connect(closeArchive)
 
 local function openArchive(characterKey)
 	refreshData()
