@@ -701,7 +701,7 @@ local ROLE_DESCRIPTIONS = {
 	["Summon"] = "Deals damage or provides utility through summoned units."
 }
 
-local function overviewDotsButton(callback)
+local function overviewDotsButton(parent, callback)
 	local button = create("TextButton", {
 		Size = UDim2.fromOffset(34, 27),
 		BackgroundColor3 = Color3.fromRGB(18, 29, 40),
@@ -713,7 +713,7 @@ local function overviewDotsButton(callback)
 		Font = Enum.Font.GothamBold,
 		AutoButtonColor = true,
 		ZIndex = 3,
-	}, content)
+	}, parent or content)
 	corner(button, 5)
 	stroke(button, Color3.fromRGB(142, 164, 183), 0.78)
 	button.MouseButton1Click:Connect(callback)
@@ -729,7 +729,7 @@ local function overviewSectionHeader(titleText, callback)
 	title.Position = UDim2.fromOffset(0, 0)
 	title.Size = UDim2.new(1, -42, 1, 0)
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	local dots = overviewDotsButton(callback)
+	local dots = overviewDotsButton(header, callback)
 	dots.AnchorPoint = Vector2.new(1, 0.5)
 	dots.Position = UDim2.new(1, 0, 0.5, 0)
 	return header
@@ -760,9 +760,6 @@ local function renderCombatRole(key, info)
 	description.Size = UDim2.new(1, -24, 0, 32)
 	description.TextWrapped = true
 	description.TextYAlignment = Enum.TextYAlignment.Top
-	if roleText == "UNASSIGNED" then
-		contextNote -- keep this view informational; no role is guessed
-	end
 	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
 end
 
