@@ -265,6 +265,27 @@ local resonanceLayer = create("Frame", {
 	ZIndex = 5,
 }, stage)
 
+-- Prepared 3D Resonator viewport. It stays hidden until models and idle
+-- animations are registered in CharacterSystemConfig.
+local characterViewport = create("ViewportFrame", {
+	Name = "ResonatorViewport",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Ambient = Color3.fromRGB(185, 195, 210),
+	LightColor = Color3.fromRGB(255, 244, 225),
+	LightDirection = Vector3.new(-1, -1, -1),
+	Visible = false,
+	ZIndex = 3,
+}, stage)
+local viewportWorld = create("WorldModel", {
+	Name = "ResonatorWorld",
+}, characterViewport)
+local viewportCamera = create("Camera", {
+	Name = "ResonatorCamera",
+	FieldOfView = 35,
+}, characterViewport)
+characterViewport.CurrentCamera = viewportCamera
+
 local previousCharacter = create("TextButton", {
 	Name = "PreviousCharacter", AnchorPoint = Vector2.new(0, 1),
 	Position = UDim2.new(0, 18, 1, -18), Size = UDim2.fromOffset(42, 42),
@@ -758,23 +779,76 @@ local function ownedInfo(key)
 end
 
 local function renderViewport(key)
-	-- Prefer real registered character art. A 3D model can replace this
-	-- presentation later without changing the surrounding archive layout.
 	if currentTrack then
 		pcall(function() currentTrack:Stop() currentTrack:Destroy() end)
 		currentTrack = nil
 	end
 	currentModel = nil
+	for _, child in ipairs(viewportWorld:GetChildren()) do child:Destroy() end
+	characterViewport.Visible = false
 
-	local background = Assets.Backgrounds and Assets.Backgrounds.ResonatorArchive or ""
-	local characterArt = Assets.GetCharacterArt(key, "Summon")
-	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Banner") end
-	if characterArt == "" then characterArt = Assets.GetCharacterArt(key, "Portrait") end
-
+	-- Shared environment belongs to the archive, never to an individual Resonator.
 	stageBackground.Image = ""
 	stageBackground.Visible = false
-	stageArtwork.Image = characterArt
-	stageArtwork.Visible = characterArt ~= "" and Config.CharacterPresentation.ShowArtwork == true
+	stageArtwork.Image = ""
+	stageArtwork.Visible = false
+
+	local presentation = Config.CharacterPresentation or {}
+	if presentation.Enabled ~= true then return end
+
+	local modelFolder = folder:FindFirstChild(presentation.ModelFolder or "CharacterModels")
+	local sectionModels = presentation.SectionModels or {}
+	local modelName = sectionModels[activeSection] or key
+	local modelTemplate = modelFolder and modelFolder:FindFirstChild(modelName)
+	if not modelTemplate or not modelTemplate:IsA("Model") then return end
+
+	local model = modelTemplate:Clone()
+	model.Name = key .. "_" .. activeSection .. "_Preview"
+	model.Parent = viewportWorld
+	currentModel = model
+	for _, descendant in ipairs(model:GetDescendants()) do
+		if descendant:IsA("BasePart") then
+			descendant.Anchored = true
+			descendant.CanCollide = false
+		end
+	end
+
+	local boundsCFrame, boundsSize = model:GetBoundingBox()
+	local largest = math.max(boundsSize.X, boundsSize.Y, boundsSize.Z, 1)
+	local focus = boundsCFrame.Position + Vector3.new(0, boundsSize.Y * 0.06, 0)
+	local distance = largest * 2.15
+	viewportCamera.CFrame = CFrame.new(
+		focus + Vector3.new(distance * 0.12, boundsSize.Y * 0.08, distance),
+		focus
+	)
+	characterViewport.Visible = true
+
+	local idleAnimations = presentation.IdleAnimations or {}
+	local animationId = idleAnimations[activeSection] or idleAnimations.Overview
+	if animationId ~= nil and tostring(animationId) ~= "" then
+		local controller = model:FindFirstChildOfClass("Humanoid")
+			or model:FindFirstChildOfClass("AnimationController")
+		if not controller then
+			controller = Instance.new("AnimationController")
+			controller.Name = "PreviewAnimationController"
+			controller.Parent = model
+		end
+		local animator = controller:FindFirstChildOfClass("Animator")
+		if not animator then
+			animator = Instance.new("Animator")
+			animator.Parent = controller
+		end
+		local animation = Instance.new("Animation")
+		animation.AnimationId = tostring(animationId):match("^rbxassetid://")
+			and tostring(animationId)
+			or ("rbxassetid://" .. tostring(animationId))
+		local ok, track = pcall(function() return animator:LoadAnimation(animation) end)
+		if ok and track then
+			currentTrack = track
+			currentTrack.Looped = true
+			currentTrack:Play()
+		end
+	end
 end
 
 local function getStatParts(stats, statKey)
