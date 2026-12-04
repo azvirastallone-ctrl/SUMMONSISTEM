@@ -311,8 +311,8 @@ local selectedKey = nil
 local detailOverlay = create("Frame", {
 	Name = "CharacterDetailOverlay",
 	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(1, 4, 8),
-	BackgroundTransparency = 0.28,
+	BackgroundColor3 = Color3.fromRGB(1, 5, 10),
+	BackgroundTransparency = 0.36,
 	Visible = false,
 	ZIndex = 120,
 }, root)
@@ -322,13 +322,13 @@ local detailPanel = create("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.new(1, -104, 1, -88),
-	BackgroundColor3 = Color3.fromRGB(7, 14, 22),
-	BackgroundTransparency = 0.13,
+	BackgroundColor3 = Color3.fromRGB(8, 16, 24),
+	BackgroundTransparency = 0.34,
 	BorderSizePixel = 0,
 	ZIndex = 121,
 }, detailOverlay)
 corner(detailPanel, 5)
-stroke(detailPanel, Color3.fromRGB(174, 197, 215), 0.68)
+stroke(detailPanel, Color3.fromRGB(174, 197, 215), 0.88)
 
 local detailTitle = label(detailPanel, "CHARACTER DETAILS", 20, COLORS.Text, Enum.Font.GothamBold)
 detailTitle.Position = UDim2.fromOffset(28, 18)
@@ -504,25 +504,25 @@ end
 
 local function infoRow(titleText, valueText)
 	local row = create("Frame", {
-		Size = UDim2.new(1, -8, 0, 38),
-		BackgroundColor3 = Color3.fromRGB(13, 22, 31),
-		BackgroundTransparency = 0.16,
+		Size = UDim2.new(1, -8, 0, 42),
+		BackgroundColor3 = Color3.fromRGB(22, 32, 42),
+		BackgroundTransparency = 0.52,
 		BorderSizePixel = 0,
 	}, content)
 	corner(row, 3)
-	stroke(row, Color3.fromRGB(142, 164, 183), 0.91)
+	stroke(row, Color3.fromRGB(142, 164, 183), 0.98)
 	local accent = create("Frame", {
 		Position = UDim2.fromOffset(0, 6), Size = UDim2.new(0, 2, 1, -12),
-		BackgroundColor3 = Color3.fromRGB(190, 211, 226), BackgroundTransparency = 0.12,
+		BackgroundColor3 = Color3.fromRGB(190, 211, 226), BackgroundTransparency = 0.62,
 		BorderSizePixel = 0,
 	}, row)
 	corner(accent, 2)
-	local leftText = label(row, string.upper(titleText), 9, Color3.fromRGB(159, 177, 193), Enum.Font.GothamMedium)
-	leftText.Position = UDim2.fromOffset(12, 0)
-	leftText.Size = UDim2.new(0.58, -12, 1, 0)
-	local rightText = label(row, tostring(valueText), 12, COLORS.Text, Enum.Font.GothamSemibold)
+	local leftText = label(row, titleText, 13, Color3.fromRGB(218, 226, 233), Enum.Font.GothamMedium)
+	leftText.Position = UDim2.fromOffset(14, 0)
+	leftText.Size = UDim2.new(0.58, -14, 1, 0)
+	local rightText = label(row, tostring(valueText), 13, COLORS.Text, Enum.Font.GothamSemibold)
 	rightText.Position = UDim2.new(0.58, 0, 0, 0)
-	rightText.Size = UDim2.new(0.42, -12, 1, 0)
+	rightText.Size = UDim2.new(0.42, -14, 1, 0)
 	rightText.TextXAlignment = Enum.TextXAlignment.Right
 	return row
 end
@@ -704,28 +704,28 @@ local function renderMoreStats(key)
 		if #present == 0 then return 0 end
 		sectionLabel(titleText, COLORS.Gold)
 		local header = create("Frame", {
-			Size = UDim2.new(1, -8, 0, 22),
-			BackgroundColor3 = Color3.fromRGB(26, 37, 49),
-			BackgroundTransparency = 0.08,
+			Size = UDim2.new(1, -8, 0, 26),
+			BackgroundColor3 = Color3.fromRGB(28, 40, 52),
+			BackgroundTransparency = 0.48,
 			BorderSizePixel = 0,
 		}, content)
 		local columns = {{ "ATTRIBUTE", 0.02, 0.40 }, {"BASE", 0.43, 0.18}, {"BONUS", 0.62, 0.18}, {"TOTAL", 0.81, 0.17}}
 		for _, col in ipairs(columns) do
-			local cell = label(header, col[1], 8, COLORS.Muted, Enum.Font.GothamBold)
+			local cell = label(header, col[1], 9, Color3.fromRGB(195, 207, 218), Enum.Font.GothamBold)
 			cell.Position = UDim2.new(col[2], 0, 0, 0)
 			cell.Size = UDim2.new(col[3], 0, 1, 0)
 			cell.TextXAlignment = col[1] == "ATTRIBUTE" and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
 		end
 		for _, entry in ipairs(present) do
 			local row = create("Frame", {
-				Size = UDim2.new(1, -8, 0, 30),
-				BackgroundColor3 = Color3.fromRGB(10, 18, 27),
-				BackgroundTransparency = 0.13,
+				Size = UDim2.new(1, -8, 0, 42),
+				BackgroundColor3 = Color3.fromRGB(18, 29, 39),
+				BackgroundTransparency = 0.50,
 				BorderSizePixel = 0,
 			}, content)
 			local values = {entry[1], display(entry[2]), display(entry[3]), entry[4]}
 			for index, col in ipairs(columns) do
-				local cell = label(row, values[index], index == 4 and 10 or 9, index == 4 and COLORS.Text or COLORS.Muted, index == 4 and Enum.Font.GothamBold or Enum.Font.GothamMedium)
+				local cell = label(row, values[index], index == 4 and 13 or 11, index == 4 and COLORS.Text or Color3.fromRGB(205, 215, 224), index == 4 and Enum.Font.GothamBold or Enum.Font.GothamMedium)
 				cell.Position = UDim2.new(col[2], 0, 0, 0)
 				cell.Size = UDim2.new(col[3], 0, 1, 0)
 				cell.TextXAlignment = index == 1 and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
