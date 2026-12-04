@@ -583,28 +583,121 @@ end
 
 local function renderMoreStats(key)
 	local stats = Config.CharacterStats[key] or {}
-	sectionLabel("COMBAT ATTRIBUTES / DETAILS", COLORS.Text)
-	sectionLabel("BASE ATTRIBUTES", COLORS.Gold)
-	local keys = {"HP", "ATK", "DEF", "CritRate", "CritDamage", "EnergyRegen"}
-	local names = {CritRate = "CRIT. RATE", CritDamage = "CRIT. DMG", EnergyRegen = "ENERGY REGEN"}
-	for _, statKey in ipairs(keys) do
-		local base, bonus, total = getStatParts(stats, statKey)
-		infoRow(names[statKey] or statKey, base)
-		infoRow("BONUS / " .. (names[statKey] or statKey), bonus)
-		infoRow("TOTAL / " .. (names[statKey] or statKey), total)
+	local function display(value)
+		if value == nil then return "—" end
+		if type(value) == "number" then return formatNumber(value) end
+		return tostring(value)
 	end
-	sectionLabel("ADDITIONAL ATTRIBUTES", COLORS.Gold)
-	local other = stats.Other or stats
-	local extra = {
-		{"ELEMENTAL DAMAGE", other.ElementalDamage or other.ElementDamage},
-		{"COOLDOWN TIME", other.CooldownTime or other.Cooldown},
-		{"DODGE CHANCE", other.DodgeChance},
-		{"COUNTERATTACK CHANCE", other.CounterattackChance or other.CounterAttackChance},
+	local function parse(value)
+		if type(value) == "number" then return value end
+		if type(value) == "string" then return tonumber(value:match("[-%d%.]+")) end
+		return nil
+	end
+	local function totalValue(base, bonus)
+		local b, a = parse(base), parse(bonus)
+		if b == nil then return display(base) end
+		local suffix = type(base) == "string" and base:match("%%$") and "%" or ""
+		return display(b + (a or 0)) .. suffix
+	end
+	local function statGroup(titleText, entries)
+		local present = {}
+		for _, entry in ipairs(entries) do
+			local keyName = entry[1]
+			local base = (stats.Base and stats.Base[keyName]) or stats[keyName]
+			local bonus = (stats.Bonus and stats.Bonus[keyName]) or (stats.Additional and stats.Additional[keyName]) or 0
+			if base ~= nil or bonus ~= nil then
+				table.insert(present, {entry[2], base, bonus, totalValue(base, bonus)})
+			end
+		end
+		if #present == 0 then return 0 end
+		sectionLabel(titleText, COLORS.Gold)
+		local header = create("Frame", {
+			Size = UDim2.new(1, -8, 0, 22),
+			BackgroundColor3 = Color3.fromRGB(26, 37, 49),
+			BackgroundTransparency = 0.08,
+			BorderSizePixel = 0,
+		}, content)
+		local columns = {{ "ATTRIBUTE", 0.02, 0.40 }, {"BASE", 0.43, 0.18}, {"BONUS", 0.62, 0.18}, {"TOTAL", 0.81, 0.17}}
+		for _, col in ipairs(columns) do
+			local cell = label(header, col[1], 8, COLORS.Muted, Enum.Font.GothamBold)
+			cell.Position = UDim2.new(col[2], 0, 0, 0)
+			cell.Size = UDim2.new(col[3], 0, 1, 0)
+			cell.TextXAlignment = col[1] == "ATTRIBUTE" and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+		end
+		for _, entry in ipairs(present) do
+			local row = create("Frame", {
+				Size = UDim2.new(1, -8, 0, 30),
+				BackgroundColor3 = Color3.fromRGB(10, 18, 27),
+				BackgroundTransparency = 0.13,
+				BorderSizePixel = 0,
+			}, content)
+			local values = {entry[1], display(entry[2]), display(entry[3]), entry[4]}
+			for index, col in ipairs(columns) do
+				local cell = label(row, values[index], index == 4 and 10 or 9, index == 4 and COLORS.Text or COLORS.Muted, index == 4 and Enum.Font.GothamBold or Enum.Font.GothamMedium)
+				cell.Position = UDim2.new(col[2], 0, 0, 0)
+				cell.Size = UDim2.new(col[3], 0, 1, 0)
+				cell.TextXAlignment = index == 1 and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
+				cell.TextTruncate = Enum.TextTruncate.AtEnd
+			end
+		end
+		return #present
+	end
+	sectionLabel("RESONATOR / COMBAT ATTRIBUTES", COLORS.Text)
+	local total = 0
+	total += statGroup("BASIC ATTRIBUTES", {
+		{"HP", "HP"}, {"ATK", "ATK"}, {"DEF", "DEF"},
+	})
+	total += statGroup("OFFENSIVE ATTRIBUTES", {
+		{"CritRate", "CRIT. RATE"}, {"CritDamage", "CRIT. DMG"},
+		{"BasicAttackDamageBonus", "BASIC ATTACK DMG"}, {"HeavyAttackDamageBonus", "HEAVY ATTACK DMG"},
+		{"ResonanceSkillDamageBonus", "RESONANCE SKILL DMG"}, {"ResonanceLiberationDamageBonus", "RESONANCE LIBERATION DMG"},
+		{"DamageBonus", "DAMAGE BONUS"}, {"Damage", "DAMAGE"},
+	})
+	total += statGroup("ELEMENTAL ATTRIBUTES", {
+		{"ElementalDamage", "ELEMENTAL DMG"}, {"ElementDamage", "ELEMENT DMG"},
+		{"FusionDamage", "FUSION DMG"}, {"GlacioDamage", "GLACIO DMG"},
+		{"ElectroDamage", "ELECTRO DMG"}, {"AeroDamage", "AERO DMG"},
+		{"SpectroDamage", "SPECTRO DMG"}, {"HavocDamage", "HAVOC DMG"},
+	})
+	total += statGroup("ENERGY & SURVIVABILITY", {
+		{"EnergyRegen", "ENERGY REGEN"}, {"HealingBonus", "HEALING BONUS"},
+		{"ShieldStrength", "SHIELD STRENGTH"}, {"DamageReduction", "DAMAGE REDUCTION"},
+		{"CooldownReduction", "COOLDOWN REDUCTION"},
+	})
+	local other = stats.Other or stats.AdditionalAttributes or {}
+	local extraKeys = {}
+	for statKey in pairs(other) do
+		if type(other[statKey]) == "number" or type(other[statKey]) == "string" then
+			local known = {ElementalDamage=true, ElementDamage=true, CooldownTime=true, Cooldown=true, DodgeChance=true, CounterattackChance=true, CounterAttackChance=true}
+			if not known[statKey] then table.insert(extraKeys, statKey) end
+		end
+	end
+	table.sort(extraKeys)
+	if #extraKeys > 0 then
+		sectionLabel("OTHER REGISTERED ATTRIBUTES", COLORS.Gold)
+		for _, statKey in ipairs(extraKeys) do infoRow(string.upper(statKey), display(other[statKey])) end
+	end
+	local knownExtra = {
+		{"Elemental Damage", other.ElementalDamage or other.ElementDamage},
+		{"Cooldown Time", other.CooldownTime or other.Cooldown},
+		{"Dodge Chance", other.DodgeChance},
+		{"Counterattack Chance", other.CounterattackChance or other.CounterAttackChance},
 	}
-	local count = 0
-	for _, item in ipairs(extra) do if item[2] ~= nil then infoRow(item[1], item[2]) count += 1 end end
-	if count == 0 then note("No additional attributes are configured for this Resonator.") end
-	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
+	local extrasShown = 0
+	for _, item in ipairs(knownExtra) do
+		if item[2] ~= nil then
+			if extrasShown == 0 then sectionLabel("ADDITIONAL COMBAT DATA", COLORS.Gold) end
+			infoRow(item[1], display(item[2]))
+			extrasShown += 1
+		end
+	end
+	if total == 0 and #extraKeys == 0 and extrasShown == 0 then
+		note("No combat attributes have been registered for this Resonator yet. This panel will populate automatically from CharacterSystemConfig when real values are added.")
+	end
+	actionButton("‹  BACK TO OVERVIEW", function()
+		overviewPage = "Summary"
+		renderSection(key)
+	end, true)
 end
 
 local function renderUpgrade(key, owned)
