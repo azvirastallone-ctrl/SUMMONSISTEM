@@ -1550,11 +1550,13 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 		if owned then
 			plannedCount += 1
 			local ascension = math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6)
-			local row = create("Frame", {
+			local row = create("TextButton", {
 				Size = UDim2.new(1, -8, 0, 54),
 				BackgroundColor3 = Color3.fromRGB(17, 29, 42),
 				BackgroundTransparency = 0.35,
 				BorderSizePixel = 0,
+				Text = "",
+				AutoButtonColor = true,
 			}, detailScroll)
 			local portrait = create("ImageLabel", {
 				Position = UDim2.fromOffset(8, 5), Size = UDim2.fromOffset(44, 44),
@@ -1573,6 +1575,13 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			progress.Position = UDim2.new(1, -12, 0.5, 0)
 			progress.Size = UDim2.new(0.42, 0, 0, 24)
 			progress.TextXAlignment = Enum.TextXAlignment.Right
+			row.MouseButton1Click:Connect(function()
+				detailOverlay.Visible = false
+				activeSection = "Overview"
+				showCharacter(characterKey)
+				overviewPage = "Upgrade"
+				renderSection(characterKey)
+			end)
 		end
 	end
 	if plannedCount == 0 then
