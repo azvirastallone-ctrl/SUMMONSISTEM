@@ -1293,10 +1293,10 @@ function renderSection(key)
 	content = statContent
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
-	-- Detail pages use a wider information sheet; the compact Overview
-	-- summary keeps its original footprint.
-	local isOverviewDetail = activeSection == "Overview" and overviewPage ~= "Summary"
-	left.Size = UDim2.new(isOverviewDetail and 0.36 or 0.235, 0, 0.84, 0)
+	-- Keep the main Resonator stats panel fixed at all times.
+	-- More Stats, Combat Style and Upgrade Character open in the
+	-- independent full-screen detail overlay and must never resize this panel.
+	left.Size = UDim2.new(0.235, 0, 0.84, 0)
 	local owned = ownedInfo(key)
 	clearContent()
 	clearContext()
