@@ -971,7 +971,7 @@ local function renderOverview(key, info, owned)
 		infoRow(names[statKey] or statKey, total)
 	end
 
-	local roleHeader = overviewSectionHeader("COMBAT ROLE", function()
+	local roleHeader = overviewSectionHeader("COMBAT STYLE", function()
 		overviewPage = "Role"
 		renderSection(key)
 	end)
