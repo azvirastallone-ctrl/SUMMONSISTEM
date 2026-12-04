@@ -649,7 +649,7 @@ local function renderMoreStats(key)
 	})
 	total += statGroup("OFFENSIVE ATTRIBUTES", {
 		{"CritRate", "CRIT. RATE"}, {"CritDamage", "CRIT. DMG"},
-		{"BasicAttackDamageBonus", "BASIC ATTACK DMG"}, {"HeavyAttackDamageBonus", "HEAVY ATTACK DMG"},
+		{"BasicAttackDamageBonus", "BASIC ATTACK DMG"}, {"CounterattackDamageBonus", "COUNTERATTACK DMG"},
 		{"ResonanceSkillDamageBonus", "RESONANCE SKILL DMG"}, {"ResonanceLiberationDamageBonus", "RESONANCE LIBERATION DMG"},
 		{"DamageBonus", "DAMAGE BONUS"}, {"Damage", "DAMAGE"},
 	})
@@ -661,14 +661,14 @@ local function renderMoreStats(key)
 	})
 	total += statGroup("ENERGY & SURVIVABILITY", {
 		{"EnergyRegen", "ENERGY REGEN"}, {"HealingBonus", "HEALING BONUS"},
-		{"ShieldStrength", "SHIELD STRENGTH"}, {"DamageReduction", "DAMAGE REDUCTION"},
-		{"CooldownReduction", "COOLDOWN REDUCTION"},
+		{"DodgeProb", "DODGE PROB."}, {"CounterattackProb", "COUNTERATTACK PROB."},
+		{"DamageReduction", "DAMAGE REDUCTION"}, {"CooldownReduction", "COOLDOWN REDUCTION"},
 	})
 	local other = stats.Other or stats.AdditionalAttributes or {}
 	local extraKeys = {}
 	for statKey in pairs(other) do
 		if type(other[statKey]) == "number" or type(other[statKey]) == "string" then
-			local known = {ElementalDamage=true, ElementDamage=true, CooldownTime=true, Cooldown=true, DodgeChance=true, CounterattackChance=true, CounterAttackChance=true}
+			local known = {ElementalDamage=true, ElementDamage=true, CooldownTime=true, Cooldown=true, DodgeChance=true, DodgeProb=true, CounterattackChance=true, CounterAttackChance=true, CounterattackProb=true}
 			if not known[statKey] then table.insert(extraKeys, statKey) end
 		end
 	end
@@ -680,8 +680,8 @@ local function renderMoreStats(key)
 	local knownExtra = {
 		{"Elemental Damage", other.ElementalDamage or other.ElementDamage},
 		{"Cooldown Time", other.CooldownTime or other.Cooldown},
-		{"Dodge Chance", other.DodgeChance},
-		{"Counterattack Chance", other.CounterattackChance or other.CounterAttackChance},
+		{"Dodge Prob.", other.DodgeProb or other.DodgeChance},
+		{"Counterattack Prob.", other.CounterattackProb or other.CounterattackChance or other.CounterAttackChance},
 	}
 	local extrasShown = 0
 	for _, item in ipairs(knownExtra) do
