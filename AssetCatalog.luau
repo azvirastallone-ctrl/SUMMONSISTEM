@@ -232,6 +232,36 @@ Assets.Elements = {
 	Havoc = "",
 }
 
+--========================================================
+-- CHARACTER ARCHIVE UI ICONS
+-- Add Roblox image asset IDs here when each symbol is ready.
+-- Empty values keep the icon slots prepared without fake assets.
+--========================================================
+Assets.CharacterUI = {
+	SectionIcons = {
+		Overview = "",
+		Weapon = "",
+		Forte = "",
+		ResonanceChain = "",
+		Echoes = "",
+		Outfits = "",
+	},
+	StatIcons = {
+		HP = "",
+		ATK = "",
+		DEF = "",
+		["CRIT. RATE"] = "",
+		["CRIT. DMG"] = "",
+		["ENERGY REGEN"] = "",
+	},
+	AscensionIcons = {
+		Unlocked = "",
+		Locked = "",
+	},
+	PlannerIcon = "",
+	RosterGridIcon = "",
+}
+
 -- CLASS / PATH ICON LIBRARY
 -- Fill these image IDs and set each character's Class field below.
 Assets.Classes = {
