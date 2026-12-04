@@ -299,7 +299,17 @@ detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
 local detailMeta = label(left, "—", 11, COLORS.Muted, Enum.Font.GothamMedium)
 detailMeta.Position = UDim2.fromOffset(8, 36)
-detailMeta.Size = UDim2.new(1, -16, 0, 20)
+detailMeta.Size = UDim2.new(1, -42, 0, 20)
+
+local elementIcon = create("ImageLabel", {
+	Name = "ElementIcon",
+	Position = UDim2.new(1, -32, 0, 36),
+	Size = UDim2.fromOffset(20, 20),
+	BackgroundTransparency = 1,
+	Image = "",
+	ScaleType = Enum.ScaleType.Fit,
+	Visible = false,
+}, left)
 
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
 ownership.Position = UDim2.fromOffset(8, 58)
@@ -1450,7 +1460,7 @@ function renderSection(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
-	for _, item in ipairs({detailName, detailMeta, ownership, statHeader, levelText, levelBarBack, rarityText, statusLine}) do
+	for _, item in ipairs({detailName, detailMeta, elementIcon, ownership, statHeader, levelText, levelBarBack, rarityText, statusLine}) do
 		item.Visible = isOverview
 	end
 	statContent.Visible = true
@@ -1498,7 +1508,9 @@ local function showCharacter(key)
 	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
 	detailMeta.Text = tostring(info.Element or "Unknown") .. "   •   " .. tostring(info.Rarity or "—") .. "★"
-	-- The character artwork is intentionally not displayed.
+	elementIcon.Image = Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
+	elementIcon.Visible = elementIcon.Image ~= ""
+	-- Character art stays hidden until its unique illustration/model assets are registered.
 	local owned = ownedInfo(key)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
 
