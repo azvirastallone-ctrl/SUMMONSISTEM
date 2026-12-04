@@ -303,6 +303,8 @@ corner(sectionContent, 5)
 stroke(sectionContent, Color3.fromRGB(150, 170, 188), 0.82)
 local content = statContent
 local contextContent = sectionContent
+local overviewPage = "Summary"
+local selectedKey = nil
 
 -- Full-screen detail workspace: More Stats, Combat Style and Upgrade Character
 -- are separate translucent screens, not nested in the compact overview column.
@@ -464,7 +466,6 @@ end)
 
 local activeFilter = "ALL"
 local activeSection = "Overview"
-local selectedKey = nil
 local archiveData = {Characters = {}, Weapons = {}, UnlockedSkins = {}, Echoes = {}}
 local currentTrack = nil
 local currentModel = nil
@@ -596,8 +597,6 @@ local function renderViewport(_key)
 	end
 	currentModel = nil
 end
-
-local overviewPage = "Summary"
 
 local function getStatParts(stats, statKey)
 	local base = (stats.Base and stats.Base[statKey]) or stats[statKey]
