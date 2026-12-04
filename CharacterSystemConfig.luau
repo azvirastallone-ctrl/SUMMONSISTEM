@@ -114,8 +114,20 @@ Config.CharacterPresentation = {
 		Forte = nil,
 		ResonanceChain = nil,
 		Echoes = nil,
+		Outfits = nil,
 		Skins = nil,
 	},
+	-- Section model slots are intentionally nil until rigs are published.
+	SectionModels = {
+		Overview = nil,
+		Weapon = nil,
+		Forte = nil,
+		ResonanceChain = nil,
+		Echoes = nil,
+		Outfits = nil,
+	},
+	-- The archive environment is shared by every Resonator.
+	UseSharedBackground = true,
 }
 
 -- Character-specific base stats should be registered when finalized.
