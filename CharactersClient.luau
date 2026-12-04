@@ -290,11 +290,11 @@ local sectionContent = create("ScrollingFrame", {
 	Visible = false,
 	Position = UDim2.new(0.705, 0, 0.13, 0),
 	Size = UDim2.new(0.205, 0, 0.76, 0),
-	BackgroundColor3 = Color3.fromRGB(5, 9, 14),
-	BackgroundTransparency = 0.16,
+	BackgroundColor3 = Color3.fromRGB(5, 10, 16),
+	BackgroundTransparency = 0.10,
 	BorderSizePixel = 0,
-	ScrollBarThickness = 3,
-	ScrollBarImageColor3 = Color3.fromRGB(170, 190, 207),
+	ScrollBarThickness = 2,
+	ScrollBarImageColor3 = Color3.fromRGB(177, 199, 216),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	CanvasSize = UDim2.new(),
 	ClipsDescendants = true,
@@ -1197,18 +1197,27 @@ local function makeTab(sectionKey)
 	local button = create("TextButton", {
 		Name = sectionKey,
 		Size = UDim2.fromOffset(46, 46),
-		BackgroundColor3 = selected and Color3.fromRGB(48, 61, 73) or Color3.fromRGB(5, 9, 14),
-		BackgroundTransparency = selected and 0.04 or 0.34,
+		BackgroundColor3 = selected and Color3.fromRGB(53, 72, 88) or Color3.fromRGB(7, 13, 20),
+		BackgroundTransparency = selected and 0.02 or 0.42,
 		Text = SECTION_ICONS[sectionKey] or "•",
-		TextColor3 = selected and COLORS.Gold or COLORS.Muted,
-		TextSize = 21,
+		TextColor3 = selected and Color3.fromRGB(236, 244, 250) or Color3.fromRGB(159, 179, 196),
+		TextSize = 20,
 		Font = Enum.Font.GothamMedium,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		AutoButtonColor = false,
 	}, tabs)
 	button:SetAttribute("SectionTitle", SECTION_TITLES[sectionKey] or sectionKey)
 	corner(button, 23)
-	local outline = stroke(button, selected and COLORS.Gold or Color3.fromRGB(130, 153, 171), selected and 0.22 or 0.78)
+	local outline = stroke(button, selected and Color3.fromRGB(216, 231, 243) or Color3.fromRGB(130, 153, 171), selected and 0.08 or 0.84)
+	local activeMark = create("Frame", {
+		Name = "ActiveMark",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, -5, 0.5, 0),
+		Size = UDim2.new(0, 3, 0, selected and 25 or 0),
+		BackgroundColor3 = Color3.fromRGB(226, 238, 247),
+		BorderSizePixel = 0,
+	}, button)
+	corner(activeMark, 2)
 
 	button.MouseEnter:Connect(function()
 		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = 0.05}):Play()
@@ -1223,13 +1232,15 @@ local function makeTab(sectionKey)
 		for _, tabButton in ipairs(tabs:GetChildren()) do
 			if tabButton:IsA("TextButton") then
 				local isSelected = tabButton.Name == sectionKey
-				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(8, 14, 22)
-				tabButton.BackgroundTransparency = isSelected and 0.04 or 0.34
-				tabButton.TextColor3 = isSelected and COLORS.Gold or COLORS.Muted
+				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(53, 72, 88) or Color3.fromRGB(7, 13, 20)
+				tabButton.BackgroundTransparency = isSelected and 0.02 or 0.42
+				tabButton.TextColor3 = isSelected and Color3.fromRGB(236, 244, 250) or Color3.fromRGB(159, 179, 196)
+				local mark = tabButton:FindFirstChild("ActiveMark")
+				if mark then mark.Size = UDim2.new(0, 3, 0, isSelected and 25 or 0) end
 				local tabStroke = tabButton:FindFirstChildOfClass("UIStroke")
 				if tabStroke then
-					tabStroke.Color = isSelected and COLORS.Gold or Color3.fromRGB(130, 153, 171)
-					tabStroke.Transparency = isSelected and 0.22 or 0.78
+					tabStroke.Color = isSelected and Color3.fromRGB(216, 231, 243) or Color3.fromRGB(130, 153, 171)
+					tabStroke.Transparency = isSelected and 0.08 or 0.84
 				end
 			end
 		end
@@ -1259,7 +1270,7 @@ local function arrangeSectionNavigation()
 		button.Size = UDim2.fromOffset(48, 48)
 		button.Position = UDim2.fromOffset(2, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
-		local tabCaption = label(button, string.upper(SECTION_TITLES[button.Name] or button.Name), 7, COLORS.Muted, Enum.Font.GothamBold)
+		local tabCaption = label(button, string.upper(SECTION_TITLES[button.Name] or button.Name), 8, button.Name == activeSection and Color3.fromRGB(232, 241, 248) or COLORS.Muted, Enum.Font.GothamBold)
 		tabCaption.AnchorPoint = Vector2.new(0.5, 0)
 		tabCaption.Position = UDim2.new(0.5, 0, 1, -1)
 		tabCaption.Size = UDim2.new(0, 76, 0, 12)
