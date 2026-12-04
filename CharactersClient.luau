@@ -1662,6 +1662,16 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			row.MouseButton1Click:Connect(function()
 				detailOverlay.Visible = false
 				activeSection = "Overview"
+				for _, tabButton in ipairs(tabs:GetChildren()) do
+					if tabButton:IsA("TextButton") then
+						local selectedTab = tabButton.Name == "Overview"
+						tabButton.BackgroundTransparency = selectedTab and 0.02 or 0.42
+						local mark = tabButton:FindFirstChild("ActiveMark")
+						if mark then mark.Size = UDim2.new(0, 4, 0, selectedTab and 34 or 0) end
+						local icon = tabButton:FindFirstChild("SectionIcon")
+						if icon then icon.ImageColor3 = selectedTab and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199) end
+					end
+				end
 				showCharacter(characterKey)
 				overviewPage = "Upgrade"
 				renderSection(characterKey)
