@@ -317,33 +317,42 @@ local detailOverlay = create("Frame", {
 	ZIndex = 120,
 }, root)
 
+local detailBackdrop = create("ImageLabel", {
+	Name = "DetailCharacterBackdrop",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	Image = "",
+	ImageColor3 = Color3.fromRGB(180, 190, 198),
+	ImageTransparency = 0.62,
+	ScaleType = Enum.ScaleType.Crop,
+	BorderSizePixel = 0,
+	ZIndex = 120,
+}, detailOverlay)
+
 local detailPanel = create("Frame", {
 	Name = "DetailPanel",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.new(1, -104, 1, -88),
-	BackgroundColor3 = Color3.fromRGB(7, 14, 22),
-	BackgroundTransparency = 0.13,
+	Position = UDim2.fromScale(0, 0),
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(4, 9, 15),
+	BackgroundTransparency = 0.42,
 	BorderSizePixel = 0,
 	ZIndex = 121,
 }, detailOverlay)
-corner(detailPanel, 5)
-stroke(detailPanel, Color3.fromRGB(174, 197, 215), 0.68)
 
 local detailTitle = label(detailPanel, "CHARACTER DETAILS", 20, COLORS.Text, Enum.Font.GothamBold)
-detailTitle.Position = UDim2.fromOffset(28, 18)
-detailTitle.Size = UDim2.new(1, -100, 0, 32)
+detailTitle.Position = UDim2.new(0.12, 0, 0.045, 0)
+detailTitle.Size = UDim2.new(0.76, 0, 0, 32)
 detailTitle.ZIndex = 123
 
 local detailSubtitle = label(detailPanel, "RESONATOR ARCHIVE  /  CHARACTER DATA", 9, COLORS.Muted, Enum.Font.GothamMedium)
-detailSubtitle.Position = UDim2.fromOffset(29, 49)
-detailSubtitle.Size = UDim2.new(1, -100, 0, 18)
+detailSubtitle.Position = UDim2.new(0.12, 0, 0.09, 0)
+detailSubtitle.Size = UDim2.new(0.76, 0, 0, 18)
 detailSubtitle.ZIndex = 123
 
 local detailClose = create("TextButton", {
 	Name = "DetailClose",
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -20, 0, 18),
+	Position = UDim2.new(1, -28, 0, 20),
 	Size = UDim2.fromOffset(38, 38),
 	BackgroundColor3 = Color3.fromRGB(24, 36, 49),
 	BackgroundTransparency = 0.12,
@@ -359,8 +368,8 @@ stroke(detailClose, Color3.fromRGB(174, 197, 215), 0.76)
 
 local detailScroll = create("ScrollingFrame", {
 	Name = "DetailContent",
-	Position = UDim2.fromOffset(24, 78),
-	Size = UDim2.new(1, -48, 1, -102),
+	Position = UDim2.new(0.12, 0, 0.145, 0),
+	Size = UDim2.new(0.80, 0, 0.80, 0),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 3,
@@ -673,252 +682,113 @@ local function contextButton(text, callback, enabled)
 end
 
 local function renderMoreStats(key)
-	openDetailPanel("More Stats", "RESONATOR ARCHIVE  /  COMPLETE COMBAT ATTRIBUTES")
+	openDetailPanel("More Stats", "RESONATOR  /  COMPLETE COMBAT ATTRIBUTES")
+	local art = getImage(key, "Artwork")
+	detailBackdrop.Image = art
 	local stats = Config.CharacterStats[key] or {}
-	local function display(value)
-		if value == nil then return "—" end
-		if type(value) == "number" then return formatNumber(value) end
-		return tostring(value)
-	end
-	local function parse(value)
-		if type(value) == "number" then return value end
-		if type(value) == "string" then return tonumber(value:match("[-%d%.]+")) end
+
+	local function readStat(statKey)
+		local base = (stats.Base and stats.Base[statKey]) or stats[statKey]
+		local bonus = (stats.Bonus and stats.Bonus[statKey]) or (stats.Additional and stats.Additional[statKey]) or 0
+		local baseNumber = tonumber(base)
+		local bonusNumber = tonumber(bonus) or 0
+		if baseNumber ~= nil then
+			local total = baseNumber + bonusNumber
+			if type(base) == "string" and base:match("%%$") then
+				return string.format("%.1f%%", total)
+			end
+			if statKey:find("Rate") or statKey:find("DamageBonus") or statKey:find("Regen") or statKey:find("Prob") or statKey:find("Reduction") then
+				return string.format("%.1f%%", total)
+			end
+			return formatNumber(total)
+		end
+		if base ~= nil then return tostring(base) end
+		if bonus ~= 0 then return tostring(bonus) end
 		return nil
 	end
-	local function totalValue(base, bonus)
-		local b, a = parse(base), parse(bonus)
-		if b == nil then return display(base) end
-		local suffix = type(base) == "string" and base:match("%%$") and "%" or ""
-		return display(b + (a or 0)) .. suffix
-	end
-	local function statGroup(titleText, entries)
-		local present = {}
-		for _, entry in ipairs(entries) do
-			local keyName = entry[1]
-			local base = (stats.Base and stats.Base[keyName]) or stats[keyName]
-			local bonus = (stats.Bonus and stats.Bonus[keyName]) or (stats.Additional and stats.Additional[keyName]) or 0
-			if base ~= nil or bonus ~= nil then
-				table.insert(present, {entry[2], base, bonus, totalValue(base, bonus)})
-			end
-		end
-		if #present == 0 then return 0 end
-		sectionLabel(titleText, COLORS.Gold)
-		local header = create("Frame", {
-			Size = UDim2.new(1, -8, 0, 22),
-			BackgroundColor3 = Color3.fromRGB(26, 37, 49),
-			BackgroundTransparency = 0.08,
-			BorderSizePixel = 0,
-		}, content)
-		local columns = {{ "ATTRIBUTE", 0.02, 0.40 }, {"BASE", 0.43, 0.18}, {"BONUS", 0.62, 0.18}, {"TOTAL", 0.81, 0.17}}
-		for _, col in ipairs(columns) do
-			local cell = label(header, col[1], 8, COLORS.Muted, Enum.Font.GothamBold)
-			cell.Position = UDim2.new(col[2], 0, 0, 0)
-			cell.Size = UDim2.new(col[3], 0, 1, 0)
-			cell.TextXAlignment = col[1] == "ATTRIBUTE" and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
-		end
-		for _, entry in ipairs(present) do
+
+	local entries = {
+		{"✧", "HP", "HP"},
+		{"⚔", "ATK", "ATK"},
+		{"⬡", "DEF", "DEF"},
+		{"✦", "Crit. Rate", "CritRate"},
+		{"✧", "Crit. DMG", "CritDamage"},
+		{"⌁", "Energy Regen", "EnergyRegen"},
+		{"✧", "Resonance Skill DMG Bonus", "ResonanceSkillDamageBonus"},
+		{"⚔", "Basic Attack DMG Bonus", "BasicAttackDamageBonus"},
+		{"⬇", "Heavy Attack DMG Bonus", "HeavyAttackDamageBonus"},
+		{"◉", "Resonance Liberation DMG Bonus", "ResonanceLiberationDamageBonus"},
+		{"✦", "Physical DMG Bonus", "PhysicalDamageBonus"},
+		{"❄", "Glacio DMG Bonus", "GlacioDamage"},
+		{"♨", "Fusion DMG Bonus", "FusionDamage"},
+		{"ϟ", "Electro DMG Bonus", "ElectroDamage"},
+		{"❖", "Aero DMG Bonus", "AeroDamage"},
+		{"☼", "Spectro DMG Bonus", "SpectroDamage"},
+		{"◈", "Havoc DMG Bonus", "HavocDamage"},
+		{"✚", "Healing Bonus", "HealingBonus"},
+		{"◇", "Dodge Prob.", "DodgeProb"},
+		{"✧", "Counterattack Prob.", "CounterattackProb"},
+		{"⬡", "Damage Reduction", "DamageReduction"},
+		{"⌛", "Cooldown Reduction", "CooldownReduction"},
+	}
+	local shown = 0
+	for _, entry in ipairs(entries) do
+		local value = readStat(entry[3])
+		if value ~= nil then
 			local row = create("Frame", {
-				Size = UDim2.new(1, -8, 0, 30),
-				BackgroundColor3 = Color3.fromRGB(10, 18, 27),
-				BackgroundTransparency = 0.13,
+				Size = UDim2.new(1, -10, 0, 56),
+				BackgroundColor3 = Color3.fromRGB(19, 28, 38),
+				BackgroundTransparency = 0.58,
 				BorderSizePixel = 0,
 			}, content)
-			local values = {entry[1], display(entry[2]), display(entry[3]), entry[4]}
-			for index, col in ipairs(columns) do
-				local cell = label(row, values[index], index == 4 and 10 or 9, index == 4 and COLORS.Text or COLORS.Muted, index == 4 and Enum.Font.GothamBold or Enum.Font.GothamMedium)
-				cell.Position = UDim2.new(col[2], 0, 0, 0)
-				cell.Size = UDim2.new(col[3], 0, 1, 0)
-				cell.TextXAlignment = index == 1 and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
-				cell.TextTruncate = Enum.TextTruncate.AtEnd
+			local glyph = label(row, entry[1], 23, Color3.fromRGB(226, 234, 240), Enum.Font.GothamMedium)
+			glyph.Position = UDim2.new(0, 12, 0, 0)
+			glyph.Size = UDim2.fromOffset(42, 56)
+			glyph.TextXAlignment = Enum.TextXAlignment.Center
+			local name = label(row, entry[2], 15, Color3.fromRGB(225, 231, 237), Enum.Font.GothamMedium)
+			name.Position = UDim2.new(0, 62, 0, 0)
+			name.Size = UDim2.new(0.72, -62, 1, 0)
+			local amount = label(row, value, 16, COLORS.Text, Enum.Font.GothamBold)
+			amount.Position = UDim2.new(0.76, 0, 0, 0)
+			amount.Size = UDim2.new(0.21, -8, 1, 0)
+			amount.TextXAlignment = Enum.TextXAlignment.Right
+			shown += 1
+		end
+	end
+
+	local other = stats.Other or stats.AdditionalAttributes or {}
+	for statKey, value in pairs(other) do
+		if type(value) == "number" or type(value) == "string" then
+			local alreadyListed = false
+			for _, entry in ipairs(entries) do
+				if entry[3] == statKey then alreadyListed = true break end
+			end
+			if not alreadyListed then
+				local row = create("Frame", {
+					Size = UDim2.new(1, -10, 0, 56),
+					BackgroundColor3 = Color3.fromRGB(19, 28, 38),
+					BackgroundTransparency = 0.58,
+					BorderSizePixel = 0,
+				}, content)
+				local glyph = label(row, "✧", 23, Color3.fromRGB(226, 234, 240), Enum.Font.GothamMedium)
+				glyph.Position = UDim2.new(0, 12, 0, 0)
+				glyph.Size = UDim2.fromOffset(42, 56)
+				glyph.TextXAlignment = Enum.TextXAlignment.Center
+				local name = label(row, string.upper(statKey:gsub("([A-Z])", " %1")), 14, Color3.fromRGB(225, 231, 237), Enum.Font.GothamMedium)
+				name.Position = UDim2.new(0, 62, 0, 0)
+				name.Size = UDim2.new(0.72, -62, 1, 0)
+				local amount = label(row, tostring(value), 16, COLORS.Text, Enum.Font.GothamBold)
+				amount.Position = UDim2.new(0.76, 0, 0, 0)
+				amount.Size = UDim2.new(0.21, -8, 1, 0)
+				amount.TextXAlignment = Enum.TextXAlignment.Right
+				shown += 1
 			end
 		end
-		return #present
 	end
-	sectionLabel("RESONATOR / COMBAT ATTRIBUTES", COLORS.Text)
-	local total = 0
-	total += statGroup("BASIC ATTRIBUTES", {
-		{"HP", "HP"}, {"ATK", "ATK"}, {"DEF", "DEF"},
-	})
-	total += statGroup("OFFENSIVE ATTRIBUTES", {
-		{"CritRate", "CRIT. RATE"}, {"CritDamage", "CRIT. DMG"},
-		{"BasicAttackDamageBonus", "BASIC ATTACK DMG"}, {"CounterattackDamageBonus", "COUNTERATTACK DMG"},
-		{"ResonanceSkillDamageBonus", "RESONANCE SKILL DMG"}, {"ResonanceLiberationDamageBonus", "RESONANCE LIBERATION DMG"},
-		{"DamageBonus", "DAMAGE BONUS"}, {"Damage", "DAMAGE"},
-	})
-	total += statGroup("ELEMENTAL ATTRIBUTES", {
-		{"ElementalDamage", "ELEMENTAL DMG"}, {"ElementDamage", "ELEMENT DMG"},
-		{"FusionDamage", "FUSION DMG"}, {"GlacioDamage", "GLACIO DMG"},
-		{"ElectroDamage", "ELECTRO DMG"}, {"AeroDamage", "AERO DMG"},
-		{"SpectroDamage", "SPECTRO DMG"}, {"HavocDamage", "HAVOC DMG"},
-	})
-	total += statGroup("ENERGY & SURVIVABILITY", {
-		{"EnergyRegen", "ENERGY REGEN"}, {"HealingBonus", "HEALING BONUS"},
-		{"DodgeProb", "DODGE PROB."}, {"CounterattackProb", "COUNTERATTACK PROB."},
-		{"DamageReduction", "DAMAGE REDUCTION"}, {"CooldownReduction", "COOLDOWN REDUCTION"},
-	})
-	local other = stats.Other or stats.AdditionalAttributes or {}
-	local extraKeys = {}
-	for statKey in pairs(other) do
-		if type(other[statKey]) == "number" or type(other[statKey]) == "string" then
-			local known = {ElementalDamage=true, ElementDamage=true, CooldownTime=true, Cooldown=true, DodgeChance=true, DodgeProb=true, CounterattackChance=true, CounterAttackChance=true, CounterattackProb=true}
-			if not known[statKey] then table.insert(extraKeys, statKey) end
-		end
-	end
-	table.sort(extraKeys)
-	if #extraKeys > 0 then
-		sectionLabel("OTHER REGISTERED ATTRIBUTES", COLORS.Gold)
-		for _, statKey in ipairs(extraKeys) do infoRow(string.upper(statKey), display(other[statKey])) end
-	end
-	local knownExtra = {
-		{"Elemental Damage", other.ElementalDamage or other.ElementDamage},
-		{"Cooldown Time", other.CooldownTime or other.Cooldown},
-		{"Dodge Prob.", other.DodgeProb or other.DodgeChance},
-		{"Counterattack Prob.", other.CounterattackProb or other.CounterattackChance or other.CounterAttackChance},
-	}
-	local extrasShown = 0
-	for _, item in ipairs(knownExtra) do
-		if item[2] ~= nil then
-			if extrasShown == 0 then sectionLabel("ADDITIONAL COMBAT DATA", COLORS.Gold) end
-			infoRow(item[1], display(item[2]))
-			extrasShown += 1
-		end
-	end
-	if total == 0 and #extraKeys == 0 and extrasShown == 0 then
-		note("No combat attributes have been registered for this Resonator yet. This panel will populate automatically from CharacterSystemConfig when real values are added.")
-	end
-	actionButton("‹  BACK TO OVERVIEW", function()
-		overviewPage = "Summary"
-		renderSection(key)
-	end, true)
-end
 
-local function renderUpgrade(key, owned)
-	openDetailPanel("Upgrade Character", "RESONATOR ARCHIVE  /  LEVELS  •  ASCENSION  •  LIMIT BREAK")
-	sectionLabel("UPGRADE CHARACTER", COLORS.Text)
-	if not owned then
-		note("This Resonator must be owned before it can be improved.")
-		actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
-		return
+	if shown == 0 then
+		note("No combat attributes are registered for this Resonator yet. Add real values to CharacterSystemConfig to populate this list.")
 	end
-	local stats = Config.CharacterStats[key] or {}
-	local level = tonumber(owned.Level) or 1
-	local maxLevel = tonumber(owned.MaxLevel) or 15
-	local ascension = tonumber(owned.Ascension) or 0
-	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
-	local costs = Config.Progression.LevelCosts or {Base = 250, PerLevel = 175}
-	local targetBox = create("TextBox", {
-		Size = UDim2.new(1, -8, 0, 38), BackgroundColor3 = COLORS.Panel3,
-		TextColor3 = COLORS.Text, PlaceholderColor3 = COLORS.Muted,
-		Text = tostring(math.min(maxLevel, level + 1)), PlaceholderText = "Target level",
-		TextSize = 13, Font = Enum.Font.GothamBold, ClearTextOnFocus = false,
-	}, content)
-	corner(targetBox, 6)
-	local costLabel = label(content, "ORO REQUIRED: —  |  AVAILABLE: " .. formatNumber(oro), 10, COLORS.Muted, Enum.Font.GothamBold)
-	costLabel.Size = UDim2.new(1, -8, 0, 22)
-	local function updateCost()
-		local target = math.floor(tonumber(targetBox.Text) or 0)
-		if target <= level or target > maxLevel then costLabel.Text = "TARGET MUST BE " .. (level + 1) .. " - " .. maxLevel return end
-		local total = 0
-		for nextLevel = level + 1, target do total += math.floor((tonumber(costs.Base) or 0) + nextLevel * (tonumber(costs.PerLevel) or 0)) end
-		costLabel.Text = "ORO REQUIRED: " .. formatNumber(total) .. "  |  AVAILABLE: " .. formatNumber(oro)
-	end
-	targetBox:GetPropertyChangedSignal("Text"):Connect(updateCost)
-	updateCost()
-	actionButton("CONFIRM LEVEL UP", function()
-		local target = math.floor(tonumber(targetBox.Text) or 0)
-		local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = target})
-		if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
-	end, level < maxLevel)
-
-	sectionLabel("NEXT LEVEL PREVIEW", COLORS.Gold)
-	local growth = stats.GrowthPerLevel or {}
-	local hasGrowth = false
-	for _, statKey in ipairs({"HP", "ATK", "DEF"}) do
-		local amount = tonumber(growth[statKey])
-		if amount then
-			hasGrowth = true
-			local base = tonumber((stats.Base and stats.Base[statKey]) or stats[statKey]) or 0
-			infoRow(statKey .. " / NEXT LEVEL", formatNumber(base + amount * level))
-		end
-	end
-	if not hasGrowth then note("Per-level stat growth is not configured. Add GrowthPerLevel values to CharacterSystemConfig; no stat increases are guessed.") end
-
-	local nextAscension = ascension + 1
-	if nextAscension <= 6 then
-		local requirement = (Config.Progression.AscensionCosts or {})[nextAscension] or {}
-		local requiredLevel = nextAscension == 6 and 90 or nextAscension * 15
-		sectionLabel(nextAscension == 6 and "LIMIT BREAK" or ("ASCENSION " .. nextAscension), COLORS.Gold)
-		infoRow("REQUIRED LEVEL", requiredLevel)
-		infoRow("CURRENT LEVEL", level)
-		infoRow("ORO REQUIRED", formatNumber(requirement.Gold or 0))
-		local inventory = archiveData.Inventory or {}
-		local flowerKey = (Config.Progression.CharacterFlowers or {})[key] or (key .. "Flower")
-		local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
-		infoRow("CHARACTER FLOWER", tostring(inventory[flowerKey] or 0) .. " / " .. flowerCount)
-		for itemKey, amount in pairs(requirement.Materials or {}) do
-			if itemKey ~= flowerKey then infoRow(itemKey, tostring(inventory[itemKey] or 0) .. " / " .. amount) end
-		end
-		sectionLabel("ASCENSION EFFECT PREVIEW", COLORS.Gold)
-		local ascensionEffects = (stats.AscensionBonuses or {})[nextAscension]
-		local effectCount = 0
-		for statName, amount in pairs(ascensionEffects or {}) do
-			infoRow("+" .. string.upper(tostring(statName)), tostring(amount))
-			effectCount += 1
-		end
-		if effectCount == 0 then note("No ascension stat changes are configured for this Resonator and stage. Add AscensionBonuses in CharacterSystemConfig; the UI will not invent bonuses.") end
-		actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND RESONATOR", function()
-			local ok, err = requestAction("AscendCharacter", {Character = key})
-			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
-		end, level >= requiredLevel)
-	else
-		sectionLabel("MAXIMUM ASCENSION REACHED", COLORS.Green)
-	end
-	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
-end
-
-local ROLE_DESCRIPTIONS = {
-	["Main DPS"] = "Primary damage dealer. Stays active on the field and provides the largest share of the team's damage.",
-	["Sub DPS"] = "Secondary damage dealer. Adds damage through off-field abilities, coordinated attacks or short rotations.",
-	["Support"] = "Improves the team's performance through buffs, utility, control or ability-based support.",
-	["Sustain"] = "Keeps the team alive through healing, shielding or damage mitigation.",
-	["Tank"] = "Absorbs or mitigates incoming damage and protects the rest of the team.",
-	["Nuke"] = "Specializes in powerful burst damage during short damage windows.",
-	["Farm"] = "Specializes in resource collection or economy generation.",
-	["Summon"] = "Deals damage or provides utility through summoned units."
-}
-
-local function overviewDotsButton(parent, callback)
-	local button = create("TextButton", {
-		Size = UDim2.fromOffset(34, 27),
-		BackgroundColor3 = Color3.fromRGB(18, 29, 40),
-		BackgroundTransparency = 0.08,
-		BorderSizePixel = 0,
-		Text = "•••",
-		TextColor3 = Color3.fromRGB(196, 211, 224),
-		TextSize = 11,
-		Font = Enum.Font.GothamBold,
-		AutoButtonColor = true,
-		ZIndex = 3,
-	}, parent or content)
-	corner(button, 5)
-	stroke(button, Color3.fromRGB(142, 164, 183), 0.78)
-	button.MouseButton1Click:Connect(callback)
-	return button
-end
-
-local function overviewSectionHeader(titleText, callback)
-	local header = create("Frame", {
-		Size = UDim2.new(1, -8, 0, 30),
-		BackgroundTransparency = 1,
-	}, content)
-	local title = label(header, titleText, 11, COLORS.Text, Enum.Font.GothamBold)
-	title.Position = UDim2.fromOffset(0, 0)
-	title.Size = UDim2.new(1, -42, 1, 0)
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	local dots = overviewDotsButton(header, callback)
-	dots.AnchorPoint = Vector2.new(1, 0.5)
-	dots.Position = UDim2.new(1, 0, 0.5, 0)
-	return header
 end
 
 local function renderCombatRole(key, info)
