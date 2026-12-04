@@ -1543,10 +1543,12 @@ end
 ascensionPlannerButton.MouseButton1Click:Connect(function()
 	openDetailPanel("Ascension Planner", "RESONATOR ARCHIVE  /  ASCENSION PROGRESSION OVERVIEW")
 	sectionLabel("CHARACTER ASCENSION STATUS", COLORS.Text)
+	local plannedCount = 0
 	for _, characterKey in ipairs(characterKeys) do
 		local characterInfo = Assets.GetCharacterInfo(characterKey)
 		local owned = ownedInfo(characterKey)
 		if owned then
+			plannedCount += 1
 			local ascension = math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6)
 			local row = create("Frame", {
 				Size = UDim2.new(1, -8, 0, 54),
@@ -1573,7 +1575,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			progress.TextXAlignment = Enum.TextXAlignment.Right
 		end
 	end
-	if #detailScroll:GetChildren() <= 2 then
+	if plannedCount == 0 then
 		note("No owned Resonators are available for the ascension planner yet.")
 	end
 end)
