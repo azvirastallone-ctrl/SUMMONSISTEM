@@ -1597,12 +1597,17 @@ function renderSection(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
-	for _, item in ipairs({detailName, detailMeta, elementIcon, ownership, statHeader, levelText, levelBarBack, rarityText, statusLine}) do
+	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
 		item.Visible = isOverview
 	end
+	-- Ownership remains available in data but is omitted from the compact
+	-- reference-style Overview stack to avoid crowding ascension markers.
+	ownership.Visible = false
+	statHeader.Visible = false
 	statContent.Visible = true
-	statContent.Position = isOverview and UDim2.fromOffset(0, 182) or UDim2.fromOffset(0, 0)
-	statContent.Size = isOverview and UDim2.new(1, 0, 1, -238) or UDim2.new(1, 0, 1, 0)
+	statContent.Position = isOverview and UDim2.fromOffset(0, 132) or UDim2.fromOffset(0, 0)
+	statContent.Size = isOverview and UDim2.new(1, 0, 1, -190) or UDim2.new(1, 0, 1, 0)
+	statContent.ScrollingEnabled = not isOverview
 	sectionContent.Position = isOverview and UDim2.new(0.705, 0, 0.13, 0) or UDim2.new(0.30, 0, 0.10, 0)
 	sectionContent.Size = isOverview and UDim2.new(0.205, 0, 0.76, 0) or UDim2.new(0.60, 0, 0.80, 0)
 	-- Keep the main Resonator stats panel fixed at all times.
