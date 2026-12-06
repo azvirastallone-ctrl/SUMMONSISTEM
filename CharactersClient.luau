@@ -1581,23 +1581,24 @@ local function renderSkins(key, owned)
 	clearContext()
 	contextHeading("OUTFIT DETAILS")
 	local skinInfo = selectedSkinKey and Config.Skins[selectedSkinKey]
-	
-	local unlocked = archiveData.UnlockedSkins and archiveData.UnlockedSkins[selectedSkinKey] == true
-	local equipped = owned and owned.EquippedSkin == selectedSkinKey
-	contextRow("OUTFIT", skinInfo.DisplayName or selectedSkinKey)
-	contextRow("ACQUISITION", skinInfo.Source or "Unavailable")
-	contextRow("STATUS", equipped and "EQUIPPED" or (unlocked and "OWNED" or "LOCKED"))
-	
-	elseif unlocked then
-		contextButton(equipped and "CURRENT OUTFIT" or "EQUIP OUTFIT", function()
-			local ok, err = requestAction("EquipSkin", {Character = key, Skin = selectedSkinKey})
-			if ok then renderSection(key) else contextNote("Could not equip outfit: " .. tostring(err)) end
-		end, not equipped)
-	elseif skinInfo.Source == "Shop" then
-		contextButton("PURCHASE  /  " .. tostring(skinInfo.Price or "—") .. " " .. tostring(skinInfo.Currency or ""), function()
-			local ok, err = requestAction("PurchaseSkin", {Character = key, Skin = selectedSkinKey})
-			if ok then renderSection(key) else contextNote("Purchase failed: " .. tostring(err)) end
-		end, (tonumber(skinInfo.Price) or 0) > 0 and type(skinInfo.Currency) == "string")
+	if skinInfo then
+		local unlocked = archiveData.UnlockedSkins and archiveData.UnlockedSkins[selectedSkinKey] == true
+		local equipped = owned and owned.EquippedSkin == selectedSkinKey
+		contextRow("OUTFIT", skinInfo.DisplayName or selectedSkinKey)
+		contextRow("ACQUISITION", skinInfo.Source or "Unavailable")
+		contextRow("STATUS", equipped and "EQUIPPED" or (unlocked and "OWNED" or "LOCKED"))
+
+		if unlocked then
+			contextButton(equipped and "CURRENT OUTFIT" or "EQUIP OUTFIT", function()
+				local ok, err = requestAction("EquipSkin", {Character = key, Skin = selectedSkinKey})
+				if ok then renderSection(key) else contextNote("Could not equip outfit: " .. tostring(err)) end
+			end, not equipped)
+		elseif skinInfo.Source == "Shop" then
+			contextButton("PURCHASE  /  " .. tostring(skinInfo.Price or "—") .. " " .. tostring(skinInfo.Currency or ""), function()
+				local ok, err = requestAction("PurchaseSkin", {Character = key, Skin = selectedSkinKey})
+				if ok then renderSection(key) else contextNote("Purchase failed: " .. tostring(err)) end
+			end, (tonumber(skinInfo.Price) or 0) > 0 and type(skinInfo.Currency) == "string")
+		end
 	end
 end
 
