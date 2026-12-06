@@ -182,14 +182,15 @@ local left = create("Frame", {
 local statHeader = label(left, "Combat Attributes", 12, COLORS.Text, Enum.Font.GothamBold)
 statHeader.Position = UDim2.fromOffset(10, 88)
 statHeader.Size = UDim2.new(1, -20, 0, 18)
+statHeader.Visible = false
 
-local levelText = label(left, "Lv. 1 / 90", 20, COLORS.Text, Enum.Font.GothamMedium)
-levelText.Position = UDim2.fromOffset(8, 108)
-levelText.Size = UDim2.new(1, -16, 0, 30)
+local levelText = label(left, "Lv. 1 / 90", 17, COLORS.Text, Enum.Font.GothamMedium)
+levelText.Position = UDim2.fromOffset(8, 88)
+levelText.Size = UDim2.new(1, -16, 0, 25)
 
 local levelBarBack = create("Frame", {
-	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 138),
-	Size = UDim2.new(1, -20, 0, 5), BackgroundColor3 = Color3.fromRGB(50, 61, 72),
+	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 116),
+	Size = UDim2.new(1, -16, 0, 5), BackgroundColor3 = Color3.fromRGB(224, 231, 239),
 }, left)
 corner(levelBarBack, 3)
 local levelBar = create("Frame", {
@@ -198,28 +199,28 @@ local levelBar = create("Frame", {
 }, levelBarBack)
 corner(levelBar, 3)
 
-local rarityText = label(left, "◇  ◇  ◇  ◇  ◇  ◇", 21, COLORS.Text, Enum.Font.GothamBold)
-rarityText.Position = UDim2.fromOffset(8, 144)
-rarityText.Size = UDim2.new(1, -16, 0, 28)
+local rarityText = label(left, "◇  ◇  ◇  ◇  ◇  ◇", 19, COLORS.Text, Enum.Font.GothamBold)
+rarityText.Position = UDim2.fromOffset(8, 60)
+rarityText.Size = UDim2.new(1, -16, 0, 24)
 
 local statusLine = create("Frame", {
-	Position = UDim2.fromOffset(8, 174), Size = UDim2.new(1, -16, 0, 1),
-	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.2,
+	Position = UDim2.fromOffset(8, 126), Size = UDim2.new(1, -16, 0, 1),
+	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.42,
 }, left)
 
 local statContent = create("ScrollingFrame", {
-	Name = "ResonatorSectionContent", Position = UDim2.fromOffset(0, 182),
-	Size = UDim2.new(1, 0, 1, -238), BackgroundTransparency = 1,
-	BorderSizePixel = 0, ScrollBarThickness = 2,
+	Name = "ResonatorSectionContent", Position = UDim2.fromOffset(0, 132),
+	Size = UDim2.new(1, 0, 1, -190), BackgroundTransparency = 1,
+	BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingEnabled = false,
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, left)
 create("UIPadding", {
-	PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10),
-	PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10),
+	PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 4),
+	PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 2),
 }, statContent)
 create("UIListLayout", {
-	Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
+	Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder,
 }, statContent)
 
 -- Center stage: use the character's registered banner background and summon
@@ -686,9 +687,9 @@ end
 
 local function infoRow(titleText, valueText)
 	local row = create("Frame", {
-		Size = UDim2.new(1, -8, 0, 42),
+		Size = UDim2.new(1, -4, 0, 32),
 		BackgroundColor3 = Color3.fromRGB(22, 32, 42),
-		BackgroundTransparency = 0.52,
+		BackgroundTransparency = 0.56,
 		BorderSizePixel = 0,
 	}, content)
 	corner(row, 3)
@@ -701,18 +702,18 @@ local function infoRow(titleText, valueText)
 	corner(accent, 2)
 	local statIcon = create("ImageLabel", {
 		Name = "StatIcon",
-		Position = UDim2.fromOffset(10, 9),
-		Size = UDim2.fromOffset(24, 24),
+		Position = UDim2.fromOffset(7, 6),
+		Size = UDim2.fromOffset(19, 19),
 		BackgroundTransparency = 1,
 		Image = Assets.Image(((Assets.CharacterUI or {}).StatIcons or {})[titleText] or ((Assets.CharacterUI or {}).StatIcons or {})[string.upper(titleText)]),
 		ScaleType = Enum.ScaleType.Fit,
 	}, row)
 	local leftText = label(row, titleText, 13, Color3.fromRGB(218, 226, 233), Enum.Font.GothamMedium)
-	leftText.Position = UDim2.fromOffset(42, 0)
-	leftText.Size = UDim2.new(0.58, -42, 1, 0)
+	leftText.Position = UDim2.fromOffset(32, 0)
+	leftText.Size = UDim2.new(0.60, -32, 1, 0)
 	local rightText = label(row, tostring(valueText), 13, COLORS.Text, Enum.Font.GothamSemibold)
-	rightText.Position = UDim2.new(0.58, 0, 0, 0)
-	rightText.Size = UDim2.new(0.42, -14, 1, 0)
+	rightText.Position = UDim2.new(0.60, 0, 0, 0)
+	rightText.Size = UDim2.new(0.40, -8, 1, 0)
 	rightText.TextXAlignment = Enum.TextXAlignment.Right
 	return row
 end
@@ -1213,10 +1214,8 @@ local function renderOverview(key, info, owned)
 	if overviewPage == "Role" then renderCombatRole(key, info) return end
 	if overviewPage == "Upgrade" then renderUpgrade(key, owned) return end
 
-	overviewSectionHeader("COMBAT ATTRIBUTES", function()
-		overviewPage = "MoreStats"
-		renderSection(key)
-	end)
+	-- Fixed Overview stack: character identity, ascension, level, stats,
+	-- More Stats shortcut and Combat Roles. This column never scrolls.
 	local keys = {"HP", "ATK", "DEF", "CritRate", "CritDamage", "EnergyRegen"}
 	local names = {CritRate = "CRIT. RATE", CritDamage = "CRIT. DMG", EnergyRegen = "ENERGY REGEN"}
 	for _, statKey in ipairs(keys) do
@@ -1224,33 +1223,71 @@ local function renderOverview(key, info, owned)
 		infoRow(names[statKey] or statKey, total)
 	end
 
-	local roleSpacer = create("Frame", {
-	Size = UDim2.new(1, -8, 0, 12),
-	BackgroundTransparency = 1,
-}, content)
-local roleDivider = create("Frame", {
-	Size = UDim2.new(1, -8, 0, 1),
-	BackgroundColor3 = Color3.fromRGB(151, 177, 198),
-	BackgroundTransparency = 0.62,
-	BorderSizePixel = 0,
-}, content)
+	local moreStatsButton = create("TextButton", {
+		Name = "MoreStatsButton",
+		Size = UDim2.new(1, -4, 0, 27),
+		BackgroundColor3 = Color3.fromRGB(20, 31, 43),
+		BackgroundTransparency = 0.16,
+		BorderSizePixel = 0,
+		Text = "·  ·  ·",
+		TextColor3 = Color3.fromRGB(224, 233, 241),
+		TextSize = 18,
+		Font = Enum.Font.GothamBold,
+		AutoButtonColor = true,
+	}, content)
+	corner(moreStatsButton, 12)
+	stroke(moreStatsButton, Color3.fromRGB(164, 187, 207), 0.78)
+	moreStatsButton.MouseButton1Click:Connect(function()
+		overviewPage = "MoreStats"
+		renderSection(key)
+	end)
 
-local roleHeader = overviewSectionHeader("COMBAT ROLES", function()
+	local roleHeader = overviewSectionHeader("COMBAT ROLES", function()
 		overviewPage = "Role"
 		renderSection(key)
 	end)
+	roleHeader.Size = UDim2.new(1, -4, 0, 25)
 	local role = stats.CombatType or info.CombatRole or info.Role or info.CombatType or "UNASSIGNED"
-	local roleCard = create("Frame", {
-		Size = UDim2.new(1, -8, 0, 43),
-		BackgroundColor3 = Color3.fromRGB(13, 23, 33),
-		BackgroundTransparency = 0.08,
-		BorderSizePixel = 0,
+	local roleStrip = create("Frame", {
+		Name = "CombatRoleIcons",
+		Size = UDim2.new(1, -4, 0, 34),
+		BackgroundTransparency = 1,
 	}, content)
-	corner(roleCard, 5)
-	stroke(roleCard, Color3.fromRGB(142, 164, 183), 0.82)
-	local roleValue = label(roleCard, string.upper(tostring(role)), 11, COLORS.Text, Enum.Font.GothamBold)
-	roleValue.Position = UDim2.fromOffset(12, 0)
-	roleValue.Size = UDim2.new(1, -24, 1, 0)
+	local roleList = type(role) == "table" and role or {role}
+	local roleIcons = ((Assets.CharacterUI or {}).RoleIcons or {})
+	for index, roleName in ipairs(roleList) do
+		local normalized = tostring(roleName):gsub("%s+", "")
+		local roleButton = create("TextButton", {
+			Name = "Role_" .. normalized,
+			Position = UDim2.fromOffset((index - 1) * 34, 1),
+			Size = UDim2.fromOffset(30, 30),
+			BackgroundColor3 = Color3.fromRGB(19, 30, 42),
+			BackgroundTransparency = 0.34,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = true,
+		}, roleStrip)
+		corner(roleButton, 15)
+		local iconId = roleIcons[normalized] or roleIcons[tostring(roleName)] or ""
+		local roleIcon = create("ImageLabel", {
+			Name = "RoleIcon",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(21, 21),
+			BackgroundTransparency = 1,
+			Image = Assets.Image(iconId),
+			ScaleType = Enum.ScaleType.Fit,
+		}, roleButton)
+		if roleIcon.Image == "" then
+			local fallback = label(roleButton, "✦", 19, COLORS.Text, Enum.Font.GothamBold)
+			fallback.Size = UDim2.fromScale(1, 1)
+			fallback.TextXAlignment = Enum.TextXAlignment.Center
+		end
+		roleButton.MouseButton1Click:Connect(function()
+			overviewPage = "Role"
+			renderSection(key)
+		end)
+	end
 
 	upgradeCharacterButton.Visible = true
 	upgradeCharacterButton.Active = owned ~= nil
