@@ -67,6 +67,12 @@ Config.Progression.LevelUpCurrency = "Oro"
 Config.WeaponProgression = {
 	LevelCapByAscension = {20, 30, 40, 50, 60, 70, 80, 90},
 	LevelCosts = {Base = 120, PerLevel = 95},
+	ExperiencePerLevel = {Base = 500, PerLevel = 100},
+	ExperienceMaterials = {
+		WeaponExpSmall = 100,
+		WeaponExpMedium = 500,
+		WeaponExpLarge = 2000,
+	},
 	AscensionCosts = {
 		[1] = {Oro = 2500, Iron = 3, WeaponCore = 1},
 		[2] = {Oro = 5000, Iron = 5, WeaponCore = 2},
