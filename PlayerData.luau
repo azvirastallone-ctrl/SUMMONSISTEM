@@ -36,6 +36,7 @@ local DEFAULT_DATA = {
 	Azuras = 100000000000,
 	TestArchiveLoadoutGranted = false,
 	TestWeaponProgressionGranted = false,
+	TestWeaponExpGranted = false,
 	Oro = 0,
 	Astralitas = 0,
 	Stardust = 0,
@@ -349,6 +350,15 @@ local function MergeDefaults(data)
 		data.Oro = math.max(1000000, tonumber(data.Oro) or 0)
 		data.WeaponProgress = type(data.WeaponProgress) == "table" and data.WeaponProgress or {}
 		data.TestWeaponProgressionGranted = true
+	end
+
+	-- Separate one-time grant for the weapon EXP materials UI.
+	if data.TestWeaponExpGranted ~= true then
+		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+		data.Inventory.WeaponExpSmall = math.max(30, tonumber(data.Inventory.WeaponExpSmall) or 0)
+		data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
+		data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
+		data.TestWeaponExpGranted = true
 	end
 
 	-- Create progression records for characters already owned by the player.
