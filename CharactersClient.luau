@@ -1037,9 +1037,7 @@ local function renderMoreStats(key)
 			extrasShown += 1
 		end
 	end
-	if total == 0 and #extraKeys == 0 and extrasShown == 0 then
-		note("No combat attributes have been registered for this Resonator yet. This panel will populate automatically from CharacterSystemConfig when real values are added.")
-	end
+	
 	actionButton("‹  BACK TO OVERVIEW", function()
 		overviewPage = "Summary"
 		renderSection(key)
@@ -1049,11 +1047,7 @@ end
 local function renderUpgrade(key, owned)
 	openDetailPanel("Upgrade Character", "RESONATOR ARCHIVE  /  LEVELS  •  ASCENSION  •  LIMIT BREAK")
 	sectionLabel("UPGRADE CHARACTER", COLORS.Text)
-	if not owned then
-		note("This Resonator must be owned before it can be improved.")
-		actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
-		return
-	end
+	
 	local stats = Config.CharacterStats[key] or {}
 	local level = tonumber(owned.Level) or 1
 	local maxLevel = tonumber(owned.MaxLevel) or 15
@@ -1095,7 +1089,7 @@ local function renderUpgrade(key, owned)
 			infoRow(statKey .. " / NEXT LEVEL", formatNumber(base + amount * level))
 		end
 	end
-	if not hasGrowth then note("Per-level stat growth is not configured. Add GrowthPerLevel values to CharacterSystemConfig; no stat increases are guessed.") end
+	
 
 	local nextAscension = ascension + 1
 	if nextAscension <= 6 then
@@ -1119,7 +1113,7 @@ local function renderUpgrade(key, owned)
 			infoRow("+" .. string.upper(tostring(statName)), tostring(amount))
 			effectCount += 1
 		end
-		if effectCount == 0 then note("No ascension stat changes are configured for this Resonator and stage. Add AscensionBonuses in CharacterSystemConfig; the UI will not invent bonuses.") end
+		
 		actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND RESONATOR", function()
 			local ok, err = requestAction("AscendCharacter", {Character = key})
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
@@ -1294,8 +1288,8 @@ local function renderOverview(key, info, owned)
 	upgradeCharacterButton.AutoButtonColor = owned ~= nil
 	upgradeCharacterButton.BackgroundTransparency = owned ~= nil and 0 or 0.35
 	upgradeCharacterButton.TextColor3 = owned ~= nil and Color3.fromRGB(8, 15, 23) or COLORS.Muted
-	if not owned then note("PREVIEW MODE / CHARACTER NOT OWNED") end
-	if type(Config.CharacterStats[key]) ~= "table" then note("Base attributes are not registered for this Resonator yet. Add them to CharacterSystemConfig.") end
+	
+	
 end
 
 local selectedWeaponKey = nil
@@ -1327,11 +1321,7 @@ local function renderWeapons(key, owned)
 
 	-- Left information column.
 	local selectedInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
-	if not owned then
-		sectionLabel("WEAPON", COLORS.Text)
-		note("Obtain this Resonator before equipping weapons.")
-		note("Weapon details and equipment controls will appear here when the Resonator is owned.")
-	else
+	
 		sectionLabel("WEAPON", COLORS.Text)
 		if selectedInfo then
 			local rarity = tonumber(selectedInfo.Rarity) or 3
@@ -1446,12 +1436,7 @@ local FORTE_INFO = {
 
 local function renderForte(key, owned)
 	sectionLabel("FORTE / SKILL DEVELOPMENT", COLORS.Text)
-	if not owned then
-		note("Obtain this Resonator to inspect their Forte abilities.")
-		contextHeading("FORTE DETAILS")
-		contextNote("Skill details become available when this Resonator is owned.")
-		return
-	end
+	
 	for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
 		local info = FORTE_INFO[skillKey] or {skillKey, "Ability details are not configured."}
 		local selected = selectedSkillKey == skillKey
@@ -1482,7 +1467,7 @@ local function renderForte(key, owned)
 	contextRow("ABILITY", info[1])
 	contextRow("CURRENT LEVEL", "Lv. " .. tostring((owned.Skills or {})[selectedSkillKey] or 1))
 	contextNote(info[2])
-	contextNote("Skill upgrade costs and server actions have not been implemented yet. This panel will not display fake upgrade buttons.")
+	
 end
 
 local function renderResonance(key, owned)
@@ -1536,7 +1521,7 @@ local function renderResonance(key, owned)
 	clearContent()
 	sectionLabel("RESONANCE CHAIN", COLORS.Text)
 	infoRow("UNLOCKED NODES", tostring(unlocked) .. " / 6")
-	if not owned then note("Additional copies unlock Resonance nodes.") end
+	
 	clearContext()
 	contextHeading("RESONANCE " .. tostring(selectedResonanceNode))
 	contextRow("STATUS", selectedResonanceNode <= unlocked and "UNLOCKED" or "SEALED")
@@ -1546,12 +1531,7 @@ end
 
 local function renderEchoes(key, owned)
 	sectionLabel("ECHO LOADOUT", COLORS.Text)
-	if not owned then
-		note("Obtain this Resonator to prepare an Echo loadout.")
-		contextHeading("ECHO DETAILS")
-		contextNote("Echo loadout details become available when this Resonator is owned.")
-		return
-	end
+	
 	local equipped = (archiveData.Echoes or {})[key] or {}
 	for index, slot in ipairs(Config.EchoSlots or {}) do
 		local itemName = equipped[slot]
@@ -1576,7 +1556,7 @@ local function renderEchoes(key, owned)
 	contextHeading("ECHO DETAILS")
 	contextRow("SELECTED SLOT", selectedEchoSlot)
 	contextRow("EQUIPPED ECHO", equipped[selectedEchoSlot] or "EMPTY")
-	contextNote("Echo inventory, equip selection, main-stat rolls and set bonuses are not connected to the server yet. The five Wuthering Waves-style slots are displayed without fabricating Echo data.")
+	
 end
 
 local function renderSkins(key, owned)
@@ -1604,17 +1584,17 @@ local function renderSkins(key, owned)
 		create("UIPadding", {PaddingLeft = UDim.new(0, 12)}, button)
 		button.MouseButton1Click:Connect(function() selectedSkinKey = skinKey renderSection(key) end)
 	end
-	if #skins == 0 then note("No outfits have been registered for this Resonator.") end
+	
 	clearContext()
 	contextHeading("OUTFIT DETAILS")
 	local skinInfo = selectedSkinKey and Config.Skins[selectedSkinKey]
-	if not skinInfo then contextNote("No outfit selected.") return end
+	
 	local unlocked = archiveData.UnlockedSkins and archiveData.UnlockedSkins[selectedSkinKey] == true
 	local equipped = owned and owned.EquippedSkin == selectedSkinKey
 	contextRow("OUTFIT", skinInfo.DisplayName or selectedSkinKey)
 	contextRow("ACQUISITION", skinInfo.Source or "Unavailable")
 	contextRow("STATUS", equipped and "EQUIPPED" or (unlocked and "OWNED" or "LOCKED"))
-	if not owned then contextNote("Obtain this Resonator before managing outfits.")
+	
 	elseif unlocked then
 		contextButton(equipped and "CURRENT OUTFIT" or "EQUIP OUTFIT", function()
 			local ok, err = requestAction("EquipSkin", {Character = key, Skin = selectedSkinKey})
