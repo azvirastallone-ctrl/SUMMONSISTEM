@@ -1927,25 +1927,29 @@ local function renderResonance(key, owned)
 	clearContext()
 	contextHeading("RESONANCE " .. tostring(selectedResonanceNode))
 	local selectedUnlocked = nodeStates[tostring(selectedResonanceNode)] == true
+	local previousUnlocked = selectedResonanceNode == 1 or nodeStates[tostring(selectedResonanceNode - 1)] == true
+	local canActivate = wavebands > 0 and previousUnlocked
 	contextRow("STATUS", selectedUnlocked and "ACTIVE" or "SEALED")
 	contextRow("WAVEBANDS", tostring(wavebands) .. " AVAILABLE")
 	contextRow("REQUIRED", "1 CHARACTER-SPECIFIC WAVEBAND")
 	contextNote(selectedUnlocked and "This Resonance node has been activated." or "Use one Waveband earned from another copy of this Resonator to activate this node.")
 	if not selectedUnlocked and owned then
+		local buttonText = wavebands < 1 and "NO WAVEBANDS AVAILABLE"
+			or (not previousUnlocked and "UNLOCK PREVIOUS NODE FIRST" or "ACTIVATE RESONANCE")
 		local activate = create("TextButton", {
 			Size = UDim2.new(1, -8, 0, 38),
-			BackgroundColor3 = wavebands > 0 and Color3.fromRGB(184, 207, 217) or Color3.fromRGB(42, 49, 58),
+			BackgroundColor3 = canActivate and Color3.fromRGB(184, 207, 217) or Color3.fromRGB(42, 49, 58),
 			BorderSizePixel = 0,
-			Text = wavebands > 0 and "ACTIVATE RESONANCE" or "NO WAVEBANDS AVAILABLE",
-			TextColor3 = wavebands > 0 and Color3.fromRGB(12, 22, 30) or COLORS.Muted,
+			Text = buttonText,
+			TextColor3 = canActivate and Color3.fromRGB(12, 22, 30) or COLORS.Muted,
 			TextSize = 11,
 			Font = Enum.Font.GothamBold,
-			AutoButtonColor = wavebands > 0,
-			Active = wavebands > 0,
+			AutoButtonColor = canActivate,
+			Active = canActivate,
 		}, contextContent)
 		corner(activate, 5)
 		activate.Activated:Connect(function()
-			if wavebands < 1 then return end
+			if not canActivate then return end
 			activate.Active = false
 			activate.Text = "ACTIVATING..."
 			local ok, response = pcall(function()
