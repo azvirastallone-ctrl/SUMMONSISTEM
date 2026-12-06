@@ -1942,7 +1942,7 @@ local function renderResonance(key, owned)
 			Font = Enum.Font.GothamBold,
 			AutoButtonColor = wavebands > 0,
 			Active = wavebands > 0,
-		}, context)
+		}, contextContent)
 		corner(activate, 5)
 		activate.Activated:Connect(function()
 			if wavebands < 1 then return end
