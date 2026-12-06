@@ -227,6 +227,15 @@ Assets.Characters = {
 	},
 }
 
+-- Six character-specific Resonance Chain illustrations.
+-- Add each published Roblox image ID to its corresponding slot.
+for _, characterAssets in pairs(Assets.Characters) do
+	for index = 1, 6 do
+		local slot = "ResonanceChain" .. tostring(index)
+		if characterAssets[slot] == nil then characterAssets[slot] = "" end
+	end
+end
+
 --========================================================
 -- ELEMENT ICON LIBRARY
 --========================================================
