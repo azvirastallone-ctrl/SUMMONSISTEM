@@ -1515,6 +1515,7 @@ local function openWeaponSwitch(key)
 		name.ZIndex = 114
 		card.MouseButton1Click:Connect(function()
 			selectedWeaponKey = weaponKey
+			weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 			if equipped == weaponKey then
 				hideWeaponOverlay()
 				renderSection(key)
@@ -1625,7 +1626,7 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(materialPanel, "Lv. " .. progress.Level .. "  »  Lv. " .. projectedLevel .. "       ATK " .. formatNumber(progress.BaseATK) .. "  »  " .. formatNumber(math.floor((tonumber(info.BaseATK) or 0) + (projectedLevel - 1) * (tonumber(info.ATKPerLevel) or 0))), UDim2.new(0, 0, 0, 194), UDim2.new(1, 0, 0, 28), 11, COLORS.Gold, Enum.Font.GothamBold)
 			weaponOverlayText(materialPanel, "Oro cost: " .. formatNumber(oroCost) .. "     Available: " .. formatNumber(oro), UDim2.new(0, 0, 0, 228), UDim2.new(1, 0, 0, 24), 11, COLORS.Text)
 			weaponButton(materialPanel, "UPGRADE WEAPON", UDim2.new(0, 0, 0, 266), UDim2.new(1, -8, 0, 42), function()
-				local ok, err = requestAction("AddWeaponExperience", {Weapon = weaponKey, Materials = weaponExpSelection})
+				local ok, err = requestAction("AddWeaponExperience", {Character = key, Weapon = weaponKey, Materials = weaponExpSelection})
 				if ok then
 					weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 					openWeaponUpgrade(key)
@@ -1648,7 +1649,7 @@ local function openWeaponUpgrade(key)
 				weaponOverlayText(materialPanel, "Weapon Core      " .. coreCost .. "   /   " .. coreHave, UDim2.new(0, 0, 0, 130), UDim2.new(1, 0, 0, 24), 12, COLORS.Text)
 				local canAscend = oro >= oroCost and ironHave >= ironCost and coreHave >= coreCost
 				weaponButton(materialPanel, "ASCEND WEAPON", UDim2.new(0, 0, 0, 170), UDim2.new(1, -8, 0, 42), function()
-					local ok, err = requestAction("AscendWeapon", {Weapon = weaponKey})
+					local ok, err = requestAction("AscendWeapon", {Character = key, Weapon = weaponKey})
 					if ok then openWeaponUpgrade(key) else
 						weaponOverlayText(materialPanel, "Ascension failed: " .. tostring(err), UDim2.new(0, 0, 0, 218), UDim2.new(1, 0, 0, 34), 11, COLORS.Red)
 					end
@@ -1665,7 +1666,7 @@ local function openWeaponUpgrade(key)
 		weaponOverlayText(materialPanel, "Copies owned: " .. ownedCopies .. "     Required: 2 (one duplicate is consumed)", UDim2.new(0, 0, 0, 76), UDim2.new(1, 0, 0, 42), 12, COLORS.Text)
 		weaponOverlayText(materialPanel, tostring(info.PassiveName or "Weapon Skill") .. " improves with each rank.", UDim2.new(0, 0, 0, 122), UDim2.new(1, 0, 0, 42), 11, COLORS.Muted)
 		weaponButton(materialPanel, "UNLOCK NEXT RANK", UDim2.new(0, 0, 0, 176), UDim2.new(1, -8, 0, 42), function()
-			local ok, err = requestAction("RefineWeapon", {Weapon = weaponKey})
+			local ok, err = requestAction("RefineWeapon", {Character = key, Weapon = weaponKey})
 			if ok then openWeaponUpgrade(key) else
 				weaponOverlayText(materialPanel, "Refinement failed: " .. tostring(err), UDim2.new(0, 0, 0, 224), UDim2.new(1, 0, 0, 34), 11, COLORS.Red)
 			end
