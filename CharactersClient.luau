@@ -1431,7 +1431,7 @@ local function renderForte(key, owned)
 	sectionLabel("FORTE / SKILL DEVELOPMENT", COLORS.Text)
 	
 	for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
-		local info = FORTE_INFO[skillKey] or {skillKey, "Ability details are not configured."}
+		local info = FORTE_INFO[skillKey] or {skillKey, ""}
 		local selected = selectedSkillKey == skillKey
 		local level = tonumber((owned.Skills or {})[skillKey]) or 1
 		local button = create("TextButton", {
@@ -1456,7 +1456,7 @@ local function renderForte(key, owned)
 	end
 	clearContext()
 	contextHeading("FORTE DETAILS")
-	local info = FORTE_INFO[selectedSkillKey] or {selectedSkillKey, "Ability details are not configured."}
+	local info = FORTE_INFO[selectedSkillKey] or {selectedSkillKey, ""}
 	contextRow("ABILITY", info[1])
 	contextRow("CURRENT LEVEL", "Lv. " .. tostring((owned.Skills or {})[selectedSkillKey] or 1))
 	contextNote(info[2])
@@ -1598,8 +1598,6 @@ local function renderSkins(key, owned)
 			local ok, err = requestAction("PurchaseSkin", {Character = key, Skin = selectedSkinKey})
 			if ok then renderSection(key) else contextNote("Purchase failed: " .. tostring(err)) end
 		end, (tonumber(skinInfo.Price) or 0) > 0 and type(skinInfo.Currency) == "string")
-	else
-		contextNote("This outfit is not currently available for direct purchase.")
 	end
 end
 
