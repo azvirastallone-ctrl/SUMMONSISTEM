@@ -50,6 +50,9 @@ local DEFAULT_DATA = {
 	Characters = {},
 	Weapons = {},
 	Inventory = {},
+	ResonanceWavebands = {},
+	ResonanceNodes = {},
+	ResonanceMigrationV1 = false,
 
 	-- Character archive progression (versioned and backward-compatible).
 	CharacterProgress = {},
@@ -307,6 +310,8 @@ local function MergeDefaults(data)
 		"UnlockedSkins",
 		"EquippedSkins",
 		"Echoes",
+		"ResonanceWavebands",
+		"ResonanceNodes",
 	}
 
 	for _, key in ipairs(expandableTables) do
@@ -359,6 +364,24 @@ local function MergeDefaults(data)
 		data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
 		data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
 		data.TestWeaponExpGranted = true
+	end
+
+	-- Preserve old saves whose copies previously unlocked nodes automatically.
+	if data.ResonanceMigrationV1 ~= true then
+		data.ResonanceWavebands = type(data.ResonanceWavebands) == "table" and data.ResonanceWavebands or {}
+		data.ResonanceNodes = type(data.ResonanceNodes) == "table" and data.ResonanceNodes or {}
+		for characterKey, copies in pairs(data.Characters) do
+			if type(characterKey) == "string" and (tonumber(copies) or 0) > 0 then
+				if type(data.ResonanceNodes[characterKey]) ~= "table" then
+					local states = {}
+					local oldUnlocked = math.clamp(math.floor(tonumber(copies) or 1) - 1, 0, 6)
+					for node = 1, oldUnlocked do states[tostring(node)] = true end
+					data.ResonanceNodes[characterKey] = states
+				end
+				data.ResonanceWavebands[characterKey] = math.max(0, math.floor(tonumber(data.ResonanceWavebands[characterKey]) or 0))
+			end
+		end
+		data.ResonanceMigrationV1 = true
 	end
 
 	-- Create progression records for characters already owned by the player.
