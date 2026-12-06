@@ -1868,7 +1868,9 @@ end
 
 local function renderResonance(key, owned)
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
+	local nodeStates = owned and owned.ResonanceNodeStates or {}
 	local unlocked = owned and math.clamp(tonumber(owned.ResonanceNodes) or 0, 0, 6) or 0
+	local wavebands = owned and math.max(0, tonumber(owned.Wavebands) or 0) or 0
 	local positions = {
 		UDim2.new(0.5, -23, 0.12, 0),
 		UDim2.new(0.27, -23, 0.34, 0),
@@ -1896,7 +1898,7 @@ local function renderResonance(key, owned)
 		line.ZIndex = 1
 	end
 	for index, position in ipairs(positions) do
-		local isUnlocked = index <= unlocked
+		local isUnlocked = nodeStates[tostring(index)] == true
 		local selected = selectedResonanceNode == index
 		local node = create("TextButton", {
 			Name = "ResonanceNode" .. index,
@@ -1912,17 +1914,53 @@ local function renderResonance(key, owned)
 		}, resonanceLayer)
 		corner(node, 23)
 		stroke(node, selected and COLORS.Text or (isUnlocked and COLORS.Blue or COLORS.Line), selected and 0 or 0.42)
-		node.MouseButton1Click:Connect(function() selectedResonanceNode = index renderSection(key) end)
+		node.MouseButton1Click:Connect(function()
+			selectedResonanceNode = index
+			renderSection(key)
+		end)
 	end
 	clearContent()
 	sectionLabel("RESONANCE CHAIN", COLORS.Text)
 	infoRow("UNLOCKED NODES", tostring(unlocked) .. " / 6")
-	
+	infoRow("AVAILABLE WAVEBANDS", tostring(wavebands))
+
 	clearContext()
 	contextHeading("RESONANCE " .. tostring(selectedResonanceNode))
-	contextRow("STATUS", selectedResonanceNode <= unlocked and "UNLOCKED" or "SEALED")
-	contextRow("COPIES REQUIRED", tostring(selectedResonanceNode + 1))
-	contextNote(selectedResonanceNode <= unlocked and "This Resonance node is active for this Resonator." or "Obtain additional copies of this Resonator to unlock this node.")
+	local selectedUnlocked = nodeStates[tostring(selectedResonanceNode)] == true
+	contextRow("STATUS", selectedUnlocked and "ACTIVE" or "SEALED")
+	contextRow("WAVEBANDS", tostring(wavebands) .. " AVAILABLE")
+	contextRow("REQUIRED", "1 CHARACTER-SPECIFIC WAVEBAND")
+	contextNote(selectedUnlocked and "This Resonance node has been activated." or "Use one Waveband earned from another copy of this Resonator to activate this node.")
+	if not selectedUnlocked and owned then
+		local activate = create("TextButton", {
+			Size = UDim2.new(1, -8, 0, 38),
+			BackgroundColor3 = wavebands > 0 and Color3.fromRGB(184, 207, 217) or Color3.fromRGB(42, 49, 58),
+			BorderSizePixel = 0,
+			Text = wavebands > 0 and "ACTIVATE RESONANCE" or "NO WAVEBANDS AVAILABLE",
+			TextColor3 = wavebands > 0 and Color3.fromRGB(12, 22, 30) or COLORS.Muted,
+			TextSize = 11,
+			Font = Enum.Font.GothamBold,
+			AutoButtonColor = wavebands > 0,
+			Active = wavebands > 0,
+		}, context)
+		corner(activate, 5)
+		activate.Activated:Connect(function()
+			if wavebands < 1 then return end
+			activate.Active = false
+			activate.Text = "ACTIVATING..."
+			local ok, response = pcall(function()
+				return CharacterAction:InvokeServer("ActivateResonance", {Character = key, Node = selectedResonanceNode})
+			end)
+			if ok and type(response) == "table" and response.Success and response.Data then
+				archiveData = response.Data
+				renderSection(key)
+			else
+				activate.Active = true
+				activate.Text = "ACTIVATE RESONANCE"
+				warn("[Characters] Resonance activation failed:", ok and response and response.Error or response)
+			end
+		end)
+	end
 end
 
 local function renderEchoes(key, owned)
