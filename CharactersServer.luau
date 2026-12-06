@@ -92,6 +92,54 @@ local function GetLevelCap(ascension)
 	return (Config.Progression.LevelCapByAscension or {15,30,45,60,75,90,95})[math.clamp(ascension, 0, 6) + 1] or 15
 end
 
+local function EnsureWeaponProgress(data, weaponKey)
+	data.WeaponProgress = type(data.WeaponProgress) == "table" and data.WeaponProgress or {}
+	local weapon = Assets.GetWeaponInfo(weaponKey)
+	local progress = data.WeaponProgress[weaponKey]
+	if type(progress) ~= "table" then
+		progress = {
+			Level = math.max(1, math.floor(tonumber(weapon.StartingLevel) or 1)),
+			Ascension = 0,
+			Rank = 1,
+		}
+		data.WeaponProgress[weaponKey] = progress
+	end
+	progress.Ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 7)
+	progress.Level = math.clamp(math.floor(tonumber(progress.Level) or 1), 1, GetWeaponLevelCap(progress.Ascension))
+	progress.Rank = math.clamp(math.floor(tonumber(progress.Rank) or 1), 1, (Config.WeaponProgression or {}).MaxRank or 5)
+	return progress
+end
+
+local function GetWeaponLevelCap(ascension)
+	local progression = Config.WeaponProgression or {}
+	return (progression.LevelCapByAscension or {20,30,40,50,60,70,80,90})[math.clamp(ascension, 0, 7) + 1] or 20
+end
+
+local function GetWeaponLevelCost(currentLevel, targetLevel)
+	local costs = (Config.WeaponProgression or {}).LevelCosts or {}
+	local total = 0
+	for level = currentLevel + 1, targetLevel do
+		total += math.floor((tonumber(costs.Base) or 0) + level * (tonumber(costs.PerLevel) or 0))
+	end
+	return total
+end
+
+local function BuildWeaponStats(weaponKey, progress)
+	local info = Assets.GetWeaponInfo(weaponKey)
+	local level = progress.Level
+	local baseATK = math.floor((tonumber(info.BaseATK) or 0) + math.max(0, level - 1) * (tonumber(info.ATKPerLevel) or 0))
+	local secondary = (tonumber(info.SecondaryStatBase) or 0) + math.max(0, level - 1) * (tonumber(info.SecondaryStatPerLevel) or 0)
+	return {
+		Level = level,
+		Ascension = progress.Ascension,
+		Rank = progress.Rank,
+		MaxLevel = GetWeaponLevelCap(progress.Ascension),
+		BaseATK = baseATK,
+		SecondaryStatName = info.SecondaryStatName or "—",
+		SecondaryStatValue = string.format("%.1f%s", secondary * 100, info.SecondaryStatSuffix or "%"),
+	}
+end
+
 local function GetLevelCost(currentLevel, targetLevel)
 	local costs = Config.Progression.LevelCosts or {}
 	local total = 0
@@ -139,9 +187,12 @@ local function BuildClientData(player)
 	end
 
 	local weapons = {}
+	local weaponProgress = {}
 	for key, count in pairs(data.Weapons) do
 		if IsValidWeapon(key) and (tonumber(count) or 0) > 0 then
 			weapons[key] = math.floor(tonumber(count) or 0)
+			local progress = EnsureWeaponProgress(data, key)
+			weaponProgress[key] = BuildWeaponStats(key, progress)
 		end
 	end
 
@@ -163,6 +214,7 @@ local function BuildClientData(player)
 		Success = true,
 		Characters = characters,
 		Weapons = weapons,
+		WeaponProgress = weaponProgress,
 		UnlockedSkins = unlockedSkins,
 		EquippedSkins = data.EquippedSkins,
 		EquippedWeapons = data.EquippedWeapons,
@@ -263,6 +315,79 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 			end
 			data.EquippedWeapons[characterKey] = weaponKey
 		end
+
+	elseif action == "LevelUpWeapon" then
+		local weaponKey = payload.Weapon
+		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
+			return {Success = false, Error = "WeaponNotOwned"}
+		end
+		local progress = EnsureWeaponProgress(data, weaponKey)
+		local target = tonumber(payload.TargetLevel)
+		if not target or target ~= math.floor(target) or target <= progress.Level then
+			return {Success = false, Error = "InvalidTargetLevel"}
+		end
+		if target > GetWeaponLevelCap(progress.Ascension) then
+			return {Success = false, Error = "WeaponLevelCapReached"}
+		end
+		local cost = GetWeaponLevelCost(progress.Level, target)
+		local oro = math.max(0, tonumber(data.Oro) or 0)
+		if oro < cost then return {Success = false, Error = "InsufficientOro"} end
+		local oldLevel, oldOro = progress.Level, data.Oro
+		progress.Level = target
+		data.Oro = oro - cost
+		if not PlayerData.Save(player) then
+			progress.Level, data.Oro = oldLevel, oldOro
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+
+	elseif action == "AscendWeapon" then
+		local weaponKey = payload.Weapon
+		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
+			return {Success = false, Error = "WeaponNotOwned"}
+		end
+		local progress = EnsureWeaponProgress(data, weaponKey)
+		local nextAscension = progress.Ascension + 1
+		local definition = ((Config.WeaponProgression or {}).AscensionCosts or {})[nextAscension]
+		if not definition then return {Success = false, Error = "MaxWeaponAscension"} end
+		if progress.Level < GetWeaponLevelCap(progress.Ascension) then
+			return {Success = false, Error = "WeaponLevelCapRequired"}
+		end
+		local oroCost = math.max(0, math.floor(tonumber(definition.Oro) or 0))
+		local ironCost = math.max(0, math.floor(tonumber(definition.Iron) or 0))
+		local coreCost = math.max(0, math.floor(tonumber(definition.WeaponCore) or 0))
+		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
+		if (tonumber(data.Inventory.Iron) or 0) < ironCost then return {Success = false, Error = "MissingMaterial:Iron"} end
+		if (tonumber(data.Inventory.WeaponCore) or 0) < coreCost then return {Success = false, Error = "MissingMaterial:WeaponCore"} end
+		local oldAscension, oldOro = progress.Ascension, data.Oro
+		local oldIron, oldCore = data.Inventory.Iron, data.Inventory.WeaponCore
+		progress.Ascension = nextAscension
+		data.Oro = data.Oro - oroCost
+		data.Inventory.Iron = data.Inventory.Iron - ironCost
+		data.Inventory.WeaponCore = data.Inventory.WeaponCore - coreCost
+		if not PlayerData.Save(player) then
+			progress.Ascension, data.Oro = oldAscension, oldOro
+			data.Inventory.Iron, data.Inventory.WeaponCore = oldIron, oldCore
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+
+	elseif action == "RefineWeapon" then
+		local weaponKey = payload.Weapon
+		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 2 then
+			return {Success = false, Error = "MissingWeaponDuplicate"}
+		end
+		local progress = EnsureWeaponProgress(data, weaponKey)
+		local maxRank = (Config.WeaponProgression or {}).MaxRank or 5
+		if progress.Rank >= maxRank then return {Success = false, Error = "MaxWeaponRank"} end
+		local oldCopies, oldRank = data.Weapons[weaponKey], progress.Rank
+		data.Weapons[weaponKey] = data.Weapons[weaponKey] - 1
+		progress.Rank = progress.Rank + 1
+		if not PlayerData.Save(player) then
+			data.Weapons[weaponKey], progress.Rank = oldCopies, oldRank
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
 
 	elseif action == "PurchaseSkin" then
 		local skinKey = payload.Skin
