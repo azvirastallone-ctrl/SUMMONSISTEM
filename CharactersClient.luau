@@ -743,6 +743,36 @@ local function actionButton(text, callback, enabled)
 	return button
 end
 
+local function weaponActionButton(textValue, iconKey, fallbackGlyph, callback, enabled)
+	local button = actionButton(textValue, callback, enabled)
+	button.Size = UDim2.new(1, -8, 0, 46)
+	button.BackgroundColor3 = enabled == false and Color3.fromRGB(39, 48, 58) or Color3.fromRGB(225, 232, 239)
+	button.TextColor3 = enabled == false and COLORS.Muted or Color3.fromRGB(8, 15, 23)
+	button.TextXAlignment = Enum.TextXAlignment.Center
+	local iconId = ((Assets.WeaponUI or {})[iconKey]) or ""
+	local iconImage = Assets.Image(iconId)
+	local icon = create("ImageLabel", {
+		Name = "ActionIcon",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 12, 0.5, 0),
+		Size = UDim2.fromOffset(25, 25),
+		BackgroundTransparency = 1,
+		Image = iconImage,
+		ScaleType = Enum.ScaleType.Fit,
+		Visible = iconImage ~= "",
+		ZIndex = button.ZIndex + 1,
+	}, button)
+	if iconImage == "" then
+		local glyph = label(button, fallbackGlyph or "✦", 22, button.TextColor3, Enum.Font.GothamBold)
+		glyph.Name = "ActionFallbackIcon"
+		glyph.Position = UDim2.new(0, 10, 0.5, -14)
+		glyph.Size = UDim2.fromOffset(28, 28)
+		glyph.TextXAlignment = Enum.TextXAlignment.Center
+		glyph.ZIndex = button.ZIndex + 1
+	end
+	return button
+end
+
 local function note(text)
 	local item = label(content, text, 11, COLORS.Muted, Enum.Font.Gotham)
 	item.Size = UDim2.new(1, -8, 0, 42)
@@ -1305,9 +1335,12 @@ local weaponOverlayMode = nil
 -- without covering the Resonator artwork, and hide the section/character rails.
 local weaponOverlay = create("Frame", {
 	Name = "WeaponWorkspace",
+	Position = UDim2.fromScale(0, 0),
 	Size = UDim2.fromScale(1, 1),
 	BackgroundColor3 = Color3.fromRGB(3, 8, 16),
 	BackgroundTransparency = 0.38,
+	BorderSizePixel = 0,
+	Active = true,
 	Visible = false,
 	ZIndex = 110,
 }, root)
@@ -1392,8 +1425,12 @@ local function hideWeaponOverlay()
 end
 
 local function openWeaponSwitch(key)
+	if not key or not Assets.GetCharacterInfo(key) then return end
 	weaponOverlayMode = "Switch"
 	weaponOverlay.Visible = true
+	weaponOverlay.Active = true
+	weaponOverlayTitle.Visible = true
+	weaponOverlayBody.Visible = true
 	weaponOverlayTitle.Text = "WEAPON SWITCH"
 	tabs.Visible = false
 	grid.Visible = false
@@ -1513,31 +1550,34 @@ local function openWeaponSwitch(key)
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.ZIndex = 114
-		card.MouseButton1Click:Connect(function()
+		card.Activated:Connect(function()
 			selectedWeaponKey = weaponKey
 			weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
-			if equipped == weaponKey then
-				hideWeaponOverlay()
-				renderSection(key)
-				return
-			end
-			local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = weaponKey})
-			if ok then
-				hideWeaponOverlay()
-				refreshGrid()
-				renderSection(key)
-			else
-				showSelected(weaponKey)
-				weaponOverlayText(detailPanel, err == "WeaponPathMismatch" and "This weapon belongs to a different Path." or ("Could not switch: " .. tostring(err)), UDim2.new(0, 18, 1, -88), UDim2.new(1, -36, 0, 24), 10, COLORS.Red)
-			end
+			showSelected(weaponKey)
 		end)
 	end
 	if selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey) then showSelected(selectedWeaponKey) end
 end
 
 local function openWeaponUpgrade(key)
+	if not key or not Assets.GetCharacterInfo(key) then return end
+	if not selectedWeaponKey or not Assets.GetWeaponInfo(selectedWeaponKey) then
+		local owned = ownedInfo(key)
+		selectedWeaponKey = owned and owned.EquippedWeapon
+	end
+	if not selectedWeaponKey or not Assets.GetWeaponInfo(selectedWeaponKey) then
+		weaponOverlayMode = "Upgrade"
+		weaponOverlay.Visible = true
+		weaponOverlayTitle.Text = "WEAPON UPGRADE"
+		for _, child in ipairs(weaponOverlayBody:GetChildren()) do child:Destroy() end
+		weaponOverlayText(weaponOverlayBody, "Equip or select a weapon first.", UDim2.new(0.12, 0, 0.12, 0), UDim2.new(0.7, 0, 0, 32), 15, COLORS.Text, Enum.Font.GothamMedium)
+		return
+	end
 	weaponOverlayMode = "Upgrade"
 	weaponOverlay.Visible = true
+	weaponOverlay.Active = true
+	weaponOverlayTitle.Visible = true
+	weaponOverlayBody.Visible = true
 	weaponOverlayTitle.Text = "WEAPON UPGRADE"
 	tabs.Visible = false
 	grid.Visible = false
@@ -1692,7 +1732,7 @@ local function openWeaponUpgrade(key)
 	}, weaponOverlayBody)
 end
 
-weaponOverlayClose.MouseButton1Click:Connect(function()
+weaponOverlayClose.Activated:Connect(function()
 	hideWeaponOverlay()
 	if selectedKey then renderSection(selectedKey) end
 end)
@@ -1741,10 +1781,10 @@ local function renderWeapons(key, owned)
 		description.TextYAlignment = Enum.TextYAlignment.Top
 		local equippedText = label(content, equipped == selectedWeaponKey and "EQUIPPED" or "NOT EQUIPPED", 9, equipped == selectedWeaponKey and COLORS.Green or COLORS.Muted, Enum.Font.GothamBold)
 		equippedText.Size = UDim2.new(1, -8, 0, 18)
-		actionButton("SWITCH", function()
+		weaponActionButton("SWITCH", "Switch", "⇄", function()
 			openWeaponSwitch(key)
 		end, owned ~= nil)
-		actionButton("UPGRADE", function()
+		weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
 			weaponUpgradeTab = "Level"
 			openWeaponUpgrade(key)
 		end, owned ~= nil)
