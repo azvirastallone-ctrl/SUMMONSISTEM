@@ -23,6 +23,19 @@ Assets.Currency = {
 -- UI ICONS
 --========================================================
 
+Assets.WeaponUI = {
+	-- Add the published Roblox image IDs here when the weapon UI icon assets are ready.
+	Switch = "",
+	Upgrade = "",
+	Level = "",
+	Rank = "",
+	Iron = "",
+	WeaponCore = "",
+	WeaponExpSmall = "",
+	WeaponExpMedium = "",
+	WeaponExpLarge = "",
+}
+
 Assets.UI = {
 	Summon = "138528009428574",
 	History = "113211051615295",
