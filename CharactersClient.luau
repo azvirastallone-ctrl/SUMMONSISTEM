@@ -1307,7 +1307,7 @@ local weaponOverlay = create("Frame", {
 	Name = "WeaponWorkspace",
 	Size = UDim2.fromScale(1, 1),
 	BackgroundColor3 = Color3.fromRGB(3, 8, 16),
-	BackgroundTransparency = 0.18,
+	BackgroundTransparency = 0.38,
 	Visible = false,
 	ZIndex = 110,
 }, root)
