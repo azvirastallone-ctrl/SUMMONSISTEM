@@ -315,6 +315,13 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 			if (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
 				return {Success = false, Error = "WeaponNotOwned"}
 			end
+			local characterClass = Assets.CharacterInfo[characterKey].Class
+			local weaponClass = Assets.WeaponInfo[weaponKey].Class
+			if type(characterClass) == "string" and characterClass ~= ""
+				and type(weaponClass) == "string" and weaponClass ~= ""
+				and characterClass ~= weaponClass then
+				return {Success = false, Error = "WeaponPathMismatch"}
+			end
 			data.EquippedWeapons[characterKey] = weaponKey
 		end
 
