@@ -1305,94 +1305,134 @@ local selectedResonanceNode = 1
 local selectedSkinKey = nil
 
 local function renderWeapons(key, owned)
-	sectionLabel("WEAPON INVENTORY", COLORS.Text)
-	if not owned then
-		note("Obtain this Resonator before equipping weapons.")
-		contextHeading("WEAPON DETAILS")
-		contextNote("Weapon attributes and equipment controls will appear here after this Resonator is obtained.")
-		return
-	end
-	local equipped = owned.EquippedWeapon
+	-- Wuthering Waves-style Weapon screen: details on the left,
+	-- weapon presentation in the center and a compact vertical selector on the right.
+	local equipped = owned and owned.EquippedWeapon
 	local weaponKeys = {}
 	for weaponKey, count in pairs(archiveData.Weapons or {}) do
-		if tonumber(count) and tonumber(count) > 0 and Assets.GetWeaponInfo(weaponKey) then table.insert(weaponKeys, weaponKey) end
+		if tonumber(count) and tonumber(count) > 0 and Assets.GetWeaponInfo(weaponKey) then
+			table.insert(weaponKeys, weaponKey)
+		end
 	end
-	table.sort(weaponKeys, function(a,b)
+	table.sort(weaponKeys, function(a, b)
 		local ia, ib = Assets.GetWeaponInfo(a), Assets.GetWeaponInfo(b)
-		if tonumber(ia.Rarity) == tonumber(ib.Rarity) then return tostring(ia.Name) < tostring(ib.Name) end
+		if tonumber(ia.Rarity) == tonumber(ib.Rarity) then
+			return tostring(ia.Name) < tostring(ib.Name)
+		end
 		return (tonumber(ia.Rarity) or 0) > (tonumber(ib.Rarity) or 0)
 	end)
-	if not selectedWeaponKey or not table.find(weaponKeys, selectedWeaponKey) then selectedWeaponKey = equipped or weaponKeys[1] end
-	local weaponGrid = create("Frame", {
-		Name = "WeaponGrid",
-		Size = UDim2.new(1, -8, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-	}, content)
-	create("UIGridLayout", {
-		CellSize = UDim2.fromOffset(104, 112),
-		CellPadding = UDim2.fromOffset(8, 8),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, weaponGrid)
+	if not selectedWeaponKey or not table.find(weaponKeys, selectedWeaponKey) then
+		selectedWeaponKey = equipped or weaponKeys[1]
+	end
+
+	-- Left information column.
+	local selectedInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
+	if not owned then
+		sectionLabel("WEAPON", COLORS.Text)
+		note("Obtain this Resonator before equipping weapons.")
+		note("Weapon details and equipment controls will appear here when the Resonator is owned.")
+	else
+		sectionLabel("WEAPON", COLORS.Text)
+		if selectedInfo then
+			local rarity = tonumber(selectedInfo.Rarity) or 3
+			local rarityColor = rarity >= 5 and Color3.fromRGB(242, 205, 132)
+				or (rarity == 4 and Color3.fromRGB(170, 139, 222) or Color3.fromRGB(126, 177, 211))
+				local weaponName = label(content, selectedInfo.Name or selectedWeaponKey, 17, rarityColor, Enum.Font.GothamBold)
+				weaponName.Size = UDim2.new(1, -8, 0, 25)
+				local weaponLevel = label(content, "Lv. " .. tostring(selectedInfo.Level or 1) .. "/" .. tostring(selectedInfo.MaxLevel or 40), 10, COLORS.Text, Enum.Font.GothamMedium)
+				weaponLevel.Size = UDim2.new(1, -8, 0, 18)
+				local stars = label(content, string.rep("◆ ", math.clamp(rarity, 1, 5)), 13, rarityColor, Enum.Font.GothamBold)
+				stars.Size = UDim2.new(1, -8, 0, 20)
+				infoRow("ATK", selectedInfo.BaseATK or selectedInfo.ATK or "—")
+				infoRow(selectedInfo.SecondaryStatName or "SECONDARY STAT", selectedInfo.SecondaryStatValue or "—")
+				sectionLabel("WEAPON SKILL", COLORS.Gold)
+				local skillTitle = label(content, selectedInfo.PassiveName or selectedInfo.SkillName or "Weapon Passive", 11, COLORS.Text, Enum.Font.GothamBold)
+				skillTitle.Size = UDim2.new(1, -8, 0, 20)
+				local description = label(content, selectedInfo.Description or "No weapon skill description has been registered.", 10, COLORS.Muted, Enum.Font.Gotham)
+				description.Size = UDim2.new(1, -8, 0, 0)
+				description.AutomaticSize = Enum.AutomaticSize.Y
+				description.TextWrapped = true
+				description.TextYAlignment = Enum.TextYAlignment.Top
+				local rankText = label(content, "RANK " .. tostring(selectedInfo.Rank or 1), 10, COLORS.Text, Enum.Font.GothamMedium)
+				rankText.Size = UDim2.new(1, -8, 0, 18)
+				local equippedText = label(content, equipped == selectedWeaponKey and "EQUIPPED" or "NOT EQUIPPED", 9, equipped == selectedWeaponKey and COLORS.Green or COLORS.Muted, Enum.Font.GothamBold)
+				equippedText.Size = UDim2.new(1, -8, 0, 18)
+				actionButton("CHANGE WEAPON", function()
+					local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = selectedWeaponKey})
+					if ok then refreshGrid() renderSection(key) else note("Could not equip weapon: " .. tostring(err)) end
+				end, equipped ~= selectedWeaponKey)
+				actionButton("UNEQUIP", function()
+					local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = ""})
+					if ok then refreshGrid() renderSection(key) else note("Could not unequip weapon: " .. tostring(err)) end
+				end, equipped ~= nil)
+		else
+			note("No weapon is selected.")
+		end
+	end
+
+	-- Center weapon artwork replaces the character artwork only for this tab.
+	local artworkId = selectedWeaponKey and (Assets.GetWeaponArt(selectedWeaponKey, "Full")
+		or Assets.GetWeaponArt(selectedWeaponKey, "Artwork")
+		or Assets.GetWeaponArt(selectedWeaponKey, "Icon")) or ""
+	stageArtwork.Image = Assets.Image(artworkId)
+	stageArtwork.Visible = stageArtwork.Image ~= ""
+	characterViewport.Visible = false
+	previousCharacter.Visible = false
+	nextCharacter.Visible = false
+	characterCounter.Visible = false
+
+	-- Right-side vertical weapon carousel.
+	for _, child in ipairs(sectionContent:GetChildren()) do
+		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+			child:Destroy()
+		end
+	end
+	sectionContent.BackgroundTransparency = 1
+	sectionContent.ScrollBarThickness = 0
+	sectionContent.ScrollingEnabled = true
+	sectionContent.Position = UDim2.new(0.825, 0, 0.08, 0)
+	sectionContent.Size = UDim2.new(0.105, 0, 0.82, 0)
+	local selectorLayout = sectionContent:FindFirstChildOfClass("UIListLayout")
+	if not selectorLayout then
+		selectorLayout = create("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, sectionContent)
+	end
+	selectorLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	for index, weaponKey in ipairs(weaponKeys) do
 		local weaponInfo = Assets.GetWeaponInfo(weaponKey)
 		local rarity = tonumber(weaponInfo.Rarity) or 3
-		local rarityColor = rarity >= 5 and Color3.fromRGB(242, 205, 132) or (rarity == 4 and Color3.fromRGB(170, 139, 222) or Color3.fromRGB(126, 177, 211))
+		local rarityColor = rarity >= 5 and Color3.fromRGB(242, 205, 132)
+			or (rarity == 4 and Color3.fromRGB(170, 139, 222) or Color3.fromRGB(126, 177, 211))
 		local chosen = selectedWeaponKey == weaponKey
-		local card = create("TextButton", {
-			Name = weaponKey, Size = UDim2.fromOffset(104, 112),
-			BackgroundColor3 = chosen and Color3.fromRGB(49, 65, 78) or Color3.fromRGB(15, 24, 34),
-			BackgroundTransparency = chosen and 0.02 or 0.18,
-			Text = "", AutoButtonColor = false, LayoutOrder = index,
-		}, weaponGrid)
-		corner(card, 5)
-		stroke(card, chosen and COLORS.Gold or rarityColor, chosen and 0.12 or 0.58)
+		local iconButton = create("TextButton", {
+			Name = "Weapon_" .. tostring(weaponKey),
+			Size = UDim2.fromOffset(54, 54),
+			BackgroundColor3 = chosen and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(10, 19, 29),
+			BackgroundTransparency = chosen and 0.04 or 0.28,
+			BorderSizePixel = 0, Text = "", AutoButtonColor = true, LayoutOrder = index,
+		}, sectionContent)
+		corner(iconButton, 27)
+		stroke(iconButton, chosen and Color3.fromRGB(235, 242, 248) or rarityColor, chosen and 0.05 or 0.45)
 		local icon = create("ImageLabel", {
-			BackgroundTransparency = 1, Position = UDim2.fromOffset(19, 7),
-			Size = UDim2.fromOffset(66, 66),
-			Image = Assets.GetWeaponArt(weaponKey, "Icon"),
-			ScaleType = Enum.ScaleType.Fit,
-		}, card)
-		local name = label(card, weaponInfo.Name or weaponKey, 9, COLORS.Text, Enum.Font.GothamBold)
-		name.Position = UDim2.fromOffset(4, 76)
-		name.Size = UDim2.new(1, -8, 0, 18)
-		name.TextXAlignment = Enum.TextXAlignment.Center
-		name.TextTruncate = Enum.TextTruncate.AtEnd
-		local meta = label(card, tostring(rarity) .. "★  •  x" .. tostring(archiveData.Weapons[weaponKey]), 9, rarityColor, Enum.Font.GothamBold)
-		meta.Position = UDim2.fromOffset(4, 94)
-		meta.Size = UDim2.new(1, -8, 0, 14)
-		meta.TextXAlignment = Enum.TextXAlignment.Center
+			Size = UDim2.fromOffset(44, 44), AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1,
+			Image = Assets.GetWeaponArt(weaponKey, "Icon"), ScaleType = Enum.ScaleType.Fit,
+		}, iconButton)
 		if equipped == weaponKey then
-			local tag = label(card, "EQUIPPED", 7, COLORS.Green, Enum.Font.GothamBold)
-			tag.Position = UDim2.fromOffset(3, 2)
-			tag.Size = UDim2.new(1, -6, 0, 12)
-			tag.TextXAlignment = Enum.TextXAlignment.Center
+			local equippedMark = label(iconButton, "✓", 11, COLORS.Green, Enum.Font.GothamBold)
+			equippedMark.AnchorPoint = Vector2.new(1, 0)
+			equippedMark.Position = UDim2.new(1, -2, 0, 0)
+			equippedMark.Size = UDim2.fromOffset(14, 14)
+			equippedMark.TextXAlignment = Enum.TextXAlignment.Center
 		end
-		card.MouseButton1Click:Connect(function()
+		iconButton.MouseButton1Click:Connect(function()
 			selectedWeaponKey = weaponKey
 			renderSection(key)
 		end)
 	end
-	if #weaponKeys == 0 then note("No registered weapons in your inventory.") end
-
-	clearContext()
-	contextHeading("WEAPON DETAILS")
-	local selectedInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
-	if selectedInfo then
-		contextRow("NAME", selectedInfo.Name or selectedWeaponKey)
-		contextRow("RARITY", tostring(selectedInfo.Rarity or "—") .. "★")
-		contextRow("CLASS", selectedInfo.Class or "—")
-		contextRow("CATEGORY", selectedInfo.Category or "—")
-		contextNote(selectedInfo.Description ~= "" and (selectedInfo.Description or "") or "No weapon description has been registered.")
-		contextButton(equipped == selectedWeaponKey and "CURRENTLY EQUIPPED" or "EQUIP WEAPON", function()
-			local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = selectedWeaponKey})
-			if ok then refreshGrid() renderSection(key) else contextNote("Could not equip weapon: " .. tostring(err)) end
-		end, equipped ~= selectedWeaponKey)
+	if #weaponKeys == 0 then
+		local empty = label(sectionContent, "NO WEAPONS", 9, COLORS.Muted, Enum.Font.GothamBold)
+		empty.Size = UDim2.new(1, 0, 0, 36)
 	end
-	contextButton("UNEQUIP WEAPON", function()
-		local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = ""})
-		if ok then refreshGrid() renderSection(key) else contextNote("Could not unequip weapon: " .. tostring(err)) end
-	end, equipped ~= nil)
 end
 
 local FORTE_INFO = {
@@ -1610,6 +1650,10 @@ function renderSection(key)
 	statContent.ScrollingEnabled = not isOverview
 	sectionContent.Position = isOverview and UDim2.new(0.705, 0, 0.13, 0) or UDim2.new(0.30, 0, 0.10, 0)
 	sectionContent.Size = isOverview and UDim2.new(0.205, 0, 0.76, 0) or UDim2.new(0.60, 0, 0.80, 0)
+	if activeSection == "Weapon" then
+		sectionContent.Position = UDim2.new(0.825, 0, 0.08, 0)
+		sectionContent.Size = UDim2.new(0.105, 0, 0.82, 0)
+	end
 	-- Keep the main Resonator stats panel fixed at all times.
 	-- More Stats, Combat Style and Upgrade Character open in the
 	-- independent full-screen detail overlay and must never resize this panel.
