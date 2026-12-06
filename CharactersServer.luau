@@ -378,30 +378,6 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		end
 		return {Success = true, Data = BuildClientData(player)}
 
-	elseif action == "LevelUpWeapon" then
-		local weaponKey = payload.Weapon
-		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
-			return {Success = false, Error = "WeaponNotOwned"}
-		end
-		local progress = EnsureWeaponProgress(data, weaponKey)
-		local target = tonumber(payload.TargetLevel)
-		if not target or target ~= math.floor(target) or target <= progress.Level then
-			return {Success = false, Error = "InvalidTargetLevel"}
-		end
-		if target > GetWeaponLevelCap(progress.Ascension) then
-			return {Success = false, Error = "WeaponLevelCapReached"}
-		end
-		local cost = GetWeaponLevelCost(progress.Level, target)
-		local oro = math.max(0, tonumber(data.Oro) or 0)
-		if oro < cost then return {Success = false, Error = "InsufficientOro"} end
-		local oldLevel, oldOro = progress.Level, data.Oro
-		progress.Level = target
-		data.Oro = oro - cost
-		if not PlayerData.Save(player) then
-			progress.Level, data.Oro = oldLevel, oldOro
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
 
 	elseif action == "AscendWeapon" then
 		local weaponKey = payload.Weapon
