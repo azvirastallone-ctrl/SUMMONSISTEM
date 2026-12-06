@@ -27,14 +27,30 @@ Config.Progression = {
 	MaxResonanceNodes = 6,
 	DefaultSkillLevel = 1,
 	SkillKeys = {
-		"BasicAttack",
-		"ResonanceSkill",
-		"ResonanceLiberation",
-		"ForteCircuit",
-		"IntroSkill",
-		"OutroSkill",
+		"CounterAttack", "Attack1", "Attack2", "Attack3", "Attack4", "Attack5",
+		"Ability1", "Ability2", "Ability3",
 	},
 }
+
+-- Per-character Resonance Chain library. Populate each node with the
+-- actual effects for that Resonator; no combat values are invented here.
+-- SkillBuffs: {Skill = "Attack1", Description = "...", Value = "..."}
+-- StatBuffs: {Stat = "ATK", Description = "...", Value = "..."}
+Config.ResonanceChains = {
+	Kafka = {}, Seele = {}, Character1 = {}, Character2 = {},
+	March7th = {}, Amber = {}, Baizhi = {},
+	EventCharacter1 = {}, EventCharacter2 = {},
+}
+for _, nodes in pairs(Config.ResonanceChains) do
+	for index = 1, 6 do
+		nodes[index] = nodes[index] or {
+			Name = "Resonance Chain " .. tostring(index),
+			Description = "",
+			SkillBuffs = {},
+			StatBuffs = {},
+		}
+	end
+end
 
 -- Character leveling and ascension economy.
 -- Item keys below are inventory identifiers, not asset IDs.
