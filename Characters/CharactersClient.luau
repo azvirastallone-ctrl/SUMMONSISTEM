@@ -1323,7 +1323,7 @@ local function renderOverview(key, info, owned)
 end
 
 local selectedWeaponKey = nil
-local selectedSkillKey = "BasicAttack"
+local selectedSkillKey = "CounterAttack"
 local selectedEchoSlot = "Cost4"
 local selectedResonanceNode = 1
 local selectedSkinKey = nil
@@ -1822,259 +1822,255 @@ local function renderWeapons(key, owned)
 end
 
 local FORTE_INFO = {
-	BasicAttack = {"Basic Attack", "The Resonator's standard attack sequence and its enhanced variations."},
-	ResonanceSkill = {"Resonance Skill", "A signature ability with its own cooldown and combat effect."},
-	ResonanceLiberation = {"Resonance Liberation", "The Resonator's ultimate ability, activated after building Resonance Energy."},
-	ForteCircuit = {"Forte Circuit", "The central mechanic that defines the Resonator's unique combat flow."},
-	IntroSkill = {"Intro Skill", "An entry ability triggered when the Resonator enters the field."},
-	OutroSkill = {"Outro Skill", "An exit ability triggered when the Resonator leaves the field."},
+	CounterAttack = {"Counter Attack", "A reactive counter performed after a precisely timed defensive action."},
+	Attack1 = {"Attack 1", "First stage of the Resonator's normal attack sequence."},
+	Attack2 = {"Attack 2", "Second stage of the Resonator's normal attack sequence."},
+	Attack3 = {"Attack 3", "Third stage of the Resonator's normal attack sequence."},
+	Attack4 = {"Attack 4", "Fourth stage of the Resonator's normal attack sequence."},
+	Attack5 = {"Attack 5", "Fifth stage and finisher of the Resonator's normal attack sequence."},
+	Ability1 = {"Ability 1", "The Resonator's first signature combat ability."},
+	Ability2 = {"Ability 2", "The Resonator's second signature combat ability."},
+	Ability3 = {"Ability 3", "The Resonator's third signature combat ability."},
 }
 
 local function renderForte(key, owned)
-	sectionLabel("FORTE / SKILL DEVELOPMENT", COLORS.Text)
-	
+	sectionLabel("FORTE / COMBAT TALENTS", COLORS.Text)
 	for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
 		local info = FORTE_INFO[skillKey] or {skillKey, ""}
 		local selected = selectedSkillKey == skillKey
 		local level = tonumber((owned.Skills or {})[skillKey]) or 1
 		local button = create("TextButton", {
-			Size = UDim2.new(1, -8, 0, 48),
+			Size = UDim2.new(1, -8, 0, 46),
 			BackgroundColor3 = selected and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(16, 25, 35),
 			BackgroundTransparency = selected and 0.04 or 0.18,
 			Text = "", AutoButtonColor = false,
 		}, content)
 		corner(button, 4)
 		stroke(button, selected and COLORS.Gold or COLORS.Line, selected and 0.25 or 0.82)
-		local number = label(button, string.format("%02d", index), 12, selected and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
+		local number = label(button, string.format("%02d", index), 11, selected and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
 		number.Position = UDim2.fromOffset(10, 0)
-		number.Size = UDim2.fromOffset(28, 48)
+		number.Size = UDim2.fromOffset(28, 46)
 		local name = label(button, string.upper(info[1]), 9, COLORS.Text, Enum.Font.GothamBold)
 		name.Position = UDim2.fromOffset(43, 4)
 		name.Size = UDim2.new(1, -98, 0, 18)
 		local levelLabel = label(button, "Lv. " .. level, 10, COLORS.Gold, Enum.Font.GothamBold)
 		levelLabel.Position = UDim2.new(1, -54, 0, 0)
-		levelLabel.Size = UDim2.fromOffset(45, 48)
+		levelLabel.Size = UDim2.fromOffset(45, 46)
 		levelLabel.TextXAlignment = Enum.TextXAlignment.Right
-		button.MouseButton1Click:Connect(function() selectedSkillKey = skillKey renderSection(key) end)
+		button.Activated:Connect(function()
+			selectedSkillKey = skillKey
+			renderSection(key)
+		end)
 	end
 	clearContext()
 	contextHeading("FORTE DETAILS")
 	local info = FORTE_INFO[selectedSkillKey] or {selectedSkillKey, ""}
-	contextRow("ABILITY", info[1])
+	contextRow("COMBAT TALENT", info[1])
 	contextRow("CURRENT LEVEL", "Lv. " .. tostring((owned.Skills or {})[selectedSkillKey] or 1))
 	contextNote(info[2])
-	
 end
 
 local function renderResonance(key, owned)
-	-- Wuthering Waves-style Resonance Chain presentation.
-	-- This is a visual-only rebuild: Waveband inventory and activation
-	-- continue to use the existing server-side CharacterAction.
-	for _, child in ipairs(resonanceLayer:GetChildren()) do
-		child:Destroy()
-	end
-
+	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 	local nodeStates = owned and owned.ResonanceNodeStates or {}
 	local wavebands = owned and math.max(0, tonumber(owned.Wavebands) or 0) or 0
+	local characterAssets = Assets.Characters and Assets.Characters[key] or {}
+	local characterLibrary = Config.ResonanceChains and Config.ResonanceChains[key] or {}
 	local unlocked = 0
 	for index = 1, 6 do
-		if nodeStates[tostring(index)] == true then
-			unlocked += 1
-		end
+		if nodeStates[tostring(index)] == true then unlocked += 1 end
 	end
 
-	-- Nodes orbit the character artwork instead of forming a basic grid.
+	-- Six nodes follow one upper semicircle around the Resonator artwork.
 	local positions = {
-		Vector2.new(0.76, 0.14),
-		Vector2.new(0.91, 0.31),
-		Vector2.new(0.91, 0.62),
-		Vector2.new(0.76, 0.83),
-		Vector2.new(0.55, 0.77),
-		Vector2.new(0.55, 0.22),
+		Vector2.new(0.16, 0.70), Vector2.new(0.24, 0.48),
+		Vector2.new(0.38, 0.30), Vector2.new(0.56, 0.22),
+		Vector2.new(0.74, 0.33), Vector2.new(0.84, 0.57),
 	}
-	local links = {{1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 1}}
-
-	-- Top-left title and activation counter.
-	local chainTitle = label(resonanceLayer, "RESONANCE CHAIN", 15, COLORS.Text, Enum.Font.GothamBold)
-	chainTitle.Position = UDim2.new(0.035, 0, 0.035, 0)
-	chainTitle.Size = UDim2.new(0.48, 0, 0, 25)
-	chainTitle.ZIndex = 8
-
-	local chainSubtitle = label(resonanceLayer, "RESONATOR SEQUENCES", 9, COLORS.Muted, Enum.Font.GothamMedium)
-	chainSubtitle.Position = UDim2.new(0.037, 0, 0.075, 0)
-	chainSubtitle.Size = UDim2.new(0.42, 0, 0, 16)
-	chainSubtitle.ZIndex = 8
-
-	local progressText = label(resonanceLayer, string.format("ACTIVATED  %d / 6", unlocked), 10, COLORS.Text, Enum.Font.GothamBold)
+	local links = {{1,2},{2,3},{3,4},{4,5},{5,6}}
+	local title = label(resonanceLayer, "RESONANCE CHAIN", 15, COLORS.Text, Enum.Font.GothamBold)
+	title.Position = UDim2.new(0.035, 0, 0.035, 0)
+	title.Size = UDim2.new(0.48, 0, 0, 24)
+	title.ZIndex = 10
+	local subtitle = label(resonanceLayer, string.upper(key) .. "  /  SEQUENCE ARCHIVE", 9, COLORS.Muted, Enum.Font.GothamMedium)
+	subtitle.Position = UDim2.new(0.037, 0, 0.075, 0)
+	subtitle.Size = UDim2.new(0.55, 0, 0, 16)
+	subtitle.ZIndex = 10
+	local progressText = label(resonanceLayer, string.format("%d / 6 UNLOCKED", unlocked), 10, COLORS.Text, Enum.Font.GothamBold)
 	progressText.AnchorPoint = Vector2.new(1, 0)
 	progressText.Position = UDim2.new(0.965, 0, 0.045, 0)
-	progressText.Size = UDim2.new(0, 142, 0, 20)
+	progressText.Size = UDim2.new(0, 130, 0, 20)
 	progressText.TextXAlignment = Enum.TextXAlignment.Right
-	progressText.ZIndex = 8
+	progressText.ZIndex = 10
 
-	-- Fine orbit lines, behind the six sequence emblems.
 	for _, link in ipairs(links) do
-		local p1 = positions[link[1]]
-		local p2 = positions[link[2]]
-		local dx = (p2.X - p1.X) * stage.AbsoluteSize.X
-		local dy = (p2.Y - p1.Y) * stage.AbsoluteSize.Y
-		local length = math.sqrt(dx * dx + dy * dy)
+		local p1, p2 = positions[link[1]], positions[link[2]]
+		local dx = (p2.X-p1.X) * stage.AbsoluteSize.X
+		local dy = (p2.Y-p1.Y) * stage.AbsoluteSize.Y
 		local line = create("Frame", {
-			Name = "SequenceLink",
+			Name = "ResonanceArcLink",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale((p1.X + p2.X) / 2, (p1.Y + p2.Y) / 2),
-			Size = UDim2.fromOffset(length, 1),
+			Position = UDim2.fromScale((p1.X+p2.X)/2, (p1.Y+p2.Y)/2),
+			Size = UDim2.fromOffset(math.sqrt(dx*dx+dy*dy), 2),
 			Rotation = math.deg(math.atan2(dy, dx)),
-			BackgroundColor3 = Color3.fromRGB(205, 185, 125),
-			BackgroundTransparency = 0.48,
+			BackgroundColor3 = Color3.fromRGB(196, 174, 125),
+			BackgroundTransparency = 0.38,
 			BorderSizePixel = 0,
-			ZIndex = 1,
+			ZIndex = 4,
 		}, resonanceLayer)
 	end
 
 	for index, point in ipairs(positions) do
 		local isUnlocked = nodeStates[tostring(index)] == true
 		local isSelected = selectedResonanceNode == index
-		local accent = isUnlocked and Color3.fromRGB(245, 207, 112)
-			or Color3.fromRGB(164, 180, 195)
-		local nodeRoot = create("Frame", {
-			Name = "SequenceNode" .. index,
+		local gold = Color3.fromRGB(255, 211, 104)
+		local accent = isUnlocked and gold or Color3.fromRGB(166, 185, 202)
+		local rootNode = create("Frame", {
+			Name = "ResonanceChain" .. tostring(index),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(point.X, point.Y),
-			Size = UDim2.fromOffset(92, 92),
+			Size = UDim2.fromOffset(isSelected and 94 or 82, isSelected and 94 or 82),
 			BackgroundTransparency = 1,
-			ZIndex = 3,
+			ZIndex = 5,
 		}, resonanceLayer)
-
-		-- Soft halo and angular frame recreate the luminous star-node motif.
-		local halo = create("Frame", {
-			Name = "NodeHalo",
+		local glow = create("Frame", {
+			Name = "UnlockedGlow",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.47),
-			Size = UDim2.fromOffset(isSelected and 76 or 66, isSelected and 76 or 66),
+			Position = UDim2.fromScale(0.5, 0.48),
+			Size = UDim2.fromScale(1, 1),
 			BackgroundColor3 = accent,
-			BackgroundTransparency = isUnlocked and 0.88 or 0.94,
+			BackgroundTransparency = isUnlocked and 0.76 or 0.94,
 			BorderSizePixel = 0,
-			ZIndex = 3,
-		}, nodeRoot)
-		corner(halo, 40)
-		local haloStroke = stroke(halo, accent, isSelected and 0.12 or 0.58)
-		haloStroke.Thickness = isSelected and 2 or 1
-
-		local diamond = create("Frame", {
-			Name = "NodeDiamond",
+			ZIndex = 5,
+		}, rootNode)
+		corner(glow, 50)
+		local glowStroke = stroke(glow, accent, isUnlocked and 0.02 or 0.62)
+		glowStroke.Thickness = isUnlocked and 3 or 1
+		if isUnlocked then
+			TweenService:Create(glow, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+				BackgroundTransparency = 0.90,
+			}):Play()
+		end
+		local assetId = Assets.Image(characterAssets["ResonanceChain" .. tostring(index)] or "")
+		local emblem = create("ImageLabel", {
+			Name = "SequenceArtwork",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.47),
-			Size = UDim2.fromOffset(42, 42),
-			BackgroundColor3 = isUnlocked and Color3.fromRGB(72, 57, 31) or Color3.fromRGB(23, 31, 41),
-			BackgroundTransparency = isUnlocked and 0.08 or 0.16,
-			BorderSizePixel = 0,
-			Rotation = 45,
-			ZIndex = 4,
-		}, nodeRoot)
-		corner(diamond, 5)
-		local diamondStroke = stroke(diamond, accent, isSelected and 0.05 or 0.3)
-		diamondStroke.Thickness = isSelected and 2 or 1
-
-		local node = create("TextButton", {
-			Name = "ResonanceNode" .. index,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.47),
-			Size = UDim2.fromOffset(52, 52),
-			BackgroundTransparency = 1,
-			Text = isUnlocked and "✦" or "✧",
-			TextColor3 = accent,
-			TextSize = isSelected and 31 or 27,
-			Font = Enum.Font.GothamBold,
-			AutoButtonColor = false,
-			ZIndex = 6,
-		}, nodeRoot)
-
-		local sequenceLabel = label(nodeRoot, "SEQUENCE " .. tostring(index), 8,
-			isUnlocked and Color3.fromRGB(255, 224, 157) or COLORS.Muted,
-			Enum.Font.GothamBold)
-		sequenceLabel.AnchorPoint = Vector2.new(0.5, 0)
-		sequenceLabel.Position = UDim2.new(0.5, 0, 0.86, 0)
-		sequenceLabel.Size = UDim2.fromOffset(92, 13)
-		sequenceLabel.TextXAlignment = Enum.TextXAlignment.Center
-		sequenceLabel.ZIndex = 7
-
-		local statusDot = create("Frame", {
-			Name = "StatusDot",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.82, 0, 0.18, 0),
-			Size = UDim2.fromOffset(5, 5),
-			BackgroundColor3 = isUnlocked and Color3.fromRGB(255, 235, 184) or Color3.fromRGB(113, 128, 143),
-			BackgroundTransparency = isUnlocked and 0 or 0.25,
+			Position = UDim2.fromScale(0.5, 0.48),
+			Size = UDim2.fromOffset(62, 62),
+			BackgroundColor3 = Color3.fromRGB(12, 20, 29),
+			BackgroundTransparency = 0.05,
+			Image = assetId,
+			ImageColor3 = isUnlocked and Color3.new(1,1,1) or Color3.fromRGB(130,143,155),
+			ImageTransparency = isUnlocked and 0 or 0.32,
+			ScaleType = Enum.ScaleType.Fit,
 			BorderSizePixel = 0,
 			ZIndex = 7,
-		}, nodeRoot)
-		corner(statusDot, 5)
-
-		node.Activated:Connect(function()
+		}, rootNode)
+		corner(emblem, 31)
+		stroke(emblem, accent, isUnlocked and 0.03 or 0.42)
+		local number = label(rootNode, assetId == "" and tostring(index) or "", 22, accent, Enum.Font.GothamBold)
+		number.AnchorPoint = Vector2.new(0.5, 0.5)
+		number.Position = UDim2.fromScale(0.5, 0.48)
+		number.Size = UDim2.fromOffset(62, 62)
+		number.TextXAlignment = Enum.TextXAlignment.Center
+		number.ZIndex = 8
+		local hitbox = create("TextButton", {
+			Name = "SelectSequence",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.48),
+			Size = UDim2.fromOffset(72, 72),
+			BackgroundTransparency = 1,
+			Text = "", AutoButtonColor = false, ZIndex = 9,
+		}, rootNode)
+		local caption = label(rootNode, "RESONANCE " .. tostring(index), 8, accent, Enum.Font.GothamBold)
+		caption.AnchorPoint = Vector2.new(0.5, 0)
+		caption.Position = UDim2.new(0.5, 0, 0.91, 0)
+		caption.Size = UDim2.fromOffset(100, 12)
+		caption.TextXAlignment = Enum.TextXAlignment.Center
+		caption.ZIndex = 9
+		hitbox.Activated:Connect(function()
 			selectedResonanceNode = index
 			renderSection(key)
 		end)
 	end
 
-	-- Compact resource summary on the lower-left, without changing the
-	-- existing currency or inventory implementation.
-	local resourcePanel = create("Frame", {
-		Name = "WavebandSummary",
-		Position = UDim2.new(0.035, 0, 0.84, 0),
-		Size = UDim2.fromOffset(174, 46),
-		BackgroundColor3 = Color3.fromRGB(8, 14, 21),
-		BackgroundTransparency = 0.18,
-		BorderSizePixel = 0,
-		ZIndex = 8,
-	}, resonanceLayer)
-	corner(resourcePanel, 5)
-	local resourceStroke = stroke(resourcePanel, Color3.fromRGB(203, 181, 128), 0.68)
-	resourceStroke.Thickness = 1
+	local wavebandText = label(resonanceLayer, "✧  WAVEBANDS  " .. tostring(wavebands), 10, Color3.fromRGB(246, 213, 151), Enum.Font.GothamBold)
+	wavebandText.AnchorPoint = Vector2.new(0, 1)
+	wavebandText.Position = UDim2.new(0.035, 0, 0.96, 0)
+	wavebandText.Size = UDim2.new(0, 180, 0, 22)
+	wavebandText.ZIndex = 10
 
-	local resourceIcon = label(resourcePanel, "✧", 23, Color3.fromRGB(239, 205, 132), Enum.Font.GothamBold)
-	resourceIcon.Position = UDim2.fromOffset(10, 3)
-	resourceIcon.Size = UDim2.fromOffset(30, 38)
-	resourceIcon.TextXAlignment = Enum.TextXAlignment.Center
-	resourceIcon.ZIndex = 9
-
-	local resourceTitle = label(resourcePanel, "WAVEBANDS", 8, COLORS.Muted, Enum.Font.GothamBold)
-	resourceTitle.Position = UDim2.fromOffset(47, 7)
-	resourceTitle.Size = UDim2.fromOffset(112, 12)
-	resourceTitle.ZIndex = 9
-
-	local resourceValue = label(resourcePanel, tostring(wavebands) .. " AVAILABLE", 12, COLORS.Text, Enum.Font.GothamBold)
-	resourceValue.Position = UDim2.fromOffset(47, 20)
-	resourceValue.Size = UDim2.fromOffset(116, 18)
-	resourceValue.ZIndex = 9
-
-	-- Selected sequence information remains in the existing right-side panel.
+	-- The left-hand panel becomes the selected Resonance Chain library.
 	clearContent()
-	clearContext()
-	contextHeading("SEQUENCE " .. tostring(selectedResonanceNode))
-	local selectedUnlocked = nodeStates[tostring(selectedResonanceNode)] == true
-	local previousUnlocked = selectedResonanceNode == 1
-		or nodeStates[tostring(selectedResonanceNode - 1)] == true
-	local canActivate = wavebands > 0 and previousUnlocked and not selectedUnlocked
+	local nodeInfo = characterLibrary[selectedResonanceNode] or {}
+	sectionLabel("RESONANCE LIBRARY", COLORS.Gold)
+	local sequenceName = label(content, string.upper(nodeInfo.Name or ("Resonance Chain " .. selectedResonanceNode)), 13, COLORS.Text, Enum.Font.GothamBold)
+	sequenceName.Size = UDim2.new(1, -8, 0, 34)
+	sequenceName.TextWrapped = true
+	local descriptionText = nodeInfo.Description or ""
+	local description = label(content, descriptionText ~= "" and descriptionText or "This Resonator's sequence description has not been configured yet.", 10, COLORS.Muted, Enum.Font.Gotham)
+	description.Size = UDim2.new(1, -10, 0, 0)
+	description.AutomaticSize = Enum.AutomaticSize.Y
+	description.TextWrapped = true
+	description.TextYAlignment = Enum.TextYAlignment.Top
 
-	contextRow("RESONANCE CHAIN", tostring(unlocked) .. " / 6 ACTIVATED")
+	sectionLabel("FORTE ENHANCEMENTS", COLORS.Gold)
+	local skillBuffs = nodeInfo.SkillBuffs or {}
+	if #skillBuffs == 0 then
+		note("No Forte enhancement has been registered for this sequence yet.")
+	else
+		for _, buff in ipairs(skillBuffs) do
+			local skillInfo = FORTE_INFO[buff.Skill] or {buff.Skill or "Combat Talent", ""}
+			local row = create("Frame", {
+				Size = UDim2.new(1, -8, 0, 54),
+				BackgroundColor3 = Color3.fromRGB(17, 27, 38),
+				BackgroundTransparency = 0.12,
+				BorderSizePixel = 0,
+			}, content)
+			corner(row, 4)
+			stroke(row, Color3.fromRGB(208, 178, 111), 0.72)
+			local skillName = label(row, string.upper(skillInfo[1]), 9, COLORS.Gold, Enum.Font.GothamBold)
+			skillName.Position = UDim2.fromOffset(9, 4)
+			skillName.Size = UDim2.new(1, -18, 0, 16)
+			local buffDescription = label(row, buff.Description or buff.Value or "", 9, COLORS.Text, Enum.Font.Gotham)
+			buffDescription.Position = UDim2.fromOffset(9, 21)
+			buffDescription.Size = UDim2.new(1, -18, 0, 28)
+			buffDescription.TextWrapped = true
+			buffDescription.TextYAlignment = Enum.TextYAlignment.Top
+		end
+	end
+
+	sectionLabel("ATTRIBUTE ENHANCEMENTS", COLORS.Gold)
+	local statBuffs = nodeInfo.StatBuffs or {}
+	if #statBuffs == 0 then
+		note("No attribute enhancement has been registered for this sequence yet.")
+	else
+		for _, buff in ipairs(statBuffs) do
+			infoRow(string.upper(buff.Stat or "STAT"), buff.Value or buff.Description or "—")
+		end
+	end
+
+	clearContext()
+	contextHeading("RESONANCE " .. tostring(selectedResonanceNode))
+	local selectedUnlocked = nodeStates[tostring(selectedResonanceNode)] == true
+	local previousUnlocked = selectedResonanceNode == 1 or nodeStates[tostring(selectedResonanceNode - 1)] == true
+	local canActivate = wavebands > 0 and previousUnlocked and not selectedUnlocked
 	contextRow("STATUS", selectedUnlocked and "UNLOCKED" or "LOCKED")
+	contextRow("PROGRESS", tostring(unlocked) .. " / 6")
 	contextRow("WAVEBANDS", tostring(wavebands) .. " AVAILABLE")
 	contextRow("REQUIRED", "1 CHARACTER WAVEBAND")
-	contextNote(selectedUnlocked
-		and "This Resonance Sequence has been permanently activated."
-		or "A Waveband belonging to this Resonator is required to unlock this Sequence. Sequences must be activated in order.")
-
+	contextNote(selectedUnlocked and "This Resonance Sequence is permanently activated."
+		or "Use a Waveband belonging to this Resonator. Sequences must be activated in order.")
 	if not selectedUnlocked and owned then
 		local buttonText = wavebands < 1 and "NO WAVEBANDS AVAILABLE"
 			or (not previousUnlocked and "UNLOCK PREVIOUS SEQUENCE FIRST" or "ACTIVATE SEQUENCE")
 		local activate = create("TextButton", {
 			Name = "ActivateSequenceButton",
 			Size = UDim2.new(1, -8, 0, 40),
-			BackgroundColor3 = canActivate and Color3.fromRGB(222, 190, 123) or Color3.fromRGB(42, 49, 58),
+			BackgroundColor3 = canActivate and Color3.fromRGB(255, 211, 104) or Color3.fromRGB(42, 49, 58),
 			BorderSizePixel = 0,
 			Text = buttonText,
-			TextColor3 = canActivate and Color3.fromRGB(24, 22, 17) or COLORS.Muted,
+			TextColor3 = canActivate and Color3.fromRGB(25, 21, 13) or COLORS.Muted,
 			TextSize = 10,
 			Font = Enum.Font.GothamBold,
 			AutoButtonColor = canActivate,
@@ -2086,10 +2082,7 @@ local function renderResonance(key, owned)
 			activate.Active = false
 			activate.Text = "ACTIVATING..."
 			local ok, response = pcall(function()
-				return CharacterAction:InvokeServer("ActivateResonance", {
-					Character = key,
-					Node = selectedResonanceNode,
-				})
+				return CharacterAction:InvokeServer("ActivateResonance", {Character = key, Node = selectedResonanceNode})
 			end)
 			if ok and type(response) == "table" and response.Success and response.Data then
 				archiveData = response.Data
