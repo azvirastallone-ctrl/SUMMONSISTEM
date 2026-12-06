@@ -738,7 +738,7 @@ local function actionButton(text, callback, enabled)
 		button.MouseLeave:Connect(function()
 			TweenService:Create(button, TweenInfo.new(0.14), {BackgroundTransparency = 0}):Play()
 		end)
-		button.MouseButton1Click:Connect(callback)
+		button.Activated:Connect(callback)
 	end
 	return button
 end
@@ -1568,9 +1568,16 @@ local function openWeaponUpgrade(key)
 	if not selectedWeaponKey or not Assets.GetWeaponInfo(selectedWeaponKey) then
 		weaponOverlayMode = "Upgrade"
 		weaponOverlay.Visible = true
+		weaponOverlay.Active = true
+		weaponOverlayTitle.Visible = true
+		weaponOverlayBody.Visible = true
 		weaponOverlayTitle.Text = "WEAPON UPGRADE"
+		tabs.Visible = false
+		grid.Visible = false
+		left.Visible = false
+		sectionContent.Visible = false
 		for _, child in ipairs(weaponOverlayBody:GetChildren()) do child:Destroy() end
-		weaponOverlayText(weaponOverlayBody, "Equip or select a weapon first.", UDim2.new(0.12, 0, 0.12, 0), UDim2.new(0.7, 0, 0, 32), 15, COLORS.Text, Enum.Font.GothamMedium)
+		weaponOverlayText(weaponOverlayBody, "Select or equip a weapon first to upgrade it.", UDim2.new(0.12, 0, 0.12, 0), UDim2.new(0.76, 0, 0, 42), 15, COLORS.Text, Enum.Font.GothamMedium)
 		return
 	end
 	weaponOverlayMode = "Upgrade"
@@ -1783,11 +1790,11 @@ local function renderWeapons(key, owned)
 		equippedText.Size = UDim2.new(1, -8, 0, 18)
 		weaponActionButton("SWITCH", "Switch", "⇄", function()
 			openWeaponSwitch(key)
-		end, owned ~= nil)
+		end, true)
 		weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
 			weaponUpgradeTab = "Level"
 			openWeaponUpgrade(key)
-		end, owned ~= nil)
+		end, true)
 	else
 		note("No weapon is available.")
 	end
