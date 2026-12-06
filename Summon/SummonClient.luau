@@ -3745,6 +3745,34 @@ local function ShowWarpResults()
 		nameText.TextScaled = true
 		nameText.ZIndex = card.ZIndex + 5
 
+		-- Show duplicate conversion directly on the pull result card.
+		local rewardParts = {}
+		local wavebands = math.max(0, math.floor(tonumber(item.WavebandEarned) or 0))
+		local premium = math.max(0, math.floor(tonumber(item.PremiumStardustEarned) or 0))
+		local stardust = math.max(0, math.floor(tonumber(item.StardustEarned) or 0))
+		if wavebands > 0 then table.insert(rewardParts, "+" .. wavebands .. " WAVEBAND") end
+		if premium > 0 then table.insert(rewardParts, "+" .. premium .. " PREMIUM STARDUST") end
+		if stardust > 0 then table.insert(rewardParts, "+" .. stardust .. " STARDUST") end
+		if #rewardParts > 0 then
+			local rewardBadge = Create("TextLabel", {
+				Name = "DuplicateReward",
+				AnchorPoint = Vector2.new(1, 0),
+				Position = UDim2.new(0.97, 0, 0.055, 0),
+				Size = UDim2.new(0.57, 0, 0.14, 0),
+				BackgroundColor3 = Color3.fromRGB(5, 9, 17),
+				BackgroundTransparency = 0.12,
+				BorderSizePixel = 0,
+				Text = table.concat(rewardParts, "  /  "),
+				TextColor3 = Color3.fromRGB(245, 225, 172),
+				TextSize = 8,
+				TextScaled = true,
+				Font = Enum.Font.GothamBold,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				ZIndex = card.ZIndex + 8,
+			}, card)
+			Corner(rewardBadge, 3)
+		end
+
 		if rarity >= 4 then
 			Create("Frame", {
 				Name = "RarityTopEdge",
