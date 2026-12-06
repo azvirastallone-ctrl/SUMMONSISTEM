@@ -314,14 +314,19 @@ local function MergeDefaults(data)
 	-- One-time development loadout so the Characters archive can be tested
 	-- immediately with Kafka, March 7th and exactly three sample weapons.
 	if data.TestArchiveLoadoutGranted ~= true then
-		data.Characters.Kafka = math.max(1, tonumber(data.Characters.Kafka) or 0)
-		data.Characters.March7th = math.max(1, tonumber(data.Characters.March7th) or 0)
-		data.Weapons.PatienceIsAllYouNeed = math.max(1, tonumber(data.Weapons.PatienceIsAllYouNeed) or 0)
-		data.Weapons.DayOneOfMyNewLife = math.max(1, tonumber(data.Weapons.DayOneOfMyNewLife) or 0)
-		data.Weapons.Loop = math.max(1, tonumber(data.Weapons.Loop) or 0)
-		data.EquippedWeapons = type(data.EquippedWeapons) == "table" and data.EquippedWeapons or {}
-		data.EquippedWeapons.Kafka = data.EquippedWeapons.Kafka or "PatienceIsAllYouNeed"
-		data.EquippedWeapons.March7th = data.EquippedWeapons.March7th or "DayOneOfMyNewLife"
+		-- This is a controlled development test profile: only these two
+		-- Resonators and three weapons are seeded for the current UI pass.
+		data.Characters = {Kafka = 1, March7th = 1}
+		data.Weapons = {
+			PatienceIsAllYouNeed = 1,
+			DayOneOfMyNewLife = 1,
+			Loop = 1,
+		}
+		data.CharacterProgress = {}
+		data.EquippedWeapons = {
+			Kafka = "PatienceIsAllYouNeed",
+			March7th = "DayOneOfMyNewLife",
+		}
 		data.TestArchiveLoadoutGranted = true
 	end
 
