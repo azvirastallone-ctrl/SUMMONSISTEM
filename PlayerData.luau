@@ -34,6 +34,7 @@ local BannerKeys = {
 
 local DEFAULT_DATA = {
 	Azuras = 100000000000,
+	TestArchiveLoadoutGranted = false,
 	Oro = 0,
 	Astralitas = 0,
 	Stardust = 0,
@@ -308,6 +309,20 @@ local function MergeDefaults(data)
 		if type(data[key]) ~= "table" then
 			data[key] = {}
 		end
+	end
+
+	-- One-time development loadout so the Characters archive can be tested
+	-- immediately with Kafka, March 7th and exactly three sample weapons.
+	if data.TestArchiveLoadoutGranted ~= true then
+		data.Characters.Kafka = math.max(1, tonumber(data.Characters.Kafka) or 0)
+		data.Characters.March7th = math.max(1, tonumber(data.Characters.March7th) or 0)
+		data.Weapons.PatienceIsAllYouNeed = math.max(1, tonumber(data.Weapons.PatienceIsAllYouNeed) or 0)
+		data.Weapons.DayOneOfMyNewLife = math.max(1, tonumber(data.Weapons.DayOneOfMyNewLife) or 0)
+		data.Weapons.Loop = math.max(1, tonumber(data.Weapons.Loop) or 0)
+		data.EquippedWeapons = type(data.EquippedWeapons) == "table" and data.EquippedWeapons or {}
+		data.EquippedWeapons.Kafka = data.EquippedWeapons.Kafka or "PatienceIsAllYouNeed"
+		data.EquippedWeapons.March7th = data.EquippedWeapons.March7th or "DayOneOfMyNewLife"
+		data.TestArchiveLoadoutGranted = true
 	end
 
 	-- Create progression records for characters already owned by the player.
