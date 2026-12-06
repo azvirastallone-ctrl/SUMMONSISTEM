@@ -63,6 +63,24 @@ Config.Progression.CharacterFlowers = {
 Config.Progression.AscensionFlowerCount = {[1] = 2, [2] = 4, [3] = 6, [4] = 8, [5] = 12, [6] = 20}
 Config.Progression.LevelUpCurrency = "Oro"
 
+-- Weapon progression is separate from Resonator progression.
+Config.WeaponProgression = {
+	LevelCapByAscension = {20, 30, 40, 50, 60, 70, 80, 90},
+	LevelCosts = {Base = 120, PerLevel = 95},
+	AscensionCosts = {
+		[1] = {Oro = 2500, Iron = 3, WeaponCore = 1},
+		[2] = {Oro = 5000, Iron = 5, WeaponCore = 2},
+		[3] = {Oro = 9000, Iron = 8, WeaponCore = 3},
+		[4] = {Oro = 15000, Iron = 12, WeaponCore = 5},
+		[5] = {Oro = 24000, Iron = 18, WeaponCore = 7},
+		[6] = {Oro = 36000, Iron = 25, WeaponCore = 10},
+		[7] = {Oro = 52000, Iron = 35, WeaponCore = 14},
+	},
+	MaxRank = 5,
+	DuplicateCost = 1,
+	TestResources = {Oro = 1000000, Iron = 100, WeaponCore = 100, CopiesPerWeapon = 5},
+}
+
 -- Echo equipment slots are prepared as data only.
 -- Combat bonuses will be assigned once the Echo system is designed.
 Config.EchoSlots = {
