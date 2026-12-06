@@ -59,6 +59,8 @@ local function GetOwnedCharacterData(player)
 	data.EquippedSkins = type(data.EquippedSkins) == "table" and data.EquippedSkins or {}
 	data.Echoes = type(data.Echoes) == "table" and data.Echoes or {}
 	data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+	data.ResonanceWavebands = type(data.ResonanceWavebands) == "table" and data.ResonanceWavebands or {}
+	data.ResonanceNodes = type(data.ResonanceNodes) == "table" and data.ResonanceNodes or {}
 
 	return data
 end
@@ -190,8 +192,19 @@ local function BuildClientData(player)
 				Skills = progress.Skills,
 				EquippedWeapon = data.EquippedWeapons[key],
 				EquippedSkin = data.EquippedSkins[key],
-				ResonanceNodes = math.clamp(math.floor(tonumber(count) or 1) - 1, 0, Config.Progression.MaxResonanceNodes),
-			MaxLevel = GetLevelCap(progress.Ascension),
+				ResonanceNodes = (function()
+					local states = data.ResonanceNodes[key]
+					local total = 0
+					if type(states) == "table" then
+						for node = 1, 6 do
+							if states[tostring(node)] == true then total += 1 end
+						end
+					end
+					return total
+				end)(),
+				ResonanceNodeStates = type(data.ResonanceNodes[key]) == "table" and data.ResonanceNodes[key] or {},
+				Wavebands = math.max(0, math.floor(tonumber(data.ResonanceWavebands[key]) or 0)),
+				MaxLevel = GetLevelCap(progress.Ascension),
 			}
 		end
 	end
@@ -262,7 +275,33 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		return {Success = false, Error = "CharacterNotOwned"}
 	end
 
-	if action == "LevelUp" then
+	if action == "ActivateResonance" then
+		local nodeIndex = tonumber(payload.Node)
+		if not nodeIndex or nodeIndex ~= math.floor(nodeIndex) or nodeIndex < 1 or nodeIndex > 6 then
+			return {Success = false, Error = "InvalidResonanceNode"}
+		end
+		local nodeKey = tostring(nodeIndex)
+		local nodeStates = data.ResonanceNodes[characterKey]
+		if type(nodeStates) ~= "table" then
+			nodeStates = {}
+			data.ResonanceNodes[characterKey] = nodeStates
+		end
+		if nodeStates[nodeKey] == true then return {Success = false, Error = "ResonanceAlreadyUnlocked"} end
+		if nodeIndex > 1 and nodeStates[tostring(nodeIndex - 1)] ~= true then
+			return {Success = false, Error = "PreviousResonanceRequired"}
+		end
+		local wavebands = math.max(0, math.floor(tonumber(data.ResonanceWavebands[characterKey]) or 0))
+		if wavebands < 1 then return {Success = false, Error = "MissingWaveband"} end
+		data.ResonanceWavebands[characterKey] = wavebands - 1
+		nodeStates[nodeKey] = true
+		if not PlayerData.Save(player) then
+			data.ResonanceWavebands[characterKey] = wavebands
+			nodeStates[nodeKey] = nil
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+
+	elseif action == "LevelUp" then
 		local progress = EnsureProgress(data, characterKey)
 		local target = tonumber(payload.TargetLevel)
 		if not target or target ~= math.floor(target) then return {Success = false, Error = "InvalidTargetLevel"} end
