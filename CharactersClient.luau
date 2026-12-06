@@ -1401,8 +1401,12 @@ local function openWeaponSwitch(key)
 	for _, child in ipairs(weaponOverlayBody:GetChildren()) do child:Destroy() end
 
 	local weaponKeys = {}
+	local characterInfo = Assets.GetCharacterInfo(key)
+	local characterClass = characterInfo and characterInfo.Class
 	for weaponKey, count in pairs(archiveData.Weapons or {}) do
-		if (tonumber(count) or 0) > 0 and Assets.GetWeaponInfo(weaponKey) then
+		local weaponInfo = Assets.GetWeaponInfo(weaponKey)
+		local compatible = weaponInfo and (not characterClass or characterClass == "" or not weaponInfo.Class or weaponInfo.Class == "" or weaponInfo.Class == characterClass)
+		if (tonumber(count) or 0) > 0 and compatible then
 			table.insert(weaponKeys, weaponKey)
 		end
 	end
@@ -1473,7 +1477,7 @@ local function openWeaponSwitch(key)
 				refreshGrid()
 				renderSection(key)
 			else
-				weaponOverlayText(detailPanel, "Could not switch: " .. tostring(err), UDim2.new(0, 18, 1, -88), UDim2.new(1, -36, 0, 24), 10, COLORS.Red)
+				weaponOverlayText(detailPanel, err == "WeaponPathMismatch" and "This weapon belongs to a different Path." or ("Could not switch: " .. tostring(err)), UDim2.new(0, 18, 1, -88), UDim2.new(1, -36, 0, 24), 10, COLORS.Red)
 			end
 		end, equipped ~= weaponKey)
 	end
@@ -1522,7 +1526,7 @@ local function openWeaponSwitch(key)
 				renderSection(key)
 			else
 				showSelected(weaponKey)
-				weaponOverlayText(detailPanel, "Could not switch: " .. tostring(err), UDim2.new(0, 18, 1, -88), UDim2.new(1, -36, 0, 24), 10, COLORS.Red)
+				weaponOverlayText(detailPanel, err == "WeaponPathMismatch" and "This weapon belongs to a different Path." or ("Could not switch: " .. tostring(err)), UDim2.new(0, 18, 1, -88), UDim2.new(1, -36, 0, 24), 10, COLORS.Red)
 			end
 		end)
 	end
