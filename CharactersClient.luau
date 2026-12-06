@@ -1438,7 +1438,7 @@ local function openWeaponSwitch(key)
 		CellPadding = UDim2.fromOffset(7, 7),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
-	local header = weaponOverlayText(listPanel, "SELECT A WEAPON", UDim2.new(0, 10, 0, 4), UDim2.new(1, -20, 0, 22), 11, COLORS.Muted, Enum.Font.GothamBold)
+	local header = weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON", UDim2.new(0.025, 0, 0.005, 0), UDim2.new(0.30, 0, 0, 22), 11, COLORS.Muted, Enum.Font.GothamBold)
 	header.ZIndex = 114
 
 	local detailPanel = create("Frame", {
@@ -1510,7 +1510,20 @@ local function openWeaponSwitch(key)
 		name.ZIndex = 114
 		card.MouseButton1Click:Connect(function()
 			selectedWeaponKey = weaponKey
-			showSelected(weaponKey)
+			if equipped == weaponKey then
+				hideWeaponOverlay()
+				renderSection(key)
+				return
+			end
+			local ok, err = requestAction("EquipWeapon", {Character = key, Weapon = weaponKey})
+			if ok then
+				hideWeaponOverlay()
+				refreshGrid()
+				renderSection(key)
+			else
+				showSelected(weaponKey)
+				weaponOverlayText(detailPanel, "Could not switch: " .. tostring(err), UDim2.new(0, 18, 1, -88), UDim2.new(1, -36, 0, 24), 10, COLORS.Red)
+			end
 		end)
 	end
 	if selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey) then showSelected(selectedWeaponKey) end
@@ -1696,9 +1709,13 @@ local function renderWeapons(key, owned)
 		note("No weapon is available.")
 	end
 
-	local artworkId = selectedWeaponKey and (Assets.GetWeaponArt(selectedWeaponKey, "Full")
-		or Assets.GetWeaponArt(selectedWeaponKey, "Artwork")
-		or Assets.GetWeaponArt(selectedWeaponKey, "Icon")) or ""
+	local artworkId = ""
+	if selectedWeaponKey then
+		artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Full")
+		if artworkId == "" then artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Artwork") end
+		if artworkId == "" then artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Portrait") end
+		if artworkId == "" then artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Icon") end
+	end
 	stageArtwork.Image = Assets.Image(artworkId)
 	stageArtwork.Visible = stageArtwork.Image ~= ""
 	characterViewport.Visible = false
