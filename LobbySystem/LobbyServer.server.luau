@@ -67,9 +67,8 @@ local function teleportPlayer(player, destinationName)
         return
     end
 
-    -- Se consulta el CFrame actual del destino: puedes mover el bloque libremente.
-    local targetCFrame = destination.CFrame * CFrame.new(0, Config.Teleport.HeightOffset, 0)
-    character:PivotTo(targetCFrame)
+    -- Lee el CFrame actual: mover el bloque destino no requiere editar código.
+    character:PivotTo(destination.CFrame * CFrame.new(0, Config.Teleport.HeightOffset, 0))
 
     task.delay(Config.Teleport.FadeInDelay, function()
         if player.Parent == Players then
@@ -110,6 +109,7 @@ local function createPrompt(part, displayName, destinationName, actionText)
     end)
 end
 
+-- Bloques principales de acceso a cada zona.
 for zoneKey, zoneInfo in pairs(Config.Zones) do
     local interactionPart = interactions:FindFirstChild(zoneKey)
     if interactionPart then
@@ -119,17 +119,25 @@ for zoneKey, zoneInfo in pairs(Config.Zones) do
     end
 end
 
+-- Puedes colocar varios bloques llamados ReturnToLobby en cualquier zona.
+-- Todos devolveran al jugador al mismo LobbySpawn.
 if Config.ReturnZone.Enabled then
-    local returnPart = interactions:FindFirstChild(Config.ReturnZone.InteractionName)
-    if returnPart then
-        createPrompt(
-            returnPart,
-            Config.ReturnZone.DisplayName,
-            Config.ReturnZone.Destination,
-            "Regresar"
-        )
-    else
-        warn("[Lobby] ReturnToLobby no existe. El acceso de regreso es opcional.")
+    local returnBlocksFound = 0
+
+    for _, descendant in ipairs(workspace:GetDescendants()) do
+        if descendant.Name == Config.ReturnZone.InteractionName and descendant:IsA("BasePart") then
+            createPrompt(
+                descendant,
+                Config.ReturnZone.DisplayName,
+                Config.ReturnZone.Destination,
+                "Regresar"
+            )
+            returnBlocksFound += 1
+        end
+    end
+
+    if returnBlocksFound == 0 then
+        warn("[Lobby] No hay bloques ReturnToLobby. El regreso desde las zonas no estara disponible.")
     end
 end
 
