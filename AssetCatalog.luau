@@ -395,7 +395,7 @@ Assets.CharacterInfo = {
 
 	Kafka = {
 		Name = "Kafka",
-		Class = "", -- Set to a key from Assets.Classes.
+		Class = "Nihility",
 		Rarity = 5,
 		Element = "Lightning",
 		Type = "Character",
@@ -415,7 +415,7 @@ Assets.CharacterInfo = {
 
 	March7th = {
 		Name = "March 7th",
-		Class = "", -- Set to a key from Assets.Classes.
+		Class = "Preservation",
 		Rarity = 4,
 		Element = "Ice",
 		Type = "Character",
