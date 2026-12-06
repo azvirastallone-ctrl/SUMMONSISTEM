@@ -641,6 +641,7 @@ local function InitializePlayerData(data)
 	data.Characters = data.Characters or {}
 	data.Weapons = data.Weapons or {}
 	data.Inventory = data.Inventory or {}
+	data.ResonanceWavebands = type(data.ResonanceWavebands) == "table" and data.ResonanceWavebands or {}
 
 	data.Pity = data.Pity or {}
 	data.FourPity = data.FourPity or {}
@@ -1095,24 +1096,42 @@ local function RollReward(data, bannerKey)
 		data.Guaranteed.Armament2 = data.Guaranteed.Armament
 	end
 
-	-- Every successful pull grants 10 universal Stardust.
-	data.Stardust = math.max(0, tonumber(data.Stardust) or 0) + 10
-
-	-- Premium Stardust is awarded only for 4★ / 5★ rewards.
-	-- The over-duplicate bonus starts AFTER the player already owns
-	-- the original copy plus all 6 duplicate upgrades (7 total).
+	-- Waveband duplicate conversion, reusing Stellar Exchange currencies.
 	local ownership = itemType == "Character" and data.Characters or data.Weapons
 	local copiesBeforePull = tonumber(ownership[item]) or 0
-	local premiumEarned = 0
+	local premiumEarned, stardustEarned, wavebandEarned = 0, 0, 0
 
-	if rarity == 4 then
-		premiumEarned = copiesBeforePull >= 7 and 8 or 4
-	elseif rarity == 5 then
-		premiumEarned = copiesBeforePull >= 7 and 16 or 8
+	if itemType == "Character" then
+		if rarity == 5 then
+			if copiesBeforePull >= 7 then premiumEarned = 40
+			else
+				premiumEarned = 15
+				if copiesBeforePull >= 1 then wavebandEarned = 1 end
+			end
+		elseif rarity == 4 then
+			if copiesBeforePull >= 7 then premiumEarned = 8
+			else
+				premiumEarned = 3
+				if copiesBeforePull >= 1 then wavebandEarned = 1 end
+			end
+		end
+		if wavebandEarned > 0 then
+			data.ResonanceWavebands[item] = math.max(0, tonumber(data.ResonanceWavebands[item]) or 0) + wavebandEarned
+		end
+	else
+		if rarity == 5 then premiumEarned = 15
+		elseif rarity == 4 then premiumEarned = 3
+		elseif rarity == 3 then stardustEarned = 15 end
 	end
 
+	if itemType == "Character" and rarity == 5 and fiveStarOutcome == "LOST" then
+		premiumEarned += 30
+	end
 	if premiumEarned > 0 then
 		data.PremiumStardust = math.max(0, tonumber(data.PremiumStardust) or 0) + premiumEarned
+	end
+	if stardustEarned > 0 then
+		data.Stardust = math.max(0, tonumber(data.Stardust) or 0) + stardustEarned
 	end
 
 	AddOwnership(data, item, itemType)
@@ -1144,8 +1163,10 @@ local function RollReward(data, bannerKey)
 		FiveStarOutcome = fiveStarOutcome,
 		FiftyFifty = fiveStarOutcome,
 
-		StardustEarned = 10,
+		StardustEarned = stardustEarned,
 		PremiumStardustEarned = premiumEarned,
+		WavebandEarned = wavebandEarned,
+		WavebandCharacter = wavebandEarned > 0 and item or nil,
 	}
 end
 
@@ -1169,6 +1190,7 @@ local function CreateSnapshot(data)
 		Guaranteed = DeepCopy(data.Guaranteed),
 
 		HistoryByBanner = DeepCopy(data.HistoryByBanner),
+		ResonanceWavebands = DeepCopy(data.ResonanceWavebands),
 
 		StellarLinkedMigrationV1 = data.StellarLinkedMigrationV1,
 	}
@@ -1190,6 +1212,7 @@ local function RestoreSnapshot(data, snapshot)
 	data.Guaranteed = snapshot.Guaranteed
 
 	data.HistoryByBanner = snapshot.HistoryByBanner
+	data.ResonanceWavebands = snapshot.ResonanceWavebands
 
 	data.StellarLinkedMigrationV1 =
 		snapshot.StellarLinkedMigrationV1
