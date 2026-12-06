@@ -92,6 +92,11 @@ local function GetLevelCap(ascension)
 	return (Config.Progression.LevelCapByAscension or {15,30,45,60,75,90,95})[math.clamp(ascension, 0, 6) + 1] or 15
 end
 
+local function GetWeaponLevelCap(ascension)
+	local progression = Config.WeaponProgression or {}
+	return (progression.LevelCapByAscension or {20,30,40,50,60,70,80,90})[math.clamp(ascension, 0, 7) + 1] or 20
+end
+
 local function EnsureWeaponProgress(data, weaponKey)
 	data.WeaponProgress = type(data.WeaponProgress) == "table" and data.WeaponProgress or {}
 	local weapon = Assets.GetWeaponInfo(weaponKey)
@@ -110,10 +115,7 @@ local function EnsureWeaponProgress(data, weaponKey)
 	return progress
 end
 
-local function GetWeaponLevelCap(ascension)
-	local progression = Config.WeaponProgression or {}
-	return (progression.LevelCapByAscension or {20,30,40,50,60,70,80,90})[math.clamp(ascension, 0, 7) + 1] or 20
-end
+
 
 local function GetWeaponLevelCost(currentLevel, targetLevel)
 	local costs = (Config.WeaponProgression or {}).LevelCosts or {}
