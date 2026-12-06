@@ -2002,7 +2002,7 @@ local function renderResonance(key, owned)
 		local statusDot = create("Frame", {
 			Name = "StatusDot",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0.47, 0),
+			Position = UDim2.new(0.82, 0, 0.18, 0),
 			Size = UDim2.fromOffset(5, 5),
 			BackgroundColor3 = isUnlocked and Color3.fromRGB(255, 235, 184) or Color3.fromRGB(113, 128, 143),
 			BackgroundTransparency = isUnlocked and 0 or 0.25,
@@ -2060,7 +2060,7 @@ local function renderResonance(key, owned)
 	contextRow("RESONANCE CHAIN", tostring(unlocked) .. " / 6 ACTIVATED")
 	contextRow("STATUS", selectedUnlocked and "UNLOCKED" or "LOCKED")
 	contextRow("WAVEBANDS", tostring(wavebands) .. " AVAILABLE")
-	contextRow("REQUIRED", "1 CHARACTER WAVEband")
+	contextRow("REQUIRED", "1 CHARACTER WAVEBAND")
 	contextNote(selectedUnlocked
 		and "This Resonance Sequence has been permanently activated."
 		or "A Waveband belonging to this Resonator is required to unlock this Sequence. Sequences must be activated in order.")
