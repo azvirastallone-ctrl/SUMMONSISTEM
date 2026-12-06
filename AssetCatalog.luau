@@ -499,6 +499,39 @@ Assets.CharacterPools = {
 
 Assets.Weapons = {
 
+	-- TEST LOADOUT: Kafka
+	PatienceIsAllYouNeed = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	-- TEST LOADOUT: March 7th
+	DayOneOfMyNewLife = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
+	-- TEST LOADOUT: 3-star weapon
+	Loop = {
+		Icon = "",
+		Portrait = "",
+		Banner = "",
+		Background = "",
+		SideBackground = "",
+		SideForeground = "",
+		GIF = "",
+	},
+
 	StellarCore = {
 		Icon = "",
 		Portrait = "",
@@ -575,6 +608,51 @@ Assets.Weapons = {
 --========================================================
 
 Assets.WeaponInfo = {
+
+	PatienceIsAllYouNeed = {
+		Name = "Patience Is All You Need",
+		Class = "Nihility",
+		Rarity = 5,
+		Category = "Test",
+		Level = 40,
+		MaxLevel = 80,
+		BaseATK = 476,
+		SecondaryStatName = "Effect Hit Rate",
+		SecondaryStatValue = "18.0%",
+		Rank = 1,
+		PassiveName = "蜘蛛的网 / Spider's Web",
+		Description = "Each hit increases the wearer's ATK and grants a small Speed increase. Test values for the Characters archive preview.",
+	},
+
+	DayOneOfMyNewLife = {
+		Name = "Day One of My New Life",
+		Class = "Preservation",
+		Rarity = 4,
+		Category = "Test",
+		Level = 40,
+		MaxLevel = 80,
+		BaseATK = 370,
+		SecondaryStatName = "DEF",
+		SecondaryStatValue = "12.0%",
+		Rank = 1,
+		PassiveName = "At This Very Moment",
+		Description = "Increases the wearer's DEF and grants damage resistance to all allies. Test values for the Characters archive preview.",
+	},
+
+	Loop = {
+		Name = "Loop",
+		Class = "Nihility",
+		Rarity = 3,
+		Category = "Test",
+		Level = 20,
+		MaxLevel = 70,
+		BaseATK = 184,
+		SecondaryStatName = "Effect Hit Rate",
+		SecondaryStatValue = "12.0%",
+		Rank = 1,
+		PassiveName = "Detection",
+		Description = "Increases damage dealt to slowed enemies. Test values for the Characters archive preview.",
+	},
 
 	StellarCore = {
 		Name = "Stellar Core",
