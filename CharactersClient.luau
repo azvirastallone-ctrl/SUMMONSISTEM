@@ -1298,6 +1298,7 @@ local selectedEchoSlot = "Cost4"
 local selectedResonanceNode = 1
 local selectedSkinKey = nil
 local weaponUpgradeTab = "Level"
+local weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 local weaponOverlayMode = nil
 
 -- Separate weapon Switch / Upgrade workspaces. They replace the data panel
@@ -1581,20 +1582,57 @@ local function openWeaponUpgrade(key)
 		BackgroundTransparency = 1, ZIndex = 112,
 	}, details)
 	if weaponUpgradeTab == "Level" then
-		weaponOverlayText(materialPanel, "LEVEL & ASCENSION MATERIALS", UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 24), 11, COLORS.Muted, Enum.Font.GothamBold)
+		weaponOverlayText(materialPanel, "WEAPON EXP MATERIALS", UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 24), 11, COLORS.Muted, Enum.Font.GothamBold)
 		if progress.Level < cap then
-			local nextLevel = progress.Level + 1
-			local cost = weaponLevelCost(progress.Level)
-			local nextATK = math.floor((tonumber(info.BaseATK) or 0) + (nextLevel - 1) * (tonumber(info.ATKPerLevel) or 0))
-			weaponOverlayText(materialPanel, "Lv. " .. progress.Level .. "   »   Lv. " .. nextLevel, UDim2.new(0, 0, 0, 34), UDim2.new(1, 0, 0, 26), 15, COLORS.Text, Enum.Font.GothamBold)
-			weaponOverlayText(materialPanel, "ATK  " .. formatNumber(progress.BaseATK) .. "   »   " .. formatNumber(nextATK), UDim2.new(0, 0, 0, 64), UDim2.new(1, 0, 0, 25), 13, COLORS.Gold, Enum.Font.GothamSemibold)
-			weaponOverlayText(materialPanel, "Oro cost: " .. formatNumber(cost) .. "     Available: " .. formatNumber(oro), UDim2.new(0, 0, 0, 100), UDim2.new(1, 0, 0, 25), 12, COLORS.Text)
-			weaponButton(materialPanel, "LEVEL UP", UDim2.new(0, 0, 0, 142), UDim2.new(1, -8, 0, 42), function()
-				local ok, err = requestAction("LevelUpWeapon", {Weapon = weaponKey, TargetLevel = nextLevel})
-				if ok then openWeaponUpgrade(key) else
-					weaponOverlayText(materialPanel, "Upgrade failed: " .. tostring(err), UDim2.new(0, 0, 0, 190), UDim2.new(1, 0, 0, 34), 11, COLORS.Red)
+			local materialDefinitions = {
+				{Key = "WeaponExpSmall", Name = "EXP Material S", EXP = 100},
+				{Key = "WeaponExpMedium", Name = "EXP Material M", EXP = 500},
+				{Key = "WeaponExpLarge", Name = "EXP Material L", EXP = 2000},
+			}
+			local selectedEXP = 0
+			for index, definition in ipairs(materialDefinitions) do
+				local have = tonumber(inventory[definition.Key]) or 0
+				local chosen = math.clamp(math.floor(tonumber(weaponExpSelection[definition.Key]) or 0), 0, math.min(have, 20))
+				weaponExpSelection[definition.Key] = chosen
+				selectedEXP += chosen * definition.EXP
+				local y = 32 + (index - 1) * 43
+				weaponOverlayText(materialPanel, definition.Name .. "   +" .. definition.EXP .. " EXP", UDim2.new(0, 0, 0, y), UDim2.new(0.55, 0, 0, 28), 11, COLORS.Text, Enum.Font.GothamMedium)
+				weaponOverlayText(materialPanel, tostring(chosen) .. " / " .. tostring(have), UDim2.new(0.57, 0, 0, y), UDim2.new(0.19, 0, 0, 28), 11, COLORS.Muted, Enum.Font.GothamMedium)
+				weaponButton(materialPanel, "−", UDim2.new(0.77, 0, 0, y), UDim2.new(0.09, 0, 0, 28), function()
+					weaponExpSelection[definition.Key] = math.max(0, chosen - 1)
+					openWeaponUpgrade(key)
+				end, chosen > 0)
+				weaponButton(materialPanel, "+", UDim2.new(0.88, 0, 0, y), UDim2.new(0.09, 0, 0, 28), function()
+					weaponExpSelection[definition.Key] = math.min(have, 20, chosen + 1)
+					openWeaponUpgrade(key)
+				end, chosen < math.min(have, 20))
+			end
+			local projectedLevel = progress.Level
+			local projectedEXP = (tonumber(progress.Experience) or 0) + selectedEXP
+			local expConfig = ((Config.WeaponProgression or {}).ExperiencePerLevel) or {}
+			local function expRequired(level)
+				return math.max(1, math.floor((tonumber(expConfig.Base) or 500) + level * (tonumber(expConfig.PerLevel) or 100)))
+			end
+			while projectedLevel < cap and projectedEXP >= expRequired(projectedLevel) do
+				projectedEXP -= expRequired(projectedLevel)
+				projectedLevel += 1
+			end
+			if projectedLevel >= cap then projectedEXP = 0 end
+			local oroCost = 0
+			for level = progress.Level + 1, projectedLevel do oroCost += weaponLevelCost(level - 1) end
+			local expNeed = expRequired(progress.Level)
+			weaponOverlayText(materialPanel, "EXP  " .. tostring(progress.Experience or 0) .. " / " .. expNeed .. "     +" .. selectedEXP, UDim2.new(0, 0, 0, 166), UDim2.new(1, 0, 0, 24), 11, COLORS.Muted, Enum.Font.GothamMedium)
+			weaponOverlayText(materialPanel, "Lv. " .. progress.Level .. "  »  Lv. " .. projectedLevel .. "       ATK " .. formatNumber(progress.BaseATK) .. "  »  " .. formatNumber(math.floor((tonumber(info.BaseATK) or 0) + (projectedLevel - 1) * (tonumber(info.ATKPerLevel) or 0))), UDim2.new(0, 0, 0, 194), UDim2.new(1, 0, 0, 28), 11, COLORS.Gold, Enum.Font.GothamBold)
+			weaponOverlayText(materialPanel, "Oro cost: " .. formatNumber(oroCost) .. "     Available: " .. formatNumber(oro), UDim2.new(0, 0, 0, 228), UDim2.new(1, 0, 0, 24), 11, COLORS.Text)
+			weaponButton(materialPanel, "UPGRADE WEAPON", UDim2.new(0, 0, 0, 266), UDim2.new(1, -8, 0, 42), function()
+				local ok, err = requestAction("AddWeaponExperience", {Weapon = weaponKey, Materials = weaponExpSelection})
+				if ok then
+					weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+					openWeaponUpgrade(key)
+				else
+					weaponOverlayText(materialPanel, "Upgrade failed: " .. tostring(err), UDim2.new(0, 0, 0, 314), UDim2.new(1, 0, 0, 34), 11, COLORS.Red)
 				end
-			end, oro >= cost)
+			end, selectedEXP > 0 and oro >= oroCost)
 		else
 			local ascension = progress.Ascension + 1
 			local requirements = ((Config.WeaponProgression or {}).AscensionCosts or {})[ascension]
@@ -1977,6 +2015,7 @@ local function showCharacter(key)
 	selectedKey = key
 	overviewPage = "Summary"
 	selectedWeaponKey = nil
+	weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 	selectedSkillKey = "BasicAttack"
 	selectedEchoSlot = "Cost4"
 	selectedResonanceNode = 1
