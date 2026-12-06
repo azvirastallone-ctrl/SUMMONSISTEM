@@ -822,8 +822,12 @@ Assets.ThreeStarWeapons = {
 
 Assets.Backgrounds = {
 
-	-- Shared Resonator archive environment background. Upload the generated
-	-- landscape to Roblox and paste its numeric image asset ID here.
+	-- GENERAL CHARACTERS ARCHIVE BACKGROUND.
+	-- Este fondo pertenece a toda la interfaz de Characters; no cambia
+	-- al seleccionar otro personaje. Coloca aquí el ID de la imagen de Roblox.
+	Characters = "",
+
+	-- Legacy compatibility key. Characters takes priority when both are set.
 	ResonatorArchive = "",
 
 	Summon = "",
