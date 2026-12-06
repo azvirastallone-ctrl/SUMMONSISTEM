@@ -343,6 +343,9 @@ local function MergeDefaults(data)
 		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
 		data.Inventory.Iron = math.max(100, tonumber(data.Inventory.Iron) or 0)
 		data.Inventory.WeaponCore = math.max(100, tonumber(data.Inventory.WeaponCore) or 0)
+		data.Inventory.WeaponExpSmall = math.max(30, tonumber(data.Inventory.WeaponExpSmall) or 0)
+		data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
+		data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
 		data.Oro = math.max(1000000, tonumber(data.Oro) or 0)
 		data.WeaponProgress = type(data.WeaponProgress) == "table" and data.WeaponProgress or {}
 		data.TestWeaponProgressionGranted = true
