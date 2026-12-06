@@ -1417,7 +1417,7 @@ local function openWeaponSwitch(key)
 	local listPanel = create("ScrollingFrame", {
 		Name = "WeaponInventoryGrid",
 		Position = UDim2.new(0.015, 0, 0.015, 0),
-		Size = UDim2.new(0.34, 0, 0.94, 0),
+		Size = UDim2.new(0.24, 0, 0.94, 0),
 		BackgroundColor3 = Color3.fromRGB(5, 12, 21),
 		BackgroundTransparency = 0.18,
 		BorderSizePixel = 0,
@@ -1434,7 +1434,7 @@ local function openWeaponSwitch(key)
 		PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
 	}, listPanel)
 	local gridLayout = create("UIGridLayout", {
-		CellSize = UDim2.new(0, 88, 0, 105),
+		CellSize = UDim2.new(0, 100, 0, 108),
 		CellPadding = UDim2.fromOffset(7, 7),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
@@ -1916,6 +1916,7 @@ local function renderSkins(key, owned)
 end
 
 function renderSection(key)
+	if weaponOverlay.Visible then hideWeaponOverlay() end
 	detailOverlay.Visible = false
 	content = statContent
 	local info = Assets.GetCharacterInfo(key)
