@@ -35,6 +35,7 @@ local BannerKeys = {
 local DEFAULT_DATA = {
 	Azuras = 100000000000,
 	TestArchiveLoadoutGranted = false,
+	TestWeaponProgressionGranted = false,
 	Oro = 0,
 	Astralitas = 0,
 	Stardust = 0,
@@ -51,6 +52,7 @@ local DEFAULT_DATA = {
 
 	-- Character archive progression (versioned and backward-compatible).
 	CharacterProgress = {},
+	WeaponProgress = {},
 	EquippedWeapons = {},
 	UnlockedSkins = {},
 	EquippedSkins = {},
@@ -299,6 +301,7 @@ local function MergeDefaults(data)
 	-- Expand older save files without resetting existing summon inventory.
 	local expandableTables = {
 		"CharacterProgress",
+		"WeaponProgress",
 		"EquippedWeapons",
 		"UnlockedSkins",
 		"EquippedSkins",
@@ -328,6 +331,21 @@ local function MergeDefaults(data)
 			March7th = "DayOneOfMyNewLife",
 		}
 		data.TestArchiveLoadoutGranted = true
+	end
+
+	-- One-time weapon-system test materials and duplicates. This does not reset
+	-- a player's existing inventory and is isolated from the character test grant.
+	if data.TestWeaponProgressionGranted ~= true then
+		data.Weapons = type(data.Weapons) == "table" and data.Weapons or {}
+		for _, weaponKey in ipairs({"PatienceIsAllYouNeed", "DayOneOfMyNewLife", "Loop"}) do
+			data.Weapons[weaponKey] = math.max(5, tonumber(data.Weapons[weaponKey]) or 0)
+		end
+		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+		data.Inventory.Iron = math.max(100, tonumber(data.Inventory.Iron) or 0)
+		data.Inventory.WeaponCore = math.max(100, tonumber(data.Inventory.WeaponCore) or 0)
+		data.Oro = math.max(1000000, tonumber(data.Oro) or 0)
+		data.WeaponProgress = type(data.WeaponProgress) == "table" and data.WeaponProgress or {}
+		data.TestWeaponProgressionGranted = true
 	end
 
 	-- Create progression records for characters already owned by the player.
