@@ -650,13 +650,8 @@ local currentModel = nil
 local refreshGrid
 
 local function getImage(key, presentation)
-	-- Do not display the temporary repeated catalog images. Turn this on
-	-- after each Resonator has its own approved portrait/artwork.
-	if not Config.CharacterPresentation or Config.CharacterPresentation.ShowArtwork ~= true then
-		return ""
-	end
-	-- GetCharacterArt also converts catalog IDs into Roblox image URLs.
-	-- Empty strings are skipped explicitly because Lua treats them as true.
+	-- Use the character-specific catalog artwork whenever an asset is registered.
+	-- Empty slots stay empty; no fake image IDs are generated.
 	local candidates
 	if presentation == "Artwork" then
 		candidates = {"Summon", "Banner", "Profile", "Portrait"}
@@ -818,12 +813,8 @@ local function renderViewport(key)
 	for _, child in ipairs(viewportWorld:GetChildren()) do child:Destroy() end
 	characterViewport.Visible = false
 
-	-- Shared environment belongs to the archive, never to an individual Resonator.
-	stageBackground.Image = ""
-	stageBackground.Visible = false
-	stageArtwork.Image = ""
-	stageArtwork.Visible = false
-
+	-- Keep the registered 2D artwork visible as the fallback presentation.
+	-- A configured 3D model may render above it, but must not erase the artwork.
 	local presentation = Config.CharacterPresentation or {}
 	if presentation.Enabled ~= true then return end
 
@@ -2322,8 +2313,10 @@ function renderSection(key)
 	statContent.Position = isOverview and UDim2.fromOffset(0, 132) or UDim2.fromOffset(0, 0)
 	statContent.Size = isOverview and UDim2.new(1, 0, 1, -190) or UDim2.new(1, 0, 1, 0)
 	statContent.ScrollingEnabled = not isOverview
-	sectionContent.Position = isOverview and UDim2.new(0.705, 0, 0.13, 0) or UDim2.new(0.30, 0, 0.10, 0)
-	sectionContent.Size = isOverview and UDim2.new(0.205, 0, 0.76, 0) or UDim2.new(0.60, 0, 0.80, 0)
+	-- Keep contextual information in a compact side panel.
+	-- The previous 60%-wide dark panel covered almost the entire artwork stage.
+	sectionContent.Position = UDim2.new(0.705, 0, 0.13, 0)
+	sectionContent.Size = UDim2.new(0.205, 0, 0.76, 0)
 	if activeSection == "Weapon" then
 		sectionContent.Position = UDim2.new(0.825, 0, 0.08, 0)
 		sectionContent.Size = UDim2.new(0.105, 0, 0.82, 0)
@@ -2337,8 +2330,19 @@ function renderSection(key)
 	clearContext()
 	sectionContent.Visible = activeSection ~= "Overview" and activeSection ~= "Weapon"
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
-	-- Keep the stage's persistent image layers and carousel controls alive.
-	-- renderViewport only updates their Image properties for the selected character.
+	-- Character artwork is the main visual focal point. It remains visible behind
+	-- the Resonance Chain overlay and other section-specific UI.
+	local artwork = getImage(key, "Artwork")
+	if artwork == "" then artwork = getImage(key, "Portrait") end
+	stageArtwork.Image = artwork
+	stageArtwork.Visible = artwork ~= ""
+	stageArtwork.ImageTransparency = 0
+	stageArtwork.ScaleType = Enum.ScaleType.Fit
+	stageArtwork.Size = UDim2.new(1.08, 0, 1.04, 0)
+	stageArtwork.Position = UDim2.new(0.50, 0, 0.52, 0)
+	stageBackground.Image = Assets.GetCharacterArt(key, "Background")
+	stageBackground.Visible = stageBackground.Image ~= ""
+	stageBackground.ImageTransparency = 0.48
 	renderViewport(key)
 	if activeSection == "Overview" then
 		renderOverview(key, info, owned)
