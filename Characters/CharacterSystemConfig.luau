@@ -29,6 +29,7 @@ Config.Progression = {
 	SkillKeys = {
 		"CounterAttack", "Attack1", "Attack2", "Attack3", "Attack4", "Attack5",
 		"Ability1", "Ability2", "Ability3",
+		"Ultimate", "Passive",
 	},
 }
 
