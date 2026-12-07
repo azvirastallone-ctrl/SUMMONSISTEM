@@ -1807,6 +1807,8 @@ local FORTE_INFO = {
 	Ability1 = {"Ability 1", "The Resonator's first signature combat ability."},
 	Ability2 = {"Ability 2", "The Resonator's second signature combat ability."},
 	Ability3 = {"Ability 3", "The Resonator's third signature combat ability."},
+	Ultimate = {"Ultimate", "The Resonator's ultimate ability, unleashed when its energy is ready."},
+	Passive = {"Passive", "A passive talent that provides its character-specific effect during combat."},
 }
 
 local function renderForte(key, owned)
