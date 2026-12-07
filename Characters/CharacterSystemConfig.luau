@@ -141,7 +141,7 @@ Config.Skins = {
 -- have been created and published.
 Config.CharacterPresentation = {
 	Enabled = false,
-	ShowArtwork = true, -- Display the registered catalog artwork in the archive and roster.
+	ShowArtwork = false, -- Keep all 2D character artwork disabled until 3D rigs are ready.
 	ModelFolder = "CharacterModels",
 	IdleAnimations = {
 		Overview = nil,
