@@ -649,21 +649,9 @@ local currentTrack = nil
 local currentModel = nil
 local refreshGrid
 
-local function getImage(key, presentation)
-	-- Use the character-specific catalog artwork whenever an asset is registered.
-	-- Empty slots stay empty; no fake image IDs are generated.
-	local candidates
-	if presentation == "Artwork" then
-		candidates = {"Summon", "Banner", "Profile", "Portrait"}
-	else
-		candidates = {"Profile", "Portrait", "Icon", "Summon"}
-	end
-	for _, artType in ipairs(candidates) do
-		local art = Assets.GetCharacterArt(key, artType)
-		if type(art) == "string" and art ~= "" then
-			return art
-		end
-	end
+local function getImage(_key, _presentation)
+	-- Character portraits are intentionally disabled until the 3D rigs
+	-- and their animations are added to the CharacterModels library.
 	return ""
 end
 
@@ -1790,15 +1778,12 @@ local function renderWeapons(key, owned)
 		note("No weapon is available.")
 	end
 
-	local artworkId = ""
-	if selectedWeaponKey then
-		artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Full")
-		if artworkId == "" then artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Artwork") end
-		if artworkId == "" then artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Portrait") end
-		if artworkId == "" then artworkId = Assets.GetWeaponArt(selectedWeaponKey, "Icon") end
-	end
-	stageArtwork.Image = Assets.Image(artworkId)
-	stageArtwork.Visible = stageArtwork.Image ~= ""
+	-- Keep the character stage clear while browsing equipment as well.
+	-- Weapon art can be added to its own dedicated presentation later.
+	stageArtwork.Image = ""
+	stageArtwork.Visible = false
+	stageBackground.Image = ""
+	stageBackground.Visible = false
 	characterViewport.Visible = false
 	previousCharacter.Visible = false
 	nextCharacter.Visible = false
@@ -2330,19 +2315,13 @@ function renderSection(key)
 	clearContext()
 	sectionContent.Visible = activeSection ~= "Overview" and activeSection ~= "Weapon"
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
-	-- Character artwork is the main visual focal point. It remains visible behind
-	-- the Resonance Chain overlay and other section-specific UI.
-	local artwork = getImage(key, "Artwork")
-	if artwork == "" then artwork = getImage(key, "Portrait") end
-	stageArtwork.Image = artwork
-	stageArtwork.Visible = artwork ~= ""
-	stageArtwork.ImageTransparency = 0
-	stageArtwork.ScaleType = Enum.ScaleType.Fit
-	stageArtwork.Size = UDim2.new(1.08, 0, 1.04, 0)
-	stageArtwork.Position = UDim2.new(0.50, 0, 0.52, 0)
-	stageBackground.Image = Assets.GetCharacterArt(key, "Background")
-	stageBackground.Visible = stageBackground.Image ~= ""
-	stageBackground.ImageTransparency = 0.48
+	-- No 2D character art is shown in this archive. The central stage is
+	-- reserved for the future 3D character rig and its idle animation.
+	stageArtwork.Image = ""
+	stageArtwork.Visible = false
+	stageBackground.Image = ""
+	stageBackground.Visible = false
+	characterViewport.Visible = false
 	renderViewport(key)
 	if activeSection == "Overview" then
 		renderOverview(key, info, owned)
