@@ -68,12 +68,7 @@ Config.Progression.AscensionCosts = {
 }
 Config.Progression.CharacterFlowers = {
 	Kafka = "KafkaFlower",
-	Seele = "SeeleFlower",
 	March7th = "March7thFlower",
-	Amber = "AmberFlower",
-	Baizhi = "BaizhiFlower",
-	EventCharacter1 = "EventCharacter1Flower",
-	EventCharacter2 = "EventCharacter2Flower",
 }
 Config.Progression.AscensionFlowerCount = {[1] = 2, [2] = 4, [3] = 6, [4] = 8, [5] = 12, [6] = 20}
 Config.Progression.LevelUpCurrency = "Oro"
