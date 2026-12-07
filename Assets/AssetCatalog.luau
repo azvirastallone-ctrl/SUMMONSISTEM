@@ -1417,4 +1417,71 @@ end
 -- Banner / Background existentes como respaldo.
 --========================================================
 
+
+--========================================================
+-- ACTIVE DEVELOPMENT CATALOG
+-- Only Kafka, March 7th and the three approved test weapons
+-- are exposed to the game systems during this development phase.
+--========================================================
+
+local ACTIVE_CHARACTERS = {
+	Kafka = true,
+	March7th = true,
+}
+
+local ACTIVE_WEAPONS = {
+	PatienceIsAllYouNeed = true,
+	DayOneOfMyNewLife = true,
+	Loop = true,
+}
+
+local function KeepCatalogEntries(source, allowed)
+	for key in pairs(source) do
+		if not allowed[key] then
+			source[key] = nil
+		end
+	end
+end
+
+KeepCatalogEntries(Assets.Characters, ACTIVE_CHARACTERS)
+KeepCatalogEntries(Assets.CharacterInfo, ACTIVE_CHARACTERS)
+KeepCatalogEntries(Assets.FeaturedNameImages, ACTIVE_CHARACTERS)
+KeepCatalogEntries(Assets.Weapons, ACTIVE_WEAPONS)
+KeepCatalogEntries(Assets.WeaponInfo, ACTIVE_WEAPONS)
+
+Assets.CharacterPools = {
+	CommonFiveStar = {"Kafka"},
+	CommonFourStar = {"March7th"},
+	EventFiveStar = {"Kafka"},
+	EventFourStar = {"March7th"},
+}
+
+Assets.WeaponPools = {
+	CommonFiveStar = {"PatienceIsAllYouNeed"},
+	CommonFourStar = {"DayOneOfMyNewLife"},
+	PromotionalFiveStar = {"PatienceIsAllYouNeed"},
+	EventFiveStar = {"PatienceIsAllYouNeed"},
+	EventFourStar = {"DayOneOfMyNewLife"},
+}
+
+Assets.FourStarCharacters = {}
+Assets.ThreeStarWeapons = {
+	Loop = "",
+}
+
+-- Keep all existing banner UI slots, but point every banner to the
+-- two active characters and the three active weapons only.
+for bannerKey, banner in pairs(Assets.BannerDefinitions) do
+	if banner.Type == "Character" then
+		banner.FeaturedCharacter = "Kafka"
+		banner.PoolFiveStar = "CommonFiveStar"
+		banner.PoolFourStar = "CommonFourStar"
+		banner.FeaturedPool = "CommonFiveStar"
+	elseif banner.Type == "Weapon" then
+		banner.FeaturedWeapon = "PatienceIsAllYouNeed"
+		banner.PoolFiveStar = "CommonFiveStar"
+		banner.PoolFourStar = "CommonFourStar"
+	end
+end
+
 return Assets
