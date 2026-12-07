@@ -37,9 +37,8 @@ Config.Progression = {
 -- SkillBuffs: {Skill = "Attack1", Description = "...", Value = "..."}
 -- StatBuffs: {Stat = "ATK", Description = "...", Value = "..."}
 Config.ResonanceChains = {
-	Kafka = {}, Seele = {}, Character1 = {}, Character2 = {},
-	March7th = {}, Amber = {}, Baizhi = {},
-	EventCharacter1 = {}, EventCharacter2 = {},
+	Kafka = {},
+	March7th = {},
 }
 for _, nodes in pairs(Config.ResonanceChains) do
 	for index = 1, 6 do
