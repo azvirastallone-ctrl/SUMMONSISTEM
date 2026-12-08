@@ -38,6 +38,7 @@ local DEFAULT_DATA = {
 	RosterResetV1 = false,
 	TestWeaponProgressionGranted = false,
 	TestWeaponExpGranted = false,
+	TestForteMaterialsGranted = false,
 	Oro = 0,
 	Astralitas = 0,
 	Stardust = 0,
@@ -365,6 +366,15 @@ local function MergeDefaults(data)
 		data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
 		data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
 		data.TestWeaponExpGranted = true
+	end
+
+	-- One-time development grant for testing the independent Forte tree.
+	-- This is a temporary test supply, not the final gameplay drop/reward source.
+	if data.TestForteMaterialsGranted ~= true then
+		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+		data.Inventory.ForteMaterial_Lightning = math.max(600, tonumber(data.Inventory.ForteMaterial_Lightning) or 0)
+		data.Inventory.ForteMaterial_Ice = math.max(600, tonumber(data.Inventory.ForteMaterial_Ice) or 0)
+		data.TestForteMaterialsGranted = true
 	end
 
 	-- Preserve old saves whose copies previously unlocked nodes automatically.
