@@ -1799,53 +1799,192 @@ end
 
 local FORTE_INFO = {
 	CounterAttack = {"Counter Attack", "A reactive counter performed after a precisely timed defensive action."},
-	Attack1 = {"Attack 1", "First stage of the Resonator's normal attack sequence."},
-	Attack2 = {"Attack 2", "Second stage of the Resonator's normal attack sequence."},
-	Attack3 = {"Attack 3", "Third stage of the Resonator's normal attack sequence."},
-	Attack4 = {"Attack 4", "Fourth stage of the Resonator's normal attack sequence."},
-	Attack5 = {"Attack 5", "Fifth stage and finisher of the Resonator's normal attack sequence."},
-	Ability1 = {"Ability 1", "The Resonator's first signature combat ability."},
-	Ability2 = {"Ability 2", "The Resonator's second signature combat ability."},
-	Ability3 = {"Ability 3", "The Resonator's third signature combat ability."},
+	Attack1 = {"Basic Attack I", "First stage of the Resonator's normal attack sequence."},
+	Attack2 = {"Basic Attack II", "Second stage of the Resonator's normal attack sequence."},
+	Attack3 = {"Basic Attack III", "Third stage of the Resonator's normal attack sequence."},
+	Attack4 = {"Basic Attack IV", "Fourth stage of the Resonator's normal attack sequence."},
+	Attack5 = {"Basic Attack V", "Final stage of the Resonator's normal attack sequence."},
+	Ability1 = {"Resonance Skill I", "The Resonator's first signature combat ability."},
+	Ability2 = {"Resonance Skill II", "The Resonator's second signature combat ability."},
+	Ability3 = {"Resonance Skill III", "The Resonator's third signature combat ability."},
 	Ultimate = {"Ultimate", "The Resonator's ultimate ability, unleashed when its energy is ready."},
 	Passive = {"Passive", "A passive talent that provides its character-specific effect during combat."},
 }
 
-local function renderForte(key, owned)
-	sectionLabel("FORTE / COMBAT TALENTS", COLORS.Text)
-	for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
-		local info = FORTE_INFO[skillKey] or {skillKey, ""}
-		local selected = selectedSkillKey == skillKey
-		local level = tonumber((owned.Skills or {})[skillKey]) or 1
-		local button = create("TextButton", {
-			Size = UDim2.new(1, -8, 0, 46),
-			BackgroundColor3 = selected and Color3.fromRGB(48, 65, 80) or Color3.fromRGB(16, 25, 35),
-			BackgroundTransparency = selected and 0.04 or 0.18,
-			Text = "", AutoButtonColor = false,
-		}, content)
-		corner(button, 4)
-		stroke(button, selected and COLORS.Gold or COLORS.Line, selected and 0.25 or 0.82)
-		local number = label(button, string.format("%02d", index), 11, selected and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
-		number.Position = UDim2.fromOffset(10, 0)
-		number.Size = UDim2.fromOffset(28, 46)
-		local name = label(button, string.upper(info[1]), 9, COLORS.Text, Enum.Font.GothamBold)
-		name.Position = UDim2.fromOffset(43, 4)
-		name.Size = UDim2.new(1, -98, 0, 18)
-		local levelLabel = label(button, "Lv. " .. level, 10, COLORS.Gold, Enum.Font.GothamBold)
-		levelLabel.Position = UDim2.new(1, -54, 0, 0)
-		levelLabel.Size = UDim2.fromOffset(45, 46)
-		levelLabel.TextXAlignment = Enum.TextXAlignment.Right
-		button.Activated:Connect(function()
-			selectedSkillKey = skillKey
-			renderSection(key)
-		end)
+local FORTE_GROUPS = {
+	{Name = "BASIC ATTACKS", Subtitle = "NORMAL ATTACK SEQUENCE", Skills = {"Attack1", "Attack2", "Attack3", "Attack4", "Attack5"}},
+	{Name = "DEFENSIVE TECHNIQUE", Subtitle = "REACTION / COUNTER", Skills = {"CounterAttack"}},
+	{Name = "RESONANCE SKILLS", Subtitle = "ACTIVE ABILITIES", Skills = {"Ability1", "Ability2", "Ability3"}},
+	{Name = "ULTIMATE & PASSIVE", Subtitle = "SPECIAL TALENTS", Skills = {"Ultimate", "Passive"}},
+}
+
+local function getForteCosts(currentLevel)
+	local forte = Config.ForteProgression or {}
+	local nextLevel = currentLevel + 1
+	local gold = math.max(0, math.floor((tonumber(forte.BaseGoldCost) or 0)
+		+ nextLevel * (tonumber(forte.GoldCostPerLevel) or 0)))
+	local material = math.max(1, math.floor((tonumber(forte.BaseMaterialCost) or 1)
+		+ (nextLevel - 1) * (tonumber(forte.MaterialCostPerLevel) or 0)))
+	return gold, material
+end
+
+local function getForteEffectLines(characterKey, skillKey, skillLevel)
+	local forte = Config.ForteProgression or {}
+	local characterEffects = (forte.SkillEffects or {})[characterKey] or {}
+	local effect = characterEffects[skillKey]
+	local lines = {}
+	if type(effect) ~= "table" then return lines end
+
+	-- Effect entries are data-driven: {Name, Base, PerLevel, Suffix}.
+	-- This keeps the UI ready for real character-specific combat values
+	-- without inventing damage multipliers or stat bonuses.
+	for _, entry in ipairs(effect) do
+		if type(entry) == "table" and entry.Name and tonumber(entry.Base) then
+			local base = tonumber(entry.Base) or 0
+			local perLevel = tonumber(entry.PerLevel) or 0
+			local suffix = tostring(entry.Suffix or "")
+			local current = base + math.max(0, skillLevel - 1) * perLevel
+			local nextValue = base + math.max(0, skillLevel) * perLevel
+			table.insert(lines, {
+				Name = tostring(entry.Name),
+				Current = string.format("%.2f%s", current, suffix),
+				Next = string.format("%.2f%s", nextValue, suffix),
+			})
+		end
 	end
+	return lines
+end
+
+local function renderForte(key, owned)
+	local forte = Config.ForteProgression or {}
+	local maxLevel = math.clamp(math.floor(tonumber(forte.MaxLevel) or 10), 1, 10)
+	local skills = owned.Skills or {}
+	local characterInfo = Assets.GetCharacterInfo(key) or {}
+	local element = characterInfo.Element or "Unknown"
+	local materialKey = (forte.ElementMaterials or {})[element]
+	local materialInfo = materialKey and ((Assets.ForteMaterials or {})[materialKey]) or nil
+	local materialName = materialInfo and materialInfo.Name or (materialKey or "UNCONFIGURED")
+	local inventory = archiveData.Inventory or {}
+	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
+
+	sectionLabel("FORTE  /  INDEPENDENT TALENT GROWTH", COLORS.Text)
+	local intro = label(content, "Each talent levels independently up to " .. maxLevel .. ".", 9, COLORS.Muted, Enum.Font.Gotham)
+	intro.Size = UDim2.new(1, -8, 0, 22)
+	intro.TextWrapped = true
+
+	local skillIndex = 0
+	for _, group in ipairs(FORTE_GROUPS) do
+		sectionLabel(group.Name, COLORS.Gold)
+		local subtitle = label(content, group.Subtitle, 8, COLORS.Muted, Enum.Font.GothamMedium)
+		subtitle.Size = UDim2.new(1, -8, 0, 14)
+		for _, skillKey in ipairs(group.Skills) do
+			if table.find(Config.Progression.SkillKeys or {}, skillKey) then
+				skillIndex += 1
+				local info = FORTE_INFO[skillKey] or {skillKey, ""}
+				local level = math.clamp(math.floor(tonumber(skills[skillKey]) or 1), 1, maxLevel)
+				local selected = selectedSkillKey == skillKey
+				local button = create("TextButton", {
+					Size = UDim2.new(1, -8, 0, 34),
+					BackgroundColor3 = selected and Color3.fromRGB(44, 62, 78) or Color3.fromRGB(16, 25, 35),
+					BackgroundTransparency = selected and 0.02 or 0.22,
+					BorderSizePixel = 0,
+					Text = "",
+					AutoButtonColor = false,
+				}, content)
+				corner(button, 4)
+				stroke(button, selected and COLORS.Gold or COLORS.Line, selected and 0.34 or 0.88)
+
+				local indexLabel = label(button, string.format("%02d", skillIndex), 8, selected and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
+				indexLabel.Position = UDim2.fromOffset(7, 0)
+				indexLabel.Size = UDim2.fromOffset(23, 34)
+				local name = label(button, string.upper(info[1]), 8, COLORS.Text, Enum.Font.GothamBold)
+				name.Position = UDim2.fromOffset(32, 0)
+				name.Size = UDim2.new(1, -82, 1, 0)
+				name.TextTruncate = Enum.TextTruncate.AtEnd
+				local levelLabel = label(button, string.format("%d/%d", level, maxLevel), 9, COLORS.Gold, Enum.Font.GothamBold)
+				levelLabel.Position = UDim2.new(1, -48, 0, 0)
+				levelLabel.Size = UDim2.fromOffset(40, 34)
+				levelLabel.TextXAlignment = Enum.TextXAlignment.Right
+				button.Activated:Connect(function()
+					selectedSkillKey = skillKey
+					renderSection(key)
+				end)
+			end
+		end
+	end
+
 	clearContext()
-	contextHeading("FORTE DETAILS")
 	local info = FORTE_INFO[selectedSkillKey] or {selectedSkillKey, ""}
-	contextRow("COMBAT TALENT", info[1])
-	contextRow("CURRENT LEVEL", "Lv. " .. tostring((owned.Skills or {})[selectedSkillKey] or 1))
+	local currentLevel = math.clamp(math.floor(tonumber(skills[selectedSkillKey]) or 1), 1, maxLevel)
+	local isMax = currentLevel >= maxLevel
+	local nextLevel = math.min(maxLevel, currentLevel + 1)
+	local goldCost, materialCost = getForteCosts(currentLevel)
+	local materialOwned = materialKey and (tonumber(inventory[materialKey]) or 0) or 0
+	local canAffordGold = oro >= goldCost
+	local canAffordMaterial = materialKey ~= nil and materialOwned >= materialCost
+	local effectLines = getForteEffectLines(key, selectedSkillKey, currentLevel)
+
+	contextHeading("TALENT DETAILS")
+	contextRow("SELECTED TALENT", info[1])
+	contextRow("CURRENT RANK", string.format("LEVEL %d  /  %d", currentLevel, maxLevel))
 	contextNote(info[2])
+
+	local progressTrack = create("Frame", {
+		Size = UDim2.new(1, -8, 0, 7),
+		BackgroundColor3 = Color3.fromRGB(29, 40, 52),
+		BorderSizePixel = 0,
+	}, contextContent)
+	corner(progressTrack, 3)
+	for levelIndex = 1, maxLevel do
+		local segment = create("Frame", {
+			Position = UDim2.new((levelIndex - 1) / maxLevel, 1, 0, 0),
+			Size = UDim2.new(1 / maxLevel, -2, 1, 0),
+			BackgroundColor3 = levelIndex <= currentLevel and COLORS.Gold or Color3.fromRGB(65, 79, 92),
+			BorderSizePixel = 0,
+		}, progressTrack)
+		corner(segment, 2)
+	end
+
+	contextHeading("EFFECT PREVIEW")
+	if #effectLines > 0 then
+		for _, effectLine in ipairs(effectLines) do
+			contextRow(effectLine.Name, effectLine.Current .. "  →  " .. effectLine.Next)
+		end
+	else
+		contextNote("Character-specific effect values are not configured yet. The upgrade system is ready to read these values once the exact skill specifications are defined.")
+	end
+
+	contextHeading("UPGRADE REQUIREMENTS")
+	contextRow("ELEMENT MATERIAL", materialName, tostring(materialOwned) .. " owned  /  " .. (isMax and "MAX LEVEL" or tostring(materialCost) .. " required"))
+	contextRow("ORO", isMax and "—" or formatNumber(goldCost), isMax and "No further upgrade" or (formatNumber(oro) .. " available"))
+	if isMax then
+		contextButton("MAXIMUM LEVEL REACHED", function() end, false)
+	else
+		local enabled = canAffordGold and canAffordMaterial
+		local buttonText = enabled and ("UPGRADE TO LEVEL " .. nextLevel)
+			or (not canAffordGold and "INSUFFICIENT ORO" or "MISSING ELEMENT MATERIAL")
+		contextButton(buttonText, function()
+			local success, err = requestAction("UpgradeSkill", {
+				Character = key,
+				Skill = selectedSkillKey,
+			})
+			renderSection(key)
+			if not success then
+				local errorText = tostring(err)
+				if errorText:find("MissingMaterial:", 1, true) then
+					errorText = "You do not have enough " .. materialName .. "."
+				elseif errorText == "InsufficientOro" then
+					errorText = "You do not have enough Oro."
+				elseif errorText == "SkillMaxLevel" then
+					errorText = "This talent has reached its maximum level."
+				else
+					errorText = "Upgrade failed: " .. errorText
+				end
+				contextNote(errorText)
+			end
+		end, enabled)
+	end
+	contextNote("Forte levels are independent from character level and ascension. Characters of the same element share the same material.")
 end
 
 local function renderResonance(key, owned)
@@ -2347,7 +2486,7 @@ local function showCharacter(key)
 	overviewPage = "Summary"
 	selectedWeaponKey = nil
 	weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
-	selectedSkillKey = "BasicAttack"
+	selectedSkillKey = "CounterAttack"
 	selectedEchoSlot = "Cost4"
 	selectedResonanceNode = 1
 	selectedSkinKey = nil
