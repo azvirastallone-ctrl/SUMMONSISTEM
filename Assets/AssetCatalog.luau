@@ -20,6 +20,29 @@ Assets.Currency = {
 }
 
 --========================================================
+-- FORTE MATERIAL LIBRARY
+-- Inventory keys are shared by every character of the same element.
+-- Add published icon IDs when the material artwork is ready.
+--========================================================
+
+Assets.ForteMaterials = {
+	ForteMaterial_Lightning = {
+		Name = "Lightning Forte Core",
+		Element = "Lightning",
+		Rarity = 4,
+		Icon = "",
+		Description = "A material used to strengthen Lightning Resonators' Forte talents.",
+	},
+	ForteMaterial_Ice = {
+		Name = "Ice Forte Core",
+		Element = "Ice",
+		Rarity = 4,
+		Icon = "",
+		Description = "A material used to strengthen Ice Resonators' Forte talents.",
+	},
+}
+
+--========================================================
 -- UI ICONS
 --========================================================
 
