@@ -80,8 +80,9 @@ local function EnsureProgress(data, characterKey)
 		data.CharacterProgress[characterKey] = progress
 	end
 	progress.Skills = type(progress.Skills) == "table" and progress.Skills or {}
+	local maxSkillLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 10), 1, 10)
 	for _, skillKey in ipairs(Config.Progression.SkillKeys) do
-		progress.Skills[skillKey] = math.max(1, math.floor(tonumber(progress.Skills[skillKey]) or 1))
+		progress.Skills[skillKey] = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
 	end
 	progress.Ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
 	local maxLevel = (Config.Progression.LevelCapByAscension or {15,30,45,60,75,90,95})[progress.Ascension + 1] or 15
