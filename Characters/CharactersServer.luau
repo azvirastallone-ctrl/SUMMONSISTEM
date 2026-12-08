@@ -301,6 +301,50 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		end
 		return {Success = true, Data = BuildClientData(player)}
 
+	elseif action == "UpgradeSkill" then
+		local progress = EnsureProgress(data, characterKey)
+		local skillKey = payload.Skill
+		local validSkill = false
+		for _, configuredSkill in ipairs(Config.Progression.SkillKeys or {}) do
+			if configuredSkill == skillKey then validSkill = true break end
+		end
+		if not validSkill then return {Success = false, Error = "InvalidSkill"} end
+
+		local forte = Config.ForteProgression or {}
+		local maxSkillLevel = math.clamp(math.floor(tonumber(forte.MaxLevel) or 10), 1, 10)
+		local currentLevel = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
+		if currentLevel >= maxSkillLevel then return {Success = false, Error = "SkillMaxLevel"} end
+
+		local characterInfo = Assets.CharacterInfo[characterKey]
+		local element = characterInfo and characterInfo.Element
+		local materialKey = (forte.ElementMaterials or {})[element]
+		if type(materialKey) ~= "string" or materialKey == "" then
+			return {Success = false, Error = "ForteMaterialNotConfigured"}
+		end
+
+		local nextLevel = currentLevel + 1
+		local goldCost = math.max(0, math.floor((tonumber(forte.BaseGoldCost) or 0)
+			+ nextLevel * (tonumber(forte.GoldCostPerLevel) or 0)))
+		local materialCost = math.max(1, math.floor((tonumber(forte.BaseMaterialCost) or 1)
+			+ (nextLevel - 1) * (tonumber(forte.MaterialCostPerLevel) or 0)))
+		if (tonumber(data.Oro) or 0) < goldCost then return {Success = false, Error = "InsufficientOro"} end
+		if (tonumber(data.Inventory[materialKey]) or 0) < materialCost then
+			return {Success = false, Error = "MissingMaterial:" .. materialKey}
+		end
+
+		local oldGold = data.Oro
+		local oldMaterial = data.Inventory[materialKey]
+		progress.Skills[skillKey] = nextLevel
+		data.Oro = (tonumber(data.Oro) or 0) - goldCost
+		data.Inventory[materialKey] = (tonumber(data.Inventory[materialKey]) or 0) - materialCost
+		if not PlayerData.Save(player) then
+			progress.Skills[skillKey] = currentLevel
+			data.Oro = oldGold
+			data.Inventory[materialKey] = oldMaterial
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+
 	elseif action == "LevelUp" then
 		local progress = EnsureProgress(data, characterKey)
 		local target = tonumber(payload.TargetLevel)
