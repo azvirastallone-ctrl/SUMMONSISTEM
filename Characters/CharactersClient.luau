@@ -1992,6 +1992,9 @@ local function renderResonance(key, owned)
 
 	local nodeStates = owned and owned.ResonanceNodeStates or {}
 	local wavebands = owned and math.max(0, tonumber(owned.Wavebands) or 0) or 0
+	local copies = owned and math.max(1, math.floor(tonumber(owned.Copies) or 1)) or 1
+	local duplicateCopies = math.max(0, copies - 1)
+	local duplicateProgress = math.min(6, duplicateCopies)
 	local characterAssets = Assets.Characters and Assets.Characters[key] or {}
 	local characterLibrary = Config.ResonanceChains and Config.ResonanceChains[key] or {}
 	local unlocked = 0
@@ -2019,7 +2022,7 @@ local function renderResonance(key, owned)
 	header.Position = UDim2.new(0.035, 0, 0.025, 0)
 	header.Size = UDim2.new(0.5, 0, 0, 25)
 	header.ZIndex = 20
-	local subheader = label(resonanceLayer, string.upper(key) .. "   /   SEQUENCE ARCHIVE", 9, COLORS.Muted, Enum.Font.GothamMedium)
+	local subheader = label(resonanceLayer, string.upper(key) .. "   /   DUPLICATE AWAKENING ARCHIVE", 9, COLORS.Muted, Enum.Font.GothamMedium)
 	subheader.Position = UDim2.new(0.037, 0, 0.068, 0)
 	subheader.Size = UDim2.new(0.55, 0, 0, 16)
 	subheader.ZIndex = 20
@@ -2229,7 +2232,7 @@ local function renderResonance(key, owned)
 		Name = "WavebandStatus",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0.035, 0, 0.965, 0),
-		Size = UDim2.fromOffset(190, 30),
+		Size = UDim2.fromOffset(330, 30),
 		BackgroundColor3 = Color3.fromRGB(9, 17, 25),
 		BackgroundTransparency = 0.18,
 		BorderSizePixel = 0,
@@ -2237,7 +2240,9 @@ local function renderResonance(key, owned)
 	}, resonanceLayer)
 	corner(wavebandBar, 5)
 	stroke(wavebandBar, Color3.fromRGB(192, 167, 119), 0.72)
-	local wavebandText = label(wavebandBar, "✧   WAVEBANDS   " .. tostring(wavebands), 9, paleGold, Enum.Font.GothamBold)
+	local wavebandText = label(wavebandBar,
+		string.format("✧   DUPLICATES  %d / 6      •      AVAILABLE WAVEBANDS  %d", duplicateProgress, wavebands),
+		9, paleGold, Enum.Font.GothamBold)
 	wavebandText.Position = UDim2.fromOffset(10, 0)
 	wavebandText.Size = UDim2.new(1, -20, 1, 0)
 	wavebandText.ZIndex = 21
@@ -2300,7 +2305,8 @@ local function renderResonance(key, owned)
 	local previousUnlocked = selectedResonanceNode == 1 or nodeStates[tostring(selectedResonanceNode - 1)] == true
 	local canActivate = wavebands > 0 and previousUnlocked and not selectedUnlocked
 	contextRow("STATUS", selectedUnlocked and "AWAKENED" or "DORMANT")
-	contextRow("CHAIN PROGRESS", tostring(unlocked) .. " / 6")
+	contextRow("DUPLICATE COPIES", tostring(duplicateProgress) .. " / 6")
+	contextRow("AWAKENED SEQUENCES", tostring(unlocked) .. " / 6")
 	contextRow("AVAILABLE WAVEBANDS", tostring(wavebands))
 	contextRow("REQUIRED", "1 CHARACTER WAVEBAND")
 	contextNote(selectedUnlocked and "This sequence is permanently active for this Resonator."
