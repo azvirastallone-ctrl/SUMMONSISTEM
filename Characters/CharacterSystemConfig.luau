@@ -52,6 +52,27 @@ for _, nodes in pairs(Config.ResonanceChains) do
 	end
 end
 
+-- Independent Forte progression. Materials are shared by Element, while
+-- every character and every skill keeps its own level (1-10).
+Config.ForteProgression = {
+	MaxLevel = 10,
+	BaseGoldCost = 750,
+	GoldCostPerLevel = 425,
+	BaseMaterialCost = 1,
+	MaterialCostPerLevel = 1,
+	ElementMaterials = {
+		Lightning = "ForteMaterial_Lightning",
+		Ice = "ForteMaterial_Ice",
+	},
+	-- Skill-specific combat scaling is intentionally data-driven.
+	-- Populate SkillEffects per character when exact combat specifications
+	-- are finalized; no arbitrary damage/stat values are generated.
+	SkillEffects = {
+		Kafka = {},
+		March7th = {},
+	},
+}
+
 -- Character leveling and ascension economy.
 -- Item keys below are inventory identifiers, not asset IDs.
 Config.Progression.LevelCapByAscension = {15, 30, 45, 60, 75, 90, 95}
