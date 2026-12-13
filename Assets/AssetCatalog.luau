@@ -252,12 +252,11 @@ Assets.Characters = {
 	},
 }
 
--- Six character-specific Resonance Chain illustrations.
--- Add each published Roblox image ID to its corresponding slot.
+-- Character-specific symbol placed at the center of all six shared node images.
+-- Add the character's published Roblox image ID to ResonanceSymbol.
 for _, characterAssets in pairs(Assets.Characters) do
-	for index = 1, 6 do
-		local slot = "ResonanceChain" .. tostring(index)
-		if characterAssets[slot] == nil then characterAssets[slot] = "" end
+	if characterAssets.ResonanceSymbol == nil then
+		characterAssets.ResonanceSymbol = ""
 	end
 end
 
