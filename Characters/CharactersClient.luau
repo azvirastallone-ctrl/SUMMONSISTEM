@@ -801,8 +801,8 @@ local function renderViewport(key)
 	for _, child in ipairs(viewportWorld:GetChildren()) do child:Destroy() end
 	characterViewport.Visible = false
 
-	-- Keep the registered 2D artwork visible as the fallback presentation.
-	-- A configured 3D model may render above it, but must not erase the artwork.
+	-- Character presentation is 3D-only. The shared archive background
+	-- remains outside this viewport and is never replaced by character art.
 	local presentation = Config.CharacterPresentation or {}
 	if presentation.Enabled ~= true then return end
 
@@ -1991,7 +1991,7 @@ local function renderResonance(key, owned)
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 
 	-- WuWa-inspired Resonance Chain composition:
-	-- left information / activation panel, character artwork in the center,
+	-- left information / activation panel, the live 3D Resonator in the center,
 	-- and six constellation nodes arranged along the right edge.
 	sectionContent.Visible = false
 	grid.Visible = false
@@ -2058,55 +2058,17 @@ local function renderResonance(key, owned)
 		Vector2.new(0.385, 0.925),
 	}
 
-	-- The Resonator illustration is intentionally isolated to this section.
-	-- ResonanceArtwork is preferred; existing character art fields are fallbacks.
-	local artworkId = characterAssets.ResonanceArtwork
-	if artworkId == nil or artworkId == "" then
-		artworkId = characterAssets.Summon or characterAssets.Banner or ""
-	end
-	local backgroundId = characterAssets.ResonanceBackground
-	if backgroundId == nil or backgroundId == "" then
-		backgroundId = characterAssets.Background or ""
-	end
+	-- Keep the shared archive background untouched. The character is rendered
+	-- only by the persistent 3D ViewportFrame prepared by renderViewport().
 	stage.Position = UDim2.new(0.305, 0, 0, 0)
 	stage.Size = UDim2.new(0.685, 0, 1, 0)
 	stage.ClipsDescendants = true
-	stageBackground.Image = Assets.Image(backgroundId)
-	stageBackground.Visible = stageBackground.Image ~= ""
-	stageBackground.Size = UDim2.fromScale(1.12, 1.08)
-	stageBackground.Position = UDim2.new(-0.06, 0, -0.04, 0)
-	stageArtwork.Image = Assets.Image(artworkId)
-	stageArtwork.Visible = stageArtwork.Image ~= ""
-	stageArtwork.Size = UDim2.new(1.22, 0, 1.08, 0)
-	stageArtwork.Position = UDim2.new(0.58, 0, 0.53, 0)
-	stageArtwork.ZIndex = 2
-	characterViewport.Visible = false
+	stageArtwork.Visible = false
+	stageBackground.Visible = false
 	previousCharacter.Visible = false
 	nextCharacter.Visible = false
 	characterCounter.Visible = false
 
-	-- Soft cinematic wash behind the Resonator artwork.
-	local atmosphere = create("Frame", {
-		Name = "ResonanceAtmosphere",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(5, 12, 22),
-		BackgroundTransparency = 0.48,
-		BorderSizePixel = 0,
-		ZIndex = 3,
-	}, resonanceLayer)
-	local atmosphereGradient = create("UIGradient", {
-		Rotation = 0,
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(3, 8, 15)),
-			ColorSequenceKeypoint.new(0.48, Color3.fromRGB(8, 18, 31)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(22, 36, 52)),
-		}),
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.12),
-			NumberSequenceKeypoint.new(0.55, 0.55),
-			NumberSequenceKeypoint.new(1, 0.78),
-		}),
-	}, atmosphere)
 
 	local chainCaption = label(resonanceLayer, "RESONANCE CHAIN", 9, pale, Enum.Font.GothamBold)
 	chainCaption.Position = UDim2.new(0.035, 0, 0.035, 0)
@@ -2392,6 +2354,7 @@ function renderSection(key)
 	-- independent full-screen detail overlay and must never resize this panel.
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
 	grid.Visible = true
+	right.Visible = true
 	left.Position = UDim2.new(0.075, 0, 0.025, 0)
 	left.BackgroundTransparency = 1
 	left.ClipsDescendants = false
@@ -2408,11 +2371,10 @@ function renderSection(key)
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 	-- No 2D character art is shown in this archive. The central stage is
 	-- reserved for the future 3D character rig and its idle animation.
-	stageArtwork.Image = ""
+	-- The archive background is global and remains owned by the shared screen.
+	-- Only the character presentation is refreshed for the selected section.
 	stageArtwork.Visible = false
-	stageBackground.Image = ""
 	stageBackground.Visible = false
-	characterViewport.Visible = false
 	renderViewport(key)
 	if activeSection == "Overview" then
 		renderOverview(key, info, owned)
