@@ -1,19 +1,32 @@
-# SUMMONSISTEM
+# GACHA LEGENDS — Roblox systems
 
-Repositorio de sistemas del juego Roblox.
+Repositorio principal de scripts, configuraciones y documentación de Gacha Legends.
 
-## Estructura
+## Carpetas
 
-- `Assets/`: catálogo central de recursos e imágenes de referencia.
-- `Characters/`: sistema de personajes e inventario.
-- `LobbySystem/`: teletransportes entre zonas del lobby.
-- `Misc/`: scripts auxiliares todavía sin clasificar.
-- `PlayerData/`: datos y persistencia del jugador.
-- `Shop/`: tienda y entrega de skins.
-- `Summon/`: sistema gacha, banners y configuración de invocaciones.
-- `UI/`: controladores generales de interfaz.
-- `Archive/`: archivos originales sin clasificar que se conservan por seguridad.
+- `Assets/`: catálogo central de imágenes, modelos y recursos.
+- `Characters/`: sistema existente de personajes, equipamiento y progresión.
+- `LobbySystem/`: interacción y teletransporte del lobby.
+- `Misc/`: utilidades todavía pendientes de clasificación.
+- `PlayerData/`: persistencia existente de datos de jugador.
+- `Shop/`: interfaz y entrega de skins; integración de compras pendiente de auditoría.
+- `Summon/`: sistema gacha existente, banners, pity, historial y resultados.
+- `UI/`: nueva capa compartida de interfaz, navegación y pantallas.
 
-## Nota
+## Fuente de verdad e instalación
 
-Esta reorganización solo cambia las rutas de los archivos en GitHub. El contenido de los scripts se conserva sin modificaciones. Al llevarlos a Roblox Studio, respeta la ubicación indicada por los comentarios de cada script y ajusta las rutas de instalación si es necesario.
+La rama `main` es la fuente principal de los archivos. Consulta primero los
+README de cada sistema antes de copiar scripts a Roblox Studio.
+
+- [UI y guía de instalación](UI/README.md)
+- [Arquitectura e integración](UI/ARCHITECTURE.md)
+
+## Reglas importantes
+
+- Summon y Characters contienen sistemas existentes que deben conservarse.
+- No renombrar `ReplicatedStorage.StellarOdyssey` ni sus dependencias.
+- No crear un segundo sistema de persistencia de jugador.
+- No considerar un sistema terminado hasta que tenga código, documentación
+  de instalación y pruebas realizadas en Roblox Studio.
+- Los módulos nuevos deben integrarse gradualmente y no reemplazar sistemas
+  protegidos sin una migración aprobada.
