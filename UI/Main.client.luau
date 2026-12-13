@@ -24,6 +24,7 @@ local HomeScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("Ho
 local LegacyScreenAdapter = require(shared:WaitForChild("Screens"):WaitForChild("LegacyScreenAdapter"))
 local GameModesScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("GameModesScreen"))
 local EnchantmentScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("EnchantmentScreen"))
+local FeaturePageScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("FeaturePageScreen"))
 
 local colors = Theme.Colors
 local fonts = Theme.Fonts
@@ -517,6 +518,19 @@ local homeScreen = HomeScreenModule.new(homeContext)
 Registry.Register("Home", homeScreen)
 Registry.Register("GameModes", GameModesScreenModule.new(homeContext))
 Registry.Register("Enchantment", EnchantmentScreenModule.new(homeContext))
+
+for _, pageKey in ipairs({
+    "Guild",
+    "Missions",
+    "BattlePass",
+    "Index",
+    "Raids",
+    "Events",
+    "Profile",
+    "Settings",
+}) do
+    Registry.Register(pageKey, FeaturePageScreenModule.new(homeContext, pageKey))
+end
 
 -- Register adapters only when the retained legacy controller is present.
 -- These adapters open the existing ScreenGuis; they do not rebuild them.
