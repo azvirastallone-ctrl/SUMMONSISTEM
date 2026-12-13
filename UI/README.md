@@ -94,13 +94,18 @@ character list, weapon equipment, stats, upgrades and ascensions.
 ## Navigation behavior
 
 - Characters, Summon and Shop use adapters that call the existing
-  `StellarOdyssey.UIController` BindableEvents.
-- Game Modes is a directory only; it does not start a match or teleport.
+  `StellarOdyssey.UIController` BindableEvents. Lobby terminals also use its
+  `OpenPage` event to route registered shared screens.
+- Game Modes is the mode-elevator selection interface. It can request a server
+  teleport only after a mode has an approved PlaceId and is enabled in the
+  server-owned GameModeConfig. No mode PlaceIds are currently configured.
 - Enchantment displays the current-board Oro/350-pity notes and labels the
   legacy trait-effect list as unconfirmed; it does not reroll, spend currency
   or assign traits.
 - Unregistered destinations show a development placeholder.
-- The sidebar becomes compact on narrower viewports.
+- The sidebar becomes compact on narrower viewports. Physical Lobby terminals
+  can open Characters, Summon, Shop, Battle Pass, Missions, Guild, Index,
+  Profile and Game Modes through server-originated UI requests.
 - The header wallet is display-only until a server-authoritative currency
   source is connected.
 
@@ -131,7 +136,8 @@ migrations.
 1. Validate shared navigation, Home and legacy adapters in Studio.
 2. Build Guild, Missions and Battle Pass without duplicating Characters.
 3. Build Index, Events, Raids and remaining mode details.
-4. Connect server-authoritative data and purchases only after their contracts
+4. Import the Battle Pass reward workbook before building its final reward track.
+5. Connect server-authoritative data and purchases only after their contracts
    and data ownership have been reviewed.
 
 ## Safety rules
