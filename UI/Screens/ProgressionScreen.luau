@@ -248,7 +248,7 @@ function ProgressionScreen:Render()
             UDim2.fromOffset(10, 25), UDim2.new(1, -20, 0, 27))
     end
 
-    local function buildSection(section, headingText, emptyText, entries, isWeapon)
+    local function buildSection(section, headingText, emptyText, entries)
         label(section, "SectionTitle", headingText, 10, colors.AccentWarm, fonts.Heading,
             UDim2.fromOffset(2, 0), UDim2.new(1, -4, 0, 20))
 
