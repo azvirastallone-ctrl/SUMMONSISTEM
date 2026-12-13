@@ -98,6 +98,7 @@ version being installed explicitly requires it.
 - Characters, Summon and Shop use adapters that call the existing
   `StellarOdyssey.UIController` BindableEvents.
 - Inventory, Armory and Progression are registered read-only screens.
+- See [TEST_PLAN.md](TEST_PLAN.md) for the installation order and validation checklist.
 - Other configured destinations show a development placeholder.
 - The sidebar becomes compact on narrower viewports.
 - The header wallet is display-only until a server-authoritative currency
@@ -120,6 +121,10 @@ validation remain pending.
 4. Build Index, Game Modes, Raids, Events and supporting pages.
 5. Connect server-authoritative data and purchases only after their contracts
    and data ownership have been reviewed.
+
+## Studio validation
+
+Use [TEST_PLAN.md](TEST_PLAN.md) to verify installation and behavior. Testing must happen in a separate test experience/universe because the existing PlayerData module uses a persistent DataStore and includes one-time development migrations.
 
 ## Safety rules
 
