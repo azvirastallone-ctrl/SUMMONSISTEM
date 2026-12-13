@@ -97,8 +97,9 @@ character list, weapon equipment, stats, upgrades and ascensions.
   `StellarOdyssey.UIController` BindableEvents. Lobby terminals also use its
   `OpenPage` event to route registered shared screens.
 - Game Modes is the mode-elevator selection interface. It can request a server
-  teleport only after a mode has an approved PlaceId and is enabled in the
-  server-owned GameModeConfig. No mode PlaceIds are currently configured.
+  teleport only after a mode is enabled in the server-owned GameModeConfig and
+  has either a valid same-place spawn part or an approved PlaceId. All modes
+  remain disabled until their destination parts/Places are prepared.
 - Enchantment displays the current-board Oro/350-pity notes and labels the
   legacy trait-effect list as unconfirmed; it does not reroll, spend currency
   or assign traits.
