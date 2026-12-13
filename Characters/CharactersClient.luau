@@ -2002,27 +2002,32 @@ local function renderResonance(key, owned)
 	sectionContent.Visible = false
 	grid.Visible = false
 	right.Visible = false
-	left.Position = UDim2.new(0.035, 0, 0.025, 0)
-	left.Size = UDim2.new(0.26, 0, 0.92, 0)
-	left.BackgroundColor3 = Color3.fromRGB(7, 14, 22)
-	left.BackgroundTransparency = 0.16
+	left.Visible = true
+	left.Position = UDim2.new(0.075, 0, 0.025, 0)
+	left.Size = UDim2.new(0.235, 0, 0.92, 0)
+	left.BackgroundTransparency = 1
 	left.BorderSizePixel = 0
-	left.ClipsDescendants = true
+	left.ClipsDescendants = false
+	grid.Visible = true
+	right.Visible = true
 
-	if not left:FindFirstChild("ResonancePanelCorner") then
-		local panelCorner = Instance.new("UICorner")
-		panelCorner.Name = "ResonancePanelCorner"
-		panelCorner.CornerRadius = UDim.new(0, 5)
-		panelCorner.Parent = left
+	local panelArtwork = left:FindFirstChild("ResonancePanelArtwork")
+	if not panelArtwork then
+		panelArtwork = Instance.new("ImageLabel")
+		panelArtwork.Name = "ResonancePanelArtwork"
+		panelArtwork.BackgroundTransparency = 1
+		panelArtwork.BorderSizePixel = 0
+		panelArtwork.Position = UDim2.fromScale(0, 0)
+		panelArtwork.Size = UDim2.new(2, 0, 1, 0)
+		panelArtwork.ScaleType = Enum.ScaleType.Stretch
+		panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
+		panelArtwork.ZIndex = 1
+		panelArtwork.Parent = left
+	else
+		panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
 	end
-	if not left:FindFirstChild("ResonancePanelStroke") then
-		local panelStroke = Instance.new("UIStroke")
-		panelStroke.Name = "ResonancePanelStroke"
-		panelStroke.Color = Color3.fromRGB(174, 194, 211)
-		panelStroke.Transparency = 0.82
-		panelStroke.Thickness = 1
-		panelStroke.Parent = left
-	end
+	statContent.ZIndex = 3
+
 
 	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine, upgradeCharacterButton}) do
 		item.Visible = false
@@ -2066,8 +2071,8 @@ local function renderResonance(key, owned)
 
 	-- Keep the shared archive background untouched. The character is rendered
 	-- only by the persistent 3D ViewportFrame prepared by renderViewport().
-	stage.Position = UDim2.new(0.305, 0, 0, 0)
-	stage.Size = UDim2.new(0.685, 0, 1, 0)
+	stage.Position = UDim2.new(0.325, 0, 0, 0)
+	stage.Size = UDim2.new(0.585, 0, 1, 0)
 	stage.ClipsDescendants = true
 	stageArtwork.Visible = false
 	stageBackground.Visible = false
@@ -2132,48 +2137,67 @@ local function renderResonance(key, owned)
 			ZIndex = 7,
 		}, resonanceLayer)
 
-		local diamond = create("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.72, 0.72),
-			Rotation = 45,
-			BackgroundColor3 = isUnlocked and Color3.fromRGB(88, 68, 39) or Color3.fromRGB(11, 20, 30),
-			BackgroundTransparency = isSelected and 0.02 or 0.12,
-			BorderSizePixel = 0,
-			ZIndex = 8,
-		}, node)
-		corner(diamond, 3)
-		local diamondStroke = stroke(diamond, accent, isSelected and 0.02 or (isUnlocked and 0.18 or 0.48))
-		diamondStroke.Thickness = isSelected and 2 or 1
-
-		local inner = create("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.74, 0.74),
-			Rotation = -45,
-			BackgroundTransparency = 1,
-			ZIndex = 9,
-		}, diamond)
-
-		local emblemId = Assets.Image(characterAssets["ResonanceChain" .. tostring(index)] or "")
-		if emblemId ~= "" then
+		local sharedNodeImages = ((Assets.CharacterUI or {}).ResonanceNodes or {})
+		local nodeImageId = Assets.Image(sharedNodeImages[index] or "")
+		if nodeImageId ~= "" then
+			if isUnlocked then
+				create("ImageLabel", {
+					Name = "SequenceGlow",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromScale(1.42, 1.42),
+					BackgroundTransparency = 1,
+					Image = nodeImageId,
+					ImageColor3 = gold,
+					ImageTransparency = 0.34,
+					ScaleType = Enum.ScaleType.Fit,
+					ZIndex = 7,
+				}, node)
+			end
 			create("ImageLabel", {
-				Name = "SequenceEmblem",
+				Name = "SequenceNodeImage",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromScale(0.84, 0.84),
+				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
-				Image = emblemId,
-				ImageColor3 = isUnlocked and Color3.new(1, 1, 1) or muted,
-				ImageTransparency = isUnlocked and 0 or 0.24,
+				Image = nodeImageId,
+				ImageColor3 = isUnlocked and gold or Color3.fromRGB(190, 199, 207),
+				ImageTransparency = isUnlocked and 0 or 0.12,
 				ScaleType = Enum.ScaleType.Fit,
-				ZIndex = 10,
-			}, inner)
+				ZIndex = 9,
+			}, node)
 		else
-			local glyph = label(inner, isUnlocked and "✦" or "✧", isSelected and 25 or 21, accent, Enum.Font.Gotham)
+			local fallback = create("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0.68, 0.68),
+				Rotation = 45,
+				BackgroundColor3 = Color3.fromRGB(14, 24, 35),
+				BackgroundTransparency = 0.08,
+				BorderSizePixel = 0,
+				ZIndex = 8,
+			}, node)
+			stroke(fallback, isUnlocked and gold or pale, isUnlocked and 0.12 or 0.55)
+			local glyph = label(fallback, isUnlocked and "✦" or "✧", 23, isUnlocked and gold or muted, Enum.Font.Gotham)
 			glyph.Size = UDim2.fromScale(1, 1)
 			glyph.TextXAlignment = Enum.TextXAlignment.Center
-			glyph.ZIndex = 10
+			glyph.ZIndex = 9
+		end
+
+		local characterSymbolId = Assets.Image(characterAssets.ResonanceSymbol or "")
+		if characterSymbolId ~= "" then
+			create("ImageLabel", {
+				Name = "CharacterResonanceSymbol",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0.42, 0.42),
+				BackgroundTransparency = 1,
+				Image = characterSymbolId,
+				ImageColor3 = isUnlocked and Color3.new(1, 1, 1) or Color3.fromRGB(185, 194, 202),
+				ImageTransparency = isUnlocked and 0 or 0.08,
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = 11,
+			}, node)
 		end
 
 		local nodeNumber = label(node, roman[index], 8, isUnlocked and gold or muted, Enum.Font.GothamBold)
@@ -2252,13 +2276,10 @@ local function renderResonance(key, owned)
 	costTitle.LayoutOrder = 6
 	local costCard = create("Frame", {
 		Size = UDim2.fromOffset(92, 78),
-		BackgroundColor3 = Color3.fromRGB(13, 23, 33),
-		BackgroundTransparency = 0.08,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		LayoutOrder = 7,
 	}, content)
-	corner(costCard, 5)
-	stroke(costCard, Color3.fromRGB(171, 190, 204), 0.72)
 	local costGlyph = label(costCard, "✧", 29, gold, Enum.Font.Gotham)
 	costGlyph.Position = UDim2.new(0, 0, 0, 4)
 	costGlyph.Size = UDim2.new(1, 0, 0, 42)
@@ -2359,6 +2380,8 @@ function renderSection(key)
 	-- More Stats, Combat Style and Upgrade Character open in the
 	-- independent full-screen detail overlay and must never resize this panel.
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
+	local resonancePanelArtwork = left:FindFirstChild("ResonancePanelArtwork")
+	if resonancePanelArtwork then resonancePanelArtwork.Visible = false end
 	grid.Visible = true
 	right.Visible = true
 	left.Position = UDim2.new(0.075, 0, 0.025, 0)
