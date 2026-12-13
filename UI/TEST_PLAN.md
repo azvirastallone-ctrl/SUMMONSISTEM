@@ -79,7 +79,28 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] Legacy trait effects are visibly labelled as unconfirmed for Gacha Legends.
 - [ ] Enchantment does not reroll, spend currency or assign traits.
 
-## Missions and Battle Pass progression\n\n- [ ] The XP curve sums to exactly 215,028 BP EXP over 99 level-ups.\n- [ ] Level 1 requires 800 XP and level 99 requires 3,544 XP.\n- [ ] Daily missions total 2,000 XP plus an 800 XP all-dailies bonus.\n- [ ] Match completions award 200 XP each, capped at four rewarded matches per day.\n- [ ] Weekly missions total 8,000 XP per counted weekly period.\n- [ ] Season milestones total 6,000 XP.\n- [ ] The planned 45-day maximum is 216,000 XP, including six weekly periods.\n- [ ] MissionsScreen loads as its own registered screen.\n- [ ] Daily, Weekly and Milestones tabs display the correct catalog.\n- [ ] Every mission displays its objective target and proposed BP EXP reward.\n- [ ] Mission progress remains server-owned; the client cannot submit progress or grant rewards.\n- [ ] Only a successful server-validated claim awards BP EXP.\n- [ ] Repeated claims are rejected by the server.\n- [ ] Daily and weekly resets follow the server-approved reset timezone and schedule.\n- [ ] BP EXP updates the same persistent individual Battle Pass profile used by BattlePassScreen.\n- [ ] Level 1 requires 800 BP EXP; each next level adds 28 XP; level 99 requires 3,544 XP; total to level 100 is exactly 215,028 BP EXP.\n- [ ] F2P and P2W track access is checked server-side; mission EXP does not unlock premium rewards.\n- [ ] Guild and Clan mission rewards remain disabled until their currencies and rules are approved.\n\n## Final checks
+## Missions and Battle Pass progression
+
+- [ ] The XP curve sums to exactly 215,028 BP EXP over 99 level-ups.
+- [ ] Level 1 requires 800 XP and level 99 requires 3,544 XP.
+- [ ] Daily missions total 2,000 XP plus an 800 XP all-dailies bonus.
+- [ ] Match completions award 200 XP each, capped at four rewarded matches per day.
+- [ ] Weekly missions total 8,000 XP per counted weekly period.
+- [ ] Season milestones total 6,000 XP.
+- [ ] The planned 45-day maximum is 216,000 XP, including six weekly periods.
+- [ ] MissionsScreen loads as its own registered screen.
+- [ ] Daily, Weekly and Milestones tabs display the correct catalog.
+- [ ] Every mission displays its objective target and proposed BP EXP reward.
+- [ ] Mission progress remains server-owned; the client cannot submit progress or grant rewards.
+- [ ] Only a successful server-validated claim awards BP EXP.
+- [ ] Repeated claims are rejected by the server.
+- [ ] Daily and weekly resets follow the server-approved reset timezone and schedule.
+- [ ] BP EXP updates the same persistent individual Battle Pass profile used by BattlePassScreen.
+- [ ] Level 1 requires 800 BP EXP; each next level adds 28 XP; level 99 requires 3,544 XP; total to level 100 is exactly 215,028 BP EXP.
+- [ ] F2P and P2W track access is checked server-side; mission EXP does not unlock premium rewards.
+- [ ] Guild and Clan mission rewards remain disabled until their currencies and rules are approved.
+
+## Final checks
 
 - [ ] Test at desktop width and a narrower viewport.
 - [ ] Test after respawning.
