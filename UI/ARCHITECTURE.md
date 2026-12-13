@@ -1,31 +1,32 @@
 # Gacha Legends — architecture and integration contract
 
 This document is the source of truth for the current UI architecture and the
-planned integration of existing game systems. A planned folder is not considered
+planned integration of existing game systems. A planned folder is not
 implemented until its scripts and installation guide exist.
 
-## 1. Current UI installation
+## 1. Shared UI installation
 
 ```text
 ReplicatedStorage
 └── GachaLegendsUI (Folder)
-    ├── Theme (ModuleScript)                  <- UI/Theme.luau
-    ├── Components (ModuleScript)             <- UI/Components.luau
-    ├── ScreenRegistry (ModuleScript)         <- UI/ScreenRegistry.luau
+    ├── Theme (ModuleScript)                       <- UI/Theme.luau
+    ├── Components (ModuleScript)                  <- UI/Components.luau
+    ├── ScreenRegistry (ModuleScript)              <- UI/ScreenRegistry.luau
     ├── Config (Folder)
-    │   └── NavigationConfig (ModuleScript)   <- UI/Config/NavigationConfig.luau
+    │   └── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     └── Screens (Folder)
-        └── HomeScreen (ModuleScript)         <- UI/Screens/HomeScreen.luau
+        ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
+        └── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
 
 StarterPlayer
 └── StarterPlayerScripts
-    └── Main (LocalScript)                    <- UI/Main.client.luau
+    └── Main (LocalScript)                          <- UI/Main.client.luau
 ```
 
 The Main LocalScript creates `GachaLegendsGui` at runtime. Do not create a
 duplicate ScreenGui in StarterGui.
 
-## 2. Protected legacy package — do not rename
+## 2. Retained legacy package
 
 ```text
 ReplicatedStorage
@@ -44,30 +45,53 @@ ServerScriptService
 └── StellarServer
     ├── PlayerData (ModuleScript)
     ├── SummonServer (Script)
-    ├── GlobalBannerRotations (ModuleScript, if required by current server)
-    └── CharactersServer (Script)
+    ├── CharactersServer (Script)
+    └── SkinGrantService (ModuleScript)
+
+StarterGui
+├── CharactersGui (ScreenGui) > CharactersClient (LocalScript)
+├── SummonGui (ScreenGui) > SummonClient (LocalScript)
+└── ShopGui (ScreenGui) > ShopClient (LocalScript)
 ```
 
-The exact remote creation behavior must be checked in the current server scripts
-before installation. Do not manually create duplicate remotes if the server
-creates them.
+The server scripts create their own remotes. Do not manually create duplicates.
+The existing Summon and Characters server scripts must share the same
+`StellarServer.PlayerData` module and its existing DataStore.
 
-The existing Characters client is installed separately in its existing
-CharactersGui ScreenGui. Its server uses StellarServer.PlayerData and the
-StellarOdyssey asset/config modules. The existing Summon client and server are
-also retained. Neither system is to be rewritten during the shared UI phase.
+## 3. Shared navigation contract
 
-## 3. Navigation integration contract
-
-- `NavigationConfig` defines all destinations and labels.
+- `NavigationConfig` defines destinations and labels.
 - `ScreenRegistry` stores screen modules with `Open()` and `Close()`.
-- `Main.client.luau` creates the one shared shell and routes navigation.
-- A screen is considered implemented only after its module is registered.
-- An unregistered destination displays a development placeholder.
-- The Home wallet is display-only until a server-owned currency API is designed.
+- `Main.client.luau` creates the shared shell and routes navigation.
+- `LegacyScreenAdapter` adapts existing ScreenGuis without rebuilding them.
+- Characters, Summon and Shop are opened through the retained
+  `StellarOdyssey.UIController` BindableEvents.
+- A destination without a registered module displays a development placeholder.
+- The Home wallet remains display-only until a server-owned currency API exists.
 - New screen modules must not create or destroy the shared ScreenGui.
 
-## 4. Planned target modules
+## 4. Protected systems
+
+### Characters
+
+The existing Characters client and server are retained. The client still owns
+its archive, 3D preview, weapons, Forte, Resonance Chain, Echoes and outfits.
+The server continues to validate character data, equipment and progression.
+Only additive open/close events were added for shared navigation.
+
+### Summon
+
+The existing Summon client, server, config and AssetCatalog are retained.
+Navigation opens the existing screen; it does not rebuild the banner UI or
+change the summon gameplay flow. The close control reports when the player
+closes the screen so navigation can return to Home.
+
+### Shop
+
+The existing Shop client is connected to navigation. Its purchase catalog and
+server-side purchase flow are not complete and must not be treated as active.
+
+## 5. Planned target modules
 
 | Area | Planned screens |
 | --- | --- |
@@ -80,7 +104,7 @@ also retained. Neither system is to be rewritten during the shared UI phase.
 
 These are scope definitions, not claims of completed gameplay logic.
 
-## 5. Data and security rules
+## 6. Data and security rules
 
 1. The server remains authoritative for summons, ownership, currencies, prices,
    rewards, upgrades, progression and purchases.
@@ -92,10 +116,10 @@ These are scope definitions, not claims of completed gameplay logic.
 6. Do not destroy other ScreenGuis, shared Lighting effects or unrelated objects.
 7. Preserve existing character and summon visual flows until an adapter is tested.
 
-## 6. Delivery process
+## 7. Delivery process
 
 1. Prepare and document files in GitHub.
-2. Review exact Studio hierarchy and install instructions.
+2. Review exact Studio hierarchy and installation instructions.
 3. Install one phase in Roblox Studio.
 4. Run a test and capture Output errors or screenshots.
 5. Fix and verify before proceeding to the next phase.
