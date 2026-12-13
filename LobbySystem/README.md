@@ -75,3 +75,33 @@ No se crea un segundo acceso aqui porque ambos sistemas comparten el boton/launc
 - Advertencias en Output si falta un bloque o destino.
 
 Este paquete crea la infraestructura de desplazamiento. Los sistemas internos de Traits, Gremio, NPCs, Enchantment, Laboratorio, Index, Costura, Milestones, AFK y Play se conectaran a sus respectivas zonas en etapas posteriores.
+
+## Shared UI terminals and mode elevator
+
+Create BaseParts with these exact names anywhere in Workspace. The server
+adds a ProximityPrompt and opens the corresponding page through the shared UI.
+
+| Part name | Opens |
+| --- | --- |
+| CharactersTerminal | Characters |
+| SummonTerminal | Summon |
+| ShopTerminal | Shop |
+| BattlePassTerminal | Battle Pass |
+| MissionBoard | Missions |
+| GuildTerminal | Guild |
+| IndexTerminal | Index |
+| ProfileTerminal | Profile |
+| ModeElevator | Game Modes / mode selection |
+
+Place ModeElevator inside the Play zone near the elevator model. Players use
+the existing Play block to arrive at PlaySpawn, then interact with ModeElevator
+to open the mode-selection screen.
+
+Mode selection is server-validated. A mode can only be entered when its
+GameModeConfig entry has Enabled = true and a positive PlaceId. The client
+sends only the mode key; LobbyServer validates it and calls
+TeleportService:TeleportAsync(). No PlaceIds are invented in this repository.
+TeleportAsync must be tested in the published Roblox experience, not Studio.
+
+UI terminals are optional until their physical BaseParts are placed. Missing
+terminals produce warnings but do not stop the rest of the lobby system.
