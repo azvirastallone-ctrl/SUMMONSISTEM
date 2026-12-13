@@ -254,30 +254,42 @@ The current individual Battle Pass catalog is defined in
 
 ## 9. Individual Missions and Battle Pass EXP
 
-The first individual mission catalog is defined in `UI/Config/MissionConfig.luau`
-and displayed by `UI/Screens/MissionsScreen.luau`. It contains:
+The individual mission catalog is defined in `UI/Config/MissionConfig.luau`
+and displayed by `UI/Screens/MissionsScreen.luau`. The Battle Pass curve is
+defined in `UI/Config/BattlePassConfig.luau`.
 
-- Five daily missions: 350 BP EXP each (1,750 total per daily rotation).
-- Four weekly missions: 1,250 BP EXP each (5,000 total per weekly rotation).
-- Five one-time season milestones: 2,000 BP EXP each (10,000 total).
-- A provisional Battle Pass conversion target of 1,000 BP EXP per level,
-  or 100,000 BP EXP for level 100.
+### Approved Battle Pass XP curve
 
-At the provisional 45-day season length, assuming 45 daily rotations and seven weekly reset periods, full completion yields an estimated 123,750 BP EXP. This gives 23,750 BP EXP of headroom above the 100,000 needed for level 100.\n\nThese values are a first balancing proposal, not verified live-game rules.
-Daily/weekly reset timezone, exact server event hooks, task eligibility,
-mission persistence and claim behavior still require implementation and
-playtesting. Only server-validated mission claims may award BP EXP.
+- Level 1 -> 2 requires 800 BP EXP.
+- Each subsequent level-up requirement increases by 28 BP EXP.
+- Level 99 -> 100 requires 3,544 BP EXP.
+- The sum of all 99 level-up requirements is exactly **215,028 BP EXP**.
+- Level 100 is the cap; there is no level 101 requirement.
 
-Mission objective event keys currently proposed are:
-`UnitsDeployed`, `EnemiesDefeated`, `WavesCleared`,
-`UnitsUpgraded` and `MatchesCompleted`. The gameplay systems must emit
-trusted server-side events for these keys; the client must never submit
-authoritative progress or claim rewards directly.
+The formula for the requirement at level L (where L is 1 through 99) is:
 
-Guild and Clan missions remain intentionally unpopulated. The board confirms
-some reward types, but not objective catalogs, reset windows, contribution
-rules or consistent currency names. Do not enable Guild/Clan mission rewards
-until those decisions and the PlayerData schema migration are reviewed.
+`XP(L) = 800 + 28 × (L - 1)`
+
+### Individual mission XP catalog
+
+- Daily: 500 + 700 + 800 BP EXP, plus an 800 BP EXP bonus for claiming all
+  three daily missions. Total: **2,800 BP EXP per daily rotation**.
+- Match completion: 200 BP EXP per server-confirmed match, capped at four
+  rewarded matches per daily rotation. Total maximum: **800 BP EXP per day**.
+- Weekly: four missions worth 2,000 BP EXP each. Total: **8,000 BP EXP per
+  counted weekly period**.
+- Season milestones: 1,000 + 1,000 + 1,200 + 1,400 + 1,400 BP EXP. Total:
+  **6,000 BP EXP per season**.
+
+For the 45-day planning model, six weekly periods are counted. The theoretical
+maximum is **216,000 BP EXP**: 126,000 daily mission XP + 36,000 match XP +
+48,000 weekly XP + 6,000 milestone XP. This is 972 XP above the 215,028 XP
+level-100 requirement.
+
+Daily and weekly reset timestamps, the season start timestamp, and final
+server reset timezone still need to be configured before release. The six
+weekly-period cap must be enforced by the server; it must not be inferred from
+client time.
 
 ### Required server integration contract
 
@@ -293,6 +305,10 @@ until those decisions and the PlayerData schema migration are reviewed.
 8. Reward grants and claims must be idempotent and must not duplicate after
    retries, reconnects or server restarts.
 
-No server MissionService or DataStore migration is included in this UI/catalog
-phase. The existing PlayerData module must be inspected before any schema or
-persistence changes are made.
+No server MissionService or DataStore migration is included in this catalog/UI
+phase. The existing PlayerData module and gameplay event sources must be
+reviewed before server persistence or progress hooks are added.
+
+Guild and Clan missions remain intentionally unpopulated. Their objective
+catalogs, reset windows, contribution rules and currency names require
+approval before implementation.
