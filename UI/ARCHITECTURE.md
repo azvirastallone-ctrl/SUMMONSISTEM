@@ -16,15 +16,9 @@ ReplicatedStorage
     │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
     │   └── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
-    ├── Shared (Folder)
-    │   ├── Formatters (ModuleScript)               <- UI/Shared/Formatters.luau
-    │   └── ArchiveDataClient (ModuleScript)        <- UI/Shared/ArchiveDataClient.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
-        ├── InventoryScreen (ModuleScript)          <- UI/Screens/InventoryScreen.luau
-        ├── ArmoryScreen (ModuleScript)             <- UI/Screens/ArmoryScreen.luau
-        ├── ProgressionScreen (ModuleScript)        <- UI/Screens/ProgressionScreen.luau
         ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
         └── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
 
@@ -66,54 +60,50 @@ StarterGui
 The server scripts create their own remotes. Do not manually create duplicates.
 SummonServer and CharactersServer share the same PlayerData module and cache.
 
-## 3. Shared navigation contract
+## 3. Navigation contract
 
 - NavigationConfig defines destinations and labels.
 - ScreenRegistry stores screen modules with `Open()` and `Close()`.
 - Main creates the shared shell and routes navigation.
 - LegacyScreenAdapter adapts existing ScreenGuis without rebuilding them.
 - Characters, Summon and Shop open through StellarOdyssey.UIController events.
-- Inventory, Armory and Progression are read-only modules using the existing
-  GetCharacterData RemoteFunction through ArchiveDataClient.
-- GameModes is a design directory; it does not start matches.
-- Enchantment is a read-only trait catalogue; it does not reroll or spend currency.
-- A destination without a registered module displays a development placeholder.
-- The Home wallet remains display-only until a server-owned currency API exists.
+- Game Modes is a design directory and does not start matches.
+- Enchantment is a read-only trait reference and does not reroll or spend currency.
+- Unregistered destinations display a development placeholder.
 
-## 4. Read-only data contract
+## 4. Ownership and no-duplicate rule
 
-The existing CharactersServer builds a sanitized client snapshot. The shared
-ArchiveDataClient reads that snapshot; it does not create a new remote or
-write to PlayerData.
+Characters is the single source of truth for the player's troop/character
+collection and its character-specific progression. It already includes the
+roster, weapon equipment, stats, upgrades and ascensions.
 
-| Screen | Fields read |
-| --- | --- |
-| Inventory | Inventory, Currencies |
-| Armory | Weapons, WeaponProgress, EquippedWeapons |
-| Progression | Characters, Weapons, WeaponProgress |
+Do not create:
+- A second troop Inventory screen or duplicate Inventory button.
+- An Armory screen that repeats character weapons.
+- A Progression screen that repeats character upgrades or ascensions.
 
-All purchases, equipment changes, rewards and upgrades remain server-validated
-through their existing systems. The new screens do not mutate ownership or
-currency.
+The Lobby board mentions Beta troop equipment in the Armory. A separate Armory
+may be designed later only for that distinct Beta equipment system, after its
+data and server rules are defined. A separate general materials/items inventory
+is not currently specified.
 
 ## 5. Protected systems
 
 Characters retains its existing interface and server logic for overview,
-weapons, Forte, Resonance Chain, Echoes, outfits and progression.
+weapons, stats, upgrades, ascensions, Forte, Resonance Chain, Echoes and outfits.
 Summon retains its existing client, server, config, AssetCatalog, banner
 logic, pity, guarantees, history and reveal flow.
 Shop is connected to navigation, but its purchase catalog and server purchase
 validation are not complete.
 
-## 6. Planned target modules
+## 6. Planned feature modules
 
 | Area | Planned screens |
 | --- | --- |
-| Collection | Inventory, Armory, materials, consumables, accessories |
-| Progression | Leveling, ascension, evolution, enchantment, laboratory |
 | Social | Guild, missions, profile, Battle Pass, milestones |
 | World | Game Modes, Raids, Events, Index, NPC interactions |
 | Supporting | Codes, AFK, daily/weekly rewards, settings, notifications |
+| Lobby | Enchantment, Beta equipment, sewing/skins and physical zone access |
 
 These are scope definitions, not claims of completed gameplay logic.
 
