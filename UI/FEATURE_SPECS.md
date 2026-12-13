@@ -257,13 +257,13 @@ The current individual Battle Pass catalog is defined in
 The first individual mission catalog is defined in `UI/Config/MissionConfig.luau`
 and displayed by `UI/Screens/MissionsScreen.luau`. It contains:
 
-- Five daily missions: 100 BP EXP each (500 total per daily rotation).
-- Four weekly missions: 500 BP EXP each (2,000 total per weekly rotation).
-- Five one-time season milestones: 1,000 BP EXP each (5,000 total).
+- Five daily missions: 350 BP EXP each (1,750 total per daily rotation).
+- Four weekly missions: 1,250 BP EXP each (5,000 total per weekly rotation).
+- Five one-time season milestones: 2,000 BP EXP each (10,000 total).
 - A provisional Battle Pass conversion target of 1,000 BP EXP per level,
   or 100,000 BP EXP for level 100.
 
-These values are a first balancing proposal, not verified live-game rules.
+At the provisional 45-day season length, assuming 45 daily rotations and seven weekly reset periods, full completion yields an estimated 123,750 BP EXP. This gives 23,750 BP EXP of headroom above the 100,000 needed for level 100.\n\nThese values are a first balancing proposal, not verified live-game rules.
 Daily/weekly reset timezone, exact server event hooks, task eligibility,
 mission persistence and claim behavior still require implementation and
 playtesting. Only server-validated mission claims may award BP EXP.
