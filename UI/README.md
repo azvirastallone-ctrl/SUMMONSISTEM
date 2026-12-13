@@ -14,7 +14,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Characters, Summon and Shop bridges | Connected additively; require Studio validation |
 | Game Modes | Mode elevator selection; server destination validation pending Studio test |
 | Enchantment | Read-only trait reference; no reroll service |
-| Battle Pass | Dedicated 100-level F2P/P2W reward track catalog and screen; server progression/claims pending |
+| Missions | Dedicated daily/weekly/season milestone catalog with provisional BP EXP rewards; server tracking/claims pending |\n| Battle Pass | Dedicated 100-level F2P/P2W reward track catalog; BP EXP connection contract documented, server progression/claims pending |
 | Guild, Missions, Index, Raids, Events, Profile, Settings | Design/status pages registered; server data/actions pending |
 | Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
 
@@ -30,14 +30,14 @@ ReplicatedStorage
     │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
     │   ├── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
-    │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau
+    │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau\n    │   └── MissionConfig (ModuleScript)              <- UI/Config/MissionConfig.luau
     │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
         ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
         ├── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
-        ├── BattlePassScreen (ModuleScript)          <- UI/Screens/BattlePassScreen.luau
+        ├── BattlePassScreen (ModuleScript)          <- UI/Screens/BattlePassScreen.luau\n        ├── MissionsScreen (ModuleScript)             <- UI/Screens/MissionsScreen.luau
         └── FeaturePageScreen (ModuleScript)         <- UI/Screens/FeaturePageScreen.luau
 
 StarterPlayer
@@ -99,7 +99,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Characters, Summon and Shop use adapters that call the existing
   `StellarOdyssey.UIController` BindableEvents. Lobby terminals also use its
   `OpenPage` event to route registered shared screens.
-- Battle Pass displays 100 levels in separate F2P and P2W paths. The catalog
+- Missions has a dedicated daily, weekly and season-milestone catalog. Claimed individual missions are designed to award BP EXP; current amounts and reset rules are provisional until playtested. Guild and clan missions remain unconfigured until their task and currency rules are approved.\n- Battle Pass displays 100 levels in separate F2P and P2W paths. The catalog
   totals are fixed at 50,000 Oro / 6,400 Azuras for F2P and 150,000 Oro /
   12,800 Azuras for P2W. Unit rewards are paired with their matching weapon.
   BP EXP, premium unlock, claim state, persistence and reward grants remain
@@ -143,7 +143,7 @@ migrations.
 ## Remaining build order
 
 1. Validate shared navigation, Home and legacy adapters in Studio.
-2. Build Guild, Missions and Battle Pass without duplicating Characters.
+2. Validate the Missions catalog and BP EXP balance, then implement the server-owned MissionService and Battle Pass progression without duplicating Characters.
 3. Build Index, Events, Raids and remaining mode details.
 4. Import the Battle Pass reward workbook before building its final reward track.
 5. Connect server-authoritative data and purchases only after their contracts
