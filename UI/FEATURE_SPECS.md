@@ -1,84 +1,71 @@
 # Gacha Legends — feature specifications from the project board
 
-This document consolidates the existing GACHA LEGENDS Trello board into a
-technical reference. It separates confirmed design notes from unresolved
-conflicts. It does not claim that the listed systems are implemented.
+This document consolidates cards verified to belong to the **GACHA LEGENDS**
+board. Cards from the separate **ANIME LEGENDS (REWORK)** board are not treated
+as current Gacha Legends rules. This document is a design reference, not a
+claim that the listed systems are implemented.
 
 ## 1. Lobby areas
 
-The project board describes the Lobby as the social hub where players wait for
-matches and access shops, units and system zones.
+The current Gacha Legends board describes the Lobby as the place where players
+wait for matches and access shops, troops and game systems.
 
-| Zone | Purpose described on the board |
+| Zone | Purpose confirmed in the Gacha Legends board |
 | --- | --- |
-| Enchantment | Traits, potions and elixirs that grant additional benefits in exchange for a currency |
+| Enchantment | Benefits for troops; potions, elixirs and traits; Oro is named as currency |
 | Armory | Character weapons and equipment for Beta troops |
-| Index | Reference information for characters, enemies, maps, objects and gems |
-| Guild | Individual and clan progression, missions and shops |
-| NPCs | Interactions with NPCs |
-| Laboratory | A separate progression area |
-| Sewing | Skins and cosmetic customization |
-| Milestones | Milestone rewards |
-| AFK | AFK rewards |
-| Play | Enter a game mode |
-| Evolutions / Ascensions | Unit development zones |
-| Rewards | Claimable rewards |
-| General Info | General game information |
+| Index | Information about characters, enemies, maps, objects and gems |
+| Guild | Individual and clan sections, missions, shops, milestones and rewards |
+| Codes | Redeem game codes |
+| Sewing | Buy troop skins with Oro |
+| Play | Choose a game mode |
+| Troop Inventory | Equip troop accessories, skins, weapons and attacks |
+| Coordinated Attacks / Laboratory | Fusion troops and fusion attacks |
+| Evolutions / Ascensions / Laboratory | Unlock new forms and increase base stats |
+| Milestones | Rewards for reaching player levels |
+| AFK | Earn Azuras, rerolls and Oro; listed chances improve with VIP/Premium |
+
+The Lobby card also describes selling items and enemy drops for rerolls, Oro,
+Azuras, credits or guild currency. Daily and weekly rewards, guild/clan shops,
+individual milestones and global milestones are also part of the Lobby plan.
 
 ### Current Lobby integration gaps
 
 - `LobbySystem` currently teleports through physical ProximityPrompts.
-- It has separate `Traits` and `Enchantment` interaction zones, while the
-  board groups traits inside Enchantment. Confirm whether these are separate
-  rooms or one combined zone before changing the config.
+- Its config has separate `Traits` and `Enchantment` zones, while the current
+  Gacha Legends board groups traits inside Enchantment. Confirm whether these
+  are separate rooms or one combined zone before changing the config.
 - The current LobbyConfig has no dedicated Armory interaction zone.
-- The shared UI has a read-only Armory screen, but it does not replace the
-  physical Lobby destination.
+- The shared UI has a read-only Armory screen for character weapons only. Beta
+  troop equipment is not implemented there.
 - The current Lobby teleport system has no UI-driven teleport API. Do not call
   the server's local teleport function from a LocalScript.
 
 ## 2. Enchantment and traits
 
-The board describes Enchantment as a way to apply additional benefits to units.
-The latest zone description names Oro as the cost currency and mentions a
-Legendary trait pity of 350 rerolls. Another Lobby-functions card mentions Gems,
-so the currency is not yet consistent.
+The current Gacha Legends board confirms:
 
-Trait names and effects currently listed:
+- Enchantment grants benefits to troops.
+- Potions, elixirs and traits are offered in this zone.
+- Oro is the named currency.
+- Legendary trait pity is listed as 350 rerolls.
 
-| Trait | Listed effect |
-| --- | --- |
-| Power Up | +4% to +6% damage |
-| Swift Mind | -4% to -6% cooldown |
-| Reach | -5% to +8% range |
-| Iron Skin | -5% to +7% defense |
-| Sharpened Edge | +8% to +12% critical damage |
-| Keen Eye | +4% to +6% critical chance |
-| Ruthless Force | +10% damage |
-| Arcane Clarity | -10% cooldown |
-| Sniper | +12% range |
-| Steel Body | +10% defense |
-| Predator's Strike | +15% critical damage |
-| Lucky Star | +9% critical chance |
-| Chi Stream | +10% energy recharge |
-| Focused Warrior | +10% damage, +10% defense, +15% health |
-| Critical Pulse | +9% critical chance, +15% critical damage |
-| Caster | -15% cooldown, +10% energy recharge |
-| Toxic Soul | +15% damage over time, +10% defense penetration |
-| Ghost Step | +15% dodge, +15% speed |
-| Hawkeye | +15% range, +15% damage |
-| Altruist's Touch | +15% healing, +15% defense, +20% health |
-| Soul Burner | +20% damage over time, +15% defense penetration, +15% damage |
-| Time Reaver | -20% cooldown, +15% energy recharge, +15% critical chance |
-| Divine Pulse | +25% healing |
+The current Gacha Legends Enchantment card has no trait-by-trait effect table.
+A separate legacy board named **ANIME LEGENDS (REWORK)** contains a larger
+trait list and percentage effects. Those values are kept only as a clearly
+labelled legacy reference in the UI; they are not approved Gacha Legends
+gameplay values and must not be used for calculations or reroll rewards.
 
-Several values use ranges or unusual negative-to-positive ranges. Do not put
-these into a live gameplay config until their final values, eligible unit types,
-stacking rules and currency cost are confirmed.
+The live Enchantment system still needs confirmed trait names/effects,
+eligibility, stacking, reroll costs, lock rules, assignment behavior and
+server-side pity persistence.
 
 ## 3. Inventory and currencies
 
-The planned Inventory scope includes troops, materials, objects and accessories.
+The Gacha Legends board has a dedicated `Inventario de tropa` card. The
+described scope is to equip troop accessories, skins, weapons and attacks.
+The complete item taxonomy and server data contract are still pending.
+
 The current PlayerData currency fields are:
 
 - Azuras
@@ -89,99 +76,94 @@ The current PlayerData currency fields are:
 - GoldenTicket
 - BlueTicket
 
-The project board also describes additional economy categories:
+The current Gacha Legends board additionally mentions these economy values:
 
-| Currency / category | Intended use described |
+| Currency / value | Intended use described |
 | --- | --- |
-| Credits | General shops, objects, skins, troops and accessories |
-| Oro | Legend shop and general gameplay purchases |
-| Gems | Beta-mode purchases |
-| Eris / Guild tokens | Guild shop |
-| Seals | Clan shop |
-| Incognito — Season | Seasonal items |
-| Incognito — Events | Event-specific items |
-| Incognito — Raids | Raid shop |
+| Guild points | Progress individual guild missions and guild Battle Pass |
+| Fichas | Guild shop currency in the guild-zone description |
+| Eris | Also described as guild currency in the same overview |
+| Seals | Extra currency from clan missions for clan progression/shop |
+| Rerolls | Enchantment and item-sale rewards |
+| Credits | Listed as one possible value when selling items |
+| Azuras and Oro | Mission rewards and item-sale values |
 
-The board uses both “Eris” and “Fichas” for guild currency in different
-descriptions. The existing PlayerData schema does not yet contain every
-currency listed above. Additions require a reviewed data migration; do not
-silently add or rename currency fields in the current DataStore.
+The board uses both “Eris” and “Fichas” for guild currency. It also mentions
+Seals as the extra clan-mission currency, but later describes Fichas as the
+clan-shop currency. This needs clarification before adding fields to PlayerData.
+
+The existing PlayerData schema does not contain every guild value above.
+Additions require a reviewed data migration; do not silently add or rename
+currency fields in the current DataStore.
 
 ## 4. Armory and cosmetics
 
 - Armory covers weapons for characters and equipment for Beta troops.
 - The current read-only Armory screen displays the existing character weapon
   collection only.
-- The board describes a skin shop based on crates with 3★, 4★ and 5★ skin
-  rarities.
+- The Sewing zone sells troop skins for Oro.
+- The Gacha Legends skin-shop card describes a crate system with 3★, 4★ and 5★
+  skin rarities.
 - The existing SkinGrantService accepts only server-authorized Event or Reward
   grants. It is not a purchase service.
-- Crate prices, item pools, odds, duplicates and purchase validation are not
-  fully specified and must not be invented.
+- Crate prices, item pools, odds, duplicate handling and purchase validation
+  are not specified and must not be invented.
 
 ## 5. Guild, missions and Battle Pass
 
-The board describes two Guild areas: individual progression and clan
-progression.
+The Gacha Legends board describes two Guild sections: individual progression
+and clan progression.
 
-- Individual guild missions grant guild points, currency/tokens, Azuras, Oro
-  and selected rewards such as rerolls, skins or enemy Echo Medals.
-- Clan missions grant clan points and Seals for the clan shop.
-- Guild and clan progression should remain separate from the individual
-  character progression system.
-- The board describes a guild Battle Pass with 50 levels in one zone overview.
-- The individual Battle Pass is described as a 100-level track in two separate
-  cards, but those cards disagree on its reset schedule.
-- Current working project direction from earlier planning is a 100-level pass
-  refreshed every 1.5 months. Treat that as provisional until the board is
-  reconciled; do not hard-code a season timer yet.
-- Clan Battle Pass reward improvements are mentioned, but the full reward
-  tables and point formulas are not present in the reviewed descriptions.
+- Individual guild missions grant guild points, Fichas, Azuras and Oro, plus
+  selected rewards such as rerolls, skins or enemy Echo Medals.
+- Eris is separately described as a guild currency.
+- Clan missions grant an extra currency called Seals and add points to the clan.
+- A guild-related individual Battle Pass is described as 50 levels, progressed
+  with guild mission points and reset at the end of a season.
+- A clan Battle Pass is described as a similar track with better rewards.
+- A separate core-game Battle Pass card describes an individual 100-level
+  track using BP EXP from missions, with a 30-day version reset.
+- The current working project direction from earlier planning is a 100-level
+  pass refreshed every 1.5 months. Treat that duration as provisional until
+  the board and current reward plan are reconciled; do not hard-code a timer.
+- The full reward tables, BP EXP formulas and clan progression rules are not
+  present in the reviewed Gacha Legends cards.
 
-Missions should be the source of BP EXP / guild points only after a server-owned
-mission catalog, progress rules and reward table are defined.
+Missions should grant BP EXP, guild points or clan points only after a
+server-owned mission catalog, progress rules and reward table are defined.
 
 ## 6. Game modes
 
-The board's mode catalogue includes:
+The planned menu includes Story/History, Normal, Raids, Legend, Infinite,
+Endless, Almighty, Dungeons, Chaos, O'Clock, Ranked/PvP, Events and AFK.
+Only Dungeons and Raids have detailed mechanics in the verified Gacha Legends
+cards. Other mode names remain planned destinations until their rules exist.
 
-- Story / History
-- Raids
-- Legend
-- Infinite
-- Endless
-- Almighty
-- Dungeons
-- Chaos
-- O'Clock
-- Ranked / PvP
-- Events
-- AFK
-
-Only some modes have detailed mechanics in the reviewed cards. Do not create
-fake matchmaking, queue or reward actions for modes that do not yet have a
-server implementation.
-
-### Dungeon mode — described mechanics
+### Dungeons — confirmed design notes
 
 - PvE tactical exploration through 12 connected rooms per run.
-- Branching paths include safer routes and riskier routes with better rewards.
-- There are no traditional waves; the player's units are the run's survival
-  condition.
-- If all units fall, the run ends.
+- Branching paths include safer routes and dangerous routes with better rewards.
 - Rooms can contain combat, traps, events, treasure or bosses.
-- A temporary random perk can affect enemies or the map and is removed when
+- There are no traditional waves; the player's units represent their survival.
+- If all units are defeated, the run ends.
+- Temporary perks can affect enemies, the map or gameplay and are removed when
   advancing to the next room.
-- Bosses drop keys required to open later boss paths.
-- A safe rest area and traveling merchant appear every three rooms. The
-  merchant can support formation changes, healing and temporary purchases.
+- Bosses drop Dungeon Keys that unlock new paths, special rooms and final bosses.
+- Every three rooms, players reach a safe rest area with a traveling merchant.
+  Services include buying items/potions/relics, healing units and changing
+  formations or team strategy.
+- A complete run is estimated at 30–60 minutes.
+- Possible rewards include Oro, exclusive Dungeon units, reroll tokens, EXP
+  bottles, special Cores, evolution materials, Phantom materials, Echo Medals,
+  upgrade items and forging materials.
+- Chests earned during the run are opened in the Lobby.
 
-These mechanics are design notes, not implemented server behavior.
+These are design notes, not implemented server behavior.
 
-### Raids — described mechanics
+### Raids — confirmed design notes
 
-Raids are intended as special missions with unique mechanics, objectives,
-enemies, dynamic events and specialized rewards. Listed objective examples:
+Raids are special missions with unique mechanics, objectives, enemies, dynamic
+events and specialized rewards. Listed objective examples:
 
 - Defend multiple objectives.
 - Eliminate specific enemies.
@@ -192,46 +174,46 @@ enemies, dynamic events and specialized rewards. Listed objective examples:
 - Recover resources.
 - Survive for a set duration.
 
-Individual raid rules, maps, rewards and matchmaking still need their own
-server-side definitions.
+Individual raid rules, maps, rewards and matchmaking still need server-side
+definitions.
 
 ## 7. Index and profile
 
 - Index is intended to document characters, enemies, maps, objects and gems.
-- The Profile direction includes player statistics and profile customization.
-- Nametags and editable profile elements were previously discussed as profile
-  features.
-- Do not display invented statistics; connect only fields that exist in the
+- Profile customization and player statistics were previously discussed as
+  profile features.
+- Nametags and editable profile elements remain planned.
+- Do not display invented statistics; connect only fields that exist in
   authoritative player data.
 
 ## 8. Conflicts to resolve before server implementation
 
-1. Enchantment currency: Oro in the zone description versus Gems in another
-   Lobby-functions card.
-2. Traits versus Enchantment: separate Lobby zones in LobbyConfig versus a
-   combined zone in the project board.
-3. Individual Battle Pass reset: 30 days / one version, 30 days / two versions,
-   and the current 1.5-month planning direction.
-4. Guild currency: Eris versus Fichas naming.
-5. Guild Battle Pass: the board mentions 50 levels, while individual Battle
-   Pass descriptions mention 100.
-6. Shop crates: prices, drop pools, odds, duplicate handling and server
-   purchase validation.
-7. Non-Dungeon modes: complete rules, queue/matchmaking, party size, rewards
+1. Guild currency naming: Eris versus Fichas.
+2. Clan shop currency: Seals from clan missions versus Fichas in the clan-shop
+   description.
+3. Global individual Battle Pass reset: current board says 30 days; earlier
+   project planning says 1.5 months.
+4. Guild-related Battle Pass has 50 levels; the separate global individual
+   Battle Pass is described as 100 levels.
+5. Traits: current Gacha Legends board confirms a 350-reroll legendary pity but
+   does not confirm the legacy trait effect table.
+6. Traits and Enchantment: separate LobbyConfig zones versus one combined
+   Enchantment zone in the current board.
+7. Shop crates: prices, pools, odds, duplicate handling and purchase validation.
+8. Non-Dungeon / non-Raid modes: full rules, matchmaking, party size, rewards
    and win/loss conditions.
 
-## Board references
+## Verified Gacha Legends board references
 
-- [ZONAS](https://trello.com/c/RBDHVt9H/4-zonas)
 - [ZONAS INFO GENERAL](https://trello.com/c/eoU8RHtn/27-zonas-info-general)
-- [FUNCIONES LOBBY](https://trello.com/c/JdmSMDAX/8-funciones-lobby)
-- [MODOS DE JUEGO](https://trello.com/c/N8jFfsDJ/1-modos-de-juego)
-- [DUGEONS MODE](https://trello.com/c/Ts2Ep6f1/50-%F0%9F%8F%B0-dugeons-mode)
+- [ENCHANTMENT](https://trello.com/c/64MHw9VU/43-enchantment)
+- [DUNGEONS MODE](https://trello.com/c/Ts2Ep6f1/50-%F0%9F%8F%B0-dugeons-mode)
 - [RAIDS](https://trello.com/c/E7fSu56X/55-%E2%9A%94%EF%B8%8F-raids)
-- [BATTLEPASS — version A](https://trello.com/c/ebMTk7Y0/30-battlepass)
-- [BATTLEPASS — version B](https://trello.com/c/KUvhTg75/33-battlepass)
-- [MISIONES](https://trello.com/c/Jp1QldBx/45-misiones)
-- [INVENTARIO](https://trello.com/c/XVV4osUv/27-inventario)
+- [BATTLEPASS](https://trello.com/c/ebMTk7Y0/30-battlepass)
 - [INVENTARIO DE TROPA](https://trello.com/c/s3vAoMum/45-inventario-de-tropa)
 - [INDEX](https://trello.com/c/WDre1QZq/86-index)
 - [SHOP — skin crates](https://trello.com/c/9TCtvBiJ/95-informacion-general-de-la-putisima-tienda)
+
+Legacy trait-effect reference from the separate Anime Legends (Rework) board is
+not an approved Gacha Legends source and is intentionally excluded from this
+verified-reference list.
