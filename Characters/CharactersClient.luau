@@ -224,8 +224,8 @@ create("UIListLayout", {
 	Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder,
 }, statContent)
 
--- Center stage: use the character's registered banner background and summon
--- artwork as a 2D presentation until a live 3D Resonator rig is configured.
+-- Center stage: the selected character's 3D model is the intended focal point.
+-- The ViewportFrame activates when its rig is registered in CharacterModels.
 local stage = create("Frame", {
 	Name = "CharacterStage", Position = UDim2.new(0.285, 0, 0, 0),
 	Size = UDim2.new(0.625, 0, 1, 0),
@@ -287,6 +287,24 @@ local viewportCamera = create("Camera", {
 	FieldOfView = 35,
 }, characterViewport)
 characterViewport.CurrentCamera = viewportCamera
+
+-- Keep the center stage intentional while the real character rig library is
+-- being prepared. Never replace the required 3D presentation with fake art.
+local modelUnavailable = create("TextLabel", {
+	Name = "ModelUnavailable",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.52),
+	Size = UDim2.new(0.72, 0, 0, 54),
+	BackgroundTransparency = 1,
+	Text = "3D CHARACTER MODEL NOT REGISTERED",
+	TextColor3 = Color3.fromRGB(190, 205, 218),
+	TextSize = 11,
+	Font = Enum.Font.GothamMedium,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Center,
+	TextYAlignment = Enum.TextYAlignment.Center,
+	ZIndex = 5,
+}, stage)
 
 local previousCharacter = create("TextButton", {
 	Name = "PreviousCharacter", AnchorPoint = Vector2.new(0, 1),
@@ -805,13 +823,21 @@ local function renderViewport(key)
 	-- Character presentation is 3D-only. The shared archive background
 	-- remains outside this viewport and is never replaced by character art.
 	local presentation = Config.CharacterPresentation or {}
-	if presentation.Enabled ~= true then return end
+	modelUnavailable.Visible = true
+
+	if presentation.Enabled ~= true then
+		modelUnavailable.Text = "3D PRESENTATION IS DISABLED IN CHARACTERS CONFIG"
+		return
+	end
 
 	local modelFolder = folder:FindFirstChild(presentation.ModelFolder or "CharacterModels")
 	local sectionModels = presentation.SectionModels or {}
 	local modelName = sectionModels[activeSection] or key
 	local modelTemplate = modelFolder and modelFolder:FindFirstChild(modelName)
-	if not modelTemplate or not modelTemplate:IsA("Model") then return end
+	if not modelTemplate or not modelTemplate:IsA("Model") then
+		modelUnavailable.Text = "3D MODEL NOT FOUND: " .. tostring(modelName)
+		return
+	end
 
 	local model = modelTemplate:Clone()
 	model.Name = key .. "_" .. activeSection .. "_Preview"
@@ -839,6 +865,7 @@ local function renderViewport(key)
 		focus
 	)
 	characterViewport.Visible = true
+	modelUnavailable.Visible = false
 
 	local idleAnimations = presentation.IdleAnimations or {}
 	local animationId = idleAnimations[activeSection] or idleAnimations.Overview
