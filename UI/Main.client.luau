@@ -25,6 +25,7 @@ local LegacyScreenAdapter = require(shared:WaitForChild("Screens"):WaitForChild(
 local GameModesScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("GameModesScreen"))
 local EnchantmentScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("EnchantmentScreen"))
 local FeaturePageScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("FeaturePageScreen"))
+local BattlePassScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("BattlePassScreen"))
 
 local colors = Theme.Colors
 local fonts = Theme.Fonts
@@ -518,6 +519,7 @@ local homeScreen = HomeScreenModule.new(homeContext)
 Registry.Register("Home", homeScreen)
 Registry.Register("GameModes", GameModesScreenModule.new(homeContext))
 Registry.Register("Enchantment", EnchantmentScreenModule.new(homeContext))
+Registry.Register("BattlePass", BattlePassScreenModule.new(homeContext))
 
 for _, pageKey in ipairs({
     "Guild",
