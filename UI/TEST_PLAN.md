@@ -60,7 +60,8 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] Game Modes lists the configured modes and displays their design notes.
 - [ ] Modes without server implementations do not show a working Play/Queue action.
 - [ ] Dungeon and Raid notes match the design reference; no matchmaking is invoked.
-- [ ] Enchantment displays the trait catalogue and the 350-reroll note.
+- [ ] Enchantment displays Oro and the 350-reroll legendary pity note.
+- [ ] Legacy trait effects are visibly labelled as unconfirmed for Gacha Legends.
 - [ ] Enchantment does not reroll, spend currency or assign traits.
 
 ## Inventory, Armory and Progression
