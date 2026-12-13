@@ -24,6 +24,7 @@ local UIController = require(Folder:WaitForChild("UIController"))
 
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
+gui.DisplayOrder = 40
 
 --========================================================
 -- COLORS
@@ -3126,6 +3127,14 @@ CloseSummon.MouseButton1Click:Connect(function()
 	end
 
 	Screen.Visible = false
+	UIController.SummonClosed:Fire("User")
+end)
+
+UIController.CloseSummon.Event:Connect(function()
+	Modal.Visible = false
+	if Shop then Shop.Visible = false end
+	Reveal.Visible = false
+	Screen.Visible = false
 end)
 
 --========================================================
@@ -3416,9 +3425,9 @@ SelectShopTab(selectedShopTab)
 -- OPEN SUMMON FROM WORLD PART
 --========================================================
 
-OpenSummon.OnClientEvent:Connect(function()
+local function OpenSummonScreen()
 	if summonBusy or revealActive then
-		return
+		return false
 	end
 
 	Modal.Visible = false
@@ -3430,7 +3439,12 @@ OpenSummon.OnClientEvent:Connect(function()
 	if not selectedBanner or not GetBannerConfig(selectedBanner) then
 		SelectBanner("Stellar")
 	end
-end)
+
+	return true
+end
+
+OpenSummon.OnClientEvent:Connect(OpenSummonScreen)
+UIController.OpenSummon.Event:Connect(OpenSummonScreen)
 
 --========================================================
 -- WARP RESULT SCREEN - DIAGONAL REWARD RIBBONS
