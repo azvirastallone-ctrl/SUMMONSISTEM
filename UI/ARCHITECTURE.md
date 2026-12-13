@@ -71,8 +71,9 @@ SummonServer and CharactersServer share the same PlayerData module and cache.
 - UIController.OpenPage routes server-approved Lobby terminal requests into Main.
 - Characters, Summon and Shop open through StellarOdyssey.UIController events.
 - Game Modes is the mode-elevator selection screen. It requests mode entry through
-  a server RemoteFunction; the server validates the selected key and uses
-  TeleportService:TeleportAsync only when a valid PlaceId is configured.
+  a server RemoteFunction; the server validates the elevator interaction and
+  either moves the player to a same-place destination part or uses
+  TeleportService:TeleportAsync when a valid PlaceId is configured.
 - Enchantment is a read-only trait reference and does not reroll or spend currency.
 - Guild, Missions, Battle Pass, Index, Raids, Events, Profile and Settings use
   config-driven design/status pages; reward claims and data mutations remain disabled.
