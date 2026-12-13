@@ -90,6 +90,10 @@ adds a ProximityPrompt and opens the corresponding page through the shared UI.
 | MissionBoard | Missions |
 | GuildTerminal | Guild |
 | IndexTerminal | Index |
+| EnchantmentTerminal | Enchantment |
+| RaidsTerminal | Raids |
+| EventsTerminal | Events |
+| SettingsTerminal | Settings |
 | ProfileTerminal | Profile |
 | ModeElevator | Game Modes / mode selection |
 
@@ -98,9 +102,10 @@ the existing Play block to arrive at PlaySpawn, then interact with ModeElevator
 to open the mode-selection screen.
 
 Mode selection is server-validated. A mode can only be entered when its
-GameModeConfig entry has Enabled = true and a positive PlaceId. The client
-sends only the mode key; LobbyServer validates it and calls
-TeleportService:TeleportAsync(). No PlaceIds are invented in this repository.
+GameModeConfig entry has Enabled = true and either a valid DestinationPart
+inside Lobby/Destinations or a positive PlaceId. The server prefers the
+same-place DestinationPart route; PlaceId is an optional cross-place route.
+The client sends only the mode key. No PlaceIds are invented in this repository.
 TeleportAsync must be tested in the published Roblox experience, not Studio.
 
 For same-place mode transfers, add the matching spawn parts inside
