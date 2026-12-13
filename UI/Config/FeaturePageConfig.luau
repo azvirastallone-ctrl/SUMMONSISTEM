@@ -35,14 +35,14 @@ local Config = {
 
     BattlePass = {
         Title = "BATTLE PASS",
-        Subtitle = "INDIVIDUAL AND CLAN REWARD TRACKS",
-        Status = "REWARD TABLE REQUIRED — NOT ACTIVE",
-        Description = "The 100-level individual pass and the guild/clan tracks are separate progression concepts. This page does not expose claim buttons until the exact reward data is imported.",
+        Subtitle = "100 LEVELS  /  F2P AND PREMIUM REWARD PATHS",
+        Status = "100-LEVEL REWARD CATALOG PREPARED — SERVER PROGRESSION PENDING",
+        Description = "The individual Battle Pass has separate free and premium paths. The level catalog is configured, but BP EXP, purchases, claims and reward grants remain server-authoritative work.",
         Sections = {
-            {Title = "GLOBAL INDIVIDUAL PASS", Detail = "100 levels. The current project direction uses a 1.5-month season; the Gacha Legends board card still lists 30 days, so the timer remains provisional.", Status = "100 LEVELS — TIMER PROVISIONAL"},
-            {Title = "GUILD-RELATED PASS", Detail = "The Guild overview describes a 50-level individual track progressed with guild mission points.", Status = "50 LEVELS — REWARD DATA PENDING"},
-            {Title = "CLAN PASS", Detail = "A separate clan track is described with better rewards. Exact level count and rewards need confirmation.", Status = "SPECIFICATION PENDING"},
-            {Title = "REWARD TRACK", Detail = "The user has an existing reward design, but the level-by-level list is not present in the reviewed repository or verified board card.", Status = "IMPORT REQUIRED"},
+            {Title = "F2P PATH", Detail = "100 levels. Total rewards include 50,000 Oro, 6,400 Azuras, five Unit A + weapon bundles, one Unit B + weapon bundle, two Weapon Tokens and two Unit Tokens.", Status = "CATALOG PREPARED"},
+            {Title = "P2W PATH", Detail = "100 levels. Total rewards include 150,000 Oro, 12,800 Azuras, two Unit A + weapon bundles, six Unit B + weapon bundles, one Weapon Token, one Unit Token and one Ultimate Skin.", Status = "CATALOG PREPARED"},
+            {Title = "LEVEL 100", Detail = "F2P ends with Unit B and its matching weapon. P2W ends with the exclusive Ultimate Skin.", Status = "FINAL REWARDS DEFINED"},
+            {Title = "SEASON AND CLAIMS", Detail = "The working season direction is 45 days. BP EXP, ownership checks, premium unlock, claim state and persistent grants are not connected.", Status = "SERVER SERVICE REQUIRED"},
         },
     },
 
