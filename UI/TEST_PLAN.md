@@ -40,6 +40,8 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] The sidebar becomes compact when the viewport is narrowed.
 - [ ] Quick Access cards route to the correct destination.
 - [ ] Unimplemented destinations show the development placeholder.
+- [ ] There is no duplicate Inventory button or separate troop Inventory screen.
+- [ ] Characters remains the owner of roster, weapons, stats, upgrades and ascensions.
 - [ ] No unrelated ScreenGui is hidden or destroyed.
 
 ## Protected interfaces
@@ -57,23 +59,12 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 
 ## Game Modes and Enchantment
 
-- [ ] Game Modes lists the configured modes and displays their design notes.
+- [ ] Game Modes lists configured modes and displays their design notes.
 - [ ] Modes without server implementations do not show a working Play/Queue action.
-- [ ] Dungeon and Raid notes match the design reference; no matchmaking is invoked.
+- [ ] Dungeon and Raid notes match the verified Gacha Legends design references.
 - [ ] Enchantment displays Oro and the 350-reroll legendary pity note.
 - [ ] Legacy trait effects are visibly labelled as unconfirmed for Gacha Legends.
 - [ ] Enchantment does not reroll, spend currency or assign traits.
-
-## Inventory, Armory and Progression
-
-- [ ] Inventory reads the existing Inventory and Currencies fields.
-- [ ] Inventory category filters update the displayed list.
-- [ ] Armory reads owned weapons, copies, rank, ascension and equipped character.
-- [ ] Armory rarity filters work.
-- [ ] Progression reads owned character and weapon progression.
-- [ ] Progression buttons open Characters and Armory.
-- [ ] If GetCharacterData is unavailable, each screen shows an error/empty state instead of fake values.
-- [ ] These screens do not spend currency, grant items, equip weapons or upgrade data.
 
 ## Final checks
 
