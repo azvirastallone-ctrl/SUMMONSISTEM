@@ -1996,20 +1996,17 @@ end
 local function renderResonance(key, owned)
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 
-	-- WuWa-inspired Resonance Chain composition:
-	-- left information / activation panel, the live 3D Resonator in the center,
-	-- and six constellation nodes arranged along the right edge.
+	-- Resonance Chain uses the shared archive background and the same 3D
+	-- character stage as every other section. No character artwork is loaded.
 	sectionContent.Visible = false
-	grid.Visible = false
-	right.Visible = false
+	grid.Visible = true
+	right.Visible = true
 	left.Visible = true
 	left.Position = UDim2.new(0.075, 0, 0.025, 0)
 	left.Size = UDim2.new(0.235, 0, 0.92, 0)
 	left.BackgroundTransparency = 1
 	left.BorderSizePixel = 0
 	left.ClipsDescendants = false
-	grid.Visible = true
-	right.Visible = true
 
 	local panelArtwork = body:FindFirstChild("ResonancePanelArtwork")
 	if not panelArtwork then
@@ -2017,20 +2014,35 @@ local function renderResonance(key, owned)
 		panelArtwork.Name = "ResonancePanelArtwork"
 		panelArtwork.BackgroundTransparency = 1
 		panelArtwork.BorderSizePixel = 0
-		panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
-		panelArtwork.Size = UDim2.new(0.47, 0, 0.92, 0)
-		panelArtwork.ScaleType = Enum.ScaleType.Stretch
-		panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
-		panelArtwork.ZIndex = 2
 		panelArtwork.Parent = body
-	else
-		panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
-		panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
-		panelArtwork.Size = UDim2.new(0.47, 0, 0.92, 0)
 	end
-	left.ZIndex = 3
-	statContent.ZIndex = 4
+	panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
+	panelArtwork.Size = UDim2.new(0.47, 0, 0.92, 0) -- 2x the text panel width.
+	panelArtwork.ScaleType = Enum.ScaleType.Stretch
+	panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
+	panelArtwork.ImageTransparency = 0
+	panelArtwork.ZIndex = 2
 
+	local panelPlaceholder = panelArtwork:FindFirstChild("ImagePlaceholder")
+	if not panelPlaceholder then
+		panelPlaceholder = create("TextLabel", {
+			Name = "ImagePlaceholder",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(54, 54),
+			BackgroundTransparency = 1,
+			Text = "▧",
+			TextColor3 = Color3.fromRGB(205, 215, 224),
+			TextTransparency = 0.35,
+			TextSize = 42,
+			Font = Enum.Font.Gotham,
+			ZIndex = 3,
+		}, panelArtwork)
+	end
+	panelPlaceholder.Visible = panelArtwork.Image == ""
+
+	left.ZIndex = 4
+	statContent.ZIndex = 5
 
 	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine, upgradeCharacterButton}) do
 		item.Visible = false
@@ -2061,19 +2073,19 @@ local function renderResonance(key, owned)
 	local gold = Color3.fromRGB(238, 207, 151)
 	local pale = Color3.fromRGB(244, 246, 247)
 	local muted = Color3.fromRGB(164, 180, 194)
-	local inactive = Color3.fromRGB(89, 108, 126)
+	local inactive = Color3.fromRGB(105, 119, 132)
 	local roman = {"I", "II", "III", "IV", "V", "VI"}
+	-- All six positions use the same six shared image slots for every character.
+	-- The central character emblem is a separate, character-specific image.
 	local positions = {
-		Vector2.new(0.895, 0.16),
-		Vector2.new(0.865, 0.335),
-		Vector2.new(0.805, 0.515),
-		Vector2.new(0.705, 0.690),
-		Vector2.new(0.565, 0.835),
-		Vector2.new(0.385, 0.925),
+		Vector2.new(0.925, 0.16),
+		Vector2.new(0.905, 0.32),
+		Vector2.new(0.865, 0.48),
+		Vector2.new(0.795, 0.64),
+		Vector2.new(0.685, 0.79),
+		Vector2.new(0.535, 0.90),
 	}
 
-	-- Keep the shared archive background untouched. The character is rendered
-	-- only by the persistent 3D ViewportFrame prepared by renderViewport().
 	stage.Position = UDim2.new(0.325, 0, 0, 0)
 	stage.Size = UDim2.new(0.585, 0, 1, 0)
 	stage.ClipsDescendants = true
@@ -2083,24 +2095,23 @@ local function renderResonance(key, owned)
 	nextCharacter.Visible = false
 	characterCounter.Visible = false
 
-
 	local chainCaption = label(resonanceLayer, "RESONANCE CHAIN", 9, pale, Enum.Font.GothamBold)
-	chainCaption.Position = UDim2.new(0.035, 0, 0.035, 0)
+	chainCaption.Position = UDim2.new(0.025, 0, 0.035, 0)
 	chainCaption.Size = UDim2.new(0.42, 0, 0, 18)
-	chainCaption.ZIndex = 15
+	chainCaption.ZIndex = 20
 	local characterCaption = label(resonanceLayer, string.upper((Assets.GetCharacterInfo(key) or {}).Name or key), 8, muted, Enum.Font.GothamMedium)
-	characterCaption.Position = UDim2.new(0.035, 0, 0.067, 0)
+	characterCaption.Position = UDim2.new(0.025, 0, 0.067, 0)
 	characterCaption.Size = UDim2.new(0.42, 0, 0, 15)
-	characterCaption.ZIndex = 15
+	characterCaption.ZIndex = 20
 
 	local chainProgress = label(resonanceLayer, string.format("%d / 6", unlocked), 13, pale, Enum.Font.GothamBold)
 	chainProgress.AnchorPoint = Vector2.new(1, 0)
-	chainProgress.Position = UDim2.new(0.965, 0, 0.035, 0)
+	chainProgress.Position = UDim2.new(0.975, 0, 0.035, 0)
 	chainProgress.Size = UDim2.fromOffset(72, 20)
 	chainProgress.TextXAlignment = Enum.TextXAlignment.Right
-	chainProgress.ZIndex = 15
+	chainProgress.ZIndex = 20
 
-	-- Constellation connectors sit behind the six selectable nodes.
+	-- Connector lines are decorative only and stay behind the selectable images.
 	for index = 1, 5 do
 		local p1, p2 = positions[index], positions[index + 1]
 		local dx = (p2.X - p1.X) * stage.AbsoluteSize.X
@@ -2114,7 +2125,7 @@ local function renderResonance(key, owned)
 			Size = UDim2.fromOffset(distance, 1),
 			Rotation = math.deg(math.atan2(dy, dx)),
 			BackgroundColor3 = activeLink and gold or pale,
-			BackgroundTransparency = activeLink and 0.18 or 0.72,
+			BackgroundTransparency = activeLink and 0.18 or 0.78,
 			BorderSizePixel = 0,
 			ZIndex = 5,
 		}, resonanceLayer)
@@ -2124,133 +2135,188 @@ local function renderResonance(key, owned)
 		end
 	end
 
+	local sharedNodeImages = ((Assets.CharacterUI or {}).ResonanceNodes or {})
 	for index, point in ipairs(positions) do
 		local isUnlocked = nodeStates[tostring(index)] == true
 		local isSelected = selectedResonanceNode == index
 		local canReach = index == 1 or nodeStates[tostring(index - 1)] == true
-		local accent = isUnlocked and gold or (canReach and pale or inactive)
-		local size = isSelected and 74 or 60
+		local nodeImageId = Assets.Image(sharedNodeImages[index] or "")
+		local nodeSize = isSelected and 76 or 66
 
-		local node = create("Frame", {
+		-- ImageButton keeps every node directly selectable, including locked nodes.
+		local nodeButton = create("ImageButton", {
 			Name = "ResonanceNode_" .. index,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(point.X, point.Y),
-			Size = UDim2.fromOffset(size, size),
+			Size = UDim2.fromOffset(nodeSize, nodeSize),
 			BackgroundTransparency = 1,
-			ZIndex = 7,
+			BorderSizePixel = 0,
+			Image = nodeImageId,
+			ImageColor3 = isUnlocked and Color3.new(1, 1, 1) or Color3.fromRGB(190, 199, 207),
+			ImageTransparency = isUnlocked and 0 or 0.12,
+			ScaleType = Enum.ScaleType.Fit,
+			AutoButtonColor = false,
+			ZIndex = 10,
 		}, resonanceLayer)
 
-		local sharedNodeImages = ((Assets.CharacterUI or {}).ResonanceNodes or {})
-		local nodeImageId = Assets.Image(sharedNodeImages[index] or "")
-		if nodeImageId ~= "" then
-			if isUnlocked then
-				create("ImageLabel", {
-					Name = "SequenceGlow",
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromScale(1.42, 1.42),
-					BackgroundTransparency = 1,
-					Image = nodeImageId,
-					ImageColor3 = gold,
-					ImageTransparency = 0.34,
-					ScaleType = Enum.ScaleType.Fit,
-					ZIndex = 7,
-				}, node)
-			end
-			create("ImageLabel", {
-				Name = "SequenceNodeImage",
+		local nodePlaceholder = create("TextLabel", {
+			Name = "ImagePlaceholder",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.82, 0.82),
+			BackgroundTransparency = 1,
+			Text = "▧",
+			TextColor3 = isUnlocked and gold or (canReach and pale or inactive),
+			TextTransparency = 0.12,
+			TextSize = isSelected and 42 or 36,
+			Font = Enum.Font.Gotham,
+			ZIndex = 11,
+		}, nodeButton)
+		nodePlaceholder.Visible = nodeImageId == ""
+
+		if isUnlocked then
+			local glow = create("ImageLabel", {
+				Name = "ActivatedGlow",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromScale(1, 1),
+				Size = UDim2.fromScale(1.38, 1.38),
 				BackgroundTransparency = 1,
 				Image = nodeImageId,
-				ImageColor3 = isUnlocked and gold or Color3.fromRGB(190, 199, 207),
-				ImageTransparency = isUnlocked and 0 or 0.12,
+				ImageColor3 = gold,
+				ImageTransparency = nodeImageId == "" and 1 or 0.38,
 				ScaleType = Enum.ScaleType.Fit,
-				ZIndex = 9,
-			}, node)
-		else
-			local fallback = create("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromScale(0.68, 0.68),
-				Rotation = 45,
-				BackgroundColor3 = Color3.fromRGB(14, 24, 35),
-				BackgroundTransparency = 0.08,
-				BorderSizePixel = 0,
 				ZIndex = 8,
-			}, node)
-			stroke(fallback, isUnlocked and gold or pale, isUnlocked and 0.12 or 0.55)
-			local glyph = label(fallback, isUnlocked and "✦" or "✧", 23, isUnlocked and gold or muted, Enum.Font.Gotham)
-			glyph.Size = UDim2.fromScale(1, 1)
-			glyph.TextXAlignment = Enum.TextXAlignment.Center
-			glyph.ZIndex = 9
+			}, nodeButton)
+			if nodeImageId == "" then
+				local glowStroke = create("UIStroke", {
+					Color = gold,
+					Transparency = 0.25,
+					Thickness = 2,
+				}, nodeButton)
+			end
 		end
-
-		local characterSymbolId = Assets.Image(characterAssets.ResonanceSymbol or "")
-		if characterSymbolId ~= "" then
-			create("ImageLabel", {
-				Name = "CharacterResonanceSymbol",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromScale(0.42, 0.42),
-				BackgroundTransparency = 1,
-				Image = characterSymbolId,
-				ImageColor3 = isUnlocked and Color3.new(1, 1, 1) or Color3.fromRGB(185, 194, 202),
-				ImageTransparency = isUnlocked and 0 or 0.08,
-				ScaleType = Enum.ScaleType.Fit,
-				ZIndex = 11,
-			}, node)
-		end
-
-		local nodeNumber = label(node, roman[index], 8, isUnlocked and gold or muted, Enum.Font.GothamBold)
-		nodeNumber.AnchorPoint = Vector2.new(0.5, 1)
-		nodeNumber.Position = UDim2.new(0.5, 0, 1, 3)
-		nodeNumber.Size = UDim2.fromOffset(34, 12)
-		nodeNumber.TextXAlignment = Enum.TextXAlignment.Center
-		nodeNumber.ZIndex = 11
 
 		if isSelected then
 			local selectedRing = create("Frame", {
+				Name = "SelectedNodeRing",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromScale(1, 1),
+				Size = UDim2.fromScale(1.08, 1.08),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
-				ZIndex = 7,
-			}, node)
-			corner(selectedRing, 4)
-			local ringStroke = stroke(selectedRing, gold, 0.08)
+				ZIndex = 12,
+			}, nodeButton)
+			corner(selectedRing, 36)
+			local ringStroke = stroke(selectedRing, isUnlocked and gold or pale, 0.12)
 			ringStroke.Thickness = 2
 		end
 
-		local hitbox = create("TextButton", {
-			Name = "SelectSequence",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(1.35, 1.35),
-			BackgroundTransparency = 1,
-			Text = "",
-			AutoButtonColor = false,
-			ZIndex = 12,
-		}, node)
-		hitbox.Activated:Connect(function()
+		nodeButton.Activated:Connect(function()
 			selectedResonanceNode = index
 			renderSection(key)
 		end)
 	end
 
-	-- Left panel content mirrors the reference: title, full effect text,
-	-- cost tile, and one clear activation action.
+	-- Character-specific emblem sits in the middle of the constellation,
+	-- not inside every node. Keep a visible image placeholder until supplied.
+	local symbolId = Assets.Image(characterAssets.ResonanceSymbol or "")
+	local centralSymbol = create("ImageLabel", {
+		Name = "CharacterResonanceCenterSymbol",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.805, 0.525),
+		Size = UDim2.fromOffset(116, 116),
+		BackgroundTransparency = 1,
+		Image = symbolId,
+		ImageColor3 = Color3.new(1, 1, 1),
+		ImageTransparency = symbolId == "" and 1 or 0,
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 7,
+	}, resonanceLayer)
+	local centralPlaceholder = create("TextLabel", {
+		Name = "ImagePlaceholder",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "▧",
+		TextColor3 = Color3.fromRGB(215, 222, 230),
+		TextTransparency = 0.28,
+		TextSize = 76,
+		Font = Enum.Font.Gotham,
+		ZIndex = 8,
+	}, centralSymbol)
+	centralPlaceholder.Visible = symbolId == ""
+
+	-- Left information column. The top artwork and duplicate-number image
+	-- are separate slots so the user can supply both assets independently.
 	local nodeInfo = characterLibrary[selectedResonanceNode] or {}
-	local heading = label(content, roman[selectedResonanceNode], 10, gold, Enum.Font.GothamBold)
-	heading.Size = UDim2.new(1, -12, 0, 18)
-	heading.LayoutOrder = 1
+	local headerArtworkId = Assets.Image((Assets.CharacterUI or {}).ResonancePanelHeader or "")
+	local headerArtwork = create("ImageLabel", {
+		Name = "ResonanceHeaderArtwork",
+		Size = UDim2.new(1, -12, 0, 112),
+		BackgroundTransparency = 1,
+		Image = headerArtworkId,
+		ImageTransparency = 0.48,
+		ScaleType = Enum.ScaleType.Fit,
+		LayoutOrder = 1,
+		ZIndex = 6,
+	}, content)
+	local headerPlaceholder = create("TextLabel", {
+		Name = "ImagePlaceholder",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "▧",
+		TextColor3 = pale,
+		TextTransparency = 0.35,
+		TextSize = 48,
+		Font = Enum.Font.Gotham,
+		ZIndex = 7,
+	}, headerArtwork)
+	headerPlaceholder.Visible = headerArtworkId == ""
+
+	local numberImages = ((Assets.CharacterUI or {}).ResonanceNumbers or {})
+	local numberImageId = Assets.Image(numberImages[selectedResonanceNode] or "")
+	local duplicateNumberImage = create("ImageLabel", {
+		Name = "ResonanceDuplicateNumber",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(66, 66),
+		BackgroundTransparency = 1,
+		Image = numberImageId,
+		ImageTransparency = numberImageId == "" and 1 or 0,
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = 9,
+	}, headerArtwork)
+	local numberPlaceholder = create("TextLabel", {
+		Name = "ImagePlaceholder",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "▧",
+		TextColor3 = gold,
+		TextTransparency = 0.12,
+		TextSize = 46,
+		Font = Enum.Font.Gotham,
+		ZIndex = 10,
+	}, duplicateNumberImage)
+	numberPlaceholder.Visible = numberImageId == ""
+
+	local duplicateRoman = label(duplicateNumberImage, roman[selectedResonanceNode], 14, gold, Enum.Font.GothamBold)
+	duplicateRoman.AnchorPoint = Vector2.new(0.5, 0.5)
+	duplicateRoman.Position = UDim2.fromScale(0.5, 0.5)
+	duplicateRoman.Size = UDim2.fromScale(1, 1)
+	duplicateRoman.TextXAlignment = Enum.TextXAlignment.Center
+	duplicateRoman.ZIndex = 11
+
 	local sequenceName = label(content, nodeInfo.Name or ("Resonance Sequence " .. selectedResonanceNode), 18, pale, Enum.Font.GothamBold)
 	sequenceName.Size = UDim2.new(1, -12, 0, 48)
 	sequenceName.TextWrapped = true
 	sequenceName.TextYAlignment = Enum.TextYAlignment.Top
 	sequenceName.LayoutOrder = 2
+
 	local divider = create("Frame", {
 		Size = UDim2.new(1, -12, 0, 1),
 		BackgroundColor3 = Color3.fromRGB(156, 177, 194),
@@ -2295,7 +2361,6 @@ local function renderResonance(key, owned)
 	local selectedUnlocked = nodeStates[tostring(selectedResonanceNode)] == true
 	local previousUnlocked = selectedResonanceNode == 1 or nodeStates[tostring(selectedResonanceNode - 1)] == true
 	local canActivate = owned ~= nil and wavebands > 0 and previousUnlocked and not selectedUnlocked
-
 	local status = label(content,
 		selectedUnlocked and "SEQUENCE ACTIVATED"
 			or (not owned and "RESONATOR NOT OWNED"
@@ -2321,9 +2386,7 @@ local function renderResonance(key, owned)
 		LayoutOrder = 9,
 	}, content)
 	corner(activate, 22)
-	if canActivate then
-		stroke(activate, Color3.fromRGB(255, 255, 255), 0.12)
-	end
+	if canActivate then stroke(activate, Color3.fromRGB(255, 255, 255), 0.12) end
 	activate.Activated:Connect(function()
 		if not canActivate then return end
 		activate.Active = false
@@ -2351,7 +2414,6 @@ local function renderResonance(key, owned)
 	footer.Size = UDim2.new(1, -12, 0, 22)
 	footer.LayoutOrder = 10
 end
-
 function renderSection(key)
 	if weaponOverlay.Visible then hideWeaponOverlay() end
 	detailOverlay.Visible = false
