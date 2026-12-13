@@ -30,12 +30,14 @@ ReplicatedStorage
     │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
     │   ├── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
+    │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau
     │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
         ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
         ├── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
+        ├── BattlePassScreen (ModuleScript)          <- UI/Screens/BattlePassScreen.luau
         └── FeaturePageScreen (ModuleScript)         <- UI/Screens/FeaturePageScreen.luau
 
 StarterPlayer
