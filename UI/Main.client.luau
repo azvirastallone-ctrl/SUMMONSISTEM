@@ -540,6 +540,16 @@ local legacyControllerModule = legacyFolder and legacyFolder:FindFirstChild("UIC
 if legacyControllerModule then
     local LegacyController = require(legacyControllerModule)
 
+    if LegacyController.OpenPage then
+        LegacyController.OpenPage.Event:Connect(function(pageKey)
+            if type(pageKey) == "string" and Registry.Get(pageKey) then
+                navigate(pageKey, pageKey)
+            else
+                warn("[GachaLegendsUI] Requested page is not registered:", pageKey)
+            end
+        end)
+    end
+
     if LegacyController.OpenCharacters and LegacyController.CloseCharacters
         and LegacyController.CharactersClosed then
         local charactersAdapter = LegacyScreenAdapter.new(
