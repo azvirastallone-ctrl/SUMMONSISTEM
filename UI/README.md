@@ -12,16 +12,12 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Home | Implemented; requires Studio validation |
 | LegacyScreenAdapter | Implemented |
 | Characters, Summon and Shop bridges | Connected additively; require Studio validation |
-| Inventory | Read-only screen connected to existing GetCharacterData |
-| Armory | Read-only weapon collection connected to existing GetCharacterData |
-| Progression | Read-only overview connected to existing GetCharacterData |
 | Game Modes | Mode directory and design notes; no matchmaking |
-| Enchantment | Read-only trait catalogue; no reroll service |
-| Missions, Battle Pass, Guild, Index, Raids, Events, Profile, Settings | Not implemented |
+| Enchantment | Read-only trait reference; no reroll service |
+| Index, Missions, Battle Pass, Guild, Events, Profile, Settings | Not implemented |
+| Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
 
 ## Exact Roblox Studio installation — shared UI
-
-Create these objects with the exact names and classes:
 
 ```text
 ReplicatedStorage
@@ -33,15 +29,9 @@ ReplicatedStorage
     │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
     │   └── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
-    ├── Shared (Folder)
-    │   ├── Formatters (ModuleScript)               <- UI/Shared/Formatters.luau
-    │   └── ArchiveDataClient (ModuleScript)        <- UI/Shared/ArchiveDataClient.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
-        ├── InventoryScreen (ModuleScript)          <- UI/Screens/InventoryScreen.luau
-        ├── ArmoryScreen (ModuleScript)             <- UI/Screens/ArmoryScreen.luau
-        ├── ProgressionScreen (ModuleScript)        <- UI/Screens/ProgressionScreen.luau
         ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
         └── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
 
@@ -82,33 +72,31 @@ The server scripts create their own RemoteFunctions/RemoteEvents. Do not create
 duplicates. SummonServer and CharactersServer must share the same
 `StellarServer.PlayerData` ModuleScript.
 
-## Screen data contracts
+## Important ownership rule: Characters is the troop inventory
 
-Inventory, Armory and Progression use the existing
-`StellarOdyssey.GetCharacterData` RemoteFunction, created by CharactersServer.
-ArchiveDataClient calls it read-only and caches the response briefly.
+The existing Characters system is the single source of truth for the player's
+owned roster and its character-specific systems. It already contains the
+character list, weapon equipment, stats, upgrades and ascensions.
 
-- Inventory reads `Inventory` and `Currencies`.
-- Armory reads `Weapons`, `WeaponProgress` and `EquippedWeapons`.
-- Progression reads `Characters`, `Weapons` and `WeaponProgress`.
-- These screens do not grant items, equip weapons, spend currency or upgrade
-  anything. Those actions remain with existing server-validated systems.
-- If CharactersServer is not installed or player data is not loaded, the screen
-  displays an unavailable state instead of fabricating values.
-- Game Modes is a directory only; it does not start a match or teleport.
-- Enchantment displays the current-board Oro/350-pity notes and labels the
-  legacy trait-effect list as unconfirmed; it does not reroll, spend currency
-  or assign traits.
-
-The current SummonServer contains its own global featured-rotation logic.
-Do not install `Summon/GlobalBannerRotations.luau` unless the exact server
-version being installed explicitly requires it.
+- Do not add a second troop Inventory screen or duplicate Inventory button.
+- Do not create an Armory screen that repeats character weapons already inside
+  Characters.
+- Do not create a Progression screen that repeats character upgrades or
+  ascensions already inside Characters.
+- The Lobby design mentions Beta troop equipment. A separate Armory can be
+  considered later only for that distinct Beta equipment system, once its data
+  and server rules exist.
+- A general materials/items inventory has not been defined as a separate UI
+  destination yet. Do not invent one.
 
 ## Navigation behavior
 
 - Characters, Summon and Shop use adapters that call the existing
   `StellarOdyssey.UIController` BindableEvents.
-- Other registered screens are independent modules.
+- Game Modes is a directory only; it does not start a match or teleport.
+- Enchantment displays the current-board Oro/350-pity notes and labels the
+  legacy trait-effect list as unconfirmed; it does not reroll, spend currency
+  or assign traits.
 - Unregistered destinations show a development placeholder.
 - The sidebar becomes compact on narrower viewports.
 - The header wallet is display-only until a server-authoritative currency
@@ -116,8 +104,8 @@ version being installed explicitly requires it.
 
 ## Protected legacy systems
 
-Characters keeps its existing archive, model preview, weapon, Forte,
-Resonance Chain, Echoes, outfits and progression implementation.
+Characters keeps its existing archive, model preview, weapons, stats, upgrades,
+ascensions, Forte, Resonance Chain, Echoes and outfits.
 Summon keeps its banner presentation, currency/ticket selection, pity,
 guarantee, history, reveal sequence and server reward logic.
 Shop is connected to navigation, but its purchase catalog and server purchase
@@ -139,10 +127,9 @@ migrations.
 ## Remaining build order
 
 1. Validate shared navigation, Home and legacy adapters in Studio.
-2. Validate Inventory, Armory and Progression against live test data.
-3. Build Missions, Battle Pass, Guild and Profile.
-4. Build Index, Raids, Events and remaining mode details.
-5. Connect server-authoritative data and purchases only after their contracts
+2. Build Guild, Missions and Battle Pass without duplicating Characters.
+3. Build Index, Events, Raids and remaining mode details.
+4. Connect server-authoritative data and purchases only after their contracts
    and data ownership have been reviewed.
 
 ## Safety rules
