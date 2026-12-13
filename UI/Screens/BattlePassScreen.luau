@@ -124,9 +124,9 @@ function BattlePassScreen:Build()
 
     label(overview, "SeasonLabel", "SEASON REWARD TRACK", 9, colors.AccentWarm, fonts.Heading,
         UDim2.fromOffset(15, 10), UDim2.new(0.5, 0, 0, 16))
-    label(overview, "ProgressLabel", "LEVEL 0 / 100", 16, colors.Text, fonts.Display,
+    label(overview, "ProgressLabel", "LEVEL 1 / 100", 16, colors.Text, fonts.Display,
         UDim2.fromOffset(15, 31), UDim2.new(0.42, 0, 0, 24))
-    label(overview, "ProgressHint", "BP EXP AND CLAIMS WILL BE CONNECTED TO THE SERVER LATER", 8,
+    label(overview, "ProgressHint", "215,028 BP EXP TO REACH LEVEL 100  /  SERVER PROGRESSION PENDING", 8,
         colors.TextMuted, fonts.Medium,
         UDim2.fromOffset(15, 62), UDim2.new(0.66, 0, 0, 14))
 
