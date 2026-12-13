@@ -96,8 +96,9 @@ ArchiveDataClient calls it read-only and caches the response briefly.
 - If CharactersServer is not installed or player data is not loaded, the screen
   displays an unavailable state instead of fabricating values.
 - Game Modes is a directory only; it does not start a match or teleport.
-- Enchantment displays board-derived trait descriptions only; it does not
-  reroll, spend currency or assign traits.
+- Enchantment displays the current-board Oro/350-pity notes and labels the
+  legacy trait-effect list as unconfirmed; it does not reroll, spend currency
+  or assign traits.
 
 The current SummonServer contains its own global featured-rotation logic.
 Do not install `Summon/GlobalBannerRotations.luau` unless the exact server
