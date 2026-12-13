@@ -30,6 +30,10 @@ ReplicatedStorage
     ├── Shared (Folder)
     │   ├── Formatters (ModuleScript)               <- UI/Shared/Formatters.luau
     │   └── ArchiveDataClient (ModuleScript)        <- UI/Shared/ArchiveDataClient.luau
+    ├── Config (Folder)
+    │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
+    │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
+    │   └── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
