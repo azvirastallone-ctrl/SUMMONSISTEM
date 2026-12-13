@@ -2262,20 +2262,35 @@ local function renderResonance(key, owned)
 		LayoutOrder = 1,
 		ZIndex = 6,
 	}, content)
-	local headerPlaceholder = create("TextLabel", {
+	local headerPlaceholder = create("Frame", {
 		Name = "ImagePlaceholder",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Text = "▧",
-		TextColor3 = pale,
-		TextTransparency = 0.35,
-		TextSize = 48,
-		Font = Enum.Font.Gotham,
+		Size = UDim2.fromOffset(44, 44),
+		BackgroundColor3 = Color3.fromRGB(190, 204, 216),
+		BackgroundTransparency = 0.9,
+		BorderSizePixel = 1,
+		BorderColor3 = pale,
 		ZIndex = 7,
 	}, headerArtwork)
 	headerPlaceholder.Visible = headerArtworkId == ""
+	local headerSun = create("Frame", {
+		Position = UDim2.fromScale(0.2, 0.18),
+		Size = UDim2.fromScale(0.17, 0.17),
+		BackgroundColor3 = pale,
+		BorderSizePixel = 0,
+		ZIndex = 8,
+	}, headerPlaceholder)
+	corner(headerSun, 10)
+	local headerMountain = create("Frame", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.5, 0.88),
+		Size = UDim2.fromScale(0.72, 0.46),
+		BackgroundColor3 = pale,
+		BorderSizePixel = 0,
+		Rotation = -8,
+		ZIndex = 8,
+	}, headerPlaceholder)
 
 	local numberImages = ((Assets.CharacterUI or {}).ResonanceNumbers or {})
 	local numberImageId = Assets.Image(numberImages[selectedResonanceNode] or "")
