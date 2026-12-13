@@ -2011,22 +2011,25 @@ local function renderResonance(key, owned)
 	grid.Visible = true
 	right.Visible = true
 
-	local panelArtwork = left:FindFirstChild("ResonancePanelArtwork")
+	local panelArtwork = body:FindFirstChild("ResonancePanelArtwork")
 	if not panelArtwork then
 		panelArtwork = Instance.new("ImageLabel")
 		panelArtwork.Name = "ResonancePanelArtwork"
 		panelArtwork.BackgroundTransparency = 1
 		panelArtwork.BorderSizePixel = 0
-		panelArtwork.Position = UDim2.fromScale(0, 0)
-		panelArtwork.Size = UDim2.new(2, 0, 1, 0)
+		panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
+		panelArtwork.Size = UDim2.new(0.47, 0, 0.92, 0)
 		panelArtwork.ScaleType = Enum.ScaleType.Stretch
 		panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
-		panelArtwork.ZIndex = 1
-		panelArtwork.Parent = left
+		panelArtwork.ZIndex = 2
+		panelArtwork.Parent = body
 	else
 		panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
+		panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
+		panelArtwork.Size = UDim2.new(0.47, 0, 0.92, 0)
 	end
-	statContent.ZIndex = 3
+	left.ZIndex = 3
+	statContent.ZIndex = 4
 
 
 	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine, upgradeCharacterButton}) do
@@ -2380,7 +2383,7 @@ function renderSection(key)
 	-- More Stats, Combat Style and Upgrade Character open in the
 	-- independent full-screen detail overlay and must never resize this panel.
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
-	local resonancePanelArtwork = left:FindFirstChild("ResonancePanelArtwork")
+	local resonancePanelArtwork = body:FindFirstChild("ResonancePanelArtwork")
 	if resonancePanelArtwork then resonancePanelArtwork.Visible = false end
 	grid.Visible = true
 	right.Visible = true
