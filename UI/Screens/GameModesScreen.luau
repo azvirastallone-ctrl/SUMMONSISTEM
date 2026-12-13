@@ -2,8 +2,8 @@
 -- GACHA LEGENDS - GAME MODES DIRECTORY
 -- ReplicatedStorage > GachaLegendsUI > Screens > GameModesScreen
 --
--- This screen is a mode directory and design preview. It does not start
--- matches, teleport players or award rewards.
+-- This screen is the lobby mode elevator. It sends a mode key to the server;
+-- the server validates the elevator interaction and destination before transfer.
 --========================================================
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
