@@ -1,8 +1,8 @@
 # Gacha Legends — architecture and integration contract
 
 This document is the source of truth for the current UI architecture and the
-planned integration of existing game systems. A planned folder is not
-implemented until its scripts and installation guide exist.
+planned integration of existing game systems. A planned module is not
+implemented until its code and installation guide exist.
 
 ## 1. Shared UI installation
 
@@ -14,17 +14,22 @@ ReplicatedStorage
     ├── ScreenRegistry (ModuleScript)              <- UI/ScreenRegistry.luau
     ├── Config (Folder)
     │   └── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
+    ├── Shared (Folder)
+    │   ├── Formatters (ModuleScript)               <- UI/Shared/Formatters.luau
+    │   └── ArchiveDataClient (ModuleScript)        <- UI/Shared/ArchiveDataClient.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
-        └── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
+        ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
+        ├── InventoryScreen (ModuleScript)          <- UI/Screens/InventoryScreen.luau
+        ├── ArmoryScreen (ModuleScript)             <- UI/Screens/ArmoryScreen.luau
+        └── ProgressionScreen (ModuleScript)        <- UI/Screens/ProgressionScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
     └── Main (LocalScript)                          <- UI/Main.client.luau
 ```
 
-The Main LocalScript creates `GachaLegendsGui` at runtime. Do not create a
-duplicate ScreenGui in StarterGui.
+Main creates `GachaLegendsGui` at runtime. Do not create a duplicate ScreenGui.
 
 ## 2. Retained legacy package
 
@@ -55,47 +60,49 @@ StarterGui
 ```
 
 The server scripts create their own remotes. Do not manually create duplicates.
-The existing Summon and Characters server scripts must share the same
-`StellarServer.PlayerData` module and its existing DataStore.
+SummonServer and CharactersServer share the same PlayerData module and cache.
 
 ## 3. Shared navigation contract
 
-- `NavigationConfig` defines destinations and labels.
-- `ScreenRegistry` stores screen modules with `Open()` and `Close()`.
-- `Main.client.luau` creates the shared shell and routes navigation.
-- `LegacyScreenAdapter` adapts existing ScreenGuis without rebuilding them.
-- Characters, Summon and Shop are opened through the retained
-  `StellarOdyssey.UIController` BindableEvents.
+- NavigationConfig defines destinations and labels.
+- ScreenRegistry stores screen modules with `Open()` and `Close()`.
+- Main creates the shared shell and routes navigation.
+- LegacyScreenAdapter adapts existing ScreenGuis without rebuilding them.
+- Characters, Summon and Shop open through StellarOdyssey.UIController events.
+- Inventory, Armory and Progression are read-only modules using the existing
+  GetCharacterData RemoteFunction through ArchiveDataClient.
 - A destination without a registered module displays a development placeholder.
 - The Home wallet remains display-only until a server-owned currency API exists.
-- New screen modules must not create or destroy the shared ScreenGui.
 
-## 4. Protected systems
+## 4. Read-only data contract
 
-### Characters
+The existing CharactersServer builds a sanitized client snapshot. The shared
+ArchiveDataClient reads that snapshot; it does not create a new remote or
+write to PlayerData.
 
-The existing Characters client and server are retained. The client still owns
-its archive, 3D preview, weapons, Forte, Resonance Chain, Echoes and outfits.
-The server continues to validate character data, equipment and progression.
-Only additive open/close events were added for shared navigation.
+| Screen | Fields read |
+| --- | --- |
+| Inventory | Inventory, Currencies |
+| Armory | Weapons, WeaponProgress, EquippedWeapons |
+| Progression | Characters, Weapons, WeaponProgress |
 
-### Summon
+All purchases, equipment changes, rewards and upgrades remain server-validated
+through their existing systems. The new screens do not mutate ownership or
+currency.
 
-The existing Summon client, server, config and AssetCatalog are retained.
-Navigation opens the existing screen; it does not rebuild the banner UI or
-change the summon gameplay flow. The close control reports when the player
-closes the screen so navigation can return to Home.
+## 5. Protected systems
 
-### Shop
+Characters retains its existing interface and server logic for overview,
+weapons, Forte, Resonance Chain, Echoes, outfits and progression.
+Summon retains its existing client, server, config, AssetCatalog, banner
+logic, pity, guarantees, history and reveal flow.
+Shop is connected to navigation, but its purchase catalog and server purchase
+validation are not complete.
 
-The existing Shop client is connected to navigation. Its purchase catalog and
-server-side purchase flow are not complete and must not be treated as active.
-
-## 5. Planned target modules
+## 6. Planned target modules
 
 | Area | Planned screens |
 | --- | --- |
-| Characters | Overview, Weapon, Forte, Resonance Chain, Echoes, Outfits |
 | Collection | Inventory, Armory, materials, consumables, accessories |
 | Progression | Leveling, ascension, evolution, enchantment, laboratory |
 | Social | Guild, missions, profile, Battle Pass, milestones |
@@ -104,7 +111,7 @@ server-side purchase flow are not complete and must not be treated as active.
 
 These are scope definitions, not claims of completed gameplay logic.
 
-## 6. Data and security rules
+## 7. Data and security rules
 
 1. The server remains authoritative for summons, ownership, currencies, prices,
    rewards, upgrades, progression and purchases.
@@ -116,7 +123,7 @@ These are scope definitions, not claims of completed gameplay logic.
 6. Do not destroy other ScreenGuis, shared Lighting effects or unrelated objects.
 7. Preserve existing character and summon visual flows until an adapter is tested.
 
-## 7. Delivery process
+## 8. Delivery process
 
 1. Prepare and document files in GitHub.
 2. Review exact Studio hierarchy and installation instructions.
@@ -124,5 +131,5 @@ These are scope definitions, not claims of completed gameplay logic.
 4. Run a test and capture Output errors or screenshots.
 5. Fix and verify before proceeding to the next phase.
 
-No script in this repository is considered Studio-tested unless the user has
-actually run it in Roblox Studio and reported the result.
+No script is considered Studio-tested unless the user has actually run it in
+Roblox Studio and reported the result.
