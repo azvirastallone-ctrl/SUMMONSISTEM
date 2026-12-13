@@ -174,6 +174,17 @@ Config.CharacterPresentation = {
 		Outfits = nil,
 		Skins = nil,
 	},
+	-- Per-section camera framing for the same 3D Resonator model.
+	-- Lower DistanceMultiplier values produce a closer camera.
+	SectionCamera = {
+		Overview = {DistanceMultiplier = 2.15, FocusHeight = 0.06, VerticalOffset = 0.08, HorizontalOffset = 0.12},
+		Weapon = {DistanceMultiplier = 2.05, FocusHeight = 0.08, VerticalOffset = 0.08, HorizontalOffset = 0.12},
+		Forte = {DistanceMultiplier = 1.95, FocusHeight = 0.08, VerticalOffset = 0.08, HorizontalOffset = 0.12},
+		ResonanceChain = {DistanceMultiplier = 1.78, FocusHeight = 0.08, VerticalOffset = 0.07, HorizontalOffset = 0.10},
+		Echoes = {DistanceMultiplier = 2.00, FocusHeight = 0.06, VerticalOffset = 0.08, HorizontalOffset = 0.12},
+		Outfits = {DistanceMultiplier = 2.15, FocusHeight = 0.06, VerticalOffset = 0.08, HorizontalOffset = 0.12},
+		Skins = {DistanceMultiplier = 2.15, FocusHeight = 0.06, VerticalOffset = 0.08, HorizontalOffset = 0.12},
+	},
 	-- Section model slots are intentionally nil until rigs are published.
 	SectionModels = {
 		Overview = nil,
