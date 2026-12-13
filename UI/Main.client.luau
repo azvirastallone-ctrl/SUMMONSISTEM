@@ -21,6 +21,7 @@ local Components = require(shared:WaitForChild("Components"))
 local Registry = require(shared:WaitForChild("ScreenRegistry"))
 local NavigationConfig = require(shared:WaitForChild("Config"):WaitForChild("NavigationConfig"))
 local HomeScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("HomeScreen"))
+local LegacyScreenAdapter = require(shared:WaitForChild("Screens"):WaitForChild("LegacyScreenAdapter"))
 
 local colors = Theme.Colors
 local fonts = Theme.Fonts
@@ -501,8 +502,78 @@ local homeContext = {
     end,
 }
 
+local function handleExternalClose(screenKey)
+    if currentKey ~= screenKey then
+        return
+    end
+
+    Registry.CloseActive("ExternalClose")
+    currentKey = nil
+    navigate("Home", "HOME")
+end
+
 local homeScreen = HomeScreenModule.new(homeContext)
 Registry.Register("Home", homeScreen)
+
+-- Register adapters only when the retained legacy controller is present.
+-- These adapters open the existing ScreenGuis; they do not rebuild them.
+local legacyFolder = ReplicatedStorage:FindFirstChild("StellarOdyssey")
+local legacyControllerModule = legacyFolder and legacyFolder:FindFirstChild("UIController")
+
+if legacyControllerModule then
+    local LegacyController = require(legacyControllerModule)
+
+    if LegacyController.OpenCharacters and LegacyController.CloseCharacters
+        and LegacyController.CharactersClosed then
+        local charactersAdapter = LegacyScreenAdapter.new(
+            "Characters",
+            function()
+                LegacyController.ShowCharacter(nil, "Navigation")
+                return true
+            end,
+            function()
+                LegacyController.HideCharacter("Navigation")
+            end,
+            LegacyController.CharactersClosed,
+            handleExternalClose
+        )
+        Registry.Register("Characters", charactersAdapter)
+    end
+
+    if LegacyController.OpenSummon and LegacyController.CloseSummon
+        and LegacyController.SummonClosed then
+        local summonAdapter = LegacyScreenAdapter.new(
+            "Summon",
+            function()
+                LegacyController.ShowSummon("Navigation")
+                return true
+            end,
+            function()
+                LegacyController.HideSummon("Navigation")
+            end,
+            LegacyController.SummonClosed,
+            handleExternalClose
+        )
+        Registry.Register("Summon", summonAdapter)
+    end
+
+    if LegacyController.OpenShop and LegacyController.CloseShop
+        and LegacyController.ShopClosed then
+        local shopAdapter = LegacyScreenAdapter.new(
+            "Shop",
+            function()
+                LegacyController.ShowShop("Navigation")
+                return true
+            end,
+            function()
+                LegacyController.HideShop("Navigation")
+            end,
+            LegacyController.ShopClosed,
+            handleExternalClose
+        )
+        Registry.Register("Shop", shopAdapter)
+    end
+end
 
 local camera = workspace.CurrentCamera
 if camera then
