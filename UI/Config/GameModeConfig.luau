@@ -1,8 +1,8 @@
 -- GACHA LEGENDS - GAME MODE DIRECTORY
 -- ReplicatedStorage > GachaLegendsUI > Config > GameModeConfig
 --
--- Descriptive catalogue only. No mode is marked playable until its server
--- queue, rules and reward logic are actually implemented.
+-- Descriptive catalogue plus locked destination settings. A mode can only be
+-- entered after its destination is installed and Enabled is explicitly true.
 
 local Config = {}
 
