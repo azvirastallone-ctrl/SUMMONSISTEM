@@ -25,12 +25,16 @@ StarterGui
 The Characters server creates `GetCharacterData` and `CharacterAction`
 inside `ReplicatedStorage.StellarOdyssey`. Do not create duplicate remotes.
 
+The interface may be redesigned from scratch. Preserve the current data/action
+contracts and all character sections. The target layout has a central 3D
+character stage, inspired by Wuthering Waves. See [REDESIGN_SPEC.md](REDESIGN_SPEC.md).
+
 ## Shared navigation
 
 The updated `UIController` exposes open/close BindableEvents. The Characters
 client listens to these events so the shared Gacha Legends navigation can open
-and close the existing archive. The character screen remains its own ScreenGui
-and retains its current visual design and sections.
+and close the existing archive. The character screen remains its own ScreenGui. Its visual design can be
+replaced, but its sections and all existing character functionality must remain.
 
 The standalone launcher is disabled at startup to avoid a duplicate floating
 button when the shared navigation is installed. The C key remains as a fallback
@@ -53,3 +57,5 @@ validation. The navigation changes only add an open/close bridge.
 - Existing client/server: retained.
 - Shared navigation bridge: added; requires Studio validation.
 - Full UI and gameplay testing: not yet performed in Roblox Studio.
+- 3D ViewportFrame pipeline exists; actual rigs are not included in the repository.
+- Add ReplicatedStorage.StellarOdyssey.CharacterModels before enabling the 3D presentation.
