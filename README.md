@@ -9,9 +9,9 @@ Repositorio principal de scripts, configuraciones y documentación de Gacha Lege
 - `LobbySystem/`: interacción y teletransporte del lobby.
 - `Misc/`: utilidades todavía pendientes de clasificación.
 - `PlayerData/`: persistencia existente de datos de jugador.
-- `Shop/`: interfaz y entrega de skins; integración de compras pendiente de auditoría.
+- `Shop/`: interfaz de intercambio y helper de entrega de skins; compras pendientes.
 - `Summon/`: sistema gacha existente, banners, pity, historial y resultados.
-- `UI/`: nueva capa compartida de interfaz, navegación y pantallas.
+- `UI/`: capa compartida de interfaz, navegación y adaptadores de pantallas existentes.
 
 ## Fuente de verdad e instalación
 
@@ -20,6 +20,9 @@ README de cada sistema antes de copiar scripts a Roblox Studio.
 
 - [UI y guía de instalación](UI/README.md)
 - [Arquitectura e integración](UI/ARCHITECTURE.md)
+- [Characters](Characters/README.md)
+- [Summon](Summon/README.md)
+- [Shop](Shop/README.md)
 
 ## Reglas importantes
 
