@@ -89,9 +89,13 @@ function EnchantmentScreen:Build()
         9, colors.TextMuted, fonts.Medium,
         UDim2.fromOffset(14, 27), UDim2.new(0.55, -14, 0, 15))
 
-    label(infoPanel, "Unavailable", "REROLL SERVICE NOT CONNECTED",
-        9, colors.TextMuted, fonts.Heading,
-        UDim2.new(0.57, 0, 0, 0), UDim2.new(0.41, -12, 1, 0)).TextXAlignment = Enum.TextXAlignment.Right
+    label(infoPanel, "Unavailable", "LEGACY EFFECTS — NOT CONFIRMED",
+        8, colors.TextMuted, fonts.Heading,
+        UDim2.new(0.57, 0, 0, 0), UDim2.new(0.41, -12, 0.5, 0)).TextXAlignment = Enum.TextXAlignment.Right
+
+    label(infoPanel, "RerollStatus", "REROLL SERVICE NOT CONNECTED",
+        8, colors.TextMuted, fonts.Medium,
+        UDim2.new(0.57, 0, 0.5, 0), UDim2.new(0.41, -12, 0.5, 0)).TextXAlignment = Enum.TextXAlignment.Right
 
     self.TraitScroll = create("ScrollingFrame", {
         Name = "TraitCatalog",
