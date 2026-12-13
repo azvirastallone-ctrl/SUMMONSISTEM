@@ -71,9 +71,9 @@ function GameModesScreen:Build()
     }, self.Context.Content)
     self.Root = root
 
-    label(root, "Title", "GAME MODES", 25, colors.Text, fonts.Display,
+    label(root, "Title", "MODE ELEVATOR", 25, colors.Text, fonts.Display,
         UDim2.fromOffset(2, 0), UDim2.new(0.7, 0, 0, 32))
-    label(root, "Subtitle", "CHOOSE YOUR NEXT CHALLENGE", 9, colors.TextMuted, fonts.Heading,
+    label(root, "Subtitle", "SELECT YOUR NEXT DESTINATION", 9, colors.TextMuted, fonts.Heading,
         UDim2.fromOffset(3, 34), UDim2.new(0.7, 0, 0, 18))
 
     self.ModeScroll = create("ScrollingFrame", {
