@@ -217,15 +217,15 @@ function GameModesScreen:SelectMode(mode)
     self.DetailDescription.Text = mode.Description
     self.MechanicsText.Text = "• " .. table.concat(mode.Mechanics, "\n• ")
 
-    local isConfigured = mode.Enabled == true and (tonumber(mode.PlaceId) or 0) > 0
+    local isConfigured = mode.Enabled == true
     self.EnterButton.Active = isConfigured
     self.EnterButton.AutoButtonColor = isConfigured
     self.EnterButton.BackgroundColor3 = isConfigured and colors.AccentWarm or colors.SurfaceRaised
     self.EnterButton.TextColor3 = isConfigured and colors.BackgroundDeep or colors.TextMuted
     self.EnterButton.Text = isConfigured and "ENTER SELECTED MODE" or "DESTINATION NOT CONFIGURED"
     self.EnterStatus.Text = isConfigured
-        and "MODE DESTINATION IS CONFIGURED"
-        or "THE SERVER PLACE WILL BE CONNECTED LATER"
+        and "SERVER WILL VALIDATE THE MODE DESTINATION"
+        or "MODE DESTINATION IS NOT ENABLED YET"
 end
 
 function GameModesScreen:BuildCards()
