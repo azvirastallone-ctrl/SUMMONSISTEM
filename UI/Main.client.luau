@@ -22,9 +22,6 @@ local Registry = require(shared:WaitForChild("ScreenRegistry"))
 local NavigationConfig = require(shared:WaitForChild("Config"):WaitForChild("NavigationConfig"))
 local HomeScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("HomeScreen"))
 local LegacyScreenAdapter = require(shared:WaitForChild("Screens"):WaitForChild("LegacyScreenAdapter"))
-local InventoryScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("InventoryScreen"))
-local ArmoryScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("ArmoryScreen"))
-local ProgressionScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("ProgressionScreen"))
 local GameModesScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("GameModesScreen"))
 local EnchantmentScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("EnchantmentScreen"))
 
@@ -518,9 +515,6 @@ end
 
 local homeScreen = HomeScreenModule.new(homeContext)
 Registry.Register("Home", homeScreen)
-Registry.Register("Inventory", InventoryScreenModule.new(homeContext))
-Registry.Register("Armory", ArmoryScreenModule.new(homeContext))
-Registry.Register("Progression", ProgressionScreenModule.new(homeContext))
 Registry.Register("GameModes", GameModesScreenModule.new(homeContext))
 Registry.Register("Enchantment", EnchantmentScreenModule.new(homeContext))
 
