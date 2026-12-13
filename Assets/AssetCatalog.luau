@@ -127,6 +127,7 @@ Assets.Characters = {
 
 		Summon = "120306418297492",
 		GIF = "",
+		ResonanceSymbol = "", -- Character-specific symbol centered in each Resonance Chain node.
 	},
 
 	Seele = {
@@ -187,6 +188,7 @@ Assets.Characters = {
 
 		Summon = "120306418297492",
 		GIF = "",
+		ResonanceSymbol = "", -- Character-specific symbol centered in each Resonance Chain node.
 	},
 
 	Amber = {
@@ -283,6 +285,17 @@ Assets.Elements = {
 -- Empty values keep the icon slots prepared without fake assets.
 --========================================================
 Assets.CharacterUI = {
+	-- Shared artwork for the six Resonance Chain node positions.
+	-- Each image is reused by every character; grayscale originals are recommended.
+	ResonancePanel = "", -- Wide gradient backdrop behind the left text column (rendered at 2x panel width).
+	ResonanceNodes = {
+		[1] = "",
+		[2] = "",
+		[3] = "",
+		[4] = "",
+		[5] = "",
+		[6] = "",
+	},
 	SectionIcons = {
 		Overview = "",
 		Weapon = "",
