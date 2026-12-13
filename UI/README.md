@@ -1,51 +1,145 @@
 # Gacha Legends — UI foundation
 
-This folder contains the shared UI foundation. It is intentionally additive: existing
-Summon, Characters, and Shop clients remain untouched until each screen is migrated
-and tested against its existing remotes.
+The new interface layer is built from zero. It owns the shared visual shell, navigation,
+and new screens. Existing summon gameplay and its visual design are treated as a
+protected module until a deliberate integration pass.
 
-## Roblox installation
+## Roblox Studio hierarchy — first phase
 
-Create a Folder named `GachaLegendsUI` under `ReplicatedStorage`, then add these
-ModuleScripts using the matching file names:
+Create these objects exactly:
 
-- `Theme` ← `Theme.luau`
-- `Components` ← `Components.luau`
-- `ScreenRegistry` ← `ScreenRegistry.luau`
+```text
+ReplicatedStorage
+└── GachaLegendsUI (Folder)
+    ├── Theme (ModuleScript)                         <- UI/Theme.luau
+    ├── Components (ModuleScript)                    <- UI/Components.luau
+    ├── ScreenRegistry (ModuleScript)                <- UI/ScreenRegistry.luau
+    ├── Config (Folder)
+    │   └── NavigationConfig (ModuleScript)          <- UI/Config/NavigationConfig.luau
+    └── Screens (Folder)
+        └── HomeScreen (ModuleScript)                 <- UI/Screens/HomeScreen.luau
 
-Do not move or rename the existing `ReplicatedStorage.StellarOdyssey` folder.
-The current game systems still depend on it.
+StarterPlayer
+└── StarterPlayerScripts
+    └── Main (LocalScript)                            <- UI/Main.client.luau
+```
 
-## Design direction
+Keep the existing summon dependencies in their own protected location. The current
+summon scripts expect `ReplicatedStorage.StellarOdyssey`; do not rename that folder.
 
-Hybrid reference: Wuthering Waves' full-screen character presentation, restrained
-panels, navigation hierarchy, and animated transitions combined with Honkai: Star
-Rail's clear information grouping, rarity language, and compact data panels.
+## First phase included
 
-Gacha Legends keeps its own identity: deep charcoal backgrounds, cool silver
-surfaces, restrained warm-gold highlights, and element/rarity accents.
+- Shared dark/silver theme with restrained warm-gold accents.
+- Central navigation configuration and screen registry.
+- Global header, currency placeholder, navigation rail, and content area.
+- First Home screen with a featured panel and quick-access cards.
+- Unbuilt destinations show a development placeholder instead of pretending
+  gameplay systems already exist.
 
-## Migration rules
+## Planned complete hierarchy
 
-1. Do not replace existing remotes, DataStore schemas, summon logic, pity, rotation,
-   character progression, duplicate conversion, or inventory keys as part of a UI pass.
-2. A screen may call only remotes already implemented by its server system.
-3. Screens must be independently openable/closable and must not destroy other
-   ScreenGuis or shared Lighting effects.
-4. Shared components may create presentation objects; they must not invent game data.
-5. Missing assets remain empty slots. Do not substitute generated placeholder art.
-6. Each migrated screen is tested in Studio before the next legacy screen is changed.
+```text
+ReplicatedStorage
+├── GachaLegendsUI
+│   ├── Theme
+│   ├── Components
+│   ├── ScreenRegistry
+│   ├── Config
+│   │   ├── NavigationConfig
+│   │   ├── GameModeConfig
+│   │   └── UIAssetConfig
+│   ├── Shared
+│   │   ├── Formatters
+│   │   ├── Signal
+│   │   └── ViewportController
+│   └── Screens
+│       ├── HomeScreen
+│       ├── Characters
+│       ├── SummonAdapter
+│       ├── Inventory
+│       ├── Armory
+│       ├── Progression
+│       ├── Enchantment
+│       ├── Shop
+│       ├── Guild
+│       ├── Missions
+│       ├── Index
+│       ├── BattlePass
+│       ├── GameModes
+│       ├── Profile
+│       └── Settings
 
-## Planned screen inventory
+ReplicatedStorage
+└── GachaLegendsData
+    ├── Remotes
+    ├── Shared
+    └── Config
 
-Core: Home, Characters, Summon, Inventory, Weapons/Armory, Enchantment, Shop,
-Guild, Missions, Index, Battle Pass, Game Modes, Profile, Settings.
+ServerScriptService
+└── GachaLegendsServer
+    ├── Bootstrap.server
+    ├── Services
+    │   ├── PlayerDataService
+    │   ├── CharacterService
+    │   ├── InventoryService
+    │   ├── WeaponService
+    │   ├── ProgressionService
+    │   ├── MissionService
+    │   ├── BattlePassService
+    │   ├── GuildService
+    │   └── GameModeService
+    └── Systems
+        ├── Rewards
+        ├── Codes
+        └── DailyWeekly
 
-Game-mode selection/detail pages: History, Raids, Legend, Infinite, Endless,
-Almighty, Dungeons, Chaos, O'Clock, Ranked/PvP, Events.
+StarterPlayer
+└── StarterPlayerScripts
+    └── GachaLegendsClient
+        ├── Main
+        ├── Controllers
+        │   ├── NavigationController
+        │   ├── CurrencyController
+        │   ├── NotificationController
+        │   └── AudioController
+        └── Screens
 
-Secondary lobby/features from Trello: Costura/Skins, Laboratorio (fusion/evolution/
-ascension), AFK, Milestones, NPC interaction, code redemption, daily/weekly rewards.
+StarterGui
+└── GachaLegendsGui
+    └── (created by Main at runtime; do not create a duplicate ScreenGui)
 
-The planned inventory is a UI scope, not a claim that all underlying gameplay
-systems already exist.
+Workspace
+└── Lobby
+    ├── Spawn
+    ├── SummonPart
+    ├── ModePortals
+    └── NPCs
+```
+
+This is the target architecture, not a claim that every module has already been
+implemented. We will add modules in phases and update this guide as they are created.
+
+## Summon preservation rule
+
+Summon remains visually faithful to the approved design. Its banner presentation,
+reveal flow, pity/history panels, currency controls, and animations are protected.
+Improvements must be additive and tested independently. Keep its existing
+`StellarOdyssey` dependencies intact until the adapter is ready.
+
+## Build order
+
+1. Home and shared navigation.
+2. Characters, built from zero, with a 3D character viewport and dedicated sections.
+3. Summon adapter: preserve the approved summon UI and connect it to shared navigation.
+4. Inventory, Armory, and Progression.
+5. Lobby, Social, Guild, Missions, and Battle Pass.
+6. Index, Game Modes, secondary pages, and supporting systems.
+
+## Safety rules
+
+- Do not invent remotes, currencies, rewards, or saved-data fields.
+- Server validates all purchases, rewards, upgrades, and progression.
+- Client screens are presentation/controllers only.
+- Do not destroy other ScreenGuis or shared Lighting effects when changing screens.
+- Add asset IDs only when the user provides or approves them.
+- Test one screen at a time in Roblox Studio before migrating the next system.
