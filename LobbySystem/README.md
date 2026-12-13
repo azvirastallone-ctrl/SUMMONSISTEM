@@ -112,3 +112,10 @@ in GameModeConfig to true. The server moves the player to that spawn part.
 
 UI terminals are optional until their physical BaseParts are placed. Missing
 terminals produce warnings but do not stop the rest of the lobby system.
+## Runtime remotes
+
+LobbyServer creates these objects under ReplicatedStorage/LobbySystem:
+- LobbyTransition (RemoteEvent): server-to-client fade transition.
+- OpenScreen (RemoteEvent): server-approved terminal UI request.
+- RequestModeTeleport (RemoteFunction): client sends a mode key; the server
+  validates elevator proximity and the destination before moving the player.
