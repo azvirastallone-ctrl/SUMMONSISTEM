@@ -1,8 +1,16 @@
--- GACHA LEGENDS - LOBBY TELEPORT SERVER
+-- GACHA LEGENDS - LOBBY INTERACTION SERVER
 -- ServerScriptService > LobbyServer
+--
+-- Supports two server-authoritative interaction types:
+-- 1) physical zone transfers using named destination parts;
+-- 2) opening shared UI pages through a client RemoteEvent.
+--
+-- Mode selection uses TeleportAsync on the server. A mode remains locked
+-- until its approved PlaceId and Enabled flag are configured in GameModeConfig.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TeleportService = game:GetService("TeleportService")
 
 local Config = require(
     ReplicatedStorage:WaitForChild("LobbySystem"):WaitForChild("LobbyConfig")
@@ -19,12 +27,23 @@ if not remoteFolder then
     remoteFolder.Parent = ReplicatedStorage
 end
 
-local transitionRemote = remoteFolder:FindFirstChild(Config.TransitionRemote)
-if not transitionRemote then
-    transitionRemote = Instance.new("RemoteEvent")
-    transitionRemote.Name = Config.TransitionRemote
-    transitionRemote.Parent = remoteFolder
+local function getOrCreateRemote(name, className)
+    local remote = remoteFolder:FindFirstChild(name)
+    if remote and not remote:IsA(className) then
+        remote:Destroy()
+        remote = nil
+    end
+    if not remote then
+        remote = Instance.new(className)
+        remote.Name = name
+        remote.Parent = remoteFolder
+    end
+    return remote
 end
+
+local transitionRemote = getOrCreateRemote(Config.TransitionRemote, "RemoteEvent")
+local openScreenRemote = getOrCreateRemote(Config.OpenScreenRemote, "RemoteEvent")
+local modeTeleportFunction = getOrCreateRemote(Config.ModeTeleportFunction, "RemoteFunction")
 
 local lastTeleportAt = {}
 
@@ -34,13 +53,22 @@ local function findDestination(destinationName)
         return destination
     end
 
-    warn(("[Lobby] Destino '%s' no existe o no es un BasePart."):format(destinationName))
+    warn(("[Lobby] Destino '%s' no existe o no es un BasePart."):format(tostring(destinationName)))
     return nil
 end
 
-local function teleportPlayer(player, destinationName)
+local function canInteract(player)
     local now = os.clock()
-    if lastTeleportAt[player] and now - lastTeleportAt[player] < Config.Teleport.Cooldown then
+    local previous = lastTeleportAt[player]
+    if previous and now - previous < Config.Teleport.Cooldown then
+        return false
+    end
+    lastTeleportAt[player] = now
+    return true
+end
+
+local function teleportPlayer(player, destinationName)
+    if not canInteract(player) then
         return
     end
 
@@ -56,7 +84,6 @@ local function teleportPlayer(player, destinationName)
         return
     end
 
-    lastTeleportAt[player] = now
     transitionRemote:FireClient(player, "FadeOut", Config.Teleport.FadeOutDuration)
     task.wait(Config.Teleport.FadeOutDuration)
 
@@ -67,7 +94,6 @@ local function teleportPlayer(player, destinationName)
         return
     end
 
-    -- Lee el CFrame actual: mover el bloque destino no requiere editar código.
     character:PivotTo(destination.CFrame * CFrame.new(0, Config.Teleport.HeightOffset, 0))
 
     task.delay(Config.Teleport.FadeInDelay, function()
@@ -77,14 +103,9 @@ local function teleportPlayer(player, destinationName)
     end)
 end
 
-local function createPrompt(part, displayName, destinationName, actionText)
+local function createPrompt(part, displayName, actionText, callback)
     if not part or not part:IsA("BasePart") then
-        warn("[Lobby] Un bloque de interacción no existe o no es un BasePart.")
-        return
-    end
-
-    if not findDestination(destinationName) then
-        warn(("[Lobby] No se habilito '%s' porque falta su destino."):format(displayName))
+        warn("[Lobby] Un bloque de interaccion no existe o no es un BasePart.")
         return
     end
 
@@ -104,45 +125,106 @@ local function createPrompt(part, displayName, destinationName, actionText)
     prompt.GamepadKeyCode = Config.Prompt.GamepadKeyCode
     prompt.Parent = part
 
-    prompt.Triggered:Connect(function(player)
-        teleportPlayer(player, destinationName)
-    end)
+    prompt.Triggered:Connect(callback)
 end
 
--- Bloques principales de acceso a cada zona.
+-- Existing physical lobby-to-zone transfers.
 for zoneKey, zoneInfo in pairs(Config.Zones) do
     local interactionPart = interactions:FindFirstChild(zoneKey)
     if interactionPart then
-        createPrompt(interactionPart, zoneInfo.DisplayName, zoneInfo.Destination)
+        if findDestination(zoneInfo.Destination) then
+            createPrompt(interactionPart, zoneInfo.DisplayName, Config.Prompt.ActionText, function(player)
+                teleportPlayer(player, zoneInfo.Destination)
+            end)
+        end
     else
         warn(("[Lobby] Falta InteractionBlocks/%s"):format(zoneKey))
     end
 end
 
--- Puedes colocar varios bloques llamados ReturnToLobby en cualquier zona.
--- Todos devolveran al jugador al mismo LobbySpawn.
-if Config.ReturnZone.Enabled then
-    local returnBlocksFound = 0
-
+-- UI terminals can be placed anywhere in Workspace. This allows the mode
+-- elevator to sit inside the Play zone rather than in the main lobby.
+for interactionName, info in pairs(Config.UIInteractions or {}) do
+    local found = 0
     for _, descendant in ipairs(workspace:GetDescendants()) do
-        if descendant.Name == Config.ReturnZone.InteractionName and descendant:IsA("BasePart") then
-            createPrompt(
-                descendant,
-                Config.ReturnZone.DisplayName,
-                Config.ReturnZone.Destination,
-                "Regresar"
-            )
-            returnBlocksFound += 1
+        if descendant.Name == interactionName and descendant:IsA("BasePart") then
+            found += 1
+            createPrompt(descendant, info.DisplayName, "Abrir", function(player)
+                if not canInteract(player) then
+                    return
+                end
+                openScreenRemote:FireClient(player, info.ScreenKey)
+            end)
         end
     end
+    if found == 0 then
+        warn(("[Lobby] No se encontro el terminal '%s'. Se puede agregar despues."):format(interactionName))
+    end
+end
 
+-- Optional return blocks can be placed in any zone.
+if Config.ReturnZone.Enabled then
+    local returnBlocksFound = 0
+    for _, descendant in ipairs(workspace:GetDescendants()) do
+        if descendant.Name == Config.ReturnZone.InteractionName and descendant:IsA("BasePart") then
+            if findDestination(Config.ReturnZone.Destination) then
+                createPrompt(descendant, Config.ReturnZone.DisplayName, "Regresar", function(player)
+                    teleportPlayer(player, Config.ReturnZone.Destination)
+                end)
+                returnBlocksFound += 1
+            end
+        end
+    end
     if returnBlocksFound == 0 then
         warn("[Lobby] No hay bloques ReturnToLobby. El regreso desde las zonas no estara disponible.")
     end
+end
+
+-- Mode teleportation is validated on the server. The client can only request
+-- a key; it cannot supply a PlaceId or teleport destination.
+local gameModeConfig = require(
+    ReplicatedStorage:WaitForChild("GachaLegendsUI"):WaitForChild("Config"):WaitForChild("GameModeConfig")
+)
+local modesByKey = {}
+for _, mode in ipairs(gameModeConfig.Modes or {}) do
+    modesByKey[mode.Key] = mode
+end
+
+modeTeleportFunction.OnServerInvoke = function(player, modeKey)
+    if type(modeKey) ~= "string" then
+        return {Success = false, Message = "InvalidMode"}
+    end
+
+    local mode = modesByKey[modeKey]
+    if not mode then
+        return {Success = false, Message = "UnknownMode"}
+    end
+
+    local placeId = tonumber(mode.PlaceId)
+    if mode.Enabled ~= true or not placeId or placeId <= 0 then
+        return {Success = false, Message = "ModeNotConfigured"}
+    end
+
+    local options = Instance.new("TeleportOptions")
+    options:SetTeleportData({
+        ModeKey = modeKey,
+        Source = "GachaLegendsModeElevator",
+    })
+
+    local success, result = pcall(function()
+        return TeleportService:TeleportAsync(placeId, {player}, options)
+    end)
+
+    if not success then
+        warn(("[Lobby] TeleportAsync fallo para %s: %s"):format(modeKey, tostring(result)))
+        return {Success = false, Message = "TeleportFailed"}
+    end
+
+    return {Success = true, Message = "TeleportStarted"}
 end
 
 Players.PlayerRemoving:Connect(function(player)
     lastTeleportAt[player] = nil
 end)
 
-print("[Lobby] Sistema de teletransportacion inicializado.")
+print("[Lobby] Interacciones, terminales UI y elevador de modos inicializados.")
