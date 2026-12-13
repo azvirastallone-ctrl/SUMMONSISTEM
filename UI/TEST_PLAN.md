@@ -64,7 +64,7 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] ModeElevator opens Game Modes after the player enters the Play zone.
 - [ ] Guild and clan data are not fabricated; currencies remain marked pending.
 - [ ] Mission pages do not grant rewards or display invented tasks.
-- [ ] Battle Pass shows the 100-level global track direction and clearly marks reward data as not imported.
+- [ ] Battle Pass shows the prepared 100-level global F2P/P2W reward catalog.
 - [ ] Guild-related pass is identified as a separate 50-level design; clan track remains pending.
 - [ ] Index categories show catalog-pending states until data is connected.
 - [ ] Profile does not invent player statistics or owned nametags.
