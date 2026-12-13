@@ -13,7 +13,9 @@ ReplicatedStorage
     ├── Components (ModuleScript)                  <- UI/Components.luau
     ├── ScreenRegistry (ModuleScript)              <- UI/ScreenRegistry.luau
     ├── Config (Folder)
-    │   └── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
+    │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
+    │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
+    │   └── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
     ├── Shared (Folder)
     │   ├── Formatters (ModuleScript)               <- UI/Shared/Formatters.luau
     │   └── ArchiveDataClient (ModuleScript)        <- UI/Shared/ArchiveDataClient.luau
@@ -22,7 +24,9 @@ ReplicatedStorage
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
         ├── InventoryScreen (ModuleScript)          <- UI/Screens/InventoryScreen.luau
         ├── ArmoryScreen (ModuleScript)             <- UI/Screens/ArmoryScreen.luau
-        └── ProgressionScreen (ModuleScript)        <- UI/Screens/ProgressionScreen.luau
+        ├── ProgressionScreen (ModuleScript)        <- UI/Screens/ProgressionScreen.luau
+        ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
+        └── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
@@ -71,6 +75,8 @@ SummonServer and CharactersServer share the same PlayerData module and cache.
 - Characters, Summon and Shop open through StellarOdyssey.UIController events.
 - Inventory, Armory and Progression are read-only modules using the existing
   GetCharacterData RemoteFunction through ArchiveDataClient.
+- GameModes is a design directory; it does not start matches.
+- Enchantment is a read-only trait catalogue; it does not reroll or spend currency.
 - A destination without a registered module displays a development placeholder.
 - The Home wallet remains display-only until a server-owned currency API exists.
 
