@@ -825,10 +825,16 @@ local function renderViewport(key)
 
 	local boundsCFrame, boundsSize = model:GetBoundingBox()
 	local largest = math.max(boundsSize.X, boundsSize.Y, boundsSize.Z, 1)
-	local focus = boundsCFrame.Position + Vector3.new(0, boundsSize.Y * 0.06, 0)
-	local distance = largest * 2.15
+	local cameraProfiles = presentation.SectionCamera or {}
+	local cameraProfile = cameraProfiles[activeSection] or {}
+	local focusHeight = tonumber(cameraProfile.FocusHeight) or 0.06
+	local verticalOffset = tonumber(cameraProfile.VerticalOffset) or 0.08
+	local horizontalOffset = tonumber(cameraProfile.HorizontalOffset) or 0.12
+	local distanceMultiplier = tonumber(cameraProfile.DistanceMultiplier) or 2.15
+	local focus = boundsCFrame.Position + Vector3.new(0, boundsSize.Y * focusHeight, 0)
+	local distance = largest * distanceMultiplier
 	viewportCamera.CFrame = CFrame.new(
-		focus + Vector3.new(distance * 0.12, boundsSize.Y * 0.08, distance),
+		focus + Vector3.new(distance * horizontalOffset, boundsSize.Y * verticalOffset, distance),
 		focus
 	)
 	characterViewport.Visible = true
