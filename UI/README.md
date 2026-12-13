@@ -1,28 +1,23 @@
 # Gacha Legends — UI foundation
 
-This folder contains the shared interface layer. The main controller owns one
-ScreenGui, the global navigation and screen routing. Individual screens are
-independent modules registered through ScreenRegistry.
+The shared interface layer owns one ScreenGui, global navigation and routing.
+Each screen is an independent ModuleScript registered through ScreenRegistry.
 
 ## Current implementation status
 
 | Module | Status |
 | --- | --- |
-| Theme | Implemented |
-| Components | Implemented |
-| ScreenRegistry | Implemented |
-| NavigationConfig | Implemented |
-| Main controller | Implemented; requires Roblox Studio validation |
-| Home screen | Implemented; requires Roblox Studio validation |
+| Theme, Components, ScreenRegistry | Implemented |
+| NavigationConfig and Main controller | Implemented; requires Studio validation |
+| Home screen | Implemented; requires Studio validation |
 | LegacyScreenAdapter | Implemented |
-| Characters navigation bridge | Connected additively; requires Studio validation |
-| Summon navigation bridge | Connected additively; visual/gameplay code preserved |
-| Shop navigation bridge | Connected additively; purchases remain unimplemented |
-| Inventory, Armory, Progression and other new screens | Not implemented |
+| Characters, Summon and Shop bridges | Connected additively; require Studio validation |
+| Inventory | Read-only screen connected to existing GetCharacterData |
+| Armory | Read-only weapon collection connected to existing GetCharacterData |
+| Progression | Read-only overview connected to existing GetCharacterData |
+| Enchantment, Missions, Battle Pass, Guild, Index and Game Modes | Not implemented |
 
 ## Exact Roblox Studio installation — shared UI
-
-Create these objects with the exact names and classes:
 
 ```text
 ReplicatedStorage
@@ -32,22 +27,24 @@ ReplicatedStorage
     ├── ScreenRegistry (ModuleScript)              <- UI/ScreenRegistry.luau
     ├── Config (Folder)
     │   └── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
+    ├── Shared (Folder)
+    │   ├── Formatters (ModuleScript)               <- UI/Shared/Formatters.luau
+    │   └── ArchiveDataClient (ModuleScript)        <- UI/Shared/ArchiveDataClient.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
-        └── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
+        ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
+        ├── InventoryScreen (ModuleScript)          <- UI/Screens/InventoryScreen.luau
+        ├── ArmoryScreen (ModuleScript)             <- UI/Screens/ArmoryScreen.luau
+        └── ProgressionScreen (ModuleScript)        <- UI/Screens/ProgressionScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
     └── Main (LocalScript)                          <- UI/Main.client.luau
 ```
 
-The Main LocalScript creates `GachaLegendsGui` at runtime. Do not create a
-second ScreenGui manually.
+Main creates `GachaLegendsGui` at runtime. Do not create a duplicate ScreenGui.
 
 ## Exact legacy compatibility installation
-
-These objects are required for the existing Characters, Summon and Shop
-interfaces to open through the shared navigation.
 
 ```text
 ReplicatedStorage
@@ -73,11 +70,25 @@ StarterGui
     └── ShopClient (LocalScript)                    <- Shop/ShopClient.luau
 ```
 
-The server scripts create their own RemoteFunctions/RemoteEvents. Do not
-manually create duplicates. `SummonServer` and `CharactersServer` must share
-the same `StellarServer.PlayerData` ModuleScript.
+The server scripts create their own RemoteFunctions/RemoteEvents. Do not create
+duplicates. SummonServer and CharactersServer must share the same
+`StellarServer.PlayerData` ModuleScript.
 
-The current `SummonServer` contains its own global featured-rotation logic.
+## Screen data contracts
+
+Inventory, Armory and Progression use the existing
+`StellarOdyssey.GetCharacterData` RemoteFunction, created by CharactersServer.
+The shared ArchiveDataClient calls it read-only and caches the response briefly.
+
+- Inventory reads `Inventory` and `Currencies`.
+- Armory reads `Weapons`, `WeaponProgress` and `EquippedWeapons`.
+- Progression reads `Characters`, `Weapons` and `WeaponProgress`.
+- These screens do not grant items, equip weapons, spend currency or upgrade
+  anything. Those actions remain with existing server-validated systems.
+- If CharactersServer is not installed or player data is not loaded, the screen
+  displays a clear unavailable state instead of fabricating values.
+
+The current SummonServer contains its own global featured-rotation logic.
 Do not install `Summon/GlobalBannerRotations.luau` unless the exact server
 version being installed explicitly requires it.
 
@@ -86,49 +97,28 @@ version being installed explicitly requires it.
 - Home is a new screen built for the shared UI.
 - Characters, Summon and Shop use adapters that call the existing
   `StellarOdyssey.UIController` BindableEvents.
-- The existing full-screen interfaces render above the shared shell.
-- Closing one of those interfaces returns the shared navigation to Home.
-- Other configured destinations show an explicit development placeholder.
+- Inventory, Armory and Progression are registered read-only screens.
+- Other configured destinations show a development placeholder.
 - The sidebar becomes compact on narrower viewports.
-- The header wallet is display-only and intentionally shows a dash until a
-  server-authoritative currency source is connected.
+- The header wallet is display-only until a server-authoritative currency
+  source is connected.
 
 ## Protected legacy systems
 
-### Characters
-
-The existing character archive remains responsible for its own interface and
-its existing server endpoints. The navigation integration only opens and closes
-that archive through `UIController`. Do not replace its overview, weapon,
-Forte, Resonance Chain, Echoes, outfits, model preview or progression code.
-
-### Summon
-
-Summon remains visually and functionally protected. Its banner presentation,
-currency/ticket selection, pity, guarantee, history, reveal sequence and
-server reward logic must not be rewritten as part of navigation work. The
-adapter opens and closes the existing screen through `UIController`.
-
-### Shop
-
-The existing Shop screen can be opened from shared navigation. Its purchase
-catalog and server purchase validation are still pending; do not present
-placeholder products as purchasable items.
-
-## Legacy duplicate files
-
-The old duplicate Home and navigation bootstrap files have been removed.
-`UI/UIController.luau` is the compatibility bridge for the retained
-StellarOdyssey interfaces; it is not the main navigation controller.
+Characters keeps its existing archive, model preview, weapon, Forte,
+Resonance Chain, Echoes, outfits and progression implementation.
+Summon keeps its banner presentation, currency/ticket selection, pity,
+guarantee, history, reveal sequence and server reward logic.
+Shop is connected to navigation, but its purchase catalog and server purchase
+validation remain pending.
 
 ## Remaining build order
 
 1. Validate shared navigation, Home and legacy adapters in Studio.
-2. Build Inventory, Armory and Progression.
-3. Build Enchantment and the remaining character-related extensions.
-4. Build Lobby, Social, Guild, Missions and Battle Pass.
-5. Build Index, Game Modes, Raids, Events and supporting pages.
-6. Connect server-authoritative data and purchases only after their contracts
+2. Validate Inventory, Armory and Progression against live player data.
+3. Build Enchantment, Missions, Battle Pass, Guild and Profile.
+4. Build Index, Game Modes, Raids, Events and supporting pages.
+5. Connect server-authoritative data and purchases only after their contracts
    and data ownership have been reviewed.
 
 ## Safety rules
