@@ -123,7 +123,7 @@ local navScroll = create("ScrollingFrame", {
     CanvasSize = UDim2.new(),
 }, navigation)
 
-local navLayout = create("UIListLayout", {
+create("UIListLayout", {
     Padding = UDim.new(0, 5),
     SortOrder = Enum.SortOrder.LayoutOrder,
 }, navScroll)
@@ -223,7 +223,6 @@ local contentPadding = create("UIPadding", {
 
 local activeButtons = {}
 local currentKey = nil
-local compactNavigation = false
 local placeholder
 
 local function setButtonSelected(button, selected)
@@ -308,6 +307,7 @@ local function setPlaceholder(key, labelText)
     end
 
     placeholder.Title.Text = string.upper(labelText or key)
+    placeholder.Detail.Text = "This module is part of the Gacha Legends build plan. Its dedicated interface will be connected here without replacing the existing game systems."
     placeholder.Visible = true
 end
 
@@ -357,7 +357,7 @@ local function makeNavigationButton(item, parent, order)
         PaddingRight = UDim.new(0, 8),
     }, button)
 
-    local outline = create("UIStroke", {
+    create("UIStroke", {
         Name = "SelectionStroke",
         Color = colors.AccentWarm,
         Transparency = 1,
@@ -425,7 +425,6 @@ local function updateResponsiveLayout()
 
     local viewport = camera.ViewportSize
     local shouldCompact = viewport.X < 1050
-    compactNavigation = shouldCompact
 
     local navWidth = shouldCompact and NAV_COMPACT_WIDTH or NAV_WIDTH
     navigation.Size = UDim2.new(0, navWidth, 1, 0)
