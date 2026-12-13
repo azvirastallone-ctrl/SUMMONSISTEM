@@ -2018,6 +2018,7 @@ local function renderResonance(key, owned)
 	end
 	panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
 	panelArtwork.Size = UDim2.new(0.47, 0, 0.92, 0) -- 2x the text panel width.
+	panelArtwork.Visible = true
 	panelArtwork.ScaleType = Enum.ScaleType.Stretch
 	panelArtwork.Image = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
 	panelArtwork.ImageTransparency = 0
@@ -2223,8 +2224,8 @@ local function renderResonance(key, owned)
 	local centralSymbol = create("ImageLabel", {
 		Name = "CharacterResonanceCenterSymbol",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.805, 0.525),
-		Size = UDim2.fromOffset(116, 116),
+		Position = UDim2.fromScale(0.73, 0.52),
+		Size = UDim2.fromOffset(96, 96),
 		BackgroundTransparency = 1,
 		Image = symbolId,
 		ImageColor3 = Color3.new(1, 1, 1),
