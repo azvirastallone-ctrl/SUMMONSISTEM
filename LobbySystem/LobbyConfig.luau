@@ -7,6 +7,8 @@ Config.InteractionsFolder = "InteractionBlocks"
 Config.DestinationsFolder = "Destinations"
 Config.RemoteFolder = "LobbySystem"
 Config.TransitionRemote = "LobbyTransition"
+Config.OpenScreenRemote = "OpenScreen"
+Config.ModeTeleportFunction = "RequestModeTeleport"
 
 Config.Prompt = {
     ActionText = "Entrar",
@@ -24,6 +26,7 @@ Config.Teleport = {
     FadeInDelay = 0.15,
 }
 
+-- Physical lobby-zone transfers. Keep the existing part names and destinations.
 Config.Zones = {
     Traits = {DisplayName = "Traits", Destination = "TraitsSpawn"},
     Guild = {DisplayName = "Gremio", Destination = "GuildSpawn"},
@@ -40,6 +43,21 @@ Config.Zones = {
     Ascensions = {DisplayName = "Ascensiones", Destination = "AscensionsSpawn"},
     Rewards = {DisplayName = "Recompensas", Destination = "RewardsSpawn"},
     GeneralInfo = {DisplayName = "Informacion general", Destination = "GeneralInfoSpawn"},
+}
+
+-- Named BaseParts can be placed anywhere in Workspace, including inside a
+-- zone. Their ProximityPrompts open the corresponding shared UI page.
+-- ModeElevator belongs in/near PlaySpawn and opens the mode-selection screen.
+Config.UIInteractions = {
+    CharactersTerminal = {DisplayName = "Archivo de personajes", ScreenKey = "Characters"},
+    SummonTerminal = {DisplayName = "Summon", ScreenKey = "Summon"},
+    ShopTerminal = {DisplayName = "Tienda", ScreenKey = "Shop"},
+    BattlePassTerminal = {DisplayName = "Battle Pass", ScreenKey = "BattlePass"},
+    MissionBoard = {DisplayName = "Misiones", ScreenKey = "Missions"},
+    GuildTerminal = {DisplayName = "Gremio", ScreenKey = "Guild"},
+    IndexTerminal = {DisplayName = "Index", ScreenKey = "Index"},
+    ProfileTerminal = {DisplayName = "Perfil", ScreenKey = "Profile"},
+    ModeElevator = {DisplayName = "Elevador de modos", ScreenKey = "GameModes"},
 }
 
 Config.ReturnZone = {
