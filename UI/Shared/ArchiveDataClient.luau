@@ -26,17 +26,31 @@ function ArchiveDataClient.Fetch(forceRefresh)
         return nil, "GetCharacterData RemoteFunction is unavailable. Install CharactersServer."
     end
 
-    local ok, result = pcall(function()
-        return remote:InvokeServer()
-    end)
+    local result
+    for attempt = 1, 3 do
+        local ok, response = pcall(function()
+            return remote:InvokeServer()
+        end)
 
-    if not ok then
-        return nil, "Could not contact the player data service: " .. tostring(result)
+        if not ok then
+            return nil, "Could not contact the player data service: " .. tostring(response)
+        end
+
+        if type(response) == "table" and response.Success == true then
+            result = response
+            break
+        end
+
+        local reason = type(response) == "table" and (response.Error or response.Message) or nil
+        if reason ~= "DataNotLoaded" or attempt == 3 then
+            return nil, tostring(reason or "Player data is not ready.")
+        end
+
+        task.wait(0.5)
     end
 
-    if type(result) ~= "table" or result.Success ~= true then
-        local reason = type(result) == "table" and (result.Error or result.Message) or nil
-        return nil, tostring(reason or "Player data is not ready.")
+    if not result then
+        return nil, "Player data is not ready."
     end
 
     cachedData = result
