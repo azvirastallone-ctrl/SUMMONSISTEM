@@ -14,7 +14,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Characters, Summon and Shop bridges | Connected additively; require Studio validation |
 | Game Modes | Mode elevator selection; server destination validation pending Studio test |
 | Enchantment | Read-only trait reference; no reroll service |
-| Missions | Dedicated daily/weekly/season milestone catalog with provisional BP EXP rewards; server tracking/claims pending |
+| Missions | Dedicated daily/weekly/season milestone catalog balanced against the 215,028 XP Battle Pass curve; server tracking/claims pending |
 | Battle Pass | Dedicated 100-level F2P/P2W reward track catalog; BP EXP connection contract documented, server progression/claims pending |
 | Guild, Missions, Index, Raids, Events, Profile, Settings | Design/status pages registered; server data/actions pending |
 | Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
@@ -106,8 +106,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Battle Pass displays 100 levels in separate F2P and P2W paths. The catalog
   totals are fixed at 50,000 Oro / 6,400 Azuras for F2P and 150,000 Oro /
   12,800 Azuras for P2W. Unit rewards are paired with their matching weapon.
-  BP EXP, premium unlock, claim state, persistence and reward grants remain
-  server-authoritative work.
+  The exact level curve is 800 XP at level 1, increasing by 28 per level; level 99 requires 3,544 XP and level 100 requires 215,028 total. Server progress, mission claims, persistence and reward grants remain pending.
 - Game Modes is the mode-elevator selection interface. It can request a server
   teleport only after a mode is enabled in the server-owned GameModeConfig and
   has either a valid same-place spawn part or an approved PlaceId. All modes
@@ -147,7 +146,7 @@ migrations.
 ## Remaining build order
 
 1. Validate shared navigation, Home and legacy adapters in Studio.
-2. Validate the Missions catalog and BP EXP balance, then implement the server-owned MissionService and Battle Pass progression without duplicating Characters.
+2. Validate the Missions catalog in Studio, then implement the server-owned MissionService, trusted gameplay event hooks and persistent Battle Pass progression without duplicating Characters.
 3. Build Index, Events, Raids and remaining mode details.
 4. Import the Battle Pass reward workbook before building its final reward track.
 5. Connect server-authoritative data and purchases only after their contracts
