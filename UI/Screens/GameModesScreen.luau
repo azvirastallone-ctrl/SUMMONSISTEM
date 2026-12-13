@@ -132,10 +132,68 @@ function GameModesScreen:Build()
         UDim2.fromOffset(19, 207), UDim2.new(1, -38, 1, -226))
     self.MechanicsText.TextWrapped = true
     self.MechanicsText.TextYAlignment = Enum.TextYAlignment.Top
+    self.MechanicsText.Size = UDim2.new(1, -38, 1, -286)
 
-    label(self.DetailPanel, "NoMatchmaking", "MATCHMAKING NOT CONNECTED", 8,
-        colors.TextMuted, fonts.Heading,
-        UDim2.new(0, 19, 1, -22), UDim2.new(1, -38, 0, 14))
+    self.EnterButton = create("TextButton", {
+        Name = "EnterModeButton",
+        AnchorPoint = Vector2.new(0, 1),
+        Position = UDim2.new(0, 19, 1, -39),
+        Size = UDim2.new(1, -38, 0, 42),
+        BackgroundColor3 = colors.SurfaceRaised,
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        Active = false,
+        Text = "DESTINATION NOT CONFIGURED",
+        TextColor3 = colors.TextMuted,
+        TextSize = 10,
+        Font = fonts.Heading,
+    }, self.DetailPanel)
+    corner(self.EnterButton, 7)
+    stroke(self.EnterButton, colors.Border, 0.7)
+
+    self.EnterStatus = label(self.DetailPanel, "EnterStatus", "SELECT A MODE TO REVIEW ITS DETAILS",
+        8, colors.TextMuted, fonts.Medium,
+        UDim2.new(0, 19, 1, -20), UDim2.new(1, -38, 0, 12))
+
+    self.EnterButton.Activated:Connect(function()
+        local selectedMode
+        for _, candidate in ipairs(Config.Modes) do
+            if candidate.Key == self.SelectedKey then
+                selectedMode = candidate
+                break
+            end
+        end
+
+        if not selectedMode or selectedMode.Enabled ~= true or (tonumber(selectedMode.PlaceId) or 0) <= 0 then
+            self.EnterStatus.Text = "THIS MODE IS NOT CONNECTED YET"
+            return
+        end
+
+        local remoteFolder = ReplicatedStorage:FindFirstChild("LobbySystem")
+        local request = remoteFolder and remoteFolder:FindFirstChild("RequestModeTeleport")
+        if not request or not request:IsA("RemoteFunction") then
+            self.EnterStatus.Text = "MODE SERVICE IS UNAVAILABLE"
+            return
+        end
+
+        self.EnterButton.Active = false
+        self.EnterButton.Text = "CONNECTING..."
+        self.EnterStatus.Text = "REQUESTING A SECURE SERVER TRANSFER"
+
+        local ok, response = pcall(function()
+            return request:InvokeServer(self.SelectedKey)
+        end)
+
+        if not ok or type(response) ~= "table" or response.Success ~= true then
+            self.EnterButton.Active = true
+            self.EnterButton.Text = "RETRY MODE ENTRY"
+            self.EnterStatus.Text = type(response) == "table" and tostring(response.Message) or "TELEPORT REQUEST FAILED"
+            return
+        end
+
+        self.EnterButton.Text = "DEPLOYING..."
+        self.EnterStatus.Text = "TELEPORT STARTED"
+    end)
 end
 
 function GameModesScreen:SelectMode(mode)
@@ -157,6 +215,16 @@ function GameModesScreen:SelectMode(mode)
     self.DetailStatus.Text = mode.Status
     self.DetailDescription.Text = mode.Description
     self.MechanicsText.Text = "• " .. table.concat(mode.Mechanics, "\n• ")
+
+    local isConfigured = mode.Enabled == true and (tonumber(mode.PlaceId) or 0) > 0
+    self.EnterButton.Active = isConfigured
+    self.EnterButton.AutoButtonColor = isConfigured
+    self.EnterButton.BackgroundColor3 = isConfigured and colors.AccentWarm or colors.SurfaceRaised
+    self.EnterButton.TextColor3 = isConfigured and colors.BackgroundDeep or colors.TextMuted
+    self.EnterButton.Text = isConfigured and "ENTER SELECTED MODE" or "DESTINATION NOT CONFIGURED"
+    self.EnterStatus.Text = isConfigured
+        and "MODE DESTINATION IS CONFIGURED"
+        or "THE SERVER PLACE WILL BE CONNECTED LATER"
 end
 
 function GameModesScreen:BuildCards()
