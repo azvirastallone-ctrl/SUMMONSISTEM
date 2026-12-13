@@ -68,21 +68,21 @@ local function canInteract(player)
     return true
 end
 
-local function teleportPlayer(player, destinationName)
-    if not canInteract(player) then
-        return
+local function teleportPlayer(player, destinationName, bypassCooldown)
+    if not bypassCooldown and not canInteract(player) then
+        return false
     end
 
     local destination = findDestination(destinationName)
     if not destination then
-        return
+        return false
     end
 
     local character = player.Character
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
     local root = character and character:FindFirstChild("HumanoidRootPart")
     if not character or not humanoid or humanoid.Health <= 0 or not root then
-        return
+        return false
     end
 
     transitionRemote:FireClient(player, "FadeOut", Config.Teleport.FadeOutDuration)
@@ -92,7 +92,7 @@ local function teleportPlayer(player, destinationName)
     root = character and character:FindFirstChild("HumanoidRootPart")
     if not character or not root then
         transitionRemote:FireClient(player, "FadeIn", 0.25)
-        return
+        return false
     end
 
     character:PivotTo(destination.CFrame * CFrame.new(0, Config.Teleport.HeightOffset, 0))
@@ -102,6 +102,7 @@ local function teleportPlayer(player, destinationName)
             transitionRemote:FireClient(player, "FadeIn", 0.3)
         end
     end)
+    return true
 end
 
 local function createPrompt(part, displayName, actionText, callback)
@@ -223,9 +224,29 @@ modeTeleportFunction.OnServerInvoke = function(player, modeKey)
         return {Success = false, Message = "UnknownMode"}
     end
 
+    if mode.Enabled ~= true then
+        return {Success = false, Message = "ModeNotEnabled"}
+    end
+
+    -- Preferred route: move to a named spawn part inside this Lobby place.
+    -- This matches the physical zone-transfer system already used by Play.
+    local destinationPart = mode.DestinationPart
+    if type(destinationPart) == "string" and destinationPart ~= "" then
+        local localDestination = findDestination(destinationPart)
+        if localDestination then
+            local moved = teleportPlayer(player, destinationPart, true)
+            if not moved then
+                return {Success = false, Message = "LocalTeleportFailed"}
+            end
+            modeElevatorAccess[player] = nil
+            return {Success = true, Message = "LocalTransferStarted"}
+        end
+    end
+
+    -- Optional route: send the player to a separate published Place.
     local placeId = tonumber(mode.PlaceId)
-    if mode.Enabled ~= true or not placeId or placeId <= 0 then
-        return {Success = false, Message = "ModeNotConfigured"}
+    if not placeId or placeId <= 0 then
+        return {Success = false, Message = "ModeDestinationMissing"}
     end
 
     local options = Instance.new("TeleportOptions")
