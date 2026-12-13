@@ -228,7 +228,7 @@ function ArmoryScreen:Render()
         end
     end
 
-    self.CountLabel.Text = "OWNED WEAPONS  " .. tostring(#entries)
+    self.CountLabel.Text = "SHOWING  " .. tostring(#entries) .. " WEAPONS"
     if #entries == 0 then
         self.ItemScroll.Visible = false
         self.EmptyState.Visible = true
