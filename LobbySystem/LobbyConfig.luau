@@ -56,6 +56,10 @@ Config.UIInteractions = {
     MissionBoard = {DisplayName = "Misiones", ScreenKey = "Missions"},
     GuildTerminal = {DisplayName = "Gremio", ScreenKey = "Guild"},
     IndexTerminal = {DisplayName = "Index", ScreenKey = "Index"},
+    EnchantmentTerminal = {DisplayName = "Enchantment", ScreenKey = "Enchantment"},
+    RaidsTerminal = {DisplayName = "Raids", ScreenKey = "Raids"},
+    EventsTerminal = {DisplayName = "Eventos", ScreenKey = "Events"},
+    SettingsTerminal = {DisplayName = "Configuracion", ScreenKey = "Settings"},
     ProfileTerminal = {DisplayName = "Perfil", ScreenKey = "Profile"},
     ModeElevator = {DisplayName = "Elevador de modos", ScreenKey = "GameModes"},
 }
