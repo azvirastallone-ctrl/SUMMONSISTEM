@@ -122,6 +122,10 @@ validation remain pending.
 5. Connect server-authoritative data and purchases only after their contracts
    and data ownership have been reviewed.
 
+## Feature specifications
+
+See [FEATURE_SPECS.md](FEATURE_SPECS.md) for the consolidated Lobby, Enchantment, economy, Guild, Battle Pass, Dungeon, Raid, Index and Profile requirements, including unresolved board conflicts.
+
 ## Studio validation
 
 Use [TEST_PLAN.md](TEST_PLAN.md) to verify installation and behavior. Testing must happen in a separate test experience/universe because the existing PlayerData module uses a persistent DataStore and includes one-time development migrations.
