@@ -103,5 +103,12 @@ sends only the mode key; LobbyServer validates it and calls
 TeleportService:TeleportAsync(). No PlaceIds are invented in this repository.
 TeleportAsync must be tested in the published Roblox experience, not Studio.
 
+For same-place mode transfers, add the matching spawn parts inside
+Lobby/Destinations: HistoryModeSpawn, NormalModeSpawn, RaidsModeSpawn,
+LegendModeSpawn, InfiniteModeSpawn, EndlessModeSpawn, AlmightyModeSpawn,
+DungeonsModeSpawn, ChaosModeSpawn, OClockModeSpawn, RankedModeSpawn,
+EventsModeSpawn and AFKModeSpawn. Then set the selected mode's Enabled flag
+in GameModeConfig to true. The server moves the player to that spawn part.
+
 UI terminals are optional until their physical BaseParts are placed. Missing
 terminals produce warnings but do not stop the rest of the lobby system.
