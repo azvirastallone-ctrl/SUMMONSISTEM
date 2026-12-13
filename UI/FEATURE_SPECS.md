@@ -36,8 +36,8 @@ individual milestones and global milestones are also part of the Lobby plan.
   Gacha Legends board groups traits inside Enchantment. Confirm whether these
   are separate rooms or one combined zone before changing the config.
 - The current LobbyConfig has no dedicated Armory interaction zone.
-- The shared UI has a read-only Armory screen for character weapons only. Beta
-  troop equipment is not implemented there.
+- Character weapons remain inside Characters. A separate Armory is only a
+  future possibility for Beta troop equipment, not a duplicate character weapon screen.
 - The current Lobby teleport system has no UI-driven teleport API. Do not call
   the server's local teleport function from a LocalScript.
 
@@ -99,8 +99,8 @@ currency fields in the current DataStore.
 ## 4. Armory and cosmetics
 
 - Armory covers weapons for characters and equipment for Beta troops.
-- The current read-only Armory screen displays the existing character weapon
-  collection only.
+- Character weapons and their upgrades remain inside Characters. A future
+  Armory screen may cover only Beta troop equipment if that system is defined.
 - The Sewing zone sells troop skins for Oro.
 - The Gacha Legends skin-shop card describes a crate system with 3★, 4★ and 5★
   skin rarities.
@@ -177,7 +177,11 @@ events and specialized rewards. Listed objective examples:
 Individual raid rules, maps, rewards and matchmaking still need server-side
 definitions.
 
-## 7. Index and profile
+## 7. Progression, Index and profile
+
+Character-specific upgrades and ascensions remain inside Characters. A separate Progression destination should only be created for systems that do not duplicate those character functions.
+
+
 
 - Index is intended to document characters, enemies, maps, objects and gems.
 - Profile customization and player statistics were previously discussed as
@@ -210,7 +214,7 @@ definitions.
 - [DUNGEONS MODE](https://trello.com/c/Ts2Ep6f1/50-%F0%9F%8F%B0-dugeons-mode)
 - [RAIDS](https://trello.com/c/E7fSu56X/55-%E2%9A%94%EF%B8%8F-raids)
 - [BATTLEPASS](https://trello.com/c/ebMTk7Y0/30-battlepass)
-- [INVENTARIO DE TROPA](https://trello.com/c/s3vAoMum/45-inventario-de-tropa)
+- [INVENTARIO DE TROPA](https://trello.com/c/s3vAoMum/45-inventario-de-tropa) — mapped to Characters; no duplicate Inventory screen.
 - [INDEX](https://trello.com/c/WDre1QZq/86-index)
 - [SHOP — skin crates](https://trello.com/c/9TCtvBiJ/95-informacion-general-de-la-putisima-tienda)
 
