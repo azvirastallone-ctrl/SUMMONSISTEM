@@ -30,14 +30,16 @@ ReplicatedStorage
     │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
     │   ├── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
-    │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau\n    │   └── MissionConfig (ModuleScript)              <- UI/Config/MissionConfig.luau
+    │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau
+    │   ├── MissionConfig (ModuleScript)              <- UI/Config/MissionConfig.luau
     │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
         ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
         ├── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
-        ├── BattlePassScreen (ModuleScript)          <- UI/Screens/BattlePassScreen.luau\n        ├── MissionsScreen (ModuleScript)             <- UI/Screens/MissionsScreen.luau
+        ├── BattlePassScreen (ModuleScript)          <- UI/Screens/BattlePassScreen.luau
+        ├── MissionsScreen (ModuleScript)             <- UI/Screens/MissionsScreen.luau
         └── FeaturePageScreen (ModuleScript)         <- UI/Screens/FeaturePageScreen.luau
 
 StarterPlayer
