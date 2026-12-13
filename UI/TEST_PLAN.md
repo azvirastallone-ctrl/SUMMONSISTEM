@@ -57,6 +57,17 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] Shop opens from navigation and closes back to Home.
 - [ ] Shop opened from the Summon interface still works.
 
+## Guild, Missions, Battle Pass, Index, Profile and Settings
+
+- [ ] Each destination opens its own page-specific design/status screen.
+- [ ] Guild and clan data are not fabricated; currencies remain marked pending.
+- [ ] Mission pages do not grant rewards or display invented tasks.
+- [ ] Battle Pass shows the 100-level global track direction and clearly marks reward data as not imported.
+- [ ] Guild-related pass is identified as a separate 50-level design; clan track remains pending.
+- [ ] Index categories show catalog-pending states until data is connected.
+- [ ] Profile does not invent player statistics or owned nametags.
+- [ ] Settings does not save preferences until settings persistence is implemented.
+
 ## Game Modes and Enchantment
 
 - [ ] Game Modes lists configured modes and displays their design notes.
