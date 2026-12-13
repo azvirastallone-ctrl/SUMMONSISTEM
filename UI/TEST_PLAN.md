@@ -55,6 +55,14 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] Shop opens from navigation and closes back to Home.
 - [ ] Shop opened from the Summon interface still works.
 
+## Game Modes and Enchantment
+
+- [ ] Game Modes lists the configured modes and displays their design notes.
+- [ ] Modes without server implementations do not show a working Play/Queue action.
+- [ ] Dungeon and Raid notes match the design reference; no matchmaking is invoked.
+- [ ] Enchantment displays the trait catalogue and the 350-reroll note.
+- [ ] Enchantment does not reroll, spend currency or assign traits.
+
 ## Inventory, Armory and Progression
 
 - [ ] Inventory reads the existing Inventory and Currencies fields.
