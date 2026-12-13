@@ -15,17 +15,14 @@ NavigationConfig.Groups = {
         },
     },
     {
-        Name = "COLLECTION",
+        Name = "CODEX",
         Items = {
-            { Key = "Inventory", Label = "INVENTORY", Short = "IN" },
-            { Key = "Armory", Label = "ARMORY", Short = "AR" },
             { Key = "Index", Label = "INDEX", Short = "IX" },
         },
     },
     {
         Name = "PROGRESSION",
         Items = {
-            { Key = "Progression", Label = "PROGRESSION", Short = "PR" },
             { Key = "Enchantment", Label = "ENCHANTMENT", Short = "EN" },
             { Key = "Missions", Label = "MISSIONS", Short = "MI" },
             { Key = "BattlePass", Label = "BATTLE PASS", Short = "BP" },
