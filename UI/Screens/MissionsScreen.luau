@@ -103,9 +103,9 @@ function MissionsScreen:Build()
 
     label(overview, "BPLabel", "BATTLE PASS PROGRESSION", 9, colors.AccentWarm, fonts.Heading,
         UDim2.fromOffset(14, 9), UDim2.new(0.6, 0, 0, 16))
-    label(overview, "BPValue", "100,000 BP EXP = LEVEL 100", 15, colors.Text, fonts.Display,
+    label(overview, "BPValue", "215,028 BP EXP = LEVEL 100", 15, colors.Text, fonts.Display,
         UDim2.fromOffset(14, 29), UDim2.new(0.65, 0, 0, 23))
-    label(overview, "BPNote", "CLAIMED INDIVIDUAL MISSIONS AWARD BP EXP", 8,
+    label(overview, "BPNote", "DAILY MISSIONS + MATCHES + WEEKLIES + SEASON MILESTONES", 8,
         colors.TextMuted, fonts.Medium,
         UDim2.fromOffset(14, 57), UDim2.new(0.72, 0, 0, 13))
 
@@ -116,8 +116,8 @@ function MissionsScreen:Build()
         Size = UDim2.fromOffset(145, 32),
         BackgroundColor3 = colors.SurfaceRaised,
         BorderSizePixel = 0,
-        Text = "BALANCE: PROVISIONAL",
-        TextColor3 = colors.Warning,
+        Text = "BALANCE: SET",
+        TextColor3 = colors.Success,
         TextSize = 8,
         Font = fonts.Heading,
     }, overview)
@@ -174,7 +174,7 @@ function MissionsScreen:Build()
 
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 112),
+        CellSize = UDim2.new(0.5, -6, 0, 124),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.MissionScroll)
@@ -205,7 +205,15 @@ function MissionsScreen:SelectCategory(category)
         end
     end
 
-    for index, mission in ipairs(missions) do
+    local displayMissions = {}
+    for _, mission in ipairs(missions) do
+        table.insert(displayMissions, mission)
+    end
+    if category == "Daily" and MissionConfig.Individual.DailyCompletionBonus then
+        table.insert(displayMissions, MissionConfig.Individual.DailyCompletionBonus)
+    end
+
+    for index, mission in ipairs(displayMissions) do
         local card = create("Frame", {
             Name = mission.Id,
             LayoutOrder = index,
@@ -224,7 +232,8 @@ function MissionsScreen:SelectCategory(category)
         description.TextWrapped = true
         description.TextYAlignment = Enum.TextYAlignment.Top
 
-        label(card, "Objective", "OBJECTIVE  /  " .. formatNumber(mission.Target), 8,
+        label(card, "Objective", mission.RequiresAllDailyClaims and "UNLOCK  /  CLAIM ALL DAILY MISSIONS"
+                or ("OBJECTIVE  /  " .. formatNumber(mission.Target)), 8,
             colors.TextMuted, fonts.Medium,
             UDim2.fromOffset(12, 70), UDim2.new(0.55, -12, 0, 15))
 
