@@ -22,6 +22,9 @@ local Registry = require(shared:WaitForChild("ScreenRegistry"))
 local NavigationConfig = require(shared:WaitForChild("Config"):WaitForChild("NavigationConfig"))
 local HomeScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("HomeScreen"))
 local LegacyScreenAdapter = require(shared:WaitForChild("Screens"):WaitForChild("LegacyScreenAdapter"))
+local InventoryScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("InventoryScreen"))
+local ArmoryScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("ArmoryScreen"))
+local ProgressionScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("ProgressionScreen"))
 
 local colors = Theme.Colors
 local fonts = Theme.Fonts
@@ -514,6 +517,9 @@ end
 
 local homeScreen = HomeScreenModule.new(homeContext)
 Registry.Register("Home", homeScreen)
+Registry.Register("Inventory", InventoryScreenModule.new(homeContext))
+Registry.Register("Armory", ArmoryScreenModule.new(homeContext))
+Registry.Register("Progression", ProgressionScreenModule.new(homeContext))
 
 -- Register adapters only when the retained legacy controller is present.
 -- These adapters open the existing ScreenGuis; they do not rebuild them.
