@@ -287,7 +287,16 @@ Assets.CharacterUI = {
 	-- Shared artwork for the six Resonance Chain node positions.
 	-- Each image is reused by every character; grayscale originals are recommended.
 	ResonancePanel = "", -- Wide gradient backdrop behind the left text column (rendered at 2x panel width).
-	ResonanceNodes = {
+	ResonancePanelHeader = "", -- Faded decorative image above the selected sequence description.
+	ResonanceNumbers = { -- One number/emblem image for each selected duplicate sequence.
+		[1] = "",
+		[2] = "",
+		[3] = "",
+		[4] = "",
+		[5] = "",
+		[6] = "",
+	},
+	ResonanceNodes = { -- Shared node artwork: the same index image is used for every character.
 		[1] = "",
 		[2] = "",
 		[3] = "",
