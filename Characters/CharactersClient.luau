@@ -148,6 +148,7 @@ end
 
 local launcherGui
 local closeArchive
+local openedFromNavigation = false
 
 local close = create("TextButton", {
 	Name = "Close", Size = UDim2.fromOffset(42, 42),
@@ -2762,21 +2763,39 @@ body:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeSectionNavigation)
 search:GetPropertyChangedSignal("Text"):Connect(refreshGrid)
 
 
-closeArchive = function()
+closeArchive = function(source)
 	if not gui.Enabled then
-		if launcherGui then launcherGui.Enabled = true end
 		return
 	end
+
+	local wasOpenedFromNavigation = openedFromNavigation
 	local blurTween = TweenService:Create(archiveBlur, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 0})
 	blurTween:Play()
 	gui.Enabled = false
-	if launcherGui then launcherGui.Enabled = true end
-end
-close.Activated:Connect(closeArchive)
+	if launcherGui then
+		launcherGui.Enabled = not wasOpenedFromNavigation
+	end
+	openedFromNavigation = false
 
-local function openArchive(characterKey)
+	if source ~= "Navigation" then
+		Controller.CharactersClosed:Fire("User")
+	end
+end
+
+close.Activated:Connect(function()
+	closeArchive("User")
+end)
+
+Controller.CloseCharacters.Event:Connect(function()
+	closeArchive("Navigation")
+end)
+
+local function openArchive(characterKey, source)
 	refreshData()
-	if launcherGui then launcherGui.Enabled = false end
+	openedFromNavigation = source == "Navigation"
+	if launcherGui then
+		launcherGui.Enabled = not openedFromNavigation
+	end
 	gui.Enabled = true
 	TweenService:Create(archiveBlur, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = 16}):Play()
 	refreshGrid()
@@ -2802,6 +2821,7 @@ launcherGui = create("ScreenGui", {
 	IgnoreGuiInset = true,
 	DisplayOrder = 20,
 }, playerGui)
+launcherGui.Enabled = false
 
 local launcher = create("TextButton", {
 	Name = "OpenCharacters",
@@ -2831,15 +2851,15 @@ local launcherHint = create("TextLabel", {
 }, launcher)
 
 launcher.MouseButton1Click:Connect(function()
-	openArchive(selectedKey)
+	openArchive(selectedKey, "Launcher")
 end)
 
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed or UserInputService:GetFocusedTextBox() then return end
 	if input.KeyCode == Enum.KeyCode.C then
-		if gui.Enabled then closeArchive() else openArchive(selectedKey) end
+		if gui.Enabled then closeArchive("User") else openArchive(selectedKey, "Keyboard") end
 	elseif input.KeyCode == Enum.KeyCode.Escape and gui.Enabled then
-		closeArchive()
+		closeArchive("User")
 	end
 end)
 
