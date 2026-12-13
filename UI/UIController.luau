@@ -1,10 +1,9 @@
 --========================================================
--- STELLAR ODYSSEY - SHARED LEGACY UI BRIDGE
+-- STELLAR ODYSSEY - SHARED UI BRIDGE
 -- ReplicatedStorage > StellarOdyssey > UIController
 --
--- Client-side BindableEvents used to open/close the existing
--- Characters, Summon and Shop interfaces from shared navigation.
--- This module does not create gameplay remotes or touch player data.
+-- Client-side BindableEvents for legacy screens and shared pages.
+-- This module never creates gameplay remotes or edits player data.
 --========================================================
 
 local Controller = {}
@@ -20,6 +19,10 @@ Controller.SummonClosed = Instance.new("BindableEvent")
 Controller.OpenShop = Instance.new("BindableEvent")
 Controller.CloseShop = Instance.new("BindableEvent")
 Controller.ShopClosed = Instance.new("BindableEvent")
+
+-- Lobby terminals and world interactions request a registered shared page
+-- through this event. Main.client validates the key through ScreenRegistry.
+Controller.OpenPage = Instance.new("BindableEvent")
 
 function Controller.ShowCharacter(characterKey, source)
     if characterKey ~= nil and (type(characterKey) ~= "string" or characterKey == "") then
@@ -47,6 +50,14 @@ end
 
 function Controller.HideShop(source)
     Controller.CloseShop:Fire(source or "External")
+end
+
+function Controller.RequestPage(pageKey, source)
+    if type(pageKey) ~= "string" or pageKey == "" then
+        return false
+    end
+    Controller.OpenPage:Fire(pageKey, source or "External")
+    return true
 end
 
 return Controller
