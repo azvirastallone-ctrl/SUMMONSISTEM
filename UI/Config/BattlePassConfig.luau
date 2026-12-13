@@ -12,7 +12,10 @@ local Config = {}
 Config.Season = {
     LevelCap = 100,
     DurationDays = 45, -- Current project direction; season timer is not active.
-    ProgressionSource = "BP EXP FROM MISSIONS",
+    ProgressionSource = "BP EXP FROM CLAIMED INDIVIDUAL MISSIONS",
+    BPExpPerLevel = 1000, -- Provisional balance target from MissionConfig.
+    TotalBPExpForLevel100 = 100000, -- Provisional; validate during playtesting.
+    BalanceStatus = "PROVISIONAL - PLAYTEST AND ECONOMY REVIEW REQUIRED",
 }
 
 local function reward(kind, category, name, amount, extra)
