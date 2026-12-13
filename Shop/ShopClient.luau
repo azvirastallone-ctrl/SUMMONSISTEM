@@ -14,6 +14,7 @@ gui.Name = "ShopGui"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.Enabled = false
+gui.DisplayOrder = 50
 
 local folder = ReplicatedStorage:WaitForChild("StellarOdyssey")
 local Controller = require(folder:WaitForChild("UIController"))
@@ -82,7 +83,14 @@ local close = create("TextButton", {
 	Font = Enum.Font.Gotham,
 }, header)
 corner(close, 10)
-close.MouseButton1Click:Connect(function() gui.Enabled = false end)
+close.MouseButton1Click:Connect(function()
+	gui.Enabled = false
+	Controller.ShopClosed:Fire("User")
+end)
+
+Controller.CloseShop.Event:Connect(function()
+	gui.Enabled = false
+end)
 
 local wallet = create("Frame", {
 	Position = UDim2.fromOffset(28, 100),
