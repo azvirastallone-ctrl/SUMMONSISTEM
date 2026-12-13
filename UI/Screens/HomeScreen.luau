@@ -188,7 +188,7 @@ function HomeScreen:Build()
     local shortcuts = {
         { Key = "Characters", Title = "CHARACTERS", Detail = "Manage your roster", Mark = "01" },
         { Key = "Summon", Title = "SUMMON", Detail = "Discover new allies", Mark = "02" },
-        { Key = "Inventory", Title = "INVENTORY", Detail = "Review your resources", Mark = "03" },
+        { Key = "Enchantment", Title = "ENCHANTMENT", Detail = "Review trait references", Mark = "03" },
         { Key = "GameModes", Title = "GAME MODES", Detail = "Choose your next challenge", Mark = "04" },
     }
 
