@@ -1,131 +1,104 @@
-# Gacha Legends — clean installation architecture
+# Gacha Legends — architecture and integration contract
 
-This is the target hierarchy for a new Roblox Studio place. The game is being rebuilt from a clean place, while the approved Summon interface and its existing server logic are retained as a compatibility package. Everything else is built as modular systems.
+This document is the source of truth for the current UI architecture and the
+planned integration of existing game systems. A planned folder is not considered
+implemented until its scripts and installation guide exist.
 
-## 1. Explorer hierarchy
+## 1. Current UI installation
 
 ```text
 ReplicatedStorage
-├── GachaLegendsUI (Folder)
-│   ├── Theme (ModuleScript)
-│   ├── Components (ModuleScript)
-│   ├── ScreenRegistry (ModuleScript)
-│   └── Screens (Folder)
-│       ├── HomeScreen (ModuleScript)
-│       ├── CharactersScreen (ModuleScript)
-│       ├── SummonScreen (ModuleScript) [integration adapter, not a redesign]
-│       ├── InventoryScreen (ModuleScript)
-│       ├── ArmoryScreen (ModuleScript)
-│       ├── ProgressionScreen (ModuleScript)
-│       ├── GameModesScreen (ModuleScript)
-│       ├── MissionsScreen (ModuleScript)
-│       ├── GuildScreen (ModuleScript)
-│       ├── ShopScreen (ModuleScript)
-│       ├── IndexScreen (ModuleScript)
-│       ├── BattlePassScreen (ModuleScript)
-│       ├── ProfileScreen (ModuleScript)
-│       └── SettingsScreen (ModuleScript)
-│
-├── GachaLegends (Folder)
-│   ├── Shared (Folder)
-│   │   ├── Config (Folder)
-│   │   └── Utilities (Folder)
-│   ├── Assets (Folder)
-│   │   ├── UI (Folder)
-│   │   ├── Characters (Folder)
-│   │   ├── Weapons (Folder)
-│   │   ├── Items (Folder)
-│   │   └── Audio (Folder)
-│   └── Remotes (Folder)
-│       ├── Player (Folder)
-│       ├── Characters (Folder)
-│       ├── Inventory (Folder)
-│       ├── Progression (Folder)
-│       ├── Shop (Folder)
-│       ├── Missions (Folder)
-│       ├── Guild (Folder)
-│       └── GameModes (Folder)
-│
-└── StellarOdyssey (Folder) [Summon compatibility package]
-    ├── AssetCatalog (ModuleScript)
-    ├── SummonConfig (ModuleScript)
-    ├── UIController (ModuleScript)
-    ├── SummonRequest (RemoteFunction) [created by SummonServer]
-    ├── GetSummonData (RemoteFunction) [created by SummonServer]
-    └── OpenSummon (RemoteEvent) [created by SummonServer]
-
-ServerScriptService
-├── GachaLegends (Folder)
-│   ├── Bootstrap.server.lua (Script)
-│   ├── Services (Folder)
-│   │   ├── PlayerDataService (ModuleScript)
-│   │   ├── CurrencyService (ModuleScript)
-│   │   ├── CharacterService (ModuleScript)
-│   │   ├── InventoryService (ModuleScript)
-│   │   ├── WeaponService (ModuleScript)
-│   │   ├── ProgressionService (ModuleScript)
-│   │   ├── ShopService (ModuleScript)
-│   │   ├── MissionService (ModuleScript)
-│   │   ├── GuildService (ModuleScript)
-│   │   └── GameModeService (ModuleScript)
-│   └── Systems (Folder)
-│       ├── Characters (Folder)
-│       ├── Inventory (Folder)
-│       ├── Progression (Folder)
-│       ├── GameModes (Folder)
-│       └── Social (Folder)
-│
-└── StellarServer (Folder) [retained Summon backend]
-    ├── PlayerData (ModuleScript)
-    ├── SummonServer (Script)
-    └── GlobalBannerRotations (ModuleScript, if required by the delivered server version)
+└── GachaLegendsUI (Folder)
+    ├── Theme (ModuleScript)                  <- UI/Theme.luau
+    ├── Components (ModuleScript)             <- UI/Components.luau
+    ├── ScreenRegistry (ModuleScript)         <- UI/ScreenRegistry.luau
+    ├── Config (Folder)
+    │   └── NavigationConfig (ModuleScript)   <- UI/Config/NavigationConfig.luau
+    └── Screens (Folder)
+        └── HomeScreen (ModuleScript)         <- UI/Screens/HomeScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
-    └── GachaLegendsUI (LocalScript)
-
-StarterGui
-└── SummonGui (ScreenGui)
-    └── SummonClient (LocalScript) [keep the approved current client]
-
-Workspace
-└── Lobby (Folder)
-    ├── Spawn (Folder)
-    ├── Interactables (Folder)
-    └── Portals (Folder)
+    └── Main (LocalScript)                    <- UI/Main.client.luau
 ```
 
-## 2. First installation files
+The Main LocalScript creates `GachaLegendsGui` at runtime. Do not create a
+duplicate ScreenGui in StarterGui.
 
-- `ReplicatedStorage/GachaLegendsUI/Theme` ← `UI/Theme.luau`
-- `ReplicatedStorage/GachaLegendsUI/Components` ← `UI/Components.luau`
-- `ReplicatedStorage/GachaLegendsUI/ScreenRegistry` ← `UI/ScreenRegistry.luau`
-- `ReplicatedStorage/GachaLegendsUI/Screens/HomeScreen` ← `UI/Home/HomeScreen.luau`
-- `StarterPlayer/StarterPlayerScripts/GachaLegendsUI` ← `UI/NavigationController.client.luau`
+## 2. Protected legacy package — do not rename
 
-The Summon compatibility package will be installed from its existing source files, without redesigning the approved client. Its remotes are created by its server script; do not create duplicate remotes manually.
+```text
+ReplicatedStorage
+└── StellarOdyssey
+    ├── AssetCatalog (ModuleScript)
+    ├── CharacterSystemConfig (ModuleScript)
+    ├── SummonConfig (ModuleScript)
+    ├── UIController (ModuleScript)
+    ├── GetSummonData (RemoteFunction; created by SummonServer)
+    ├── SummonRequest (RemoteFunction; created by SummonServer)
+    ├── OpenSummon (RemoteEvent; created by SummonServer)
+    ├── GetCharacterData (RemoteFunction; created by CharactersServer)
+    └── CharacterAction (RemoteFunction; created by CharactersServer)
 
-## 3. Summon preservation contract
+ServerScriptService
+└── StellarServer
+    ├── PlayerData (ModuleScript)
+    ├── SummonServer (Script)
+    ├── GlobalBannerRotations (ModuleScript, if required by current server)
+    └── CharactersServer (Script)
+```
 
-The current Summon client expects `ReplicatedStorage.StellarOdyssey`, and its server expects `ServerScriptService.StellarServer.PlayerData`. The Summon config also requires the AssetCatalog from that same folder. Those paths are retained specifically to keep the approved Summon client and server working while the rest of the game is rebuilt.
+The exact remote creation behavior must be checked in the current server scripts
+before installation. Do not manually create duplicate remotes if the server
+creates them.
 
-The current Summon client includes eight banner categories/variants, character and weapon art, currency costs, rates, pity, featured guarantee, history, reveal and shop UI. Do not alter its layout or interaction flow during Home/navigation work. Improvements must be additive and reviewed against the current appearance.
+The existing Characters client is installed separately in its existing
+CharactersGui ScreenGui. Its server uses StellarServer.PlayerData and the
+StellarOdyssey asset/config modules. The existing Summon client and server are
+also retained. Neither system is to be rewritten during the shared UI phase.
 
-## 4. Screen scope
+## 3. Navigation integration contract
 
-- Characters: overview, 3D preview, weapons, Forte, Resonance Chain, Echoes, skins.
-- Inventory/Armory: characters, weapons, materials, consumables, equipment.
-- Progression: leveling, ascension, evolution, fusion and laboratory.
-- Game modes: History, Raids, Legend, Infinite, Endless, Almighty, Dungeons, Chaos, O'Clock, Ranked/PvP and Events.
-- Social/progression: missions, guild, Battle Pass, milestones, daily/weekly rewards.
-- World/index: characters, enemies, maps, objects, codes, AFK and NPC interactions.
-- Summon: retained as described above, with an adapter added only when the navigation integration is ready.
+- `NavigationConfig` defines all destinations and labels.
+- `ScreenRegistry` stores screen modules with `Open()` and `Close()`.
+- `Main.client.luau` creates the one shared shell and routes navigation.
+- A screen is considered implemented only after its module is registered.
+- An unregistered destination displays a development placeholder.
+- The Home wallet is display-only until a server-owned currency API is designed.
+- New screen modules must not create or destroy the shared ScreenGui.
+
+## 4. Planned target modules
+
+| Area | Planned screens |
+| --- | --- |
+| Characters | Overview, Weapon, Forte, Resonance Chain, Echoes, Outfits |
+| Collection | Inventory, Armory, materials, consumables, accessories |
+| Progression | Leveling, ascension, evolution, enchantment, laboratory |
+| Social | Guild, missions, profile, Battle Pass, milestones |
+| World | Game Modes, Raids, Events, Index, NPC interactions |
+| Supporting | Codes, AFK, daily/weekly rewards, settings, notifications |
+
+These are scope definitions, not claims of completed gameplay logic.
 
 ## 5. Data and security rules
 
-1. The server remains authoritative for summon rewards, pity, prices, ownership, currencies and progression costs.
-2. UI modules own presentation; server services own gameplay data.
-3. Do not create a second PlayerData store or silently rename the existing Summon DataStore during the initial rebuild.
-4. The Home wallet displays temporary dashes until it is connected to server-owned player data.
-5. Create remotes only when a delivered server bootstrap defines them.
-6. Test each phase in Roblox Studio before migrating the next system.
+1. The server remains authoritative for summons, ownership, currencies, prices,
+   rewards, upgrades, progression and purchases.
+2. Do not create a second PlayerData store.
+3. Do not silently change the existing `StellarOdyssey_V4` DataStore name.
+4. Any new remotes must be documented with class, direction, payload and
+   server-side validation before installation.
+5. Client UI modules are presentation/controllers only.
+6. Do not destroy other ScreenGuis, shared Lighting effects or unrelated objects.
+7. Preserve existing character and summon visual flows until an adapter is tested.
+
+## 6. Delivery process
+
+1. Prepare and document files in GitHub.
+2. Review exact Studio hierarchy and install instructions.
+3. Install one phase in Roblox Studio.
+4. Run a test and capture Output errors or screenshots.
+5. Fix and verify before proceeding to the next phase.
+
+No script in this repository is considered Studio-tested unless the user has
+actually run it in Roblox Studio and reported the result.
