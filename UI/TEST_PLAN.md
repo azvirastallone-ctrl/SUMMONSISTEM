@@ -79,7 +79,7 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] Legacy trait effects are visibly labelled as unconfirmed for Gacha Legends.
 - [ ] Enchantment does not reroll, spend currency or assign traits.
 
-## Final checks
+## Missions and Battle Pass progression\n\n- [ ] MissionsScreen loads as its own registered screen.\n- [ ] Daily, Weekly and Milestones tabs display the correct catalog.\n- [ ] Every mission displays its objective target and proposed BP EXP reward.\n- [ ] Mission progress remains server-owned; the client cannot submit progress or grant rewards.\n- [ ] Only a successful server-validated claim awards BP EXP.\n- [ ] Repeated claims are rejected by the server.\n- [ ] Daily and weekly resets follow the server-approved reset timezone and schedule.\n- [ ] BP EXP updates the same persistent individual Battle Pass profile used by BattlePassScreen.\n- [ ] 1,000 BP EXP advances one level; 100,000 BP EXP reaches level 100 (provisional balance target).\n- [ ] F2P and P2W track access is checked server-side; mission EXP does not unlock premium rewards.\n- [ ] Guild and Clan mission rewards remain disabled until their currencies and rules are approved.\n\n## Final checks
 
 - [ ] Test at desktop width and a narrower viewport.
 - [ ] Test after respawning.
