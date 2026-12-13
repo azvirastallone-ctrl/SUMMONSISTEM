@@ -24,6 +24,7 @@ function Registry.GetActive()
 end
 
 function Registry.Open(key, ...)
+    local arguments = table.pack(...)
     local nextScreen = Registry._screens[key]
     if not nextScreen then
         warn("[GachaLegendsUI] Screen is not registered:", key)
@@ -43,7 +44,7 @@ function Registry.Open(key, ...)
 
     Registry._active = key
     local ok, err = pcall(function()
-        nextScreen:Open(...)
+        nextScreen:Open(table.unpack(arguments, 1, arguments.n))
     end)
 
     if not ok then
