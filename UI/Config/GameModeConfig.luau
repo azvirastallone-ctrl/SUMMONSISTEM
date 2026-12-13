@@ -9,6 +9,8 @@ local Config = {}
 Config.Modes = {
     {
         Key = "History",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "HISTORY",
         Category = "STORY",
         Status = "SPECIFICATION PENDING",
@@ -17,6 +19,8 @@ Config.Modes = {
     },
     {
         Key = "Normal",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "NORMAL",
         Category = "STANDARD",
         Status = "SPECIFICATION PENDING",
@@ -25,6 +29,8 @@ Config.Modes = {
     },
     {
         Key = "Raids",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "RAIDS",
         Category = "SPECIAL MISSIONS",
         Status = "DESIGN NOTES AVAILABLE",
@@ -39,6 +45,8 @@ Config.Modes = {
     },
     {
         Key = "Legend",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "LEGEND",
         Category = "CHALLENGE",
         Status = "SPECIFICATION PENDING",
@@ -47,6 +55,8 @@ Config.Modes = {
     },
     {
         Key = "Infinite",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "INFINITE",
         Category = "ENDURANCE",
         Status = "SPECIFICATION PENDING",
@@ -55,6 +65,8 @@ Config.Modes = {
     },
     {
         Key = "Endless",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "ENDLESS",
         Category = "ENDURANCE",
         Status = "SPECIFICATION PENDING",
@@ -63,6 +75,8 @@ Config.Modes = {
     },
     {
         Key = "Almighty",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "ALMIGHTY",
         Category = "CHALLENGE",
         Status = "SPECIFICATION PENDING",
@@ -71,6 +85,8 @@ Config.Modes = {
     },
     {
         Key = "Dungeons",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "DUNGEONS",
         Category = "EXPLORATION",
         Status = "DESIGN NOTES AVAILABLE",
@@ -91,6 +107,8 @@ Config.Modes = {
     },
     {
         Key = "Chaos",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "CHAOS",
         Category = "SPECIAL",
         Status = "SPECIFICATION PENDING",
@@ -99,6 +117,8 @@ Config.Modes = {
     },
     {
         Key = "OClock",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "O'CLOCK",
         Category = "TIME CHALLENGE",
         Status = "SPECIFICATION PENDING",
@@ -107,6 +127,8 @@ Config.Modes = {
     },
     {
         Key = "Ranked",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "RANKED / PVP",
         Category = "COMPETITIVE",
         Status = "SPECIFICATION PENDING",
@@ -115,6 +137,8 @@ Config.Modes = {
     },
     {
         Key = "Events",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "EVENTS",
         Category = "LIMITED",
         Status = "SPECIFICATION PENDING",
@@ -123,6 +147,8 @@ Config.Modes = {
     },
     {
         Key = "AFK",
+        Enabled = false, -- Enable only after the mode Place is published.
+        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
         Name = "AFK",
         Category = "PASSIVE PROGRESSION",
         Status = "SPECIFICATION PENDING",
