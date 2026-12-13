@@ -197,6 +197,7 @@ function GameModesScreen:Build()
 end
 
 function GameModesScreen:SelectMode(mode)
+    local colors = self.Context.Theme.Colors
     self.SelectedKey = mode.Key
 
     for key, card in pairs(self.Cards) do
