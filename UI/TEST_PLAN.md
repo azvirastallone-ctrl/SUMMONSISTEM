@@ -60,6 +60,8 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 ## Guild, Missions, Battle Pass, Index, Profile and Settings
 
 - [ ] Each destination opens its own page-specific design/status screen.
+- [ ] BattlePassTerminal, MissionBoard, GuildTerminal, IndexTerminal, ProfileTerminal, CharactersTerminal and SummonTerminal route to the matching screen.
+- [ ] ModeElevator opens Game Modes after the player enters the Play zone.
 - [ ] Guild and clan data are not fabricated; currencies remain marked pending.
 - [ ] Mission pages do not grant rewards or display invented tasks.
 - [ ] Battle Pass shows the 100-level global track direction and clearly marks reward data as not imported.
