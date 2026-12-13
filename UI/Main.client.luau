@@ -1,7 +1,12 @@
+--========================================================
 -- GACHA LEGENDS - MAIN UI CONTROLLER
--- StarterPlayer > StarterPlayerScripts > Main.client
--- Creates the shared shell and routes navigation to registered screens.
--- Individual screens never own or destroy this ScreenGui.
+-- Install as:
+-- StarterPlayer > StarterPlayerScripts > Main (LocalScript)
+--
+-- Owns the shared ScreenGui, global header, navigation and routing.
+-- Individual screen modules are registered through ScreenRegistry.
+-- This script never creates gameplay data or calls gameplay remotes.
+--========================================================
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,279 +23,462 @@ local NavigationConfig = require(shared:WaitForChild("Config"):WaitForChild("Nav
 local HomeScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("HomeScreen"))
 
 local colors = Theme.Colors
-local gui = Instance.new("ScreenGui")
-gui.Name = "GachaLegendsGui"
-gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
-gui.DisplayOrder = 20
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.Parent = playerGui
+local fonts = Theme.Fonts
+local layout = Theme.Layout
 
-local shell = Instance.new("Frame")
-shell.Name = "Shell"
-shell.Size = UDim2.fromScale(1, 1)
-shell.BackgroundColor3 = colors.Background
-shell.BorderSizePixel = 0
-shell.Parent = gui
+local NAV_WIDTH = 222
+local NAV_COMPACT_WIDTH = 76
+local HEADER_HEIGHT = layout.HeaderHeight or 68
+local MOTION = layout.MotionFast or 0.12
 
-local side = Instance.new("Frame")
-side.Name = "Navigation"
-side.Size = UDim2.new(0, Theme.Layout.SideRailWidth + 118, 1, 0)
-side.BackgroundColor3 = colors.BackgroundDeep
-side.BorderSizePixel = 0
-side.Parent = shell
+-- Only replace this system's own GUI if the LocalScript is restarted.
+local previousGui = playerGui:FindFirstChild("GachaLegendsGui")
+if previousGui then
+    previousGui:Destroy()
+end
 
-local sideStroke = Instance.new("UIStroke")
-sideStroke.Color = colors.Border
-sideStroke.Transparency = 0.88
-sideStroke.Parent = side
+local function create(className, properties, parent)
+    return Components.Create(className, properties, parent)
+end
 
-local brand = Instance.new("TextLabel")
-brand.Name = "Brand"
-brand.Position = UDim2.fromOffset(20, 22)
-brand.Size = UDim2.new(1, -36, 0, 46)
-brand.BackgroundTransparency = 1
-brand.Text = "GACHA\nLEGENDS"
-brand.TextColor3 = colors.Text
-brand.TextSize = 17
-brand.Font = Theme.Fonts.Display
-brand.TextXAlignment = Enum.TextXAlignment.Left
-brand.TextYAlignment = Enum.TextYAlignment.Center
-brand.Parent = side
+local function addCorner(parent, radius)
+    return Components.Corner(parent, radius)
+end
 
-local navScroll = Instance.new("ScrollingFrame")
-navScroll.Name = "NavigationList"
-navScroll.Position = UDim2.fromOffset(12, 92)
-navScroll.Size = UDim2.new(1, -24, 1, -164)
-navScroll.BackgroundTransparency = 1
-navScroll.BorderSizePixel = 0
-navScroll.ScrollBarThickness = 2
-navScroll.ScrollBarImageColor3 = colors.Border
-navScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-navScroll.CanvasSize = UDim2.new()
-navScroll.Parent = side
+local function addStroke(parent, transparency, thickness)
+    return Components.Stroke(parent, colors.Border, transparency, thickness)
+end
 
-local navLayout = Instance.new("UIListLayout")
-navLayout.Padding = UDim.new(0, 7)
-navLayout.SortOrder = Enum.SortOrder.LayoutOrder
-navLayout.Parent = navScroll
+local gui = create("ScreenGui", {
+    Name = "GachaLegendsGui",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    DisplayOrder = 20,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, playerGui)
 
-local header = Instance.new("Frame")
-header.Name = "GlobalHeader"
-header.Position = UDim2.new(0, side.Size.X.Offset, 0, 0)
-header.Size = UDim2.new(1, -side.Size.X.Offset, 0, Theme.Layout.HeaderHeight)
-header.BackgroundColor3 = colors.Background
-header.BorderSizePixel = 0
-header.Parent = shell
+local shell = create("Frame", {
+    Name = "Shell",
+    Size = UDim2.fromScale(1, 1),
+    BackgroundColor3 = colors.Background,
+    BorderSizePixel = 0,
+}, gui)
 
-local headerLine = Instance.new("Frame")
-headerLine.Position = UDim2.new(0, 0, 1, -1)
-headerLine.Size = UDim2.new(1, 0, 0, 1)
-headerLine.BackgroundColor3 = colors.Border
-headerLine.BackgroundTransparency = 0.82
-headerLine.BorderSizePixel = 0
-headerLine.Parent = header
+local navigation = create("Frame", {
+    Name = "Navigation",
+    Size = UDim2.new(0, NAV_WIDTH, 1, 0),
+    BackgroundColor3 = colors.BackgroundDeep,
+    BorderSizePixel = 0,
+    ClipsDescendants = true,
+}, shell)
+addStroke(navigation, 0.86, 1)
 
-local pageTitle = Instance.new("TextLabel")
-pageTitle.Name = "PageTitle"
-pageTitle.Position = UDim2.fromOffset(28, 0)
-pageTitle.Size = UDim2.new(0.5, -28, 1, 0)
-pageTitle.BackgroundTransparency = 1
-pageTitle.Text = "HOME"
-pageTitle.TextColor3 = colors.Text
-pageTitle.TextSize = 15
-pageTitle.Font = Theme.Fonts.Heading
-pageTitle.TextXAlignment = Enum.TextXAlignment.Left
-pageTitle.Parent = header
+local brand = create("TextLabel", {
+    Name = "Brand",
+    Position = UDim2.fromOffset(22, 20),
+    Size = UDim2.new(1, -42, 0, 58),
+    BackgroundTransparency = 1,
+    Text = "GACHA\nLEGENDS",
+    TextColor3 = colors.Text,
+    TextSize = 21,
+    Font = fonts.Display,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Center,
+}, navigation)
 
-local currency = Instance.new("TextLabel")
-currency.Name = "CurrencyDisplay"
-currency.AnchorPoint = Vector2.new(1, 0.5)
-currency.Position = UDim2.new(1, -24, 0.5, 0)
-currency.Size = UDim2.fromOffset(160, 34)
-currency.BackgroundColor3 = colors.Surface
-currency.BorderSizePixel = 0
-currency.Text = "AZURAS   —"
-currency.TextColor3 = colors.AccentWarm
-currency.TextSize = 12
-currency.Font = Theme.Fonts.Heading
-currency.Parent = header
-local currencyCorner = Instance.new("UICorner")
-currencyCorner.CornerRadius = UDim.new(0, 7)
-currencyCorner.Parent = currency
-local currencyStroke = Instance.new("UIStroke")
-currencyStroke.Color = colors.Border
-currencyStroke.Transparency = 0.78
-currencyStroke.Parent = currency
+local brandCaption = create("TextLabel", {
+    Name = "BrandCaption",
+    Position = UDim2.fromOffset(23, 78),
+    Size = UDim2.new(1, -44, 0, 16),
+    BackgroundTransparency = 1,
+    Text = "THE ODYSSEY BEGINS",
+    TextColor3 = colors.AccentWarm,
+    TextSize = 8,
+    Font = fonts.Heading,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, navigation)
 
-local content = Instance.new("Frame")
-content.Name = "ScreenContent"
-content.Position = UDim2.new(0, side.Size.X.Offset, 0, Theme.Layout.HeaderHeight)
-content.Size = UDim2.new(1, -side.Size.X.Offset, 1, -Theme.Layout.HeaderHeight)
-content.BackgroundTransparency = 1
-content.ClipsDescendants = true
-content.Parent = shell
+local navDivider = create("Frame", {
+    Name = "BrandDivider",
+    Position = UDim2.fromOffset(20, 104),
+    Size = UDim2.new(1, -40, 0, 1),
+    BackgroundColor3 = colors.Border,
+    BackgroundTransparency = 0.76,
+    BorderSizePixel = 0,
+}, navigation)
 
-local pagePadding = Instance.new("UIPadding")
-pagePadding.PaddingTop = UDim.new(0, 28)
-pagePadding.PaddingBottom = UDim.new(0, 24)
-pagePadding.PaddingLeft = UDim.new(0, 30)
-pagePadding.PaddingRight = UDim.new(0, 30)
-pagePadding.Parent = content
+local navScroll = create("ScrollingFrame", {
+    Name = "NavigationList",
+    Position = UDim2.fromOffset(12, 118),
+    Size = UDim2.new(1, -24, 1, -204),
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 2,
+    ScrollBarImageColor3 = colors.Border,
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    CanvasSize = UDim2.new(),
+}, navigation)
+
+local navLayout = create("UIListLayout", {
+    Padding = UDim.new(0, 5),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, navScroll)
+
+local footer = create("Frame", {
+    Name = "NavigationFooter",
+    AnchorPoint = Vector2.new(0, 1),
+    Position = UDim2.new(0, 12, 1, -12),
+    Size = UDim2.new(1, -24, 0, 72),
+    BackgroundTransparency = 1,
+}, navigation)
+
+create("UIListLayout", {
+    Padding = UDim.new(0, 5),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, footer)
+
+local header = create("Frame", {
+    Name = "GlobalHeader",
+    Position = UDim2.new(0, NAV_WIDTH, 0, 0),
+    Size = UDim2.new(1, -NAV_WIDTH, 0, HEADER_HEIGHT),
+    BackgroundColor3 = colors.BackgroundDeep,
+    BackgroundTransparency = 0.18,
+    BorderSizePixel = 0,
+}, shell)
+
+create("Frame", {
+    Name = "HeaderDivider",
+    Position = UDim2.new(0, 0, 1, -1),
+    Size = UDim2.new(1, 0, 0, 1),
+    BackgroundColor3 = colors.Border,
+    BackgroundTransparency = 0.84,
+    BorderSizePixel = 0,
+}, header)
+
+local pageTitle = create("TextLabel", {
+    Name = "PageTitle",
+    Position = UDim2.fromOffset(28, 0),
+    Size = UDim2.new(0.55, -28, 1, 0),
+    BackgroundTransparency = 1,
+    Text = "HOME",
+    TextColor3 = colors.Text,
+    TextSize = 15,
+    Font = fonts.Heading,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, header)
+
+local pageEyebrow = create("TextLabel", {
+    Name = "PageEyebrow",
+    Position = UDim2.fromOffset(28, 43),
+    Size = UDim2.new(0.55, -28, 0, 13),
+    BackgroundTransparency = 1,
+    Text = "GACHA LEGENDS  /  MAIN MENU",
+    TextColor3 = colors.TextMuted,
+    TextSize = 8,
+    Font = fonts.Medium,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, header)
+
+local wallet = create("Frame", {
+    Name = "Wallet",
+    AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -24, 0.5, 0),
+    Size = UDim2.fromOffset(166, 36),
+    BackgroundColor3 = colors.Surface,
+    BorderSizePixel = 0,
+}, header)
+addCorner(wallet, 7)
+addStroke(wallet, 0.78, 1)
+
+local walletLabel = create("TextLabel", {
+    Name = "AzurasLabel",
+    Position = UDim2.fromOffset(12, 0),
+    Size = UDim2.new(1, -24, 1, 0),
+    BackgroundTransparency = 1,
+    Text = "AZURAS     —",
+    TextColor3 = colors.AccentWarm,
+    TextSize = 11,
+    Font = fonts.Heading,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, wallet)
+
+local content = create("Frame", {
+    Name = "ScreenContent",
+    Position = UDim2.new(0, NAV_WIDTH, 0, HEADER_HEIGHT),
+    Size = UDim2.new(1, -NAV_WIDTH, 1, -HEADER_HEIGHT),
+    BackgroundTransparency = 1,
+    ClipsDescendants = true,
+}, shell)
+
+local contentPadding = create("UIPadding", {
+    PaddingTop = UDim.new(0, 24),
+    PaddingBottom = UDim.new(0, 22),
+    PaddingLeft = UDim.new(0, 28),
+    PaddingRight = UDim.new(0, 28),
+}, content)
 
 local activeButtons = {}
 local currentKey = nil
+local compactNavigation = false
+local placeholder
 
-local function showPlaceholder(key, labelText)
+local function setButtonSelected(button, selected)
+    local targetColor = selected and colors.SurfaceRaised or colors.BackgroundDeep
+    local targetText = selected and colors.AccentWarm or colors.TextSecondary
+    TweenService:Create(button, TweenInfo.new(MOTION), {
+        BackgroundColor3 = targetColor,
+        TextColor3 = targetText,
+    }):Play()
+
+    local outline = button:FindFirstChild("SelectionStroke")
+    if outline then
+        TweenService:Create(outline, TweenInfo.new(MOTION), {
+            Transparency = selected and 0.48 or 1,
+        }):Play()
+    end
+end
+
+local function updateNavigationSelection(key)
+    for buttonKey, button in pairs(activeButtons) do
+        setButtonSelected(button, buttonKey == key)
+    end
+end
+
+local function setPlaceholder(key, labelText)
     for _, child in ipairs(content:GetChildren()) do
-        if child:IsA("GuiObject") and child.Name ~= "UIPadding" then
+        if child:IsA("GuiObject") and child ~= contentPadding then
             child.Visible = false
         end
     end
 
-    local placeholder = content:FindFirstChild("FutureScreen")
     if not placeholder then
-        placeholder = Instance.new("Frame")
-        placeholder.Name = "FutureScreen"
-        placeholder.Size = UDim2.fromScale(1, 1)
-        placeholder.BackgroundTransparency = 1
-        placeholder.Parent = content
+        placeholder = create("Frame", {
+            Name = "DevelopmentPlaceholder",
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+        }, content)
 
-        local title = Instance.new("TextLabel")
-        title.Name = "Title"
-        title.Position = UDim2.fromScale(0, 0.36)
-        title.Size = UDim2.new(1, 0, 0, 44)
-        title.BackgroundTransparency = 1
-        title.TextColor3 = colors.Text
-        title.TextSize = 25
-        title.Font = Theme.Fonts.Display
-        title.Parent = placeholder
+        local marker = create("TextLabel", {
+            Name = "Marker",
+            Position = UDim2.new(0, 0, 0.34, 0),
+            Size = UDim2.new(1, 0, 0, 20),
+            BackgroundTransparency = 1,
+            Text = "GACHA LEGENDS  /  MODULE IN DEVELOPMENT",
+            TextColor3 = colors.AccentWarm,
+            TextSize = 9,
+            Font = fonts.Heading,
+            TextXAlignment = Enum.TextXAlignment.Center,
+        }, placeholder)
 
-        local detail = Instance.new("TextLabel")
-        detail.Name = "Detail"
-        detail.Position = UDim2.fromScale(0, 0.36)
-        detail.Size = UDim2.new(1, 0, 0, 82)
-        detail.BackgroundTransparency = 1
-        detail.TextColor3 = colors.TextSecondary
-        detail.TextSize = 13
-        detail.Font = Theme.Fonts.Body
-        detail.TextWrapped = true
-        detail.Parent = placeholder
+        local title = create("TextLabel", {
+            Name = "Title",
+            Position = UDim2.new(0, 0, 0.40, 0),
+            Size = UDim2.new(1, 0, 0, 48),
+            BackgroundTransparency = 1,
+            TextColor3 = colors.Text,
+            TextSize = 26,
+            Font = fonts.Display,
+            TextXAlignment = Enum.TextXAlignment.Center,
+        }, placeholder)
+
+        local detail = create("TextLabel", {
+            Name = "Detail",
+            Position = UDim2.new(0.15, 0, 0.49, 0),
+            Size = UDim2.new(0.7, 0, 0, 54),
+            BackgroundTransparency = 1,
+            TextColor3 = colors.TextSecondary,
+            TextSize = 12,
+            Font = fonts.Body,
+            TextWrapped = true,
+            TextXAlignment = Enum.TextXAlignment.Center,
+            TextYAlignment = Enum.TextYAlignment.Top,
+        }, placeholder)
+
+        create("Frame", {
+            Name = "AccentLine",
+            Position = UDim2.new(0.46, 0, 0.57, 0),
+            Size = UDim2.new(0.08, 0, 0, 2),
+            BackgroundColor3 = colors.AccentWarm,
+            BorderSizePixel = 0,
+        }, placeholder)
     end
+
+    placeholder.Title.Text = string.upper(labelText or key)
     placeholder.Visible = true
-    placeholder.Title.Text = string.upper(labelText)
-    placeholder.Detail.Text = "This module is part of the Gacha Legends build plan. Its dedicated screen will be connected here without changing the shared navigation."
 end
 
 local function navigate(key, labelText)
-    if currentKey == key then return end
-    if currentKey then
-        Registry.CloseActive("Navigation")
+    if type(key) ~= "string" or key == "" or currentKey == key then
+        return
     end
 
+    Registry.CloseActive("Navigation")
     currentKey = key
-    pageTitle.Text = string.upper(labelText or key)
 
-    for buttonKey, button in pairs(activeButtons) do
-        local selected = buttonKey == key
-        button.BackgroundColor3 = selected and colors.SurfaceRaised or colors.BackgroundDeep
-        button.TextColor3 = selected and colors.AccentWarm or colors.TextSecondary
-    end
+    local displayName = labelText or key
+    pageTitle.Text = string.upper(displayName)
+    pageEyebrow.Text = "GACHA LEGENDS  /  " .. string.upper(displayName)
+    updateNavigationSelection(key)
 
     if Registry.Get(key) then
-        local placeholder = content:FindFirstChild("FutureScreen")
-        if placeholder then placeholder.Visible = false end
+        if placeholder then
+            placeholder.Visible = false
+        end
         Registry.Open(key)
     else
-        showPlaceholder(key, labelText or key)
+        setPlaceholder(key, displayName)
     end
 end
 
-local function makeNavButton(item, order)
-    local button = Instance.new("TextButton")
-    button.Name = item.Key .. "NavigationButton"
-    button.LayoutOrder = order
-    button.Size = UDim2.new(1, 0, 0, 38)
-    button.BackgroundColor3 = colors.BackgroundDeep
-    button.BorderSizePixel = 0
-    button.AutoButtonColor = false
-    button.Text = "   " .. item.Short .. "     " .. item.Label
-    button.TextColor3 = colors.TextSecondary
-    button.TextSize = 11
-    button.Font = Theme.Fonts.Medium
-    button.TextXAlignment = Enum.TextXAlignment.Left
-    button.Parent = navScroll
+local function makeNavigationButton(item, parent, order)
+    local button = create("TextButton", {
+        Name = item.Key .. "NavigationButton",
+        LayoutOrder = order,
+        Size = UDim2.new(1, 0, 0, 38),
+        BackgroundColor3 = colors.BackgroundDeep,
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        AutoButtonColor = false,
+        Text = item.Label,
+        TextColor3 = colors.TextSecondary,
+        TextSize = 10,
+        Font = fonts.Medium,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+    }, parent)
 
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 6)
-    corner.Parent = button
+    addCorner(button, 6)
+    create("UIPadding", {
+        PaddingLeft = UDim.new(0, 12),
+        PaddingRight = UDim.new(0, 8),
+    }, button)
 
-    local line = Instance.new("UIStroke")
-    line.Color = colors.Border
-    line.Transparency = 1
-    line.Parent = button
+    local outline = create("UIStroke", {
+        Name = "SelectionStroke",
+        Color = colors.AccentWarm,
+        Transparency = 1,
+        Thickness = 1,
+    }, button)
+
+    button.MouseEnter:Connect(function()
+        if currentKey ~= item.Key then
+            TweenService:Create(button, TweenInfo.new(MOTION), {
+                BackgroundColor3 = colors.SurfaceHover,
+            }):Play()
+        end
+    end)
+
+    button.MouseLeave:Connect(function()
+        if currentKey ~= item.Key then
+            TweenService:Create(button, TweenInfo.new(MOTION), {
+                BackgroundColor3 = colors.BackgroundDeep,
+            }):Play()
+        end
+    end)
 
     button.Activated:Connect(function()
         navigate(item.Key, item.Label)
     end)
+
     activeButtons[item.Key] = button
+    return button
 end
 
 local order = 0
 for _, group in ipairs(NavigationConfig.Groups) do
     order += 1
-    local groupLabel = Instance.new("TextLabel")
-    groupLabel.LayoutOrder = order
-    groupLabel.Size = UDim2.new(1, 0, 0, 20)
-    groupLabel.BackgroundTransparency = 1
-    groupLabel.Text = group.Name
-    groupLabel.TextColor3 = colors.TextMuted
-    groupLabel.TextSize = 9
-    groupLabel.Font = Theme.Fonts.Heading
-    groupLabel.TextXAlignment = Enum.TextXAlignment.Left
-    groupLabel.Parent = navScroll
+    local heading = create("TextLabel", {
+        Name = group.Name .. "Heading",
+        LayoutOrder = order * 100,
+        Size = UDim2.new(1, 0, 0, 22),
+        BackgroundTransparency = 1,
+        Text = group.Name,
+        TextColor3 = colors.TextMuted,
+        TextSize = 9,
+        Font = fonts.Heading,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, navScroll)
+
+    create("UIPadding", {
+        PaddingLeft = UDim.new(0, 8),
+    }, heading)
 
     for _, item in ipairs(group.Items) do
         order += 1
-        makeNavButton(item, order)
+        makeNavigationButton(item, navScroll, order * 100)
     end
 end
 
-local footer = Instance.new("Frame")
-footer.Name = "NavigationFooter"
-footer.AnchorPoint = Vector2.new(0, 1)
-footer.Position = UDim2.new(0, 12, 1, -14)
-footer.Size = UDim2.new(1, -24, 0, 72)
-footer.BackgroundTransparency = 1
-footer.Parent = side
-
-local footerLayout = Instance.new("UIListLayout")
-footerLayout.Padding = UDim.new(0, 6)
-footerLayout.Parent = footer
-
-for _, item in ipairs(NavigationConfig.FooterItems) do
-    local button = Instance.new("TextButton")
-    button.Name = item.Key .. "NavigationButton"
-    button.Size = UDim2.new(1, 0, 0, 32)
-    button.BackgroundColor3 = colors.BackgroundDeep
-    button.BorderSizePixel = 0
-    button.AutoButtonColor = false
-    button.Text = "   " .. item.Short .. "     " .. item.Label
-    button.TextColor3 = colors.TextSecondary
-    button.TextSize = 10
-    button.Font = Theme.Fonts.Medium
-    button.TextXAlignment = Enum.TextXAlignment.Left
-    button.Parent = footer
-    local corner = Instance.new("UICorner")
-    corner.CornerRadius = UDim.new(0, 6)
-    corner.Parent = button
-    button.Activated:Connect(function()
-        navigate(item.Key, item.Label)
-    end)
-    activeButtons[item.Key] = button
+for index, item in ipairs(NavigationConfig.FooterItems) do
+    makeNavigationButton(item, footer, index)
 end
 
-local context = {
+local function updateResponsiveLayout()
+    local camera = workspace.CurrentCamera
+    if not camera then
+        return
+    end
+
+    local viewport = camera.ViewportSize
+    local shouldCompact = viewport.X < 1050
+    compactNavigation = shouldCompact
+
+    local navWidth = shouldCompact and NAV_COMPACT_WIDTH or NAV_WIDTH
+    navigation.Size = UDim2.new(0, navWidth, 1, 0)
+    header.Position = UDim2.new(0, navWidth, 0, 0)
+    header.Size = UDim2.new(1, -navWidth, 0, HEADER_HEIGHT)
+    content.Position = UDim2.new(0, navWidth, 0, HEADER_HEIGHT)
+    content.Size = UDim2.new(1, -navWidth, 1, -HEADER_HEIGHT)
+
+    brand.Visible = not shouldCompact
+    brandCaption.Visible = not shouldCompact
+    navDivider.Visible = not shouldCompact
+    navScroll.Position = UDim2.fromOffset(shouldCompact and 7 or 12, shouldCompact and 24 or 118)
+    navScroll.Size = UDim2.new(1, shouldCompact and -14 or -24, 1, -204)
+    footer.Position = UDim2.new(0, shouldCompact and 7 or 12, 1, -12)
+    footer.Size = UDim2.new(1, shouldCompact and -14 or -24, 0, 72)
+
+    contentPadding.PaddingLeft = UDim.new(0, shouldCompact and 18 or 28)
+    contentPadding.PaddingRight = UDim.new(0, shouldCompact and 18 or 28)
+
+    for _, group in ipairs(NavigationConfig.Groups) do
+        local heading = navScroll:FindFirstChild(group.Name .. "Heading")
+        if heading then
+            heading.Visible = not shouldCompact
+        end
+        for _, item in ipairs(group.Items) do
+            local button = activeButtons[item.Key]
+            if button then
+                button.Text = shouldCompact and item.Short or item.Label
+                button.TextXAlignment = shouldCompact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+                button.TextSize = shouldCompact and 11 or 10
+                local padding = button:FindFirstChildOfClass("UIPadding")
+                if padding then
+                    padding.PaddingLeft = UDim.new(0, shouldCompact and 0 or 12)
+                    padding.PaddingRight = UDim.new(0, shouldCompact and 0 or 8)
+                end
+            end
+        end
+    end
+
+    for _, item in ipairs(NavigationConfig.FooterItems) do
+        local button = activeButtons[item.Key]
+        if button then
+            button.Text = shouldCompact and item.Short or item.Label
+            button.TextXAlignment = shouldCompact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+            local padding = button:FindFirstChildOfClass("UIPadding")
+            if padding then
+                padding.PaddingLeft = UDim.new(0, shouldCompact and 0 or 12)
+            end
+        end
+    end
+
+    pageTitle.Position = UDim2.fromOffset(shouldCompact and 18 or 28, 0)
+    pageEyebrow.Position = UDim2.fromOffset(shouldCompact and 18 or 28, 43)
+    wallet.Position = UDim2.new(1, -16, 0.5, 0)
+end
+
+local homeContext = {
     Theme = Theme,
     Components = Components,
     Content = content,
@@ -298,20 +486,37 @@ local context = {
         local labelText = key
         for _, group in ipairs(NavigationConfig.Groups) do
             for _, item in ipairs(group.Items) do
-                if item.Key == key then labelText = item.Label end
+                if item.Key == key then
+                    labelText = item.Label
+                    break
+                end
             end
         end
         for _, item in ipairs(NavigationConfig.FooterItems) do
-            if item.Key == key then labelText = item.Label end
+            if item.Key == key then
+                labelText = item.Label
+            end
         end
         navigate(key, labelText)
     end,
 }
 
-local homeScreen = HomeScreenModule.new(context)
+local homeScreen = HomeScreenModule.new(homeContext)
 Registry.Register("Home", homeScreen)
 
--- Initial route
+local camera = workspace.CurrentCamera
+if camera then
+    camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveLayout)
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+    local newCamera = workspace.CurrentCamera
+    if newCamera then
+        newCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveLayout)
+        updateResponsiveLayout()
+    end
+end)
+
+updateResponsiveLayout()
 navigate("Home", "HOME")
 
-print("[GachaLegendsUI] Shared navigation initialized.")
+print("[GachaLegendsUI] Main navigation initialized.")
