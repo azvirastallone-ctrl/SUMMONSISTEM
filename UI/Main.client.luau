@@ -524,7 +524,6 @@ Registry.Register("BattlePass", BattlePassScreenModule.new(homeContext))
 for _, pageKey in ipairs({
     "Guild",
     "Missions",
-    "BattlePass",
     "Index",
     "Raids",
     "Events",
