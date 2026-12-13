@@ -46,6 +46,7 @@ local openScreenRemote = getOrCreateRemote(Config.OpenScreenRemote, "RemoteEvent
 local modeTeleportFunction = getOrCreateRemote(Config.ModeTeleportFunction, "RemoteFunction")
 
 local lastTeleportAt = {}
+local modeElevatorAccess = {}
 
 local function findDestination(destinationName)
     local destination = destinations:FindFirstChild(destinationName)
@@ -153,6 +154,12 @@ for interactionName, info in pairs(Config.UIInteractions or {}) do
                 if not canInteract(player) then
                     return
                 end
+                if info.ScreenKey == "GameModes" then
+                    modeElevatorAccess[player] = {
+                        Part = descendant,
+                        OpenedAt = os.clock(),
+                    }
+                end
                 openScreenRemote:FireClient(player, info.ScreenKey)
             end)
         end
@@ -195,6 +202,22 @@ modeTeleportFunction.OnServerInvoke = function(player, modeKey)
         return {Success = false, Message = "InvalidMode"}
     end
 
+    -- Mode entry is only authorized after the player used a real elevator
+    -- prompt. This prevents clients from bypassing the Play -> Elevator flow.
+    local access = modeElevatorAccess[player]
+    if not access or os.clock() - access.OpenedAt > 90 then
+        modeElevatorAccess[player] = nil
+        return {Success = false, Message = "UseModeElevatorFirst"}
+    end
+
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    if not root or not access.Part or not access.Part.Parent
+        or (root.Position - access.Part.Position).Magnitude > Config.Prompt.MaxActivationDistance + 10 then
+        modeElevatorAccess[player] = nil
+        return {Success = false, Message = "TooFarFromModeElevator"}
+    end
+
     local mode = modesByKey[modeKey]
     if not mode then
         return {Success = false, Message = "UnknownMode"}
@@ -220,11 +243,13 @@ modeTeleportFunction.OnServerInvoke = function(player, modeKey)
         return {Success = false, Message = "TeleportFailed"}
     end
 
+    modeElevatorAccess[player] = nil
     return {Success = true, Message = "TeleportStarted"}
 end
 
 Players.PlayerRemoving:Connect(function(player)
     lastTeleportAt[player] = nil
+    modeElevatorAccess[player] = nil
 end)
 
 print("[Lobby] Interacciones, terminales UI y elevador de modos inicializados.")
