@@ -89,3 +89,15 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 
 Do not test real purchases: the Shop purchase catalog and server purchase flow
 are not implemented yet.
+
+## Battle Pass
+
+- [ ] BattlePassScreen loads from the shared screen registry.
+- [ ] F2P and P2W tabs switch between their independent 100-level catalogs.
+- [ ] F2P totals display 50,000 Oro and 6,400 Azuras.
+- [ ] P2W totals display 150,000 Oro and 12,800 Azuras.
+- [ ] F2P contains five UA unit+weapon bundles, one UB bundle, two Weapon Tokens and two Unit Tokens.
+- [ ] P2W contains two UA unit+weapon bundles, six UB bundles, one Weapon Token, one Unit Token and one Ultimate Skin.
+- [ ] F2P level 100 contains Unit B and its matching weapon.
+- [ ] P2W level 100 contains the Ultimate Skin.
+- [ ] No claim or purchase button grants rewards before the server progression service is implemented.
