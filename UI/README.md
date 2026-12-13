@@ -14,7 +14,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Characters, Summon and Shop bridges | Connected additively; require Studio validation |
 | Game Modes | Mode directory and design notes; no matchmaking |
 | Enchantment | Read-only trait reference; no reroll service |
-| Index, Missions, Battle Pass, Guild, Events, Profile, Settings | Not implemented |
+| Guild, Missions, Battle Pass, Index, Raids, Events, Profile, Settings | Design/status pages registered; server data/actions pending |
 | Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
 
 ## Exact Roblox Studio installation — shared UI
@@ -28,12 +28,14 @@ ReplicatedStorage
     ├── Config (Folder)
     │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
-    │   └── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
+    │   ├── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
+    │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
         ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
-        └── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
+        ├── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
+        └── FeaturePageScreen (ModuleScript)         <- UI/Screens/FeaturePageScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
