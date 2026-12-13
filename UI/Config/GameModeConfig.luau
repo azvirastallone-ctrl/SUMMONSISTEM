@@ -9,8 +9,9 @@ local Config = {}
 Config.Modes = {
     {
         Key = "History",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "HistoryModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "HISTORY",
         Category = "STORY",
         Status = "SPECIFICATION PENDING",
@@ -19,8 +20,9 @@ Config.Modes = {
     },
     {
         Key = "Normal",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "NormalModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "NORMAL",
         Category = "STANDARD",
         Status = "SPECIFICATION PENDING",
@@ -29,8 +31,9 @@ Config.Modes = {
     },
     {
         Key = "Raids",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "RaidsModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "RAIDS",
         Category = "SPECIAL MISSIONS",
         Status = "DESIGN NOTES AVAILABLE",
@@ -45,8 +48,9 @@ Config.Modes = {
     },
     {
         Key = "Legend",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "LegendModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "LEGEND",
         Category = "CHALLENGE",
         Status = "SPECIFICATION PENDING",
@@ -55,8 +59,9 @@ Config.Modes = {
     },
     {
         Key = "Infinite",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "InfiniteModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "INFINITE",
         Category = "ENDURANCE",
         Status = "SPECIFICATION PENDING",
@@ -65,8 +70,9 @@ Config.Modes = {
     },
     {
         Key = "Endless",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "EndlessModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "ENDLESS",
         Category = "ENDURANCE",
         Status = "SPECIFICATION PENDING",
@@ -75,8 +81,9 @@ Config.Modes = {
     },
     {
         Key = "Almighty",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "AlmightyModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "ALMIGHTY",
         Category = "CHALLENGE",
         Status = "SPECIFICATION PENDING",
@@ -85,8 +92,9 @@ Config.Modes = {
     },
     {
         Key = "Dungeons",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "DungeonsModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "DUNGEONS",
         Category = "EXPLORATION",
         Status = "DESIGN NOTES AVAILABLE",
@@ -107,8 +115,9 @@ Config.Modes = {
     },
     {
         Key = "Chaos",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "ChaosModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "CHAOS",
         Category = "SPECIAL",
         Status = "SPECIFICATION PENDING",
@@ -117,8 +126,9 @@ Config.Modes = {
     },
     {
         Key = "OClock",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "OClockModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "O'CLOCK",
         Category = "TIME CHALLENGE",
         Status = "SPECIFICATION PENDING",
@@ -127,8 +137,9 @@ Config.Modes = {
     },
     {
         Key = "Ranked",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "RankedModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "RANKED / PVP",
         Category = "COMPETITIVE",
         Status = "SPECIFICATION PENDING",
@@ -137,8 +148,9 @@ Config.Modes = {
     },
     {
         Key = "Events",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "EventsModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "EVENTS",
         Category = "LIMITED",
         Status = "SPECIFICATION PENDING",
@@ -147,8 +159,9 @@ Config.Modes = {
     },
     {
         Key = "AFK",
-        Enabled = false, -- Enable only after the mode Place is published.
-        PlaceId = 0, -- Replace with the approved PlaceId before enabling.
+        Enabled = false, -- Enable after the mode destination is ready.
+        DestinationPart = "AFKModeSpawn", -- Optional same-place destination under Lobby/Destinations.
+        PlaceId = 0, -- Optional cross-place destination; use 0 when using DestinationPart.
         Name = "AFK",
         Category = "PASSIVE PROGRESSION",
         Status = "SPECIFICATION PENDING",
