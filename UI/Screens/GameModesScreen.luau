@@ -164,7 +164,7 @@ function GameModesScreen:Build()
             end
         end
 
-        if not selectedMode or selectedMode.Enabled ~= true or (tonumber(selectedMode.PlaceId) or 0) <= 0 then
+        if not selectedMode or selectedMode.Enabled ~= true then
             self.EnterStatus.Text = "THIS MODE IS NOT CONNECTED YET"
             return
         end
@@ -178,7 +178,7 @@ function GameModesScreen:Build()
 
         self.EnterButton.Active = false
         self.EnterButton.Text = "CONNECTING..."
-        self.EnterStatus.Text = "REQUESTING A SECURE SERVER TRANSFER"
+        self.EnterStatus.Text = "REQUESTING SERVER-VALIDATED MODE ENTRY"
 
         local ok, response = pcall(function()
             return request:InvokeServer(self.SelectedKey)
