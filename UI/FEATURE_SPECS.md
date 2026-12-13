@@ -251,3 +251,48 @@ The current individual Battle Pass catalog is defined in
 - This catalog is presentation/configuration only. BP EXP, premium purchase,
   claim validation, duplicate application, DataStore persistence and grants
   must be implemented by a server-owned service before release.
+
+## 9. Individual Missions and Battle Pass EXP
+
+The first individual mission catalog is defined in `UI/Config/MissionConfig.luau`
+and displayed by `UI/Screens/MissionsScreen.luau`. It contains:
+
+- Five daily missions: 100 BP EXP each (500 total per daily rotation).
+- Four weekly missions: 500 BP EXP each (2,000 total per weekly rotation).
+- Five one-time season milestones: 1,000 BP EXP each (5,000 total).
+- A provisional Battle Pass conversion target of 1,000 BP EXP per level,
+  or 100,000 BP EXP for level 100.
+
+These values are a first balancing proposal, not verified live-game rules.
+Daily/weekly reset timezone, exact server event hooks, task eligibility,
+mission persistence and claim behavior still require implementation and
+playtesting. Only server-validated mission claims may award BP EXP.
+
+Mission objective event keys currently proposed are:
+`UnitsDeployed`, `EnemiesDefeated`, `WavesCleared`,
+`UnitsUpgraded` and `MatchesCompleted`. The gameplay systems must emit
+trusted server-side events for these keys; the client must never submit
+authoritative progress or claim rewards directly.
+
+Guild and Clan missions remain intentionally unpopulated. The board confirms
+some reward types, but not objective catalogs, reset windows, contribution
+rules or consistent currency names. Do not enable Guild/Clan mission rewards
+until those decisions and the PlayerData schema migration are reviewed.
+
+### Required server integration contract
+
+1. MissionService loads the server-owned catalog and persistent mission state.
+2. Trusted gameplay services report objective events to MissionService.
+3. MissionService updates progress, enforces target caps and reset windows.
+4. A claim request is validated for completion and unclaimed state.
+5. The server grants the mission's BP EXP once and persists the updated BP EXP.
+6. Battle Pass progression converts accumulated BP EXP into levels using the
+   same authoritative player profile; the client only renders returned state.
+7. Premium track ownership is separate from BP EXP. Earning levels never
+   grants premium-path ownership.
+8. Reward grants and claims must be idempotent and must not duplicate after
+   retries, reconnects or server restarts.
+
+No server MissionService or DataStore migration is included in this UI/catalog
+phase. The existing PlayerData module must be inspected before any schema or
+persistence changes are made.
