@@ -127,6 +127,8 @@ Assets.Characters = {
 
 		Summon = "120306418297492",
 		GIF = "",
+		ResonanceArtwork = "", -- Full character illustration used by the Resonance Chain screen.
+		ResonanceBackground = "", -- Optional character-specific background for the Resonance Chain screen.
 	},
 
 	Seele = {
@@ -187,6 +189,8 @@ Assets.Characters = {
 
 		Summon = "120306418297492",
 		GIF = "",
+		ResonanceArtwork = "", -- Full character illustration used by the Resonance Chain screen.
+		ResonanceBackground = "", -- Optional character-specific background for the Resonance Chain screen.
 	},
 
 	Amber = {
