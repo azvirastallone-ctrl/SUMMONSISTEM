@@ -13,6 +13,9 @@ Config.Progression = {
     BattlePassLevelCap = 100,
     BPExpPerLevel = 1000,
     TotalBPExpForLevel100 = 100000,
+    SeasonLengthDays = 45,
+    WeeklyResetPeriodsPerSeason = 7,
+    ExpectedMaxSeasonBPExp = 123750,
     BPExpSource = "CLAIMED INDIVIDUAL MISSIONS",
     BalanceStatus = "PROVISIONAL - PLAYTEST AND ECONOMY REVIEW REQUIRED",
 }
@@ -39,7 +42,7 @@ end
 
 Config.Individual = {
     Daily = {
-        mission("D001", "First Deployment", "Deploy units in any supported match.", "UnitsDeployed", 5, 100, "Daily"),
+        mission("D001", "First Deployment", "Deploy units in any supported match.", "UnitsDeployed", 5, 350, "Daily"),
         mission("D002", "Enemy Suppression", "Defeat enemies in any supported match.", "EnemiesDefeated", 50, 100, "Daily"),
         mission("D003", "Hold the Line", "Clear waves in any supported match.", "WavesCleared", 10, 100, "Daily"),
         mission("D004", "Field Preparation", "Upgrade units during a match.", "UnitsUpgraded", 3, 100, "Daily"),
@@ -47,14 +50,14 @@ Config.Individual = {
     },
 
     Weekly = {
-        mission("W001", "Veteran Commander", "Complete matches across the week.", "MatchesCompleted", 10, 500, "Weekly"),
+        mission("W001", "Veteran Commander", "Complete matches across the week.", "MatchesCompleted", 10, 1250, "Weekly"),
         mission("W002", "Large-Scale Defense", "Defeat enemies across the week.", "EnemiesDefeated", 500, 500, "Weekly"),
         mission("W003", "Strategic Deployment", "Deploy units across the week.", "UnitsDeployed", 50, 500, "Weekly"),
         mission("W004", "Battlefield Engineer", "Upgrade units across the week.", "UnitsUpgraded", 20, 500, "Weekly"),
     },
 
     Milestones = {
-        mission("M001", "Rookie Commander", "Complete your first match this season.", "MatchesCompleted", 1, 1000, "Milestone"),
+        mission("M001", "Rookie Commander", "Complete your first match this season.", "MatchesCompleted", 1, 2000, "Milestone"),
         mission("M002", "Proven Tactician", "Complete 25 matches this season.", "MatchesCompleted", 25, 1000, "Milestone"),
         mission("M003", "Enemy Exterminator", "Defeat 2,500 enemies this season.", "EnemiesDefeated", 2500, 1000, "Milestone"),
         mission("M004", "Master of Deployment", "Deploy 250 units this season.", "UnitsDeployed", 250, 1000, "Milestone"),
