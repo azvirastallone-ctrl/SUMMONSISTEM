@@ -239,6 +239,7 @@ modeTeleportFunction.OnServerInvoke = function(player, modeKey)
                 return {Success = false, Message = "LocalTeleportFailed"}
             end
             modeElevatorAccess[player] = nil
+            openScreenRemote:FireClient(player, "Home")
             return {Success = true, Message = "LocalTransferStarted"}
         end
     end
