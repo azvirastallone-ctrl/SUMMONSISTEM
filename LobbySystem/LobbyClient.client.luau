@@ -1,5 +1,8 @@
 -- GACHA LEGENDS - LOBBY CLIENT
 -- StarterPlayer > StarterPlayerScripts > LobbyClient
+--
+-- Handles the screen fade and forwards server-approved terminal interactions
+-- to the shared UIController. The client never decides teleport destinations.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,9 +11,12 @@ local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local transitionRemote = ReplicatedStorage
-    :WaitForChild("LobbySystem")
-    :WaitForChild("LobbyTransition")
+local remoteFolder = ReplicatedStorage:WaitForChild("LobbySystem")
+local transitionRemote = remoteFolder:WaitForChild("LobbyTransition")
+local openScreenRemote = remoteFolder:WaitForChild("OpenScreen")
+
+local legacyFolder = ReplicatedStorage:WaitForChild("StellarOdyssey")
+local UIController = require(legacyFolder:WaitForChild("UIController"))
 
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "LobbyTransitionGui"
@@ -50,5 +56,16 @@ transitionRemote.OnClientEvent:Connect(function(action, duration)
         playFade(0, duration)
     elseif action == "FadeIn" then
         playFade(1, duration)
+    end
+end)
+
+openScreenRemote.OnClientEvent:Connect(function(screenKey)
+    if type(screenKey) ~= "string" then
+        warn("[LobbyClient] El servidor envio una clave de interfaz invalida.")
+        return
+    end
+
+    if not UIController.RequestPage(screenKey, "LobbyTerminal") then
+        warn("[LobbyClient] No se pudo solicitar la interfaz: " .. screenKey)
     end
 end)
