@@ -1,14 +1,16 @@
 -- GACHA LEGENDS - ENCHANTMENT TRAIT CATALOG
 -- ReplicatedStorage > GachaLegendsUI > Config > TraitCatalog
 --
--- Board-derived reference values for display only.
--- Do not use this file for gameplay calculations or reroll rewards until
--- the final ranges, currency, stacking and eligibility rules are approved.
+-- The 350 pity and Oro currency come from the current Gacha Legends board.
+-- The trait effects below are copied only as legacy references from a separate
+-- Anime Legends (Rework) board. They are NOT confirmed Gacha Legends values.
+-- Never use these legacy effects for gameplay calculations or reroll rewards.
 
 local TraitCatalog = {}
 
 TraitCatalog.LegendaryPity = 350
-TraitCatalog.CurrencyStatus = "UNCONFIRMED"
+TraitCatalog.CurrencyStatus = "ORO (GACHA LEGENDS BOARD)"
+TraitCatalog.ReferenceStatus = "LEGACY EFFECTS — NOT CONFIRMED FOR GACHA LEGENDS"
 
 TraitCatalog.Traits = {
     {Name = "Power Up", Effect = "+4% to +6% damage"},
