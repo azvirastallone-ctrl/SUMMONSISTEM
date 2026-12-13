@@ -158,9 +158,9 @@ Config.Skins = {
 	-- },
 }
 
--- 3D viewport integration is intentionally prepared but inactive.
--- Set Model and IdleAnimations after the character rigs and animations
--- have been created and published.
+-- The center-stage 3D viewport is the required character presentation.
+-- It remains disabled until CharacterModels rigs and idle animations are
+-- installed under ReplicatedStorage.StellarOdyssey and checked in Studio.
 Config.CharacterPresentation = {
 	Enabled = false,
 	ShowArtwork = false, -- Keep all 2D character artwork disabled until 3D rigs are ready.
