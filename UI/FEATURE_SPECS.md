@@ -221,3 +221,33 @@ Character-specific upgrades and ascensions remain inside Characters. A separate 
 Legacy trait-effect reference from the separate Anime Legends (Rework) board is
 not an approved Gacha Legends source and is intentionally excluded from this
 verified-reference list.
+
+### Approved individual Battle Pass reward catalog
+
+The current individual Battle Pass catalog is defined in
+`UI/Config/BattlePassConfig.luau` and displayed by
+`UI/Screens/BattlePassScreen.luau`. It has 100 levels in two separate paths.
+
+| Requirement | F2P | P2W |
+| --- | ---: | ---: |
+| Oro total | 50,000 | 150,000 |
+| Azuras total | 6,400 | 12,800 |
+| Unit A + matching weapon bundles | 5 | 2 |
+| Unit B + matching weapon bundles | 1 | 6 |
+| Weapon Tokens | 2 | 1 |
+| Unit Tokens | 2 | 1 |
+| Ultimate Skins | 0 | 1 |
+
+- `UA` identifies Unit A; `UB` identifies Unit B.
+- A unit reward is one inseparable package containing the unit copy and its
+  corresponding weapon copy. The first bundle unlocks the unit; subsequent
+  bundles are duplicate copies.
+- F2P level 100 grants Unit B and its matching weapon.
+- P2W level 100 grants the Ultimate Skin.
+- Each path distributes Oro and Azuras across 20 currency checkpoints.
+- The working season direction is 45 days, but the timer is not active.
+- Generic cosmetic/material entries use placeholder AssetKeys until the final
+  item names and actual asset IDs are supplied.
+- This catalog is presentation/configuration only. BP EXP, premium purchase,
+  claim validation, duplicate application, DataStore persistence and grants
+  must be implemented by a server-owned service before release.
