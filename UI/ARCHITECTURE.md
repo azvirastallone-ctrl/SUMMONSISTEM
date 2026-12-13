@@ -15,12 +15,14 @@ ReplicatedStorage
     ├── Config (Folder)
     │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
     │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
-    │   └── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
+    │   ├── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
+    │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
         ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
-        └── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
+        ├── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
+        └── FeaturePageScreen (ModuleScript)         <- UI/Screens/FeaturePageScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
@@ -69,7 +71,8 @@ SummonServer and CharactersServer share the same PlayerData module and cache.
 - Characters, Summon and Shop open through StellarOdyssey.UIController events.
 - Game Modes is a design directory and does not start matches.
 - Enchantment is a read-only trait reference and does not reroll or spend currency.
-- Unregistered destinations display a development placeholder.
+- Guild, Missions, Battle Pass, Index, Raids, Events, Profile and Settings use
+  config-driven design/status pages; no server actions are enabled.
 
 ## 4. Ownership and no-duplicate rule
 
