@@ -13,9 +13,11 @@ Config.Season = {
     LevelCap = 100,
     DurationDays = 45, -- Current project direction; season timer is not active.
     ProgressionSource = "BP EXP FROM CLAIMED INDIVIDUAL MISSIONS",
-    BPExpPerLevel = 1000, -- Provisional balance target from MissionConfig.
-    TotalBPExpForLevel100 = 100000, -- Provisional; validate during playtesting.
-    BalanceStatus = "PROVISIONAL - PLAYTEST AND ECONOMY REVIEW REQUIRED",
+    BaseXPForLevel = 800,
+    XPIncreasePerLevel = 28,
+    FinalLevelRequirement = 3544,
+    TotalBPExpForLevel100 = 215028,
+    BalanceStatus = "FIXED CURVE - 215,028 XP TO LEVEL 100",
 }
 
 local function reward(kind, category, name, amount, extra)
@@ -207,5 +209,33 @@ Config.Paths = {
     F2P = f2p,
     P2W = p2w,
 }
+
+-- XP required to advance from the supplied level to the next one.
+-- Level 100 is the cap and has no further requirement.
+function Config.GetXPForLevel(level)
+    level = math.floor(tonumber(level) or 0)
+    if level < 1 or level >= Config.Season.LevelCap then
+        return 0
+    end
+    return Config.Season.BaseXPForLevel
+        + (level - 1) * Config.Season.XPIncreasePerLevel
+end
+
+-- Converts total earned BP EXP into the current level and in-level progress.
+function Config.GetLevelFromXP(totalXP)
+    local remaining = math.max(0, math.floor(tonumber(totalXP) or 0))
+    local level = 1
+
+    while level < Config.Season.LevelCap do
+        local required = Config.GetXPForLevel(level)
+        if remaining < required then
+            return level, remaining, required
+        end
+        remaining -= required
+        level += 1
+    end
+
+    return Config.Season.LevelCap, 0, 0
+end
 
 return Config
