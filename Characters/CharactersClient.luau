@@ -1994,9 +1994,10 @@ local function renderResonance(key, owned)
 	-- left information / activation panel, character artwork in the center,
 	-- and six constellation nodes arranged along the right edge.
 	sectionContent.Visible = false
+	grid.Visible = false
 	right.Visible = false
 	left.Position = UDim2.new(0.035, 0, 0.025, 0)
-	left.Size = UDim2.new(0.265, 0, 0.92, 0)
+	left.Size = UDim2.new(0.26, 0, 0.92, 0)
 	left.BackgroundColor3 = Color3.fromRGB(7, 14, 22)
 	left.BackgroundTransparency = 0.16
 	left.BorderSizePixel = 0
@@ -2067,8 +2068,8 @@ local function renderResonance(key, owned)
 	if backgroundId == nil or backgroundId == "" then
 		backgroundId = characterAssets.Background or ""
 	end
-	stage.Position = UDim2.new(0.285, 0, 0, 0)
-	stage.Size = UDim2.new(0.705, 0, 1, 0)
+	stage.Position = UDim2.new(0.305, 0, 0, 0)
+	stage.Size = UDim2.new(0.685, 0, 1, 0)
 	stage.ClipsDescendants = true
 	stageBackground.Image = Assets.Image(backgroundId)
 	stageBackground.Visible = stageBackground.Image ~= ""
@@ -2390,6 +2391,7 @@ function renderSection(key)
 	-- More Stats, Combat Style and Upgrade Character open in the
 	-- independent full-screen detail overlay and must never resize this panel.
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
+	grid.Visible = true
 	left.Position = UDim2.new(0.075, 0, 0.025, 0)
 	left.BackgroundTransparency = 1
 	left.ClipsDescendants = false
