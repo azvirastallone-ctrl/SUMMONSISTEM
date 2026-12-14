@@ -42,6 +42,10 @@ local previousGui = playerGui:FindFirstChild("GachaLegendsGui")
 if previousGui then
     previousGui:Destroy()
 end
+local previousPhoneOverlay = playerGui:FindFirstChild("GachaLegendsPhoneOverlay")
+if previousPhoneOverlay then
+    previousPhoneOverlay:Destroy()
+end
 
 local function create(className, properties, parent)
     return Components.Create(className, properties, parent)
@@ -60,6 +64,16 @@ local gui = create("ScreenGui", {
     ResetOnSpawn = false,
     IgnoreGuiInset = true,
     DisplayOrder = 20,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, playerGui)
+
+-- Keep the floating PHONE control above legacy app ScreenGuis such as CharactersGui.
+-- The main app shell remains at DisplayOrder 20; only this small launcher uses a higher layer.
+local phoneOverlayGui = create("ScreenGui", {
+    Name = "GachaLegendsPhoneOverlay",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    DisplayOrder = 100,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, playerGui)
 
@@ -362,7 +376,7 @@ floatingPhoneButton = create("TextButton", {
     Font = fonts.Heading,
     Visible = false,
     ZIndex = 60,
-}, gui)
+}, phoneOverlayGui)
 addCorner(floatingPhoneButton, 12)
 addStroke(floatingPhoneButton, 0.45, 1)
 floatingPhoneButton.Activated:Connect(function()
