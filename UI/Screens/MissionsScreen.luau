@@ -2,13 +2,13 @@
 -- GACHA LEGENDS - MISSIONS SCREEN
 -- ReplicatedStorage > GachaLegendsUI > Screens > MissionsScreen
 --
--- Read-only mission catalog preview. No progress or claim is simulated.
+-- Displays the server-owned mission state. Claims are sent to the
+-- server; the client never submits progress or awards BP EXP.
 --========================================================
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local MissionConfig = require(
-    ReplicatedStorage:WaitForChild("GachaLegendsUI"):WaitForChild("Config"):WaitForChild("MissionConfig")
-)
+local Shared = ReplicatedStorage:WaitForChild("GachaLegendsUI")
+local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 
 local MissionsScreen = {}
 MissionsScreen.__index = MissionsScreen
@@ -61,11 +61,28 @@ local function formatNumber(value)
     return grouped
 end
 
+local function getRemotes()
+    local remotes = Shared:WaitForChild("Remotes", 10)
+    if not remotes then
+        return nil
+    end
+    local getState = remotes:WaitForChild("GetMissionState", 10)
+    local claim = remotes:WaitForChild("ClaimMission", 10)
+    local updated = remotes:WaitForChild("MissionStateUpdated", 10)
+    if not getState or not claim or not updated then
+        return nil
+    end
+    return getState, claim, updated
+end
+
 function MissionsScreen.new(context)
     return setmetatable({
         Context = context,
         Root = nil,
         SelectedCategory = "Daily",
+        State = nil,
+        Remotes = nil,
+        StateConnection = nil,
     }, MissionsScreen)
 end
 
@@ -102,26 +119,26 @@ function MissionsScreen:Build()
     stroke(overview, colors.Border, 0.8)
 
     label(overview, "BPLabel", "BATTLE PASS PROGRESSION", 9, colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(14, 9), UDim2.new(0.6, 0, 0, 16))
-    label(overview, "BPValue", "215,028 BP EXP = LEVEL 100", 15, colors.Text, fonts.Display,
-        UDim2.fromOffset(14, 29), UDim2.new(0.65, 0, 0, 23))
-    label(overview, "BPNote", "DAILY MISSIONS + MATCHES + WEEKLIES + SEASON MILESTONES", 8,
+        UDim2.fromOffset(14, 7), UDim2.new(0.6, 0, 0, 16))
+    self.BPValue = label(overview, "BPValue", "LEVEL 1  /  0 BP EXP", 15, colors.Text, fonts.Display,
+        UDim2.fromOffset(14, 25), UDim2.new(0.65, 0, 0, 23))
+    self.BPNote = label(overview, "BPNote", "215,028 BP EXP REQUIRED FOR LEVEL 100", 8,
         colors.TextMuted, fonts.Medium,
-        UDim2.fromOffset(14, 57), UDim2.new(0.72, 0, 0, 13))
+        UDim2.fromOffset(14, 52), UDim2.new(0.72, 0, 0, 13))
 
-    local status = create("TextLabel", {
-        Name = "BalanceStatus",
+    self.SeasonStatus = create("TextLabel", {
+        Name = "SeasonStatus",
         AnchorPoint = Vector2.new(1, 0.5),
         Position = UDim2.new(1, -13, 0.5, 0),
-        Size = UDim2.fromOffset(145, 32),
+        Size = UDim2.fromOffset(154, 32),
         BackgroundColor3 = colors.SurfaceRaised,
         BorderSizePixel = 0,
-        Text = "BALANCE: SET",
-        TextColor3 = colors.Success,
+        Text = "CONNECTING...",
+        TextColor3 = colors.TextSecondary,
         TextSize = 8,
         Font = fonts.Heading,
     }, overview)
-    corner(status, 5)
+    corner(self.SeasonStatus, 5)
 
     local categoryBar = create("Frame", {
         Name = "CategoryBar",
@@ -174,7 +191,7 @@ function MissionsScreen:Build()
 
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 124),
+        CellSize = UDim2.new(0.5, -6, 0, 144),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.MissionScroll)
@@ -182,9 +199,102 @@ function MissionsScreen:Build()
     self:SelectCategory("Daily")
 end
 
+function MissionsScreen:RefreshState()
+    local getState, _, updated = getRemotes()
+    if not getState then
+        self.SeasonStatus.Text = "SERVER NOT INSTALLED"
+        self.SeasonStatus.TextColor3 = self.Context.Theme.Colors.TextMuted
+        return
+    end
+
+    self.Remotes = {GetState = getState, Updated = updated}
+    if not self.StateConnection then
+        self.StateConnection = updated.OnClientEvent:Connect(function(state)
+            if type(state) == "table" and state.Success then
+                self.State = state
+                self:RenderOverview()
+                self:SelectCategory(self.SelectedCategory)
+            end
+        end)
+    end
+
+    local ok, state = pcall(function()
+        return getState:InvokeServer()
+    end)
+    if ok and type(state) == "table" and state.Success then
+        self.State = state
+        self:RenderOverview()
+        self:SelectCategory(self.SelectedCategory)
+    else
+        self.SeasonStatus.Text = "DATA UNAVAILABLE"
+        self.SeasonStatus.TextColor3 = self.Context.Theme.Colors.TextMuted
+    end
+end
+
+function MissionsScreen:RenderOverview()
+    if not self.State then
+        return
+    end
+
+    local colors = self.Context.Theme.Colors
+    local bp = self.State.BattlePass or {}
+    self.BPValue.Text = "LEVEL " .. tostring(bp.Level or 1) .. "  /  "
+        .. formatNumber(bp.XP or 0) .. " BP EXP"
+
+    if (bp.Level or 1) >= 100 then
+        self.BPNote.Text = "MAXIMUM BATTLE PASS LEVEL REACHED"
+    elseif (bp.XPForNextLevel or 0) > 0 then
+        self.BPNote.Text = formatNumber(bp.XPIntoLevel or 0) .. " / "
+            .. formatNumber(bp.XPForNextLevel) .. " XP TO NEXT LEVEL"
+    else
+        self.BPNote.Text = "215,028 BP EXP REQUIRED FOR LEVEL 100"
+    end
+
+    if not self.State.SeasonConfigured then
+        self.SeasonStatus.Text = "SEASON DATE PENDING"
+        self.SeasonStatus.TextColor3 = colors.TextMuted
+    elseif self.State.SeasonActive then
+        self.SeasonStatus.Text = "SEASON ACTIVE"
+        self.SeasonStatus.TextColor3 = colors.Success
+    else
+        self.SeasonStatus.Text = string.upper(tostring(self.State.SeasonStatus or "INACTIVE"))
+        self.SeasonStatus.TextColor3 = colors.TextMuted
+    end
+end
+
+function MissionsScreen:Claim(category, missionId, button)
+    local _, claim = getRemotes()
+    if not claim then
+        button.Text = "SERVER NOT INSTALLED"
+        return
+    end
+
+    button.Active = false
+    button.AutoButtonColor = false
+    button.Text = "CLAIMING..."
+
+    local ok, result = pcall(function()
+        return claim:InvokeServer(category, missionId)
+    end)
+
+    if ok and type(result) == "table" and result.Success then
+        self.State = result.State
+        self:RenderOverview()
+        self:SelectCategory(category)
+    else
+        local errorCode = ok and type(result) == "table" and result.Error or "REQUEST_FAILED"
+        button.Text = string.upper(tostring(errorCode))
+        task.delay(2, function()
+            if button and button.Parent then
+                self:SelectCategory(category)
+            end
+        end)
+    end
+end
+
 function MissionsScreen:SelectCategory(category)
     local missions = MissionConfig.Individual[category]
-    if not missions then
+    if not missions or not self.MissionScroll then
         return
     end
 
@@ -213,6 +323,13 @@ function MissionsScreen:SelectCategory(category)
         table.insert(displayMissions, MissionConfig.Individual.DailyCompletionBonus)
     end
 
+    local state = self.State
+    local bucket = state and state.Missions and state.Missions[category] or nil
+    local progressData = bucket and bucket.Progress or {}
+    local claimedData = bucket and bucket.Claimed or {}
+    local seasonActive = state and state.SeasonActive == true
+    local weeklyAvailable = category ~= "Weekly" or (state and state.WeeklyAvailable == true)
+
     for index, mission in ipairs(displayMissions) do
         local card = create("Frame", {
             Name = mission.Id,
@@ -224,28 +341,102 @@ function MissionsScreen:SelectCategory(category)
         stroke(card, colors.Border, 0.84)
 
         label(card, "MissionTitle", mission.Title, 11, colors.Text, fonts.Heading,
-            UDim2.fromOffset(12, 9), UDim2.new(1, -24, 0, 20))
+            UDim2.fromOffset(12, 8), UDim2.new(1, -24, 0, 20))
 
         local description = label(card, "Description", mission.Description, 9,
             colors.TextSecondary, fonts.Body,
-            UDim2.fromOffset(12, 34), UDim2.new(1, -24, 0, 31))
+            UDim2.fromOffset(12, 31), UDim2.new(1, -24, 0, 31))
         description.TextWrapped = true
         description.TextYAlignment = Enum.TextYAlignment.Top
 
-        label(card, "Objective", mission.RequiresAllDailyClaims and "UNLOCK  /  CLAIM ALL DAILY MISSIONS"
-                or ("OBJECTIVE  /  " .. formatNumber(mission.Target)), 8,
+        local isBonus = mission.RequiresAllDailyClaims == true
+        local current = math.max(0, math.floor(tonumber(progressData[mission.Id]) or 0))
+        local target = tonumber(mission.Target) or 0
+        local isClaimed = claimedData[mission.Id] == true
+        local complete = isBonus and true or current >= target
+
+        if isBonus then
+            complete = true
+            for _, daily in ipairs(MissionConfig.Individual.Daily) do
+                if claimedData[daily.Id] ~= true then
+                    complete = false
+                    break
+                end
+            end
+        end
+
+        local objectiveText = isBonus and "UNLOCK  /  CLAIM ALL DAILY MISSIONS"
+            or ("PROGRESS  /  " .. formatNumber(current) .. " OF " .. formatNumber(target))
+        label(card, "Objective", objectiveText, 8,
             colors.TextMuted, fonts.Medium,
-            UDim2.fromOffset(12, 70), UDim2.new(0.55, -12, 0, 15))
+            UDim2.fromOffset(12, 67), UDim2.new(0.67, -12, 0, 15))
 
         label(card, "Reward", "+" .. formatNumber(mission.BPExp) .. " BP EXP", 9,
             colors.AccentWarm, fonts.Heading,
-            UDim2.new(0.55, 0, 0, 70), UDim2.new(0.45, -12, 0, 15))
+            UDim2.new(0.67, 0, 0, 67), UDim2.new(0.33, -12, 0, 15))
+
+        local progressBar = create("Frame", {
+            Name = "ProgressBar",
+            Position = UDim2.fromOffset(12, 89),
+            Size = UDim2.new(1, -24, 0, 4),
+            BackgroundColor3 = colors.BackgroundDeep,
+            BorderSizePixel = 0,
+        }, card)
+        corner(progressBar, 3)
+        local ratio = isBonus and (complete and 1 or 0)
+            or (target > 0 and math.clamp(current / target, 0, 1) or 0)
+        local fill = create("Frame", {
+            Name = "Fill",
+            Size = UDim2.new(ratio, 0, 1, 0),
+            BackgroundColor3 = colors.AccentWarm,
+            BorderSizePixel = 0,
+        }, progressBar)
+        corner(fill, 3)
+
+        local claimButton = create("TextButton", {
+            Name = "ClaimButton",
+            Position = UDim2.fromOffset(12, 101),
+            Size = UDim2.new(1, -24, 0, 29),
+            BackgroundColor3 = colors.SurfaceRaised,
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+            TextColor3 = colors.TextSecondary,
+            TextSize = 8,
+            Font = fonts.Heading,
+        }, card)
+        corner(claimButton, 5)
+
+        local claimAllowed = seasonActive and weeklyAvailable and complete and not isClaimed
+        if isClaimed then
+            claimButton.Text = "CLAIMED"
+            claimButton.TextColor3 = colors.Success
+        elseif not state or not state.SeasonConfigured then
+            claimButton.Text = "WAITING FOR SEASON START DATE"
+        elseif not seasonActive then
+            claimButton.Text = "SEASON NOT ACTIVE"
+        elseif not weeklyAvailable then
+            claimButton.Text = "NO WEEKLY SET IN FINAL 3 DAYS"
+        elseif complete then
+            claimButton.Text = "CLAIM BP EXP"
+            claimButton.BackgroundColor3 = colors.AccentWarm
+            claimButton.TextColor3 = colors.BackgroundDeep
+        else
+            claimButton.Text = "MISSION IN PROGRESS"
+        end
+
+        claimButton.Active = claimAllowed
+        claimButton.Activated:Connect(function()
+            if claimAllowed then
+                self:Claim(category, mission.Id, claimButton)
+            end
+        end)
     end
 end
 
 function MissionsScreen:Open()
     self:Build()
     self.Root.Visible = true
+    self:RefreshState()
 end
 
 function MissionsScreen:Close()
