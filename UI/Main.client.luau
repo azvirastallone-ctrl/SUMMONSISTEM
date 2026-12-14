@@ -518,6 +518,13 @@ local homeContext = {
     Components = Components,
     Content = content,
     Overlay = gui,
+    OnPhoneDismiss = function()
+        Registry.CloseActive("PhoneDismiss")
+        currentKey = nil
+        if floatingPhoneButton then
+            floatingPhoneButton.Visible = true
+        end
+    end,
     Navigate = function(key)
         local labelText = key
         for _, group in ipairs(NavigationConfig.Groups) do
