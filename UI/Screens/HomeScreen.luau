@@ -163,7 +163,9 @@ function HomeScreen:Build()
     local quickSection = create("Frame", {
         Name = "QuickAccessSection",
         LayoutOrder = 2,
-        Size = UDim2.new(1, -4, 0, 190),
+        -- Thirteen destinations in a two-column grid (seven rows).
+        -- Home remains the initial page; all other areas are opened explicitly.
+        Size = UDim2.new(1, -4, 0, 570),
         BackgroundTransparency = 1,
     }, scroll)
 
@@ -174,22 +176,33 @@ function HomeScreen:Build()
     local grid = create("Frame", {
         Name = "QuickAccessGrid",
         Position = UDim2.fromOffset(0, 32),
-        Size = UDim2.new(1, 0, 0, 154),
+        Size = UDim2.new(1, 0, 0, 536),
         BackgroundTransparency = 1,
     }, quickSection)
 
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(12, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 72),
+        CellSize = UDim2.new(0.5, -6, 0, 68),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, grid)
 
+    -- Temporary button-based access for every destination.
+    -- Later, Lobby terminals can call the same Context.Navigate(key) route.
     local shortcuts = {
         { Key = "Characters", Title = "CHARACTERS", Detail = "Manage your roster", Mark = "01" },
         { Key = "Summon", Title = "SUMMON", Detail = "Discover new allies", Mark = "02" },
-        { Key = "Enchantment", Title = "ENCHANTMENT", Detail = "Review trait references", Mark = "03" },
-        { Key = "GameModes", Title = "GAME MODES", Detail = "Choose your next challenge", Mark = "04" },
+        { Key = "Shop", Title = "SHOP", Detail = "Exchange currencies and items", Mark = "03" },
+        { Key = "Missions", Title = "MISSIONS", Detail = "Track objectives and rewards", Mark = "04" },
+        { Key = "BattlePass", Title = "BATTLE PASS", Detail = "View seasonal progression", Mark = "05" },
+        { Key = "GameModes", Title = "GAME MODES", Detail = "Choose your next challenge", Mark = "06" },
+        { Key = "Enchantment", Title = "ENCHANTMENT", Detail = "Review trait references", Mark = "07" },
+        { Key = "Guild", Title = "GUILD", Detail = "Guild features and status", Mark = "08" },
+        { Key = "Index", Title = "INDEX", Detail = "Browse the collection index", Mark = "09" },
+        { Key = "Raids", Title = "RAIDS", Detail = "Raid feature and status", Mark = "10" },
+        { Key = "Events", Title = "EVENTS", Detail = "Event feature and status", Mark = "11" },
+        { Key = "Profile", Title = "PROFILE", Detail = "Player profile and statistics", Mark = "12" },
+        { Key = "Settings", Title = "SETTINGS", Detail = "Game preferences", Mark = "13" },
     }
 
     for index, item in ipairs(shortcuts) do
