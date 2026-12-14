@@ -8,6 +8,15 @@
 
 local Config = {}
 
+Config.Season = {
+    Id = "SEASON_001_PENDING_START",
+    -- Set the exact Unix timestamp (seconds, UTC) before activating the first season.
+    -- Zero intentionally keeps claims/progression fail-closed until the launch date is approved.
+    StartUnix = 0,
+    DurationDays = 45,
+    DailyResetHourUTC = 0,
+}
+
 Config.Progression = {
     BattlePassLevelCap = 100,
     SeasonLengthDays = 45,
@@ -36,7 +45,7 @@ Config.Progression = {
 }
 
 Config.ResetPolicy = {
-    Daily = "UTC DAILY RESET - FINAL RESET HOUR CAN BE CONFIGURED BEFORE RELEASE",
+    Daily = "00:00 UTC DAILY RESET (18:00 THE PREVIOUS DAY IN CENTRAL MEXICO, UTC-6)",
     Weekly = "SIX SEASON WEEKLY PERIODS; FINAL THREE SEASON DAYS HAVE NO EXTRA WEEKLY SET",
     Milestones = "ONE-TIME PER SEASON",
 }
