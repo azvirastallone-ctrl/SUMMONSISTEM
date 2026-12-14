@@ -95,24 +95,107 @@ function HomeScreen:Build()
     }, self.Context.Overlay or self.Context.Content)
     self.Root = root
 
-    -- Four independently-sized shade panels leave the local avatar clear.
-    -- The opening follows the character's projected 3D bounds while moving.
-    local shadeColor = Color3.fromRGB(3, 7, 13)
-    local shadePanels = {}
-    for index = 1, 4 do
-        shadePanels[index] = create("Frame", {
-            Name = "WorldShade" .. index,
-            BackgroundColor3 = shadeColor,
-            BackgroundTransparency = 0.70,
-            BorderSizePixel = 0,
-            ZIndex = 40,
-        }, root)
+    -- Full-screen shade. The avatar is re-rendered above this layer so its
+    -- visible shape follows the real character instead of a rectangular cutout.
+    local shade = create("Frame", {
+        Name = "WorldShade",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.fromRGB(3, 7, 13),
+        BackgroundTransparency = 0.70,
+        BorderSizePixel = 0,
+        ZIndex = 40,
+    }, root)
+
+    -- A transparent ViewportFrame renders a synchronized visual copy of the
+    -- local character above the shade. The phone panel is created afterwards
+    -- and remains in front of this layer.
+    local avatarViewport = create("ViewportFrame", {
+        Name = "AvatarSilhouetteLayer",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Ambient = Color3.fromRGB(190, 198, 210),
+        LightColor = Color3.fromRGB(255, 244, 224),
+        LightDirection = Vector3.new(-1, -1, -1),
+        ZIndex = 41,
+    }, root)
+    local avatarWorld = create("WorldModel", {
+        Name = "AvatarWorld",
+    }, avatarViewport)
+    local avatarCamera = create("Camera", {
+        Name = "AvatarCamera",
+        FieldOfView = 70,
+    }, avatarViewport)
+    avatarViewport.CurrentCamera = avatarCamera
+
+    self.AvatarViewport = avatarViewport
+    self.AvatarWorld = avatarWorld
+    self.AvatarCamera = avatarCamera
+    self.AvatarPartPairs = {}
+    self.AvatarClone = nil
+
+    local function rebuildAvatarClone(character)
+        for _, child in ipairs(avatarWorld:GetChildren()) do
+            child:Destroy()
+        end
+        table.clear(self.AvatarPartPairs)
+        self.AvatarClone = nil
+        if not character then
+            avatarViewport.Visible = false
+            return
+        end
+
+        local previousArchivable = character.Archivable
+        character.Archivable = true
+        local ok, clone = pcall(function() return character:Clone() end)
+        character.Archivable = previousArchivable
+        if not ok or not clone then
+            avatarViewport.Visible = false
+            warn("[Gacha Legends] Could not create the phone avatar render copy.")
+            return
+        end
+
+        clone.Name = "LocalAvatarRenderCopy"
+        for _, item in ipairs(clone:GetDescendants()) do
+            if item:IsA("Script") or item:IsA("LocalScript") or item:IsA("ModuleScript") then
+                item:Destroy()
+            elseif item:IsA("BasePart") then
+                item.Anchored = true
+                item.CanCollide = false
+                item.CanTouch = false
+                item.CanQuery = false
+                item.LocalTransparencyModifier = 0
+            end
+        end
+        local sourceParts = {}
+        local cloneParts = {}
+        for _, item in ipairs(character:GetDescendants()) do
+            if item:IsA("BasePart") then table.insert(sourceParts, item) end
+        end
+        for _, item in ipairs(clone:GetDescendants()) do
+            if item:IsA("BasePart") then table.insert(cloneParts, item) end
+        end
+        local count = math.min(#sourceParts, #cloneParts)
+        for index = 1, count do
+            table.insert(self.AvatarPartPairs, {
+                Source = sourceParts[index],
+                Copy = cloneParts[index],
+            })
+        end
+        clone.Parent = avatarWorld
+        self.AvatarClone = clone
+        avatarViewport.Visible = true
     end
 
-    local function setRect(frame, x, y, width, height)
-        frame.Position = UDim2.fromOffset(x, y)
-        frame.Size = UDim2.fromOffset(math.max(0, width), math.max(0, height))
-        frame.Visible = width > 0 and height > 0
+    self.AvatarCharacterConnection = player.CharacterAdded:Connect(function(character)
+        task.defer(function()
+            if self.Root and self.Root.Parent then
+                rebuildAvatarClone(character)
+            end
+        end)
+    end)
+    if player.Character then
+        rebuildAvatarClone(player.Character)
     end
 
     -- Docked panel; dimensions are recalculated from the actual viewport.
@@ -731,56 +814,32 @@ function HomeScreen:Open()
         if not self.Root or not self.Root.Visible then return end
         local camera = workspace.CurrentCamera
         local character = player.Character
-        local size = self.Root.AbsoluteSize
-        local panels = {}
-        for i = 1, 4 do
-            panels[i] = self.Root:FindFirstChild("WorldShade" .. i)
-        end
-        if not camera or not character or not panels[1] then
-            if panels[1] then
-                panels[1].Position = UDim2.fromOffset(0, 0)
-                panels[1].Size = UDim2.fromOffset(size.X, size.Y)
-                for i = 2, 4 do if panels[i] then panels[i].Visible = false end end
-            end
+        local viewport = self.AvatarViewport
+        local renderCamera = self.AvatarCamera
+        if not camera or not viewport or not renderCamera then
+            if viewport then viewport.Visible = false end
             return
         end
-        local ok, cf, bounds = pcall(function() return character:GetBoundingBox() end)
-        if not ok then return end
-        local half = bounds * 0.5
-        local minX, minY, maxX, maxY = math.huge, math.huge, -math.huge, -math.huge
-        local visible = false
-        for xs = -1, 1, 2 do
-            for ys = -1, 1, 2 do
-                for zs = -1, 1, 2 do
-                    local worldPoint = cf:PointToWorldSpace(Vector3.new(half.X*xs, half.Y*ys, half.Z*zs))
-                    local point, onScreen = camera:WorldToViewportPoint(worldPoint)
-                    if point.Z > 0 then
-                        if onScreen then visible = true end
-                        minX, minY = math.min(minX, point.X), math.min(minY, point.Y)
-                        maxX, maxY = math.max(maxX, point.X), math.max(maxY, point.Y)
-                    end
-                end
-            end
-        end
-        if not visible or maxX < 0 or maxY < 0 or minX > size.X or minY > size.Y then
-            panels[1].Position = UDim2.fromOffset(0, 0)
-            panels[1].Size = UDim2.fromOffset(size.X, size.Y)
-            for i = 2, 4 do if panels[i] then panels[i].Visible = false end end
+
+        -- Match the live camera exactly so the duplicate occupies the same
+        -- screen-space position and scale as the original avatar.
+        renderCamera.CFrame = camera.CFrame
+        renderCamera.FieldOfView = camera.FieldOfView
+        renderCamera.Focus = camera.Focus
+        renderCamera.CameraType = Enum.CameraType.Scriptable
+
+        if not character or not self.AvatarClone or #self.AvatarPartPairs == 0 then
+            viewport.Visible = false
             return
         end
-        local margin = clamp(size.X * 0.012, 10, 22)
-        minX, maxX = clamp(minX-margin,0,size.X), clamp(maxX+margin,0,size.X)
-        minY, maxY = clamp(minY-margin,0,size.Y), clamp(maxY+margin,0,size.Y)
-        local rects = {
-            {0,0,size.X,minY},
-            {0,maxY,size.X,size.Y-maxY},
-            {0,minY,minX,maxY-minY},
-            {maxX,minY,size.X-maxX,maxY-minY},
-        }
-        for i, rect in ipairs(rects) do
-            panels[i].Position = UDim2.fromOffset(rect[1], rect[2])
-            panels[i].Size = UDim2.fromOffset(math.max(0,rect[3]), math.max(0,rect[4]))
-            panels[i].Visible = rect[3] > 0 and rect[4] > 0
+
+        viewport.Visible = true
+        for _, pair in ipairs(self.AvatarPartPairs) do
+            if pair.Source.Parent and pair.Copy.Parent then
+                pair.Copy.CFrame = pair.Source.CFrame
+                pair.Copy.Transparency = pair.Source.Transparency
+                pair.Copy.LocalTransparencyModifier = 0
+            end
         end
     end
     self.RenderConnection = RunService.RenderStepped:Connect(refreshShade)
@@ -790,6 +849,10 @@ function HomeScreen:Close()
     if self.RenderConnection then
         self.RenderConnection:Disconnect()
         self.RenderConnection = nil
+    end
+    if self.AvatarCharacterConnection then
+        self.AvatarCharacterConnection:Disconnect()
+        self.AvatarCharacterConnection = nil
     end
     if self.Root then
         self.Root.Visible = false
