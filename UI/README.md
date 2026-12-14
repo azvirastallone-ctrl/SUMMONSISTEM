@@ -117,8 +117,10 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Enchantment displays the current-board Oro/350-pity notes and labels the
   legacy trait-effect list as unconfirmed; it does not reroll, spend currency
   or assign traits.
+- Home now includes a temporary two-column button grid for every destination: Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings. Each button uses the same `Context.Navigate(key)` route as the sidebar.
+- These Home buttons are a temporary test-access method. Later, physical Lobby terminals should call the same navigation route; the screen modules do not need to be rebuilt for that change.
 - Unregistered destinations show a development placeholder.
-- The sidebar becomes compact on narrower viewports. Physical Lobby terminals
+- The sidebar remains available and becomes compact on narrower viewports. Physical Lobby terminals
   can open Characters, Summon, Shop, Battle Pass, Missions, Guild, Index,
   Profile and Game Modes through server-originated UI requests.
 - The header wallet is display-only until a server-authoritative currency
