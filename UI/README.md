@@ -14,7 +14,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Characters, Summon and Shop bridges | Connected additively; require Studio validation |
 | Game Modes | Mode elevator selection; server destination validation pending Studio test |
 | Enchantment | Read-only trait reference; no reroll service |
-| Missions | Dedicated catalog, server-owned progress service and validated claim remotes implemented; gameplay event hooks and season start timestamp pending |
+| Missions | Dedicated catalog, server-owned progress service and validated claim remotes implemented; temporary 45-day test season active, gameplay event hooks pending |
 | Battle Pass | Dedicated 100-level F2P/P2W catalog; live BP EXP/level display connected to MissionService; reward grants, premium purchase and claims pending |
 | Guild, Missions, Index, Raids, Events, Profile, Settings | Design/status pages registered; server data/actions pending |
 | Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
@@ -105,7 +105,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Characters, Summon and Shop use adapters that call the existing
   `StellarOdyssey.UIController` BindableEvents. Lobby terminals also use its
   `OpenPage` event to route registered shared screens.
-- Missions has a dedicated daily, weekly and season-milestone catalog. MissionService validates objective progress, duplicate claims and match completion on the server. Gameplay controllers still need to call its trusted API. The daily reset is 00:00 UTC (18:00 on the previous day in central Mexico, UTC-6). `Config.Season.StartUnix` remains 0 until the first season start date is approved, so claims and XP grants remain disabled. Guild and clan missions remain unconfigured.
+- Missions has a dedicated daily, weekly and season-milestone catalog. MissionService validates objective progress, duplicate claims and match completion on the server. Gameplay controllers still need to call its trusted API. The daily reset is 00:00 UTC (18:00 on the previous day in central Mexico, UTC-6). `Config.Season.StartUnix` is temporarily set to 1797207316 for the test season SEASON_001_TEST, beginning 2026-12-14 00:15:16 UTC (18:15:16 central Mexico on Dec 13). Replace it before official launch. Guild and clan missions remain unconfigured.
 - Battle Pass displays 100 levels in separate F2P and P2W paths. The catalog
   totals are fixed at 50,000 Oro / 6,400 Azuras for F2P and 150,000 Oro /
   12,800 Azuras for P2W. Unit rewards are paired with their matching weapon.
@@ -155,7 +155,7 @@ migrations.
 ## Remaining build order
 
 1. Validate shared navigation, Home and legacy adapters in Studio.
-2. Install and validate MissionService/MissionServer, configure the first season UTC timestamp, then connect trusted gameplay event hooks and verify persistent Battle Pass progression without duplicating Characters.
+2. Install and validate MissionService/MissionServer, then connect trusted gameplay event hooks and verify persistent Battle Pass progression without duplicating Characters.
 3. Build Index, Events, Raids and remaining mode details.
 4. Replace placeholder Battle Pass reward AssetKeys with approved item definitions and implement trusted reward grant adapters before enabling level reward claims.
 5. Connect server-authoritative data and purchases only after their contracts
