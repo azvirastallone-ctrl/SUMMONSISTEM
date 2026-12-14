@@ -122,11 +122,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Codes is an internal phone utility: its panel opens without closing the phone. The input and presentation are UI-only; redemption remains unavailable until a secure server-side code service and reward validation are implemented.
 - Future physical Lobby terminals should call the same navigation route; the phone and screen modules do not need to be rebuilt for that change.
 - Unregistered destinations show a development placeholder.
-- The sidebar remains available and becomes compact on narrower viewports. Physical Lobby terminals
-  can open Characters, Summon, Shop, Battle Pass, Missions, Guild, Index,
-  Profile and Game Modes through server-originated UI requests.
-- The header wallet is display-only until a server-authoritative currency
-  source is connected.
+- The former shared sidebar and global header are disabled. Each destination owns its own visible panel; legacy Characters, Summon and Shop keep their existing interfaces. Physical Lobby terminals can open registered destinations through server-originated UI requests.
 
 ## Mission backend installation and integration
 
