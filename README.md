@@ -8,6 +8,7 @@ Repositorio principal de scripts, configuraciones y documentación de Gacha Lege
 - `Characters/`: sistema existente de personajes, equipamiento y progresión.
 - `LobbySystem/`: interacción y teletransporte del lobby.
 - `Misc/`: utilidades todavía pendientes de clasificación.
+- `Missions/`: servicio de misiones, progreso de Battle Pass y guía de integración del servidor.
 - `PlayerData/`: persistencia existente de datos de jugador.
 - `Shop/`: interfaz de intercambio y helper de entrega de skins; compras pendientes.
 - `Summon/`: sistema gacha existente, banners, pity, historial y resultados.
@@ -23,6 +24,7 @@ README de cada sistema antes de copiar scripts a Roblox Studio.
 - [Characters](Characters/README.md)
 - [Summon](Summon/README.md)
 - [Shop](Shop/README.md)
+- [Missions / MissionService](Missions/README.md)
 
 ## Reglas importantes
 
