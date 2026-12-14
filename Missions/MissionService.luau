@@ -313,7 +313,7 @@ function MissionService.InitializePlayer(player)
     if active then
         PlayerData.Save(player)
     end
-    pushState(player)
+    pushState(player, true)
     return true
 end
 
