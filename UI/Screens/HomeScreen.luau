@@ -1,10 +1,10 @@
 --========================================================
--- GACHA LEGENDS - HOME SCREEN
--- Install as:
+-- GACHA LEGENDS - PHONE HUB
 -- ReplicatedStorage > GachaLegendsUI > Screens > HomeScreen
 --
--- Presentation only. It does not grant rewards, read player
--- data, or assume that unfinished systems are operational.
+-- The phone is the central app launcher. Full applications route
+-- through Context.Navigate; small utilities (such as Codes) stay
+-- inside the phone. Code redemption is intentionally not simulated.
 --========================================================
 
 local HomeScreen = {}
@@ -20,9 +20,7 @@ local function create(className, properties, parent)
 end
 
 local function corner(parent, radius)
-    create("UICorner", {
-        CornerRadius = UDim.new(0, radius),
-    }, parent)
+    create("UICorner", {CornerRadius = UDim.new(0, radius)}, parent)
 end
 
 local function stroke(parent, color, transparency, thickness)
@@ -50,210 +48,339 @@ local function label(parent, name, text, size, color, font, position, dimensions
 end
 
 function HomeScreen.new(context)
-    return setmetatable({
-        Context = context,
-        Root = nil,
-    }, HomeScreen)
+    return setmetatable({Context = context, Root = nil}, HomeScreen)
 end
 
 function HomeScreen:Build()
-    if self.Root then
-        return
-    end
+    if self.Root then return end
 
     local theme = self.Context.Theme
     local colors = theme.Colors
     local fonts = theme.Fonts
 
     local root = create("Frame", {
-        Name = "HomeScreen",
-        BackgroundTransparency = 1,
+        Name = "PhoneHub",
         Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+        BackgroundTransparency = 0.38,
+        BorderSizePixel = 0,
         Visible = false,
-    }, self.Context.Content)
+        ZIndex = 40,
+    }, self.Context.Overlay or self.Context.Content)
     self.Root = root
 
-    local scroll = create("ScrollingFrame", {
-        Name = "HomeScroll",
-        Size = UDim2.fromScale(1, 1),
+    local phone = create("Frame", {
+        Name = "PhoneBody",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5),
+        Size = UDim2.new(0, 390, 0, 620),
+        BackgroundColor3 = Color3.fromRGB(9, 13, 21),
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+        ZIndex = 41,
+    }, root)
+    corner(phone, 25)
+    stroke(phone, Color3.fromRGB(150, 166, 188), 0.45, 1.5)
+
+    create("UISizeConstraint", {
+        MinSize = Vector2.new(300, 430),
+        MaxSize = Vector2.new(430, 680),
+    }, phone)
+
+    create("UIGradient", {
+        Rotation = 115,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(25, 36, 52)),
+            ColorSequenceKeypoint.new(0.48, Color3.fromRGB(11, 17, 27)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 8, 14)),
+        }),
+    }, phone)
+
+    local topLine = create("Frame", {
+        Name = "Speaker",
+        AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.new(0.5, 0, 0, 9),
+        Size = UDim2.fromOffset(48, 4),
+        BackgroundColor3 = Color3.fromRGB(78, 91, 110),
+        BorderSizePixel = 0,
+        ZIndex = 43,
+    }, phone)
+    corner(topLine, 4)
+
+    label(phone, "DeviceEyebrow", "GACHA LEGENDS  /  PERSONAL DEVICE", 8,
+        colors.AccentWarm, fonts.Heading,
+        UDim2.fromOffset(22, 28), UDim2.new(1, -44, 0, 18)).ZIndex = 43
+
+    label(phone, "DeviceTitle", "Applications", 25,
+        colors.Text, fonts.Display,
+        UDim2.fromOffset(22, 51), UDim2.new(1, -80, 0, 34)).ZIndex = 43
+
+    label(phone, "DeviceSubtitle", "Your journey, one touch away.", 10,
+        colors.TextSecondary, fonts.Body,
+        UDim2.fromOffset(23, 87), UDim2.new(1, -46, 0, 18)).ZIndex = 43
+
+    local close = create("TextButton", {
+        Name = "ClosePhone",
+        Position = UDim2.new(1, -48, 0, 48),
+        Size = UDim2.fromOffset(28, 28),
+        BackgroundColor3 = Color3.fromRGB(34, 43, 57),
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = "×",
+        TextColor3 = colors.Text,
+        TextSize = 22,
+        Font = fonts.Body,
+        ZIndex = 45,
+    }, phone)
+    corner(close, 14)
+    close.Activated:Connect(function()
+        self:Close()
+    end)
+
+    local divider = create("Frame", {
+        Name = "HeaderDivider",
+        Position = UDim2.fromOffset(20, 116),
+        Size = UDim2.new(1, -40, 0, 1),
+        BackgroundColor3 = colors.Border,
+        BackgroundTransparency = 0.55,
+        BorderSizePixel = 0,
+        ZIndex = 43,
+    }, phone)
+
+    local appScroll = create("ScrollingFrame", {
+        Name = "AppGridScroll",
+        Position = UDim2.fromOffset(18, 132),
+        Size = UDim2.new(1, -36, 1, -184),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 2,
         ScrollBarImageColor3 = colors.Border,
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         CanvasSize = UDim2.new(),
-    }, root)
-
-    create("UIPadding", {
-        PaddingTop = UDim.new(0, 4),
-        PaddingBottom = UDim.new(0, 12),
-        PaddingLeft = UDim.new(0, 2),
-        PaddingRight = UDim.new(0, 2),
-    }, scroll)
-
-    create("UIListLayout", {
-        Padding = UDim.new(0, 18),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    }, scroll)
-
-    local hero = create("Frame", {
-        Name = "FeaturedPanel",
-        LayoutOrder = 1,
-        Size = UDim2.new(1, -4, 0, 258),
-        BackgroundColor3 = colors.Surface,
-        BorderSizePixel = 0,
-        ClipsDescendants = true,
-    }, scroll)
-    corner(hero, 12)
-    stroke(hero, colors.Border, 0.72, 1)
-
-    create("UIGradient", {
-        Rotation = 8,
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 43, 58)),
-            ColorSequenceKeypoint.new(0.54, Color3.fromRGB(17, 22, 31)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(7, 10, 16)),
-        }),
-    }, hero)
-
-    create("Frame", {
-        Name = "GoldAccent",
-        Position = UDim2.fromOffset(0, 0),
-        Size = UDim2.new(0, 3, 1, 0),
-        BackgroundColor3 = colors.AccentWarm,
-        BorderSizePixel = 0,
-    }, hero)
-
-    local watermark = label(hero, "Watermark", "GL", 112,
-        Color3.fromRGB(215, 224, 237), fonts.Display,
-        UDim2.new(0.68, 0, 0.12, 0), UDim2.new(0.28, 0, 0.62, 0))
-    watermark.TextTransparency = 0.91
-    watermark.TextXAlignment = Enum.TextXAlignment.Center
-
-    label(hero, "Eyebrow", "GACHA LEGENDS  /  THE ODYSSEY BEGINS", 10,
-        colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(28, 28), UDim2.new(0.72, -28, 0, 20))
-
-    label(hero, "HeroTitle", "FORGE YOUR\nOWN LEGEND", 34,
-        colors.Text, fonts.Display,
-        UDim2.fromOffset(26, 58), UDim2.new(0.72, -26, 0, 92))
-
-    label(hero, "HeroDescription",
-        "Build your squad, discover powerful companions, and write your story.",
-        13, colors.TextSecondary, fonts.Body,
-        UDim2.fromOffset(29, 157), UDim2.new(0.66, -29, 0, 38)).TextWrapped = true
-
-    local explore = create("TextButton", {
-        Name = "ExploreButton",
-        Position = UDim2.fromOffset(28, 207),
-        Size = UDim2.fromOffset(176, 34),
-        BackgroundColor3 = colors.AccentWarm,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "ENTER THE WORLD",
-        TextColor3 = Color3.fromRGB(18, 20, 24),
-        TextSize = 10,
-        Font = fonts.Heading,
-    }, hero)
-    corner(explore, 6)
-    explore.Activated:Connect(function()
-        self.Context.Navigate("GameModes")
-    end)
-
-    local quickSection = create("Frame", {
-        Name = "QuickAccessSection",
-        LayoutOrder = 2,
-        -- Thirteen destinations in a two-column grid (seven rows).
-        -- Home remains the initial page; all other areas are opened explicitly.
-        Size = UDim2.new(1, -4, 0, 570),
-        BackgroundTransparency = 1,
-    }, scroll)
-
-    label(quickSection, "QuickAccessTitle", "QUICK ACCESS", 11,
-        colors.TextSecondary, fonts.Heading,
-        UDim2.fromOffset(2, 0), UDim2.new(1, -4, 0, 22))
-
-    local grid = create("Frame", {
-        Name = "QuickAccessGrid",
-        Position = UDim2.fromOffset(0, 32),
-        Size = UDim2.new(1, 0, 0, 536),
-        BackgroundTransparency = 1,
-    }, quickSection)
+        ZIndex = 43,
+    }, phone)
 
     create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(12, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 68),
-        FillDirectionMaxCells = 2,
+        CellPadding = UDim2.fromOffset(10, 13),
+        CellSize = UDim2.new(1/3, -8, 0, 88),
+        FillDirectionMaxCells = 3,
         SortOrder = Enum.SortOrder.LayoutOrder,
-    }, grid)
+    }, appScroll)
 
-    -- Temporary button-based access for every destination.
-    -- Later, Lobby terminals can call the same Context.Navigate(key) route.
-    local shortcuts = {
-        { Key = "Characters", Title = "CHARACTERS", Detail = "Manage your roster", Mark = "01" },
-        { Key = "Summon", Title = "SUMMON", Detail = "Discover new allies", Mark = "02" },
-        { Key = "Shop", Title = "SHOP", Detail = "Exchange currencies and items", Mark = "03" },
-        { Key = "Missions", Title = "MISSIONS", Detail = "Track objectives and rewards", Mark = "04" },
-        { Key = "BattlePass", Title = "BATTLE PASS", Detail = "View seasonal progression", Mark = "05" },
-        { Key = "GameModes", Title = "GAME MODES", Detail = "Choose your next challenge", Mark = "06" },
-        { Key = "Enchantment", Title = "ENCHANTMENT", Detail = "Review trait references", Mark = "07" },
-        { Key = "Guild", Title = "GUILD", Detail = "Guild features and status", Mark = "08" },
-        { Key = "Index", Title = "INDEX", Detail = "Browse the collection index", Mark = "09" },
-        { Key = "Raids", Title = "RAIDS", Detail = "Raid feature and status", Mark = "10" },
-        { Key = "Events", Title = "EVENTS", Detail = "Event feature and status", Mark = "11" },
-        { Key = "Profile", Title = "PROFILE", Detail = "Player profile and statistics", Mark = "12" },
-        { Key = "Settings", Title = "SETTINGS", Detail = "Game preferences", Mark = "13" },
+    local apps = {
+        {Key="Characters", Name="Characters", Mark="CH", Detail="Your roster"},
+        {Key="Summon", Name="Summon", Mark="SU", Detail="Find allies"},
+        {Key="Shop", Name="Shop", Mark="SH", Detail="Exchange items"},
+        {Key="Missions", Name="Missions", Mark="MI", Detail="Your objectives"},
+        {Key="BattlePass", Name="Battle Pass", Mark="BP", Detail="Season rewards"},
+        {Key="GameModes", Name="Game Modes", Mark="GM", Detail="Enter battle"},
+        {Key="Enchantment", Name="Enchantment", Mark="EN", Detail="Traits"},
+        {Key="Guild", Name="Guild", Mark="GU", Detail="Your community"},
+        {Key="Index", Name="Index", Mark="IX", Detail="Collection"},
+        {Key="Raids", Name="Raids", Mark="RA", Detail="Raid challenges"},
+        {Key="Events", Name="Events", Mark="EV", Detail="Limited events"},
+        {Key="Profile", Name="Profile", Mark="PF", Detail="Your profile"},
+        {Key="Settings", Name="Settings", Mark="ST", Detail="Preferences"},
     }
 
-    for index, item in ipairs(shortcuts) do
-        local card = create("TextButton", {
-            Name = item.Key .. "QuickAccess",
+    for index, app in ipairs(apps) do
+        local tile = create("TextButton", {
+            Name = app.Key .. "App",
             LayoutOrder = index,
-            BackgroundColor3 = colors.Surface,
+            BackgroundColor3 = Color3.fromRGB(22, 30, 43),
             BorderSizePixel = 0,
             AutoButtonColor = false,
             Text = "",
-        }, grid)
-        corner(card, 8)
-        stroke(card, colors.Border, 0.82, 1)
+            ZIndex = 44,
+        }, appScroll)
+        corner(tile, 12)
+        stroke(tile, colors.Border, 0.78, 1)
 
-        label(card, "Mark", item.Mark, 10, colors.AccentWarm, fonts.Heading,
-            UDim2.fromOffset(13, 10), UDim2.fromOffset(26, 16))
+        local icon = create("TextLabel", {
+            Name = "AppIcon",
+            Position = UDim2.new(0.5, -21, 0, 8),
+            Size = UDim2.fromOffset(42, 42),
+            BackgroundColor3 = Color3.fromRGB(39, 52, 70),
+            BorderSizePixel = 0,
+            Text = app.Mark,
+            TextColor3 = colors.AccentWarm,
+            TextSize = 13,
+            Font = fonts.Heading,
+            ZIndex = 45,
+        }, tile)
+        corner(icon, 11)
 
-        label(card, "Title", item.Title, 11, colors.Text, fonts.Heading,
-            UDim2.fromOffset(48, 8), UDim2.new(1, -58, 0, 20))
+        local title = create("TextLabel", {
+            Name = "AppName",
+            Position = UDim2.new(0, 2, 0, 54),
+            Size = UDim2.new(1, -4, 0, 16),
+            BackgroundTransparency = 1,
+            Text = app.Name,
+            TextColor3 = colors.Text,
+            TextSize = 9,
+            Font = fonts.Heading,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            ZIndex = 45,
+        }, tile)
 
-        label(card, "Detail", item.Detail, 10, colors.TextMuted, fonts.Body,
-            UDim2.fromOffset(48, 31), UDim2.new(1, -58, 0, 20))
+        local detail = create("TextLabel", {
+            Name = "AppDetail",
+            Position = UDim2.new(0, 2, 0, 69),
+            Size = UDim2.new(1, -4, 0, 13),
+            BackgroundTransparency = 1,
+            Text = app.Detail,
+            TextColor3 = colors.TextMuted,
+            TextSize = 8,
+            Font = fonts.Body,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            ZIndex = 45,
+        }, tile)
 
-        card.MouseEnter:Connect(function()
-            card.BackgroundColor3 = colors.SurfaceHover
+        tile.MouseEnter:Connect(function()
+            tile.BackgroundColor3 = Color3.fromRGB(34, 47, 64)
         end)
-        card.MouseLeave:Connect(function()
-            card.BackgroundColor3 = colors.Surface
+        tile.MouseLeave:Connect(function()
+            tile.BackgroundColor3 = Color3.fromRGB(22, 30, 43)
         end)
-        card.Activated:Connect(function()
-            self.Context.Navigate(item.Key)
+        tile.Activated:Connect(function()
+            self.Context.Navigate(app.Key)
         end)
     end
 
-    local note = create("Frame", {
-        Name = "DevelopmentNote",
-        LayoutOrder = 3,
-        Size = UDim2.new(1, -4, 0, 54),
-        BackgroundColor3 = colors.BackgroundDeep,
+    local codesTile = create("TextButton", {
+        Name = "CodesApp",
+        LayoutOrder = 14,
+        BackgroundColor3 = Color3.fromRGB(48, 39, 29),
         BorderSizePixel = 0,
-    }, scroll)
-    corner(note, 7)
-    stroke(note, colors.Border, 0.88, 1)
+        AutoButtonColor = false,
+        Text = "",
+        ZIndex = 44,
+    }, appScroll)
+    corner(codesTile, 12)
+    stroke(codesTile, colors.AccentWarm, 0.5, 1)
 
-    label(note, "NoteTitle", "YOUR LEGEND IS TAKING SHAPE", 9,
-        colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(14, 7), UDim2.new(1, -28, 0, 16))
+    local codesIcon = create("TextLabel", {
+        Position = UDim2.new(0.5, -21, 0, 8),
+        Size = UDim2.fromOffset(42, 42),
+        BackgroundColor3 = Color3.fromRGB(75, 57, 35),
+        BorderSizePixel = 0,
+        Text = "CD",
+        TextColor3 = colors.AccentWarm,
+        TextSize = 13,
+        Font = fonts.Heading,
+        ZIndex = 45,
+    }, codesTile)
+    corner(codesIcon, 11)
 
-    label(note, "NoteDetail", "New areas will appear here as their systems are completed.",
-        10, colors.TextMuted, fonts.Body,
-        UDim2.fromOffset(14, 25), UDim2.new(1, -28, 0, 18))
+    local codesName = create("TextLabel", {
+        Position = UDim2.new(0, 2, 0, 54),
+        Size = UDim2.new(1, -4, 0, 16),
+        BackgroundTransparency = 1,
+        Text = "Codes",
+        TextColor3 = colors.Text,
+        TextSize = 9,
+        Font = fonts.Heading,
+        ZIndex = 45,
+    }, codesTile)
+
+    local codesDetail = create("TextLabel", {
+        Position = UDim2.new(0, 2, 0, 69),
+        Size = UDim2.new(1, -4, 0, 13),
+        BackgroundTransparency = 1,
+        Text = "Redeem gifts",
+        TextColor3 = colors.TextMuted,
+        TextSize = 8,
+        Font = fonts.Body,
+        ZIndex = 45,
+    }, codesTile)
+
+    local codesPanel = create("Frame", {
+        Name = "CodesPanel",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.54),
+        Size = UDim2.new(1, -34, 0, 230),
+        BackgroundColor3 = Color3.fromRGB(13, 19, 29),
+        BorderSizePixel = 0,
+        Visible = false,
+        ZIndex = 50,
+    }, phone)
+    corner(codesPanel, 14)
+    stroke(codesPanel, colors.AccentWarm, 0.55, 1)
+
+    label(codesPanel, "CodesTitle", "REDEEM CODE", 15,
+        colors.Text, fonts.Heading,
+        UDim2.fromOffset(17, 15), UDim2.new(1, -55, 0, 24)).ZIndex = 51
+
+    local closeCodes = create("TextButton", {
+        Name = "CloseCodes",
+        Position = UDim2.new(1, -39, 0, 12),
+        Size = UDim2.fromOffset(25, 25),
+        BackgroundColor3 = Color3.fromRGB(36, 45, 59),
+        BorderSizePixel = 0,
+        Text = "×",
+        TextColor3 = colors.Text,
+        TextSize = 19,
+        Font = fonts.Body,
+        ZIndex = 52,
+    }, codesPanel)
+    corner(closeCodes, 13)
+
+    local codeInput = create("TextBox", {
+        Name = "CodeInput",
+        Position = UDim2.fromOffset(16, 57),
+        Size = UDim2.new(1, -32, 0, 42),
+        BackgroundColor3 = Color3.fromRGB(25, 34, 47),
+        BorderSizePixel = 0,
+        ClearTextOnFocus = false,
+        PlaceholderText = "Enter your code",
+        PlaceholderColor3 = colors.TextMuted,
+        Text = "",
+        TextColor3 = colors.Text,
+        TextSize = 12,
+        Font = fonts.Medium,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        ZIndex = 51,
+    }, codesPanel)
+    corner(codeInput, 7)
+
+    local redeem = create("TextButton", {
+        Name = "RedeemButton",
+        Position = UDim2.fromOffset(16, 111),
+        Size = UDim2.new(1, -32, 0, 36),
+        BackgroundColor3 = colors.AccentWarm,
+        BorderSizePixel = 0,
+        Text = "REDEEM",
+        TextColor3 = Color3.fromRGB(18, 20, 24),
+        TextSize = 10,
+        Font = fonts.Heading,
+        ZIndex = 51,
+    }, codesPanel)
+    corner(redeem, 7)
+
+    local codeStatus = label(codesPanel, "CodeStatus",
+        "Code redemption service is not connected yet.", 9,
+        colors.TextSecondary, fonts.Body,
+        UDim2.fromOffset(17, 158), UDim2.new(1, -34, 0, 42))
+    codeStatus.TextWrapped = true
+    codeStatus.TextYAlignment = Enum.TextYAlignment.Top
+    codeStatus.ZIndex = 51
+
+    local function closeCodesPanel()
+        codesPanel.Visible = false
+    end
+    codesTile.Activated:Connect(function()
+        codesPanel.Visible = true
+        codeStatus.Text = "Code redemption service is not connected yet."
+        codeInput:CaptureFocus()
+    end)
+    closeCodes.Activated:Connect(closeCodesPanel)
+    redeem.Activated:Connect(function()
+        codeStatus.Text = "Redemption is unavailable until the secure server code service is implemented."
+    end)
+
+    label(phone, "FooterHint", "GACHA LEGENDS  •  DEVICE LINK ACTIVE", 8,
+        colors.TextMuted, fonts.Medium,
+        UDim2.new(0, 20, 1, -35), UDim2.new(1, -40, 0, 16)).ZIndex = 43
 end
 
 function HomeScreen:Open()
@@ -264,6 +391,9 @@ end
 function HomeScreen:Close()
     if self.Root then
         self.Root.Visible = false
+        local panel = self.Root:FindFirstChild("PhoneBody")
+        local codes = panel and panel:FindFirstChild("CodesPanel")
+        if codes then codes.Visible = false end
     end
 end
 
