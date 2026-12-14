@@ -73,7 +73,7 @@ function HomeScreen:Build()
         Name = "PhoneBody",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.new(0, 390, 0, 620),
+        Size = UDim2.new(0.92, 0, 0.88, 0),
         BackgroundColor3 = Color3.fromRGB(9, 13, 21),
         BorderSizePixel = 0,
         ClipsDescendants = true,
@@ -83,7 +83,7 @@ function HomeScreen:Build()
     stroke(phone, Color3.fromRGB(150, 166, 188), 0.45, 1.5)
 
     create("UISizeConstraint", {
-        MinSize = Vector2.new(300, 430),
+        MinSize = Vector2.new(280, 400),
         MaxSize = Vector2.new(430, 680),
     }, phone)
 
@@ -135,6 +135,9 @@ function HomeScreen:Build()
     corner(close, 14)
     close.Activated:Connect(function()
         self:Close()
+        if self.Context.OnPhoneDismiss then
+            self.Context.OnPhoneDismiss()
+        end
     end)
 
     local divider = create("Frame", {
