@@ -29,15 +29,16 @@ Do not manually create duplicate remotes.
 
 Open `UI/Config/MissionConfig.luau` and configure:
 
-- `Config.Season.Id`: a unique season identifier, for example `SEASON_001`.
-- `Config.Season.StartUnix`: exact Unix timestamp in seconds for the season start, in UTC.
+- `Config.Season.Id`: currently `SEASON_001_TEST`.
+- `Config.Season.StartUnix`: currently `1797207316` (Unix seconds, UTC).
 - `Config.Season.DurationDays`: 45.
 - `Config.Season.DailyResetHourUTC`: 0.
 
-The approved daily reset is 00:00 UTC, equivalent to 18:00 on the previous
-calendar day in central Mexico (UTC-6). The season start date has not yet been
-provided, so `StartUnix = 0` intentionally keeps mission claims and XP grants
-disabled. This is fail-closed behavior, not an active season.
+For testing, the 45-day season is now active from **2026-12-14 00:15:16 UTC**
+(**2026-12-13 18:15:16**, central Mexico, UTC-6) through **2027-01-28
+00:15:16 UTC** (exclusive). The daily reset remains 00:00 UTC, equivalent to
+18:00 on the previous calendar day in central Mexico. This is a temporary test
+season; replace its ID and timestamp before the official launch.
 
 The first six weekly periods are seven days each, measured from the configured
 season start. The final three days of the 45-day season have no new weekly set.
