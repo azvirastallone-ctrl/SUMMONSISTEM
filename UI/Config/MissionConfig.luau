@@ -9,10 +9,11 @@
 local Config = {}
 
 Config.Season = {
-    Id = "SEASON_001_PENDING_START",
-    -- Set the exact Unix timestamp (seconds, UTC) before activating the first season.
-    -- Zero intentionally keeps claims/progression fail-closed until the launch date is approved.
-    StartUnix = 0,
+    Id = "SEASON_001_TEST",
+    -- Temporary test season: 2026-12-14 00:15:16 UTC
+    -- Equivalent to 2026-12-13 18:15:16 in central Mexico (UTC-6).
+    -- Replace the season ID and timestamp when the official season is scheduled.
+    StartUnix = 1797207316,
     DurationDays = 45,
     DailyResetHourUTC = 0,
 }
