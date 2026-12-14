@@ -137,7 +137,7 @@ function HomeScreen:Build()
     if not phoneBackgroundBlur then
         phoneBackgroundBlur = create("BlurEffect", {
             Name = "GachaLegendsPhoneBackgroundBlur",
-            Size = 5,
+            Size = 12,
             Enabled = false,
         }, Lighting)
     end
@@ -763,6 +763,8 @@ function HomeScreen:Build()
             panelWidth = clamp(width * 0.70, 330, 540)
         end
 
+        -- Reduce the phone panel width by one sixth while preserving responsive sizing.
+        panelWidth = panelWidth * (5 / 6)
         panel.Size = UDim2.new(0, panelWidth, 1, 0)
         local compact = height < 500
         local mobilePortrait = width < 600
@@ -868,7 +870,7 @@ function HomeScreen:Open()
     self.Root.Visible = true
     if self.PhoneBackgroundBlur then
         self.PhoneBackgroundBlur.Enabled = true
-        self.PhoneBackgroundBlur.Size = 5
+        self.PhoneBackgroundBlur.Size = 12
     end
     if self.RenderConnection then self.RenderConnection:Disconnect() end
     local function refreshShade()
