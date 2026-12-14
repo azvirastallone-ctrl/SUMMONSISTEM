@@ -287,9 +287,9 @@ maximum is **216,000 BP EXP**: 126,000 daily mission XP + 36,000 match XP +
 level-100 requirement.
 
 The daily reset is approved at **00:00 UTC**, equivalent to 18:00 on the
-previous calendar day in central Mexico (UTC-6). MissionConfig.Season.StartUnix
-remains 0 until the first season start date is approved, so the server
-intentionally rejects claims and BP EXP grants until that timestamp is set.
+previous calendar day in central Mexico (UTC-6). A temporary test season
+SEASON_001_TEST is configured from 2026-12-14 00:15:16 UTC to 2027-01-28
+00:15:16 UTC (exclusive). Replace this ID and timestamp before official launch.
 The six weekly-period cap is enforced by MissionService from the configured
 server season start; the final three days have no new weekly set.
 
@@ -302,7 +302,7 @@ server season start; the final three days have no new weekly set.
 5. A claim request is validated for completion and unclaimed state; the daily bonus requires all three daily claims.
 6. The server grants mission BP EXP once, persists it in the existing PlayerData profile and rolls back a claim if saving fails.
 7. BattlePassScreen reads the same server BP EXP and displays the calculated level and in-level progress. BP EXP caps at level 100.
-8. The first season remains inactive until Config.Season.StartUnix is set to the approved UTC Unix timestamp.
+8. SEASON_001_TEST is temporarily active using StartUnix 1797207316; replace it with a new season ID and timestamp before official launch.
 9. Battle Pass reward claims and premium purchase remain pending until real asset keys and trusted grant/purchase adapters exist.
 
 The service API is implemented, but the repository does not yet contain verified
