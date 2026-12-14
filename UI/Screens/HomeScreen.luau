@@ -754,9 +754,11 @@ function HomeScreen:Open()
                 for zs = -1, 1, 2 do
                     local worldPoint = cf:PointToWorldSpace(Vector3.new(half.X*xs, half.Y*ys, half.Z*zs))
                     local point, onScreen = camera:WorldToViewportPoint(worldPoint)
-                    if onScreen and point.Z > 0 then visible = true end
-                    minX, minY = math.min(minX, point.X), math.min(minY, point.Y)
-                    maxX, maxY = math.max(maxX, point.X), math.max(maxY, point.Y)
+                    if point.Z > 0 then
+                        if onScreen then visible = true end
+                        minX, minY = math.min(minX, point.X), math.min(minY, point.Y)
+                        maxX, maxY = math.max(maxX, point.X), math.max(maxY, point.Y)
+                    end
                 end
             end
         end
