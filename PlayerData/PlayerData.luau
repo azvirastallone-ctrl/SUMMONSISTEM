@@ -316,6 +316,8 @@ local function MergeDefaults(data)
 		"UnlockedSkins",
 		"EquippedSkins",
 		"Echoes",
+		"MissionState",
+		"BattlePass",
 		"ResonanceWavebands",
 		"ResonanceNodes",
 	}
