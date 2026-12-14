@@ -6,6 +6,7 @@
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
 
 local HomeScreen = {}
 HomeScreen.__index = HomeScreen
@@ -115,8 +116,10 @@ function HomeScreen:Build()
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         Ambient = Color3.fromRGB(190, 198, 210),
-        LightColor = Color3.fromRGB(255, 244, 224),
-        LightDirection = Vector3.new(-1, -1, -1),
+        -- Brighter, softer viewport lighting keeps the copied avatar readable
+        -- without washing out its original clothing and accessory textures.
+        LightColor = Color3.fromRGB(255, 250, 239),
+        LightDirection = Vector3.new(-0.35, -1, -0.25),
         ZIndex = 41,
     }, root)
     local avatarWorld = create("WorldModel", {
@@ -127,6 +130,18 @@ function HomeScreen:Build()
         FieldOfView = 70,
     }, avatarViewport)
     avatarViewport.CurrentCamera = avatarCamera
+
+    -- ViewportFrame is rendered separately from the 3D world, so this blur
+    -- softens the scene behind the phone while leaving the avatar copy crisp.
+    local phoneBackgroundBlur = Lighting:FindFirstChild("GachaLegendsPhoneBackgroundBlur")
+    if not phoneBackgroundBlur then
+        phoneBackgroundBlur = create("BlurEffect", {
+            Name = "GachaLegendsPhoneBackgroundBlur",
+            Size = 5,
+            Enabled = false,
+        }, Lighting)
+    end
+    self.PhoneBackgroundBlur = phoneBackgroundBlur
 
     self.AvatarViewport = avatarViewport
     self.AvatarWorld = avatarWorld
@@ -851,6 +866,10 @@ end
 function HomeScreen:Open()
     self:Build()
     self.Root.Visible = true
+    if self.PhoneBackgroundBlur then
+        self.PhoneBackgroundBlur.Enabled = true
+        self.PhoneBackgroundBlur.Size = 5
+    end
     if self.RenderConnection then self.RenderConnection:Disconnect() end
     local function refreshShade()
         if not self.Root or not self.Root.Visible then return end
@@ -897,6 +916,9 @@ function HomeScreen:Close()
     if self.RenderConnection then
         self.RenderConnection:Disconnect()
         self.RenderConnection = nil
+    end
+    if self.PhoneBackgroundBlur then
+        self.PhoneBackgroundBlur.Enabled = false
     end
     if self.Root then
         self.Root.Visible = false
