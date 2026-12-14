@@ -602,6 +602,34 @@ if legacyControllerModule then
         )
         Registry.Register("Shop", shopAdapter)
     end
+
+    -- External legacy entry points (world triggers, launchers and in-panel
+    -- shortcuts) must enter through the same registry as Home navigation.
+    -- Calls originating from an adapter carry "Navigation" and are ignored
+    -- here to prevent a navigation loop.
+    if LegacyController.OpenCharacters then
+        LegacyController.OpenCharacters.Event:Connect(function(_, source)
+            if source ~= "Navigation" then
+                navigate("Characters", "CHARACTERS")
+            end
+        end)
+    end
+
+    if LegacyController.OpenSummon then
+        LegacyController.OpenSummon.Event:Connect(function(source)
+            if source ~= "Navigation" then
+                navigate("Summon", "SUMMON")
+            end
+        end)
+    end
+
+    if LegacyController.OpenShop then
+        LegacyController.OpenShop.Event:Connect(function(source)
+            if source ~= "Navigation" then
+                navigate("Shop", "SHOP")
+            end
+        end)
+    end
 end
 
 local camera = workspace.CurrentCamera
