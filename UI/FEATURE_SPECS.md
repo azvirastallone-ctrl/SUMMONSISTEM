@@ -286,10 +286,12 @@ maximum is **216,000 BP EXP**: 126,000 daily mission XP + 36,000 match XP +
 48,000 weekly XP + 6,000 milestone XP. This is 972 XP above the 215,028 XP
 level-100 requirement.
 
-Daily and weekly reset timestamps, the season start timestamp, and final
-server reset timezone still need to be configured before release. The six
-weekly-period cap must be enforced by the server; it must not be inferred from
-client time.
+The daily reset is approved at **00:00 UTC**, equivalent to 18:00 on the
+previous calendar day in central Mexico (UTC-6). MissionConfig.Season.StartUnix
+remains 0 until the first season start date is approved, so the server
+intentionally rejects claims and BP EXP grants until that timestamp is set.
+The six weekly-period cap is enforced by MissionService from the configured
+server season start; the final three days have no new weekly set.
 
 ### Required server integration contract
 
