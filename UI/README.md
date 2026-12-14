@@ -65,7 +65,9 @@ ServerScriptService
     ├── PlayerData (ModuleScript)                   <- PlayerData/PlayerData.luau
     ├── SummonServer (Script)                       <- Summon/SummonServer.luau
     ├── CharactersServer (Script)                   <- Characters/CharactersServer.luau
-    └── SkinGrantService (ModuleScript)             <- Shop/SkinGrantService.luau
+    ├── SkinGrantService (ModuleScript)             <- Shop/SkinGrantService.luau
+    ├── MissionService (ModuleScript)                <- Missions/MissionService.luau
+    └── MissionServer (Script)                       <- Missions/MissionServer.server.luau
 
 StarterGui
 ├── CharactersGui (ScreenGui)
@@ -77,8 +79,9 @@ StarterGui
 ```
 
 The server scripts create their own RemoteFunctions/RemoteEvents. Do not create
-duplicates. SummonServer and CharactersServer must share the same
-`StellarServer.PlayerData` ModuleScript.
+duplicates. SummonServer, CharactersServer and MissionService must share the same
+`StellarServer.PlayerData` ModuleScript. MissionServer creates `GachaLegendsUI/Remotes`
+automatically; do not create those remotes manually.
 
 ## Important ownership rule: Characters is the troop inventory
 
