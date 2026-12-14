@@ -115,62 +115,6 @@ function HomeScreen:Build()
         frame.Visible = width > 0 and height > 0
     end
 
-    local function updateAvatarCutout()
-        if not root.Visible then return end
-        local camera = workspace.CurrentCamera
-        local character = player.Character
-        if not camera or not character then
-            local size = root.AbsoluteSize
-            setRect(shadePanels[1], 0, 0, size.X, size.Y)
-            for i = 2, 4 do shadePanels[i].Visible = false end
-            return
-        end
-
-        local ok, boxCFrame, boxSize = pcall(function()
-            return character:GetBoundingBox()
-        end)
-        if not ok then return end
-
-        local half = boxSize * 0.5
-        local minX, minY = math.huge, math.huge
-        local maxX, maxY = -math.huge, -math.huge
-        local anyVisible = false
-
-        for xSign = -1, 1, 2 do
-            for ySign = -1, 1, 2 do
-                for zSign = -1, 1, 2 do
-                    local cornerWorld = boxCFrame:PointToWorldSpace(Vector3.new(
-                        half.X * xSign, half.Y * ySign, half.Z * zSign
-                    ))
-                    local point, visible = camera:WorldToViewportPoint(cornerWorld)
-                    if visible and point.Z > 0 then anyVisible = true end
-                    minX = math.min(minX, point.X)
-                    minY = math.min(minY, point.Y)
-                    maxX = math.max(maxX, point.X)
-                    maxY = math.max(maxY, point.Y)
-                end
-            end
-        end
-
-        local size = root.AbsoluteSize
-        if not anyVisible or maxX < 0 or maxY < 0 or minX > size.X or minY > size.Y then
-            setRect(shadePanels[1], 0, 0, size.X, size.Y)
-            for i = 2, 4 do shadePanels[i].Visible = false end
-            return
-        end
-
-        local margin = clamp(size.X * 0.012, 10, 22)
-        minX = clamp(minX - margin, 0, size.X)
-        maxX = clamp(maxX + margin, 0, size.X)
-        minY = clamp(minY - margin, 0, size.Y)
-        maxY = clamp(maxY + margin, 0, size.Y)
-
-        setRect(shadePanels[1], 0, 0, size.X, minY)
-        setRect(shadePanels[2], 0, maxY, size.X, size.Y - maxY)
-        setRect(shadePanels[3], 0, minY, minX, maxY - minY)
-        setRect(shadePanels[4], maxX, minY, size.X - maxX, maxY - minY)
-    end
-
     -- Docked panel; dimensions are recalculated from the actual viewport.
     local panel = create("Frame", {
         Name = "PhonePanel",
@@ -349,14 +293,7 @@ function HomeScreen:Build()
         local key = string.lower(valueObject.Name)
         if key == "level" or key == "playerlevel" then
             playerLevel.Text = "TRAILBLAZER  ·  LEVEL " .. tostring(math.floor(value))
-        elseif key == "experience" or key == "exp" or key == "xp" then
-            local levelValue = player:FindFirstChild("leaderstats") and
-                (player.leaderstats:FindFirstChild("Level") or player.leaderstats:FindFirstChild("PlayerLevel"))
-            local level = levelValue and tonumber(levelValue.Value) or 0
-            local fraction = math.clamp((value % 1000) / 1000, 0, 1)
-            if levelValue then
-                progressFill.Size = UDim2.new(fraction, 0, 1, 0)
-            end
+
         end
     end
 
@@ -602,12 +539,12 @@ function HomeScreen:Build()
         Name = "CodesPanel",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.new(0.5, 0, 0.53, 0),
-        Size = UDim2.new(1, -34, 0, 218),
+        Size = UDim2.new(1, -80, 0, 218),
         BackgroundColor3 = Color3.fromRGB(11, 19, 32),
         BorderSizePixel = 0,
         Visible = false,
         ZIndex = 60,
-    }, body)
+    }, panel)
     corner(codesPanel, 14)
     stroke(codesPanel, gold, 0.35, 1)
     gradient(codesPanel, 135, Color3.fromRGB(31, 43, 60), Color3.fromRGB(15, 25, 41), Color3.fromRGB(9, 15, 26))
@@ -767,8 +704,8 @@ function HomeScreen:Build()
             button.Size = UDim2.fromOffset(compact and 34 or 38, compact and 34 or 38)
         end
         railCaption.Visible = not compact
-        codesPanel.Size = UDim2.new(1, -24, 0, compact and 204 or 218)
-        codesPanel.Position = UDim2.new(0.5, 0, 0.53, 0)
+        codesPanel.Size = UDim2.new(1, -(railWidth + 22), 0, compact and 204 or 218)
+        codesPanel.Position = UDim2.new(0.5, -(railWidth / 2), 0.53, 0)
     end
 
     updateResponsiveLayout()
@@ -790,10 +727,6 @@ function HomeScreen:Open()
     self:Build()
     self.Root.Visible = true
     if self.RenderConnection then self.RenderConnection:Disconnect() end
-    self.RenderConnection = RunService.RenderStepped:Connect(function()
-        updateAvatarCutout = updateAvatarCutout
-    end)
-    -- The cutout updater is attached below through the root's current shade panels.
     local function refreshShade()
         if not self.Root or not self.Root.Visible then return end
         local camera = workspace.CurrentCamera
