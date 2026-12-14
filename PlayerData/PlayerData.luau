@@ -70,6 +70,10 @@ local DEFAULT_DATA = {
 	Guaranteed = {},
 	HistoryByBanner = {},
 
+	-- Individual mission and Battle Pass progression.
+	MissionState = {},
+	BattlePass = {},
+
 	Loaded = false,
 }
 
