@@ -68,6 +68,7 @@ local shell = create("Frame", {
     Size = UDim2.fromScale(1, 1),
     BackgroundColor3 = colors.Background,
     BorderSizePixel = 0,
+    Visible = false,
 }, gui)
 
 local navigation = create("Frame", {
@@ -313,6 +314,8 @@ local function setPlaceholder(key, labelText)
     placeholder.Visible = true
 end
 
+local floatingPhoneButton
+
 local function navigate(key, labelText)
     if type(key) ~= "string" or key == "" or currentKey == key then
         return
@@ -320,6 +323,12 @@ local function navigate(key, labelText)
 
     Registry.CloseActive("Navigation")
     currentKey = key
+
+    local isPhoneHub = key == "Home"
+    shell.Visible = not isPhoneHub
+    if floatingPhoneButton then
+        floatingPhoneButton.Visible = not isPhoneHub
+    end
 
     local displayName = labelText or key
     pageTitle.Text = string.upper(displayName)
@@ -335,6 +344,27 @@ local function navigate(key, labelText)
         setPlaceholder(key, displayName)
     end
 end
+
+floatingPhoneButton = create("TextButton", {
+    Name = "OpenPhoneButton",
+    AnchorPoint = Vector2.new(1, 1),
+    Position = UDim2.new(1, -24, 1, -24),
+    Size = UDim2.fromOffset(64, 48),
+    BackgroundColor3 = colors.SurfaceRaised,
+    BorderSizePixel = 0,
+    AutoButtonColor = true,
+    Text = "PHONE",
+    TextColor3 = colors.AccentWarm,
+    TextSize = 10,
+    Font = fonts.Heading,
+    Visible = false,
+    ZIndex = 60,
+}, gui)
+addCorner(floatingPhoneButton, 12)
+addStroke(floatingPhoneButton, 0.45, 1)
+floatingPhoneButton.Activated:Connect(function()
+    navigate("Home", "PHONE")
+end)
 
 local function makeNavigationButton(item, parent, order)
     local button = create("TextButton", {
@@ -487,6 +517,7 @@ local homeContext = {
     Theme = Theme,
     Components = Components,
     Content = content,
+    Overlay = gui,
     Navigate = function(key)
         local labelText = key
         for _, group in ipairs(NavigationConfig.Groups) do
