@@ -81,23 +81,33 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 
 ## Missions and Battle Pass progression
 
-- [ ] The XP curve sums to exactly 215,028 BP EXP over 99 level-ups.
-- [ ] Level 1 requires 800 XP and level 99 requires 3,544 XP.
-- [ ] Daily missions total 2,000 XP plus an 800 XP all-dailies bonus.
-- [ ] Match completions award 200 XP each, capped at four rewarded matches per day.
-- [ ] Weekly missions total 8,000 XP per counted weekly period.
-- [ ] Season milestones total 6,000 XP.
-- [ ] The planned 45-day maximum is 216,000 XP, including six weekly periods.
-- [ ] MissionsScreen loads as its own registered screen.
-- [ ] Daily, Weekly and Milestones tabs display the correct catalog.
-- [ ] Every mission displays its objective target and proposed BP EXP reward.
-- [ ] Mission progress remains server-owned; the client cannot submit progress or grant rewards.
-- [ ] Only a successful server-validated claim awards BP EXP.
-- [ ] Repeated claims are rejected by the server.
-- [ ] Daily and weekly resets follow the server-approved reset timezone and schedule.
-- [ ] BP EXP updates the same persistent individual Battle Pass profile used by BattlePassScreen.
-- [ ] Level 1 requires 800 BP EXP; each next level adds 28 XP; level 99 requires 3,544 XP; total to level 100 is exactly 215,028 BP EXP.
-- [ ] F2P and P2W track access is checked server-side; mission EXP does not unlock premium rewards.
+- [ ] Install MissionService and MissionServer under the existing ServerScriptService > StellarServer folder.
+- [ ] Confirm MissionServer creates GachaLegendsUI/Remotes/GetMissionState, ClaimMission and MissionStateUpdated exactly once.
+- [ ] Confirm the service uses the existing StellarServer.PlayerData module and StellarOdyssey_V4 DataStore; no second store exists.
+- [ ] Load an existing test profile and verify MissionState and BattlePass are added without changing currencies, pity, summon history, characters or weapons.
+- [ ] Verify Config.Season.StartUnix = 0 keeps mission claims and XP awards disabled with SeasonNotConfigured.
+- [ ] Before live-season testing, set a unique season ID and the approved Unix start timestamp in UTC.
+- [ ] Verify the daily period changes at exactly 00:00 UTC (18:00 on the previous day in central Mexico, UTC-6).
+- [ ] Verify the season lasts 45 days and ends at the configured timestamp.
+- [ ] Verify six seven-day weekly periods are active from the season start and no new weekly set opens during the final three days.
+- [ ] Verify daily missions total 2,000 XP plus the 800 XP all-dailies bonus.
+- [ ] Verify match completion awards 200 XP for each server-confirmed match, capped at four rewarded matches per UTC day.
+- [ ] Verify duplicate server match IDs are rejected and victory is not required.
+- [ ] Verify weekly missions total 8,000 XP per counted period and season milestones total 6,000 XP.
+- [ ] Verify the maximum planned season reward is 216,000 XP and the Battle Pass cap is exactly 215,028 XP.
+- [ ] Verify RecordProgress accepts only configured objective types and positive bounded amounts.
+- [ ] Verify LocalScripts have no remote or API that can submit mission progress.
+- [ ] Verify incomplete missions cannot be claimed and completed missions can be claimed only once.
+- [ ] Verify the daily completion bonus requires all three daily mission claims.
+- [ ] Force a DataStore save failure and verify mission claims/match XP roll back in memory.
+- [ ] Verify mission progress survives autosave, leaving and rejoining.
+- [ ] Verify MissionStateUpdated refreshes the Missions and Battle Pass screens without rebuilding the whole UI.
+- [ ] Verify BattlePassScreen displays the actual level, total BP EXP and in-level progress.
+- [ ] Verify BP EXP stops at level 100 and does not exceed 215,028.
+- [ ] Verify premium ownership cannot be set by a client and remains false until a trusted purchase service is connected.
+- [ ] Verify Battle Pass reward claims remain disabled until real reward keys and grant adapters are configured.
+- [ ] Connect the actual gameplay server controllers to RecordProgress for deployments, enemy defeats, cleared waves and unit upgrades.
+- [ ] Connect the actual match controller to RecordMatchCompletion only after server-confirmed match completion.
 - [ ] Guild and Clan mission rewards remain disabled until their currencies and rules are approved.
 
 ## Final checks
