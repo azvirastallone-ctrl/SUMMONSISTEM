@@ -7,8 +7,9 @@
 --========================================================
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("GachaLegendsUI")
 local BattlePassConfig = require(
-    ReplicatedStorage:WaitForChild("GachaLegendsUI"):WaitForChild("Config"):WaitForChild("BattlePassConfig")
+    Shared:WaitForChild("Config"):WaitForChild("BattlePassConfig")
 )
 
 local BattlePassScreen = {}
@@ -86,6 +87,12 @@ function BattlePassScreen.new(context)
         Root = nil,
         SelectedPath = "F2P",
         Cards = {},
+        State = nil,
+        StateConnection = nil,
+        SeasonTag = nil,
+        ProgressLabel = nil,
+        ProgressHint = nil,
+        ProgressFill = nil,
     }, BattlePassScreen)
 end
 
@@ -124,11 +131,26 @@ function BattlePassScreen:Build()
 
     label(overview, "SeasonLabel", "SEASON REWARD TRACK", 9, colors.AccentWarm, fonts.Heading,
         UDim2.fromOffset(15, 10), UDim2.new(0.5, 0, 0, 16))
-    label(overview, "ProgressLabel", "LEVEL 1 / 100", 16, colors.Text, fonts.Display,
+    self.ProgressLabel = label(overview, "ProgressLabel", "LEVEL 1 / 100", 16, colors.Text, fonts.Display,
         UDim2.fromOffset(15, 31), UDim2.new(0.42, 0, 0, 24))
-    label(overview, "ProgressHint", "215,028 BP EXP TO REACH LEVEL 100  /  SERVER PROGRESSION PENDING", 8,
+    self.ProgressHint = label(overview, "ProgressHint", "0 / 215,028 BP EXP", 8,
         colors.TextMuted, fonts.Medium,
         UDim2.fromOffset(15, 62), UDim2.new(0.66, 0, 0, 14))
+    local progressBar = create("Frame", {
+        Name = "ProgressBar",
+        Position = UDim2.fromOffset(15, 81),
+        Size = UDim2.new(0.64, 0, 0, 4),
+        BackgroundColor3 = colors.BackgroundDeep,
+        BorderSizePixel = 0,
+    }, overview)
+    corner(progressBar, 3)
+    self.ProgressFill = create("Frame", {
+        Name = "Fill",
+        Size = UDim2.new(0, 0, 1, 0),
+        BackgroundColor3 = colors.AccentWarm,
+        BorderSizePixel = 0,
+    }, progressBar)
+    corner(self.ProgressFill, 3)
 
     local seasonTag = create("TextLabel", {
         Name = "SeasonTag",
@@ -143,6 +165,7 @@ function BattlePassScreen:Build()
         Font = fonts.Heading,
     }, overview)
     corner(seasonTag, 5)
+    self.SeasonTag = seasonTag
 
     local pathTabs = create("Frame", {
         Name = "PathTabs",
@@ -293,9 +316,68 @@ function BattlePassScreen:SelectPath(pathKey)
     end
 end
 
+function BattlePassScreen:ApplyProgressState(state)
+    if type(state) ~= "table" or not state.Success then
+        return
+    end
+
+    self.State = state
+    local bp = state.BattlePass or {}
+    local level = math.clamp(math.floor(tonumber(bp.Level) or 1), 1, 100)
+    local xp = math.max(0, math.floor(tonumber(bp.XP) or 0))
+    local total = math.max(1, math.floor(tonumber(bp.TotalXPForLevel100) or 215028))
+    local into = math.max(0, math.floor(tonumber(bp.XPIntoLevel) or 0))
+    local required = math.max(0, math.floor(tonumber(bp.XPForNextLevel) or 0))
+
+    self.ProgressLabel.Text = "LEVEL " .. tostring(level) .. " / 100"
+    if level >= 100 then
+        self.ProgressHint.Text = formatNumber(xp) .. " / " .. formatNumber(total) .. " BP EXP  /  COMPLETE"
+        self.ProgressFill.Size = UDim2.new(1, 0, 1, 0)
+    else
+        self.ProgressHint.Text = formatNumber(xp) .. " TOTAL  /  "
+            .. formatNumber(into) .. " OF " .. formatNumber(required) .. " TO NEXT LEVEL"
+        self.ProgressFill.Size = UDim2.new(math.clamp(xp / total, 0, 1), 0, 1, 0)
+    end
+
+    if not state.SeasonConfigured then
+        self.SeasonTag.Text = "DATE PENDING"
+    elseif state.SeasonActive then
+        self.SeasonTag.Text = tostring(state.SeasonDay or 1) .. " / 45 DAYS"
+    else
+        self.SeasonTag.Text = string.upper(tostring(state.SeasonStatus or "INACTIVE"))
+    end
+end
+
+function BattlePassScreen:RefreshProgress()
+    local remotes = Shared:WaitForChild("Remotes", 10)
+    if not remotes then
+        return
+    end
+
+    local getState = remotes:WaitForChild("GetMissionState", 10)
+    local updated = remotes:WaitForChild("MissionStateUpdated", 10)
+    if not getState or not updated then
+        return
+    end
+
+    if not self.StateConnection then
+        self.StateConnection = updated.OnClientEvent:Connect(function(state)
+            self:ApplyProgressState(state)
+        end)
+    end
+
+    local ok, state = pcall(function()
+        return getState:InvokeServer()
+    end)
+    if ok then
+        self:ApplyProgressState(state)
+    end
+end
+
 function BattlePassScreen:Open()
     self:Build()
     self.Root.Visible = true
+    self:RefreshProgress()
 end
 
 function BattlePassScreen:Close()
