@@ -14,8 +14,8 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Characters, Summon and Shop bridges | Connected additively; require Studio validation |
 | Game Modes | Mode elevator selection; server destination validation pending Studio test |
 | Enchantment | Read-only trait reference; no reroll service |
-| Missions | Dedicated daily/weekly/season milestone catalog balanced against the 215,028 XP Battle Pass curve; server tracking/claims pending |
-| Battle Pass | Dedicated 100-level F2P/P2W reward track catalog; BP EXP connection contract documented, server progression/claims pending |
+| Missions | Dedicated catalog, server-owned progress service and validated claim remotes implemented; gameplay event hooks and season start timestamp pending |
+| Battle Pass | Dedicated 100-level F2P/P2W catalog; live BP EXP/level display connected to MissionService; reward grants, premium purchase and claims pending |
 | Guild, Missions, Index, Raids, Events, Profile, Settings | Design/status pages registered; server data/actions pending |
 | Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
 
@@ -102,11 +102,11 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Characters, Summon and Shop use adapters that call the existing
   `StellarOdyssey.UIController` BindableEvents. Lobby terminals also use its
   `OpenPage` event to route registered shared screens.
-- Missions has a dedicated daily, weekly and season-milestone catalog. Claimed individual missions are designed to award BP EXP; current amounts and reset rules are provisional until playtested. Guild and clan missions remain unconfigured until their task and currency rules are approved.
+- Missions has a dedicated daily, weekly and season-milestone catalog. MissionService validates objective progress, duplicate claims and match completion on the server. Gameplay controllers still need to call its trusted API. The daily reset is 00:00 UTC (18:00 on the previous day in central Mexico, UTC-6). `Config.Season.StartUnix` remains 0 until the first season start date is approved, so claims and XP grants remain disabled. Guild and clan missions remain unconfigured.
 - Battle Pass displays 100 levels in separate F2P and P2W paths. The catalog
   totals are fixed at 50,000 Oro / 6,400 Azuras for F2P and 150,000 Oro /
   12,800 Azuras for P2W. Unit rewards are paired with their matching weapon.
-  The exact level curve is 800 XP at level 1, increasing by 28 per level; level 99 requires 3,544 XP and level 100 requires 215,028 total. Server progress, mission claims, persistence and reward grants remain pending.
+  The exact level curve is 800 XP at level 1, increasing by 28 per level; level 99 requires 3,544 XP and level 100 requires 215,028 total. Mission claims and match XP are saved through the existing PlayerData cache. Battle Pass reward claims, premium purchase and placeholder asset grants remain pending.
 - Game Modes is the mode-elevator selection interface. It can request a server
   teleport only after a mode is enabled in the server-owned GameModeConfig and
   has either a valid same-place spawn part or an approved PlaceId. All modes
@@ -120,6 +120,12 @@ character list, weapon equipment, stats, upgrades and ascensions.
   Profile and Game Modes through server-originated UI requests.
 - The header wallet is display-only until a server-authoritative currency
   source is connected.
+
+## Mission backend installation and integration
+
+See [Missions/README.md](../Missions/README.md) for the exact server installation, required season timestamp, UTC reset policy, RemoteFunctions and trusted gameplay API. Add `MissionService` and `MissionServer` under the existing `ServerScriptService > StellarServer` folder. The server API is not connected to gameplay events until match/gameplay controllers call it.
+
+`PlayerData` now includes backward-compatible `MissionState` and `BattlePass` containers in the existing `StellarOdyssey_V4` profile. Do not create a second DataStore or PlayerData module.
 
 ## Protected legacy systems
 
