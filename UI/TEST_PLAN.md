@@ -38,7 +38,11 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] Home screen renders without Output errors.
 - [ ] Sidebar buttons select the correct destination.
 - [ ] The sidebar becomes compact when the viewport is narrowed.
-- [ ] Quick Access cards route to the correct destination.
+- [ ] Home displays a two-column button grid for Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings.
+- [ ] Each Home button routes to its matching destination through the shared navigation controller.
+- [ ] Opening any destination from Home closes the previously active destination; returning to Home leaves no legacy ScreenGui visible.
+- [ ] The Home button grid scrolls correctly at desktop and narrow viewport sizes.
+- [ ] The later physical Lobby terminal integration can call the same navigation route without creating duplicate screen controllers.
 - [ ] Unimplemented destinations show the development placeholder.
 - [ ] There is no duplicate Inventory button or separate troop Inventory screen.
 - [ ] Characters remains the owner of roster, weapons, stats, upgrades and ascensions.
