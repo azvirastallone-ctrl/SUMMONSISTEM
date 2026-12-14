@@ -147,10 +147,27 @@ function HomeScreen:Build()
             return
         end
 
+        -- Temporarily enable Archivable throughout the avatar hierarchy.
+        -- Clone() otherwise omits non-Archivable accessories and clothing.
+        local archivableStates = {}
         local previousArchivable = character.Archivable
         character.Archivable = true
+        for _, descendant in ipairs(character:GetDescendants()) do
+            table.insert(archivableStates, {
+                Object = descendant,
+                WasArchivable = descendant.Archivable,
+            })
+            descendant.Archivable = true
+        end
+
         local ok, clone = pcall(function() return character:Clone() end)
+
         character.Archivable = previousArchivable
+        for _, state in ipairs(archivableStates) do
+            if state.Object.Parent then
+                state.Object.Archivable = state.WasArchivable
+            end
+        end
         if not ok or not clone then
             avatarViewport.Visible = false
             warn("[Gacha Legends] Could not create the phone avatar render copy.")
@@ -202,15 +219,27 @@ function HomeScreen:Build()
         avatarViewport.Visible = true
     end
 
-    self.AvatarCharacterConnection = player.CharacterAdded:Connect(function(character)
-        task.defer(function()
-            if self.Root and self.Root.Parent then
+    local function queueAvatarRebuild(character)
+        task.spawn(function()
+            -- CharacterAdded may fire before the rig and appearance finish loading.
+            local humanoid = character:WaitForChild("Humanoid", 10)
+            local rootPart = character:WaitForChild("HumanoidRootPart", 10)
+            if not humanoid or not rootPart then return end
+            task.wait(1)
+            if self.Root and self.Root.Parent and player.Character == character then
                 rebuildAvatarClone(character)
             end
         end)
+    end
+
+    self.AvatarCharacterConnection = player.CharacterAdded:Connect(queueAvatarRebuild)
+    self.AvatarAppearanceConnection = player.CharacterAppearanceLoaded:Connect(function(character)
+        if self.Root and self.Root.Parent and player.Character == character then
+            rebuildAvatarClone(character)
+        end
     end)
     if player.Character then
-        rebuildAvatarClone(player.Character)
+        queueAvatarRebuild(player.Character)
     end
 
     -- Docked panel; dimensions are recalculated from the actual viewport.
@@ -598,15 +627,7 @@ function HomeScreen:Build()
         return button
     end
 
-    local railLayout = create("UIListLayout", {
-        Padding = UDim.new(0, 12),
-        HorizontalAlignment = Enum.HorizontalAlignment.Center,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    }, rail)
-    local railPadding = create("UIPadding", {
-        PaddingTop = UDim.new(0, 12),
-        PaddingBottom = UDim.new(0, 12),
-    }, rail)
+    -- Explicit button positions keep decorative rail children out of layout flow.
 
     local closeButton = railButton("CloseMenu", "X", function()
         self:Close()
@@ -796,10 +817,16 @@ function HomeScreen:Build()
             end
         end
 
-        railLayout.Padding = UDim.new(0, compact and 7 or 12)
-        railPadding.PaddingTop = UDim.new(0, compact and 7 or 12)
-        for _, button in ipairs({closeButton, profileButton, settingsButton, codesButton}) do
-            button.Size = UDim2.fromOffset(compact and 34 or 38, compact and 34 or 38)
+        local railButtons = {closeButton, profileButton, settingsButton, codesButton}
+        local railButtonSize = compact and 34 or 38
+        local railTop = compact and 7 or 12
+        local railStep = compact and 42 or 50
+        for index, button in ipairs(railButtons) do
+            button.Size = UDim2.fromOffset(railButtonSize, railButtonSize)
+            button.Position = UDim2.new(
+                0.5, -(railButtonSize / 2),
+                0, railTop + ((index - 1) * railStep)
+            )
         end
         railCaption.Visible = not compact
         codesPanel.Size = UDim2.new(1, -(railWidth + 22), 0, compact and 204 or 218)
