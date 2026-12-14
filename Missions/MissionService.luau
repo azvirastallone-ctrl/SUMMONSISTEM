@@ -351,7 +351,7 @@ function MissionService.RecordProgress(player, objectiveType, amount)
     end
 
     applyObjective(data, objectiveType, amount, periods)
-    pushState(player, true)
+    pushState(player, false)
     return true
 end
 
