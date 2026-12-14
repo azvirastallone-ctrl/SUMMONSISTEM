@@ -131,4 +131,4 @@ are not implemented yet.
 - [ ] P2W contains two UA unit+weapon bundles, six UB bundles, one Weapon Token, one Unit Token and one Ultimate Skin.
 - [ ] F2P level 100 contains Unit B and its matching weapon.
 - [ ] P2W level 100 contains the Ultimate Skin.
-- [ ] No claim or purchase button grants rewards before the server progression service is implemented.
+- [ ] Battle Pass level rewards remain unclaimable until real reward asset keys, grant adapters and premium entitlement validation are implemented.
