@@ -293,23 +293,23 @@ intentionally rejects claims and BP EXP grants until that timestamp is set.
 The six weekly-period cap is enforced by MissionService from the configured
 server season start; the final three days have no new weekly set.
 
-### Required server integration contract
+### Server implementation and remaining integration
 
-1. MissionService loads the server-owned catalog and persistent mission state.
-2. Trusted gameplay services report objective events to MissionService.
-3. MissionService updates progress, enforces target caps and reset windows.
-4. A claim request is validated for completion and unclaimed state.
-5. The server grants the mission's BP EXP once and persists the updated BP EXP.
-6. Battle Pass progression converts accumulated BP EXP into levels using the
-   same authoritative player profile; the client only renders returned state.
-7. Premium track ownership is separate from BP EXP. Earning levels never
-   grants premium-path ownership.
-8. Reward grants and claims must be idempotent and must not duplicate after
-   retries, reconnects or server restarts.
+1. Missions/MissionService.luau loads the server-owned catalog and persistent mission state through the existing PlayerData module.
+2. Missions/MissionServer.server.luau creates read/claim remotes; the client cannot submit objective progress.
+3. Trusted gameplay services must report objective events through RecordProgress and match completions through RecordMatchCompletion.
+4. MissionService updates progress, enforces target caps, UTC daily resets and six season weekly periods.
+5. A claim request is validated for completion and unclaimed state; the daily bonus requires all three daily claims.
+6. The server grants mission BP EXP once, persists it in the existing PlayerData profile and rolls back a claim if saving fails.
+7. BattlePassScreen reads the same server BP EXP and displays the calculated level and in-level progress. BP EXP caps at level 100.
+8. The first season remains inactive until Config.Season.StartUnix is set to the approved UTC Unix timestamp.
+9. Battle Pass reward claims and premium purchase remain pending until real asset keys and trusted grant/purchase adapters exist.
 
-No server MissionService or DataStore migration is included in this catalog/UI
-phase. The existing PlayerData module and gameplay event sources must be
-reviewed before server persistence or progress hooks are added.
+The service API is implemented, but the repository does not yet contain verified
+gameplay event sources for unit deployments, enemy defeats, cleared waves or
+unit upgrades. Those server controllers must call the service API before
+mission objectives can progress in live matches. See Missions/README.md for
+installation and API examples.
 
 Guild and Clan missions remain intentionally unpopulated. Their objective
 catalogs, reset windows, contribution rules and currency names require
