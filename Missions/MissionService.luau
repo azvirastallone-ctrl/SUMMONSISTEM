@@ -167,6 +167,19 @@ local function ensureSeasonAndPeriods(data, now)
     }
 end
 
+local function isSupportedObjective(objectiveType)
+    for _, category in pairs(Config.Individual or {}) do
+        if type(category) == "table" then
+            for _, definition in ipairs(category) do
+                if type(definition) == "table" and definition.ObjectiveType == objectiveType then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 local function findMission(category, missionId)
     local individual = Config.Individual or {}
     if category == "Daily" and missionId == "D_BONUS" then
@@ -256,12 +269,31 @@ local function buildState(data, active, seasonStatus, periods)
     }
 end
 
-local function pushState(player)
-    local remotes = Shared:FindFirstChild("Remotes")
-    local event = remotes and remotes:FindFirstChild("MissionStateUpdated")
-    if event and event:IsA("RemoteEvent") then
-        event:FireClient(player, MissionService.GetState(player))
+local pendingPush = {}
+
+local function pushState(player, immediate)
+    local function send()
+        pendingPush[player.UserId] = nil
+        if not player.Parent then
+            return
+        end
+        local remotes = Shared:FindFirstChild("Remotes")
+        local event = remotes and remotes:FindFirstChild("MissionStateUpdated")
+        if event and event:IsA("RemoteEvent") then
+            event:FireClient(player, MissionService.GetState(player))
+        end
     end
+
+    if immediate then
+        send()
+        return
+    end
+
+    if pendingPush[player.UserId] then
+        return
+    end
+    pendingPush[player.UserId] = true
+    task.delay(0.75, send)
 end
 
 function MissionService.InitializePlayer(player)
@@ -299,7 +331,7 @@ end
 -- objectiveType must be one of the configured mission objective types.
 function MissionService.RecordProgress(player, objectiveType, amount)
     if type(objectiveType) ~= "string" or objectiveType == ""
-        or objectiveType == "MatchesCompleted" then
+        or objectiveType == "MatchesCompleted" or not isSupportedObjective(objectiveType) then
         return false, "InvalidObjectiveType"
     end
 
@@ -319,7 +351,7 @@ function MissionService.RecordProgress(player, objectiveType, amount)
     end
 
     applyObjective(data, objectiveType, amount, periods)
-    pushState(player)
+    pushState(player, true)
     return true
 end
 
@@ -364,7 +396,7 @@ function MissionService.RecordMatchCompletion(player, matchId)
         return false, "SaveFailed"
     end
 
-    pushState(player)
+    pushState(player, true)
     return true, {
         BPExpGranted = xpGranted,
         RewardedMatchesToday = rewards.Count,
@@ -431,7 +463,7 @@ function MissionService.ClaimMission(player, category, missionId)
     end
 
     local state = MissionService.GetState(player)
-    pushState(player)
+    pushState(player, true)
 
     return {
         Success = true,
@@ -451,7 +483,7 @@ function MissionService.SetPremiumOwnership(player, ownsPremium)
     if not PlayerData.Save(player) then
         return false, "SaveFailed"
     end
-    pushState(player)
+    pushState(player, true)
     return true
 end
 
