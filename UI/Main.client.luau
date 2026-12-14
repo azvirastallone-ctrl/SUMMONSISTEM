@@ -67,6 +67,7 @@ local shell = create("Frame", {
     Name = "Shell",
     Size = UDim2.fromScale(1, 1),
     BackgroundColor3 = colors.Background,
+    BackgroundTransparency = 1,
     BorderSizePixel = 0,
     Visible = false,
 }, gui)
@@ -78,6 +79,7 @@ local navigation = create("Frame", {
     BorderSizePixel = 0,
     ClipsDescendants = true,
 }, shell)
+navigation.Visible = false
 addStroke(navigation, 0.86, 1)
 
 local brand = create("TextLabel", {
@@ -152,6 +154,7 @@ local header = create("Frame", {
     BackgroundTransparency = 0.18,
     BorderSizePixel = 0,
 }, shell)
+header.Visible = false
 
 create("Frame", {
     Name = "HeaderDivider",
@@ -211,17 +214,17 @@ local walletLabel = create("TextLabel", {
 
 local content = create("Frame", {
     Name = "ScreenContent",
-    Position = UDim2.new(0, NAV_WIDTH, 0, HEADER_HEIGHT),
-    Size = UDim2.new(1, -NAV_WIDTH, 1, -HEADER_HEIGHT),
+    Position = UDim2.fromScale(0, 0),
+    Size = UDim2.fromScale(1, 1),
     BackgroundTransparency = 1,
     ClipsDescendants = true,
 }, shell)
 
 local contentPadding = create("UIPadding", {
-    PaddingTop = UDim.new(0, 24),
-    PaddingBottom = UDim.new(0, 22),
-    PaddingLeft = UDim.new(0, 28),
-    PaddingRight = UDim.new(0, 28),
+    PaddingTop = UDim.new(0, 0),
+    PaddingBottom = UDim.new(0, 0),
+    PaddingLeft = UDim.new(0, 0),
+    PaddingRight = UDim.new(0, 0),
 }, content)
 
 local activeButtons = {}
