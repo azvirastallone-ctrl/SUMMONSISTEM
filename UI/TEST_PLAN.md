@@ -85,7 +85,8 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 - [ ] Confirm MissionServer creates GachaLegendsUI/Remotes/GetMissionState, ClaimMission and MissionStateUpdated exactly once.
 - [ ] Confirm the service uses the existing StellarServer.PlayerData module and StellarOdyssey_V4 DataStore; no second store exists.
 - [ ] Load an existing test profile and verify MissionState and BattlePass are added without changing currencies, pity, summon history, characters or weapons.
-- [ ] Verify Config.Season.StartUnix = 0 keeps mission claims and XP awards disabled with SeasonNotConfigured.
+- [ ] Verify the configured SEASON_001_TEST starts at Unix 1797207316 (2026-12-14 00:15:16 UTC) and is active during the test window.
+- [ ] In an isolated test configuration, verify StartUnix = 0 keeps claims and XP awards disabled with SeasonNotConfigured.
 - [ ] Before live-season testing, set a unique season ID and the approved Unix start timestamp in UTC.
 - [ ] Verify the daily period changes at exactly 00:00 UTC (18:00 on the previous day in central Mexico, UTC-6).
 - [ ] Verify the season lasts 45 days and ends at the configured timestamp.
