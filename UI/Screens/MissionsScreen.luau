@@ -327,8 +327,8 @@ function MissionsScreen:SelectCategory(category)
     local bucket = state and state.Missions and state.Missions[category] or nil
     local progressData = bucket and bucket.Progress or {}
     local claimedData = bucket and bucket.Claimed or {}
-    local seasonActive = state and state.SeasonActive == true
-    local weeklyAvailable = category ~= "Weekly" or (state and state.WeeklyAvailable == true)
+    local seasonActive = state ~= nil and state.SeasonActive == true
+    local weeklyAvailable = category ~= "Weekly" or (state ~= nil and state.WeeklyAvailable == true)
 
     for index, mission in ipairs(displayMissions) do
         local card = create("Frame", {
@@ -406,7 +406,7 @@ function MissionsScreen:SelectCategory(category)
         }, card)
         corner(claimButton, 5)
 
-        local claimAllowed = seasonActive and weeklyAvailable and complete and not isClaimed
+        local claimAllowed = seasonActive == true and weeklyAvailable == true and complete == true and not isClaimed
         if isClaimed then
             claimButton.Text = "CLAIMED"
             claimButton.TextColor3 = colors.Success
