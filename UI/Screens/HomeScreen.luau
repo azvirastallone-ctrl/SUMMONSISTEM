@@ -205,9 +205,60 @@ function HomeScreen:Build()
     label(phone, "Time", "09:41", 12, ivory, fonts.Heading,
         UDim2.fromOffset(22, 13), UDim2.fromOffset(55, 19), 5)
 
-    local statusIcons = label(phone, "StatusIcons", "●  ▮▮▮  ▰", 10, ivory, fonts.Medium,
-        UDim2.new(1, -104, 0, 13), UDim2.fromOffset(82, 19), 5)
-    statusIcons.TextXAlignment = Enum.TextXAlignment.Right
+    local statusGroup = create("Frame", {
+        Name = "StatusGroup",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -20, 0, 14),
+        Size = UDim2.fromOffset(70, 16),
+        BackgroundTransparency = 1,
+        ZIndex = 5,
+    }, phone)
+
+    -- Signal strength bars.
+    for i = 1, 4 do
+        create("Frame", {
+            Name = "SignalBar" .. i,
+            AnchorPoint = Vector2.new(0, 1),
+            Position = UDim2.new(0, (i - 1) * 5, 1, 0),
+            Size = UDim2.fromOffset(3, 4 + i * 2),
+            BackgroundColor3 = ivory,
+            BackgroundTransparency = 0.08,
+            BorderSizePixel = 0,
+            ZIndex = 6,
+        }, statusGroup)
+    end
+
+    label(statusGroup, "NetworkType", "5G", 8, ivory, fonts.Heading,
+        UDim2.fromOffset(24, 0), UDim2.fromOffset(19, 15), 6)
+
+    local battery = create("Frame", {
+        Name = "BatteryOutline",
+        Position = UDim2.fromOffset(48, 3),
+        Size = UDim2.fromOffset(17, 10),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ZIndex = 6,
+    }, statusGroup)
+    stroke(battery, ivory, 0.12, 1)
+    corner(battery, 2)
+
+    create("Frame", {
+        Name = "BatteryLevel",
+        Position = UDim2.fromOffset(2, 2),
+        Size = UDim2.new(0.76, 0, 1, -4),
+        BackgroundColor3 = ivory,
+        BorderSizePixel = 0,
+        ZIndex = 7,
+    }, battery)
+
+    create("Frame", {
+        Name = "BatteryContact",
+        Position = UDim2.new(1, 1, 0.32, 0),
+        Size = UDim2.fromOffset(2, 4),
+        BackgroundColor3 = ivory,
+        BorderSizePixel = 0,
+        ZIndex = 6,
+    }, battery)
 
     local speaker = create("Frame", {
         Name = "Speaker",
@@ -263,7 +314,11 @@ function HomeScreen:Build()
     }, phone)
 
     label(phone, "AppsHeading", "APPLICATIONS", 9, gold, fonts.Heading,
-        UDim2.fromOffset(23, 137), UDim2.new(1, -46, 0, 17), 5)
+        UDim2.fromOffset(23, 137), UDim2.new(1, -110, 0, 17), 5)
+
+    local appCount = label(phone, "AppCount", "14 INSTALLED", 7, muted, fonts.Heading,
+        UDim2.new(1, -112, 0, 137), UDim2.fromOffset(89, 17), 5)
+    appCount.TextXAlignment = Enum.TextXAlignment.Right
 
     local apps = {
         {Key="Characters", Name="Characters", Mark="✦", Detail="ROSTER", Color=Color3.fromRGB(91,125,163), Light=Color3.fromRGB(151,184,214), Dark=Color3.fromRGB(37,60,91)},
@@ -373,9 +428,21 @@ function HomeScreen:Build()
     corner(dock, 15)
     stroke(dock, Color3.fromRGB(186, 202, 222), 0.82, 1)
 
-    local dockText = label(dock, "DockCaption", "G A C H A   L E G E N D S", 8, muted, fonts.Heading,
+    local dockText = label(dock, "DockCaption", "DEVICE LINK ESTABLISHED", 8, muted, fonts.Heading,
         UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), 9)
     dockText.TextXAlignment = Enum.TextXAlignment.Center
+
+    local dockSignal = create("Frame", {
+        Name = "DockSignal",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0.5, 0, 1, -2),
+        Size = UDim2.fromOffset(28, 2),
+        BackgroundColor3 = gold,
+        BackgroundTransparency = 0.28,
+        BorderSizePixel = 0,
+        ZIndex = 10,
+    }, dock)
+    corner(dockSignal, 2)
 
     local homeIndicator = create("Frame", {
         Name = "HomeIndicator",
