@@ -117,8 +117,10 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Enchantment displays the current-board Oro/350-pity notes and labels the
   legacy trait-effect list as unconfirmed; it does not reroll, spend currency
   or assign traits.
-- Home now includes a temporary two-column button grid for every destination: Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings. Each button uses the same `Context.Navigate(key)` route as the sidebar.
-- These Home buttons are a temporary test-access method. Later, physical Lobby terminals should call the same navigation route; the screen modules do not need to be rebuilt for that change.
+- Home is now a compact, HSR-inspired in-game phone hub rather than a full-screen landing page. Its app grid launches Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings through the shared `Context.Navigate(key)` route.
+- Selecting a full application closes the phone and opens its registered screen/legacy adapter. A floating PHONE button reopens the hub while playing. The phone close control hides the device and leaves the reopen button available.
+- Codes is an internal phone utility: its panel opens without closing the phone. The input and presentation are UI-only; redemption remains unavailable until a secure server-side code service and reward validation are implemented.
+- Future physical Lobby terminals should call the same navigation route; the phone and screen modules do not need to be rebuilt for that change.
 - Unregistered destinations show a development placeholder.
 - The sidebar remains available and becomes compact on narrower viewports. Physical Lobby terminals
   can open Characters, Summon, Shop, Battle Pass, Missions, Guild, Index,
