@@ -132,6 +132,7 @@ function HomeScreen:Build()
     self.AvatarWorld = avatarWorld
     self.AvatarCamera = avatarCamera
     self.AvatarPartPairs = {}
+    self.AvatarBonePairs = {}
     self.AvatarClone = nil
 
     local function rebuildAvatarClone(character)
@@ -139,6 +140,7 @@ function HomeScreen:Build()
             child:Destroy()
         end
         table.clear(self.AvatarPartPairs)
+        table.clear(self.AvatarBonePairs)
         self.AvatarClone = nil
         if not character then
             avatarViewport.Visible = false
@@ -167,19 +169,32 @@ function HomeScreen:Build()
                 item.LocalTransparencyModifier = 0
             end
         end
-        local sourceParts = {}
-        local cloneParts = {}
+        local sourceParts, cloneParts = {}, {}
+        local sourceBones, cloneBones = {}, {}
         for _, item in ipairs(character:GetDescendants()) do
-            if item:IsA("BasePart") then table.insert(sourceParts, item) end
+            if item:IsA("BasePart") then
+                table.insert(sourceParts, item)
+            elseif item:IsA("Bone") then
+                table.insert(sourceBones, item)
+            end
         end
         for _, item in ipairs(clone:GetDescendants()) do
-            if item:IsA("BasePart") then table.insert(cloneParts, item) end
+            if item:IsA("BasePart") then
+                table.insert(cloneParts, item)
+            elseif item:IsA("Bone") then
+                table.insert(cloneBones, item)
+            end
         end
-        local count = math.min(#sourceParts, #cloneParts)
-        for index = 1, count do
+        for index = 1, math.min(#sourceParts, #cloneParts) do
             table.insert(self.AvatarPartPairs, {
                 Source = sourceParts[index],
                 Copy = cloneParts[index],
+            })
+        end
+        for index = 1, math.min(#sourceBones, #cloneBones) do
+            table.insert(self.AvatarBonePairs, {
+                Source = sourceBones[index],
+                Copy = cloneBones[index],
             })
         end
         clone.Parent = avatarWorld
@@ -841,6 +856,12 @@ function HomeScreen:Open()
                 pair.Copy.LocalTransparencyModifier = 0
             end
         end
+        -- Copy skinned-mesh bone poses too (important for layered avatar parts).
+        for _, pair in ipairs(self.AvatarBonePairs) do
+            if pair.Source.Parent and pair.Copy.Parent then
+                pair.Copy.Transform = pair.Source.Transform
+            end
+        end
     end
     self.RenderConnection = RunService.RenderStepped:Connect(refreshShade)
 end
@@ -849,10 +870,6 @@ function HomeScreen:Close()
     if self.RenderConnection then
         self.RenderConnection:Disconnect()
         self.RenderConnection = nil
-    end
-    if self.AvatarCharacterConnection then
-        self.AvatarCharacterConnection:Disconnect()
-        self.AvatarCharacterConnection = nil
     end
     if self.Root then
         self.Root.Visible = false
