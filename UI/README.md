@@ -155,9 +155,9 @@ migrations.
 ## Remaining build order
 
 1. Validate shared navigation, Home and legacy adapters in Studio.
-2. Validate the Missions catalog in Studio, then implement the server-owned MissionService, trusted gameplay event hooks and persistent Battle Pass progression without duplicating Characters.
+2. Install and validate MissionService/MissionServer, configure the first season UTC timestamp, then connect trusted gameplay event hooks and verify persistent Battle Pass progression without duplicating Characters.
 3. Build Index, Events, Raids and remaining mode details.
-4. Import the Battle Pass reward workbook before building its final reward track.
+4. Replace placeholder Battle Pass reward AssetKeys with approved item definitions and implement trusted reward grant adapters before enabling level reward claims.
 5. Connect server-authoritative data and purchases only after their contracts
    and data ownership have been reviewed.
 
