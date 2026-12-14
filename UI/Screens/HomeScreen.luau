@@ -96,6 +96,7 @@ function HomeScreen:Build()
     local ivory = Color3.fromRGB(242, 242, 239)
     local muted = Color3.fromRGB(160, 174, 192)
     local gold = Color3.fromRGB(218, 184, 125)
+    local paleBlue = Color3.fromRGB(151, 184, 211)
     local line = Color3.fromRGB(174, 192, 213)
     local panelColor = Color3.fromRGB(11, 17, 28)
 
