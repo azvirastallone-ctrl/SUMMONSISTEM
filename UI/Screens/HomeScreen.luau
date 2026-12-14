@@ -302,6 +302,10 @@ function HomeScreen:Build()
         HorizontalAlignment = Enum.HorizontalAlignment.Center,
     }, scroll)
 
+    local codesPanel
+    local codeInput
+    local status
+
     local function createTile(app, order, parent)
         local tile = create("TextButton", {
             Name = app.Key .. "App",
@@ -331,7 +335,13 @@ function HomeScreen:Build()
             tile.BackgroundTransparency = 0.84
         end)
         tile.Activated:Connect(function()
-            self.Context.Navigate(app.Key)
+            if app.Key == "Codes" then
+                codesPanel.Visible = true
+                status.Text = "Secure code redemption is not connected yet."
+                codeInput:CaptureFocus()
+            else
+                self.Context.Navigate(app.Key)
+            end
         end)
         return tile
     end
@@ -380,7 +390,7 @@ function HomeScreen:Build()
     corner(homeIndicator, 3)
 
     -- Codes overlay.
-    local codesPanel = create("Frame", {
+    codesPanel = create("Frame", {
         Name = "CodesPanel",
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.55),
@@ -411,7 +421,7 @@ function HomeScreen:Build()
     }, codesPanel)
     corner(closeCodes, 13)
 
-    local codeInput = create("TextBox", {
+    codeInput = create("TextBox", {
         Name = "CodeInput",
         Position = UDim2.fromOffset(16, 55),
         Size = UDim2.new(1, -32, 0, 42),
@@ -443,17 +453,11 @@ function HomeScreen:Build()
     }, codesPanel)
     corner(redeem, 8)
 
-    local status = label(codesPanel, "CodeStatus",
+    status = label(codesPanel, "CodeStatus",
         "Secure code redemption is not connected yet.", 9, muted, fonts.Body,
         UDim2.fromOffset(17, 154), UDim2.new(1, -34, 0, 48), 13)
     status.TextWrapped = true
     status.TextYAlignment = Enum.TextYAlignment.Top
-
-    codes.Activated:Connect(function()
-        codesPanel.Visible = true
-        status.Text = "Secure code redemption is not connected yet."
-        codeInput:CaptureFocus()
-    end)
 
     closeCodes.Activated:Connect(function()
         codesPanel.Visible = false
