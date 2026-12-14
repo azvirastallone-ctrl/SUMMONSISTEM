@@ -463,10 +463,11 @@ local function updateResponsiveLayout()
 
     local navWidth = shouldCompact and NAV_COMPACT_WIDTH or NAV_WIDTH
     navigation.Size = UDim2.new(0, navWidth, 1, 0)
-    header.Position = UDim2.new(0, navWidth, 0, 0)
-    header.Size = UDim2.new(1, -navWidth, 0, HEADER_HEIGHT)
-    content.Position = UDim2.new(0, navWidth, 0, HEADER_HEIGHT)
-    content.Size = UDim2.new(1, -navWidth, 1, -HEADER_HEIGHT)
+    -- App screens use the full viewport; the legacy navigation and header stay hidden.
+    header.Position = UDim2.fromScale(0, 0)
+    header.Size = UDim2.fromScale(1, 0)
+    content.Position = UDim2.fromScale(0, 0)
+    content.Size = UDim2.fromScale(1, 1)
 
     brand.Visible = not shouldCompact
     brandCaption.Visible = not shouldCompact
@@ -476,8 +477,17 @@ local function updateResponsiveLayout()
     footer.Position = UDim2.new(0, shouldCompact and 7 or 12, 1, -12)
     footer.Size = UDim2.new(1, shouldCompact and -14 or -24, 0, 72)
 
-    contentPadding.PaddingLeft = UDim.new(0, shouldCompact and 18 or 28)
-    contentPadding.PaddingRight = UDim.new(0, shouldCompact and 18 or 28)
+    contentPadding.PaddingLeft = UDim.new(0, 0)
+    contentPadding.PaddingRight = UDim.new(0, 0)
+    contentPadding.PaddingTop = UDim.new(0, 0)
+    contentPadding.PaddingBottom = UDim.new(0, 0)
+
+    if floatingPhoneButton then
+        local touchLayout = viewport.X < 850
+        floatingPhoneButton.Size = UDim2.fromOffset(touchLayout and 76 or 64, touchLayout and 50 or 48)
+        floatingPhoneButton.Position = UDim2.new(1, touchLayout and -14 or -24, 1, touchLayout and -14 or -24)
+        floatingPhoneButton.TextSize = touchLayout and 11 or 10
+    end
 
     for _, group in ipairs(NavigationConfig.Groups) do
         local heading = navScroll:FindFirstChild(group.Name .. "Heading")
