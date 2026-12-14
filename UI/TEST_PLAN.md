@@ -35,9 +35,11 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 ## Shared navigation and Home
 
 - [ ] GachaLegendsGui appears once and remains after character respawn.
-- [ ] The phone hub appears centered over the live world; it does not replace the whole screen with a full-screen Home page.
+- [ ] The phone hub appears centered over the live world; it is the only launcher and does not become a full-screen Home page.
+- [ ] No generic Main landing panel, global sidebar or global application header appears behind destination screens.
 - [ ] Phone app grid displays Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile, Settings and Codes.
-- [ ] Selecting a full application closes the phone and opens the matching registered screen/legacy adapter.
+- [ ] Selecting a full application closes the phone and opens that destination's own screen instance or protected legacy ScreenGui directly over the game.
+- [ ] Switching between destinations closes the previous destination panel before opening the next; no generic shared Main panel is shown.
 - [ ] The floating PHONE button reopens the phone from an application/gameplay view.
 - [ ] Closing the phone hides it but leaves the floating PHONE button available.
 - [ ] Codes opens an internal panel while the phone remains visible; closing Codes returns to the app grid.
