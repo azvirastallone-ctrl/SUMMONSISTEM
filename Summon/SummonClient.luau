@@ -3443,7 +3443,11 @@ local function OpenSummonScreen()
 	return true
 end
 
-OpenSummon.OnClientEvent:Connect(OpenSummonScreen)
+-- World triggers request the shared navigation route. Main then opens
+-- this legacy screen through its registered adapter, closing any prior page.
+OpenSummon.OnClientEvent:Connect(function()
+    UIController.ShowSummon("External")
+end)
 UIController.OpenSummon.Event:Connect(OpenSummonScreen)
 
 --========================================================
