@@ -479,6 +479,12 @@ function MissionService.SetPremiumOwnership(player, ownsPremium)
     if not data then
         return false, "PlayerDataNotLoaded"
     end
+
+    local active, status = ensureSeasonAndPeriods(data, os.time())
+    if not active then
+        return false, status
+    end
+
     data.BattlePass.PremiumOwned = ownsPremium == true
     if not PlayerData.Save(player) then
         return false, "SaveFailed"
