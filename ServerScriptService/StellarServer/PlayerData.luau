@@ -12,6 +12,7 @@ local Store = DataStoreService:GetDataStore("StellarOdyssey_V4")
 
 local PlayerData = {}
 local Cache = {}
+local SaveInProgress = {}
 
 -- Development-only test grants are opt-in. Keep false for real progression.
 local DEV_TEST_GRANTS_ENABLED = false
@@ -613,53 +614,43 @@ end
 --========================================================
 
 function PlayerData.Save(player)
+    if not player then
+        return false
+    end
 
-	local data = Cache[player.UserId]
+    local userId = player.UserId
+    -- Serialize writes for this profile. A waiting writer takes a fresh
+    -- snapshot after the active write finishes, avoiding stale overlapping saves.
+    while SaveInProgress[userId] do
+        task.wait(0.05)
+    end
 
-	if not data or not data.Loaded then
+    local data = Cache[userId]
+    if not data or not data.Loaded then
+        warn("[Stellar Odyssey] Save prevented: data not loaded for " .. player.Name)
+        return false
+    end
 
-		warn(
-			"[Stellar Odyssey] Save prevented: data not loaded for "
-				.. player.Name
-		)
+    SaveInProgress[userId] = true
+    local key = "Player_" .. userId
+    local saveData = DeepCopy(data)
+    saveData.Loaded = nil
 
-		return false
+    local success, errorMessage = pcall(function()
+        Store:UpdateAsync(key, function()
+            return saveData
+        end)
+    end)
 
-	end
+    SaveInProgress[userId] = nil
 
-	local key = "Player_" .. player.UserId
+    if not success then
+        warn("[Stellar Odyssey] Save error for " .. player.Name .. ": " .. tostring(errorMessage))
+        return false
+    end
 
-	local saveData = DeepCopy(data)
-	saveData.Loaded = nil
-
-	local success, errorMessage = pcall(function()
-
-		Store:UpdateAsync(key, function()
-			return saveData
-		end)
-
-	end)
-
-	if not success then
-
-		warn(
-			"[Stellar Odyssey] Save error for "
-				.. player.Name
-				.. ": "
-				.. tostring(errorMessage)
-		)
-
-		return false
-
-	end
-
-	print(
-		"[Stellar Odyssey] Data saved for "
-			.. player.Name
-	)
-
-	return true
-
+    print("[Stellar Odyssey] Data saved for " .. player.Name)
+    return true
 end
 
 --========================================================
@@ -860,6 +851,7 @@ function PlayerData.Remove(player)
 	end
 
 	Cache[player.UserId] = nil
+	SaveInProgress[player.UserId] = nil
 
 end
 
