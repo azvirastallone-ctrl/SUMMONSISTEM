@@ -29,6 +29,7 @@ local BattlePassScreenModule = require(shared:WaitForChild("Screens"):WaitForChi
 local MissionsScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("MissionsScreen"))
 local TeamScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("TeamScreen"))
 local SettingsScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("SettingsScreen"))
+local ProfileScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("ProfileScreen"))
 
 local colors = Theme.Colors
 local fonts = Theme.Fonts
@@ -596,11 +597,11 @@ for _, pageKey in ipairs({
     "Index",
     "Raids",
     "Events",
-    "Profile",
 }) do
     Registry.Register(pageKey, FeaturePageScreenModule.new(homeContext, pageKey))
 end
 Registry.Register("Settings", SettingsScreenModule.new(homeContext))
+Registry.Register("Profile", ProfileScreenModule.new(homeContext))
 
 -- Register adapters only when the retained legacy controller is present.
 -- These adapters open the existing ScreenGuis; they do not rebuild them.
