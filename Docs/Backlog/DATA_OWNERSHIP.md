@@ -19,7 +19,7 @@ Este mapa describe la arquitectura observada en el código actual. No significa 
 | Interacciones del Lobby | Config Lobby + mundo | LobbyServer | ProximityPrompt, cooldown, parte destino válida |
 | Shop / compras | Catálogo y recibos pendientes | Servicio de compras server-side (pendiente) | Precio/ítem en servidor, ProcessReceipt idempotente |
 | Códigos | Catálogo y canjes pendientes | CodeService server-side (pendiente) | Código activo, límites, jugador y claim único |
-| Match / recompensas | Servicios de partida futuros | MatchService server-side (pendiente) | Resultado auténtico, ID único, cálculo de servidor |
+| Match / recompensas | MatchService / MatchConfig | MatchServer, WaveService, EnemyService, UnitPlacementService, MatchRewards | Resultado auténtico, ID único, cálculo de servidor; sistema aún deshabilitado |
 
 ## Remotes actuales
 
@@ -40,6 +40,10 @@ No crear remotes manualmente si el servidor ya los genera. No aceptar del client
 - [x] MissionServer aplica límites de frecuencia a lectura y claim, y limita longitudes de argumentos.
 - [x] LobbyServer limita las solicitudes repetidas de entrada a modos.
 - [x] Se eliminó el require sin uso y el módulo GlobalBannerRotations duplicado; la rotación global queda en SummonServer.
+
+- [x] Backend inicial de Tower Defense creado en `ServerScriptService/GachaLegendsGame` con configuración compartida en `ReplicatedStorage/GachaLegendsGame`.
+- [x] MatchStart, oleadas, enemigos, despliegue, combate y rewards permanecen server-authoritative.
+- [x] El inicio preflight valida mapa, waypoints, grupos de oleadas, modelos y stats; si falta un enemigo la partida se aborta, no se declara victoria.
 
 ## Riesgos pendientes antes de producción
 
