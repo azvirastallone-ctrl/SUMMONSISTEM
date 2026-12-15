@@ -12,6 +12,7 @@ El primer bloque del loop principal ya está creado en GitHub. Es una base serve
 | `ServerScriptService/GachaLegendsGame/WaveService.luau` | Secuencia de oleadas, intermedios y condición de victoria/derrota |
 | `ServerScriptService/GachaLegendsGame/UnitPlacementService.luau` | Ownership, equipo, coste, área y límite de despliegue |
 | `ServerScriptService/GachaLegendsGame/UnitCombatService.luau` | Selección de objetivo, alcance, daño y cooldown |
+| `ServerScriptService/GachaLegendsGame/UnitUpgradeService.luau` | Upgrade por nivel configurado y venta con reembolso configurable |
 | `ServerScriptService/GachaLegendsGame/MatchRewards.luau` | Recompensas persistentes e integración con misiones |
 | `ServerScriptService/GachaLegendsGame/MatchServer.server.luau` | Remotes, validación de inicio, cooldowns y orquestación |
 | `StarterGui/MatchGui/MatchClient.client.luau` | HUD de estado y solicitud de inicio |
@@ -31,6 +32,7 @@ ServerScriptService
     ├── WaveService (ModuleScript)
     ├── UnitPlacementService (ModuleScript)
     ├── UnitCombatService (ModuleScript)
+    ├── UnitUpgradeService (ModuleScript)
     ├── MatchRewards (ModuleScript)
     └── MatchServer (Script)
 
@@ -83,6 +85,7 @@ StarterGui
 - No hay catálogo real de unidades/enemigos ni modelos incluidos.
 - No hay mapa, rutas, wave data ni economía aprobada en el repositorio.
 - No hay aún interfaz de selección y colocación de unidades; el RemoteFunction server-side ya existe.
+- El backend de upgrade/venta ya existe con remotes validados; cada unidad necesita definir `Upgrades[level]` y el reembolso permanece en 0 hasta balance.
 - No hay mejoras/venta de unidades, habilidades activas, matchmaking de grupo ni reconexión a partidas.
 - No se ha probado en Roblox Studio.
 - Las recompensas están en 0 y el modo está deshabilitado por seguridad.
