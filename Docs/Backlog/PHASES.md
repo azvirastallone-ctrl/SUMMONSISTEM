@@ -44,20 +44,20 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 
 ## P3 — Loop principal Tower Defense
 
-- [ ] Diseñar MatchService/MatchController server-authoritative.
-- [ ] Crear configuración de mapas, dificultad, rutas, spawn points y reglas de partida.
-- [ ] Crear biblioteca de enemigos y configuración de stats/oleadas.
-- [ ] Implementar EnemyService: spawn, movimiento por waypoints, vida, muerte y objetivo.
-- [ ] Implementar WaveService: secuencia, temporizadores, escalado, pausa y fin de oleada.
-- [ ] Implementar UnitPlacementService: selección, validación de zona/coste/límite y despliegue.
-- [ ] Implementar UnitCombatService: alcance, objetivos, cooldowns, daño y prioridades.
+- [x] **Implementado en GitHub:** MatchService y MatchServer server-authoritative con IDs de partida, estado y validación de inicio.
+- [~] **Implementado en GitHub:** MatchConfig y contrato de mapa/waypoints; falta autoría de mapas y balance.
+- [~] **Implementado en GitHub:** EnemyService y esquema de Enemies/Waves; faltan modelos y datos reales.
+- [x] **Implementado en GitHub:** EnemyService incluye spawn, movimiento, vida, daño, muerte y daño a base.
+- [x] **Implementado en GitHub:** WaveService controla grupos, intervalos, intermedios y resultado. Escalado dinámico queda pendiente.
+- [x] **Implementado en GitHub:** validación de propiedad/equipo, BuildArea, distancia, coste, límite y separación.
+- [x] **Implementado en GitHub:** targeting de enemigo más cercano, alcance, cooldown y daño server-side. Prioridades configurables pendientes.
 - [ ] Implementar habilidades activas/pasivas y efectos con validación de servidor.
 - [ ] Implementar venta/retiro de unidades y reembolso según balance aprobado.
 - [ ] Implementar condición de victoria/derrota y salida/reconexión.
-- [ ] Implementar MatchRewards con recompensas calculadas en servidor.
-- [ ] Conectar eventos de match al MissionService y al progreso de Battle Pass.
-- [ ] Añadir HUD de partida: oleada, base/objetivo, monedas de partida, temporizador y estado.
-- [ ] Añadir telemetría/logs de partida y protección contra recompensas duplicadas.
+- [x] **Implementado en GitHub:** MatchRewards persiste Oro y llama a RecordMatchCompletion con GUID del servidor; tabla de recompensas está en cero.
+- [~] **Implementado en GitHub:** despliegues, derrotas de enemigos, oleadas y final de partida llaman a MissionService; falta probar con partidas reales.
+- [~] **Implementado en GitHub:** MatchClient muestra oleada, base, monedas, unidades y resultado; falta interfaz de selección/colocación.
+- [~] GUID de match y claims de misión idempotentes; faltan telemetría y QA anti-exploit.
 
 **Aceptación:** partida completa reproducible con despliegue, oleadas, combate, victoria/derrota y recompensa persistida sin confianza en el cliente.
 
