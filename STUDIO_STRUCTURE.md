@@ -33,6 +33,8 @@ ReplicatedStorage
 │       ├── HomeScreen
 │       ├── LegacyScreenAdapter
 │       ├── MissionsScreen
+│       ├── ProfileScreen
+│       ├── SettingsScreen
 │       └── TeamScreen
 ├── StellarOdyssey (Folder; NO RENOMBRAR)
 │   ├── AssetCatalog (ModuleScript)
@@ -60,7 +62,11 @@ ServerScriptService
 │   ├── MissionService (ModuleScript)
 │   ├── MissionServer (Script)
 │   ├── CodeService (ModuleScript)
-│   └── CodeServer (Script)
+│   ├── CodeServer (Script)
+│   ├── SettingsService (ModuleScript)
+│   ├── SettingsServer (Script)
+│   ├── ProfileService (ModuleScript)
+│   └── ProfileServer (Script)
 ├── GachaLegendsGame (Folder)
 │   ├── MatchService (ModuleScript)
 │   ├── EnemyService (ModuleScript)
