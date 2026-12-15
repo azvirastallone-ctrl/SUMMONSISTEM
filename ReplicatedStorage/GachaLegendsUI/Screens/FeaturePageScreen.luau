@@ -98,9 +98,9 @@ function FeaturePageScreen:Build()
         ZIndex = 0,
     }, root)
     gradient(atmosphere, 28,
-        Color3.fromRGB(8, 28, 45),
-        Color3.fromRGB(5, 13, 25),
-        Color3.fromRGB(2, 6, 13))
+        Color3.fromRGB(14, 13, 12),
+        Color3.fromRGB(9, 9, 10),
+        Color3.fromRGB(6, 6, 7))
 
     local glow = create("Frame", {
         Name = "TopGlow",
@@ -133,9 +133,9 @@ function FeaturePageScreen:Build()
     corner(hero, 12)
     stroke(hero, colors.Border, 0.68)
     gradient(hero, 0,
-        Color3.fromRGB(23, 55, 76),
-        Color3.fromRGB(13, 31, 49),
-        Color3.fromRGB(8, 16, 29))
+        Color3.fromRGB(37, 33, 26),
+        Color3.fromRGB(22, 21, 19),
+        Color3.fromRGB(12, 12, 12))
 
     local edge = create("Frame", {
         Name = "AccentEdge",
