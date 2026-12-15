@@ -21,17 +21,19 @@ No se debe marcar como probado por el mero hecho de que el script exista. Las co
 
 - [PHASES.md](PHASES.md) — fases, prioridades, dependencias y criterios de aceptación.
 - [STUDIO_VALIDATION.md](STUDIO_VALIDATION.md) — checklist de instalación y pruebas manuales.
+- [DATA_OWNERSHIP.md](DATA_OWNERSHIP.md) — responsables de datos, remotes y hallazgos de seguridad.
 
 ## Estado inicial conocido
 
 - La base compartida de UI, Home, navegación, adaptadores y pantallas está en GitHub; necesita validación en Studio.
 - Characters y Summon son sistemas protegidos y deben conservar sus contratos actuales.
 - PlayerData es la persistencia compartida; no crear otro DataStore ni otro módulo de datos.
-- Missions y Battle Pass tienen base/configuración, pero faltan integraciones de gameplay y grants de recompensas.
+- Missions y Battle Pass tienen base/configuración; faltan integraciones de gameplay y grants de recompensas. Se corrigió un setter de Ultimate y se limitaron remotes de misiones.
 - Shop tiene interfaz, pero no catálogo final ni compras seguras.
 - Guild, Index, Raids, Events, Profile, Settings y Codes necesitan datos/acciones reales.
 - El Lobby tiene teletransporte/interacciones configurables; faltan zonas, destinos y contenido del mundo.
 - No hay evidencia en este repositorio de un loop completo de Tower Defense (oleadas, enemigos, despliegue de unidades, combate y recompensas) probado de extremo a extremo.
+- PlayerData fue endurecido para evitar grants de prueba por defecto y una migración destructiva del roster; session-lock y concurrencia siguen pendientes.
 - El teléfono físico R6 es provisional: requiere prueba aislada antes de integrar animaciones/cámara.
 
 ## Reglas que no se negocian
