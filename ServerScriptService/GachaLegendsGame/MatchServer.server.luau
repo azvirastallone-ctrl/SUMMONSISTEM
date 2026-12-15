@@ -90,6 +90,11 @@ local function validateMapContent(mapFolder, mapConfig)
             if not model or not model:IsA("Model") then
                 return false, "UnitModelMissing:" .. tostring(modelName)
             end
+            if (tonumber(definition.Damage) or 0) <= 0
+                or (tonumber(definition.Range) or 0) <= 0
+                or (tonumber(definition.Cooldown) or 0) <= 0 then
+                return false, "UnitCombatStatsInvalid:" .. tostring(unitKey)
+            end
             enabledUnits += 1
         end
     end
@@ -109,6 +114,10 @@ local function validateMapContent(mapFolder, mapConfig)
             local model = enemyFolder:FindFirstChild(modelName)
             if not model or not model:IsA("Model") then
                 return false, "EnemyModelMissing:" .. tostring(modelName)
+            end
+            if (tonumber(definition.Health) or 0) <= 0
+                or (tonumber(definition.Speed) or 0) <= 0 then
+                return false, "EnemyStatsInvalid:" .. tostring(enemyKey)
             end
             if (tonumber(group.Count) or 0) < 1 then
                 return false, "InvalidWaveGroupCount"
