@@ -46,6 +46,7 @@ local openScreenRemote = getOrCreateRemote(Config.OpenScreenRemote, "RemoteEvent
 local modeTeleportFunction = getOrCreateRemote(Config.ModeTeleportFunction, "RemoteFunction")
 
 local lastTeleportAt = {}
+local lastModeRequestAt = {}
 local modeElevatorAccess = {}
 
 local function findDestination(destinationName)
@@ -199,9 +200,16 @@ for _, mode in ipairs(gameModeConfig.Modes or {}) do
 end
 
 modeTeleportFunction.OnServerInvoke = function(player, modeKey)
-    if type(modeKey) ~= "string" then
+    if type(modeKey) ~= "string" or #modeKey > 40 then
         return {Success = false, Message = "InvalidMode"}
     end
+
+    local now = os.clock()
+    local previousRequest = lastModeRequestAt[player]
+    if previousRequest and now - previousRequest < 2 then
+        return {Success = false, Message = "PleaseWait"}
+    end
+    lastModeRequestAt[player] = now
 
     -- Mode entry is only authorized after the player used a real elevator
     -- prompt. This prevents clients from bypassing the Play -> Elevator flow.
@@ -271,6 +279,7 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
     lastTeleportAt[player] = nil
+    lastModeRequestAt[player] = nil
     modeElevatorAccess[player] = nil
 end)
 
