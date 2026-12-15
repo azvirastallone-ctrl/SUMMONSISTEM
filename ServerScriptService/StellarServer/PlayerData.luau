@@ -13,6 +13,9 @@ local Store = DataStoreService:GetDataStore("StellarOdyssey_V4")
 local PlayerData = {}
 local Cache = {}
 
+-- Development-only test grants are opt-in. Keep false for real progression.
+local DEV_TEST_GRANTS_ENABLED = false
+
 --========================================================
 -- BANNER IDENTIFIERS
 --========================================================
@@ -33,7 +36,7 @@ local BannerKeys = {
 --========================================================
 
 local DEFAULT_DATA = {
-	Azuras = 100000000000,
+	Azuras = 0,
 	TestArchiveLoadoutGranted = false,
 	RosterResetV1 = false,
 	TestWeaponProgressionGranted = false,
@@ -333,60 +336,64 @@ local function MergeDefaults(data)
 		end
 	end
 
-	-- One-time development loadout so the Characters archive can be tested
-	-- immediately with Kafka, March 7th and exactly three sample weapons.
-	if data.TestArchiveLoadoutGranted ~= true then
-		-- This is a controlled development test profile: only these two
-		-- Resonators and three weapons are seeded for the current UI pass.
-		data.Characters = {Kafka = 1, March7th = 1}
-		data.Weapons = {
-			PatienceIsAllYouNeed = 1,
-			DayOneOfMyNewLife = 1,
-			Loop = 1,
-		}
-		data.CharacterProgress = {}
-		data.EquippedWeapons = {
-			Kafka = "PatienceIsAllYouNeed",
-			March7th = "DayOneOfMyNewLife",
-		}
-		data.TestArchiveLoadoutGranted = true
-	end
-
-	-- One-time weapon-system test materials and duplicates. This does not reset
-	-- a player's existing inventory and is isolated from the character test grant.
-	if data.TestWeaponProgressionGranted ~= true then
-		data.Weapons = type(data.Weapons) == "table" and data.Weapons or {}
-		for _, weaponKey in ipairs({"PatienceIsAllYouNeed", "DayOneOfMyNewLife", "Loop"}) do
-			data.Weapons[weaponKey] = math.max(5, tonumber(data.Weapons[weaponKey]) or 0)
+	-- Development-only grants are opt-in and disabled by default.
+	if DEV_TEST_GRANTS_ENABLED then
+		-- One-time development loadout so the Characters archive can be tested
+		-- immediately with Kafka, March 7th and exactly three sample weapons.
+		if data.TestArchiveLoadoutGranted ~= true then
+			-- This is a controlled development test profile: only these two
+			-- Resonators and three weapons are seeded for the current UI pass.
+			data.Characters = {Kafka = 1, March7th = 1}
+			data.Weapons = {
+				PatienceIsAllYouNeed = 1,
+				DayOneOfMyNewLife = 1,
+				Loop = 1,
+			}
+			data.CharacterProgress = {}
+			data.EquippedWeapons = {
+				Kafka = "PatienceIsAllYouNeed",
+				March7th = "DayOneOfMyNewLife",
+			}
+			data.TestArchiveLoadoutGranted = true
 		end
-		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
-		data.Inventory.Iron = math.max(100, tonumber(data.Inventory.Iron) or 0)
-		data.Inventory.WeaponCore = math.max(100, tonumber(data.Inventory.WeaponCore) or 0)
-		data.Inventory.WeaponExpSmall = math.max(30, tonumber(data.Inventory.WeaponExpSmall) or 0)
-		data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
-		data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
-		data.Oro = math.max(1000000, tonumber(data.Oro) or 0)
-		data.WeaponProgress = type(data.WeaponProgress) == "table" and data.WeaponProgress or {}
-		data.TestWeaponProgressionGranted = true
-	end
-
-	-- Separate one-time grant for the weapon EXP materials UI.
-	if data.TestWeaponExpGranted ~= true then
-		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
-		data.Inventory.WeaponExpSmall = math.max(30, tonumber(data.Inventory.WeaponExpSmall) or 0)
-		data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
-		data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
-		data.TestWeaponExpGranted = true
-	end
-
-	-- One-time development grant for testing the independent Forte tree.
-	-- This is a temporary test supply, not the final gameplay drop/reward source.
-	if data.TestForteMaterialsGranted ~= true then
-		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
-		data.Inventory.ForteMaterial_Lightning = math.max(600, tonumber(data.Inventory.ForteMaterial_Lightning) or 0)
-		data.Inventory.ForteMaterial_Ice = math.max(600, tonumber(data.Inventory.ForteMaterial_Ice) or 0)
-		data.TestForteMaterialsGranted = true
-	end
+	
+		-- One-time weapon-system test materials and duplicates. This does not reset
+		-- a player's existing inventory and is isolated from the character test grant.
+		if data.TestWeaponProgressionGranted ~= true then
+			data.Weapons = type(data.Weapons) == "table" and data.Weapons or {}
+			for _, weaponKey in ipairs({"PatienceIsAllYouNeed", "DayOneOfMyNewLife", "Loop"}) do
+				data.Weapons[weaponKey] = math.max(5, tonumber(data.Weapons[weaponKey]) or 0)
+			end
+			data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+			data.Inventory.Iron = math.max(100, tonumber(data.Inventory.Iron) or 0)
+			data.Inventory.WeaponCore = math.max(100, tonumber(data.Inventory.WeaponCore) or 0)
+			data.Inventory.WeaponExpSmall = math.max(30, tonumber(data.Inventory.WeaponExpSmall) or 0)
+			data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
+			data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
+			data.Oro = math.max(1000000, tonumber(data.Oro) or 0)
+			data.WeaponProgress = type(data.WeaponProgress) == "table" and data.WeaponProgress or {}
+			data.TestWeaponProgressionGranted = true
+		end
+	
+		-- Separate one-time grant for the weapon EXP materials UI.
+		if data.TestWeaponExpGranted ~= true then
+			data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+			data.Inventory.WeaponExpSmall = math.max(30, tonumber(data.Inventory.WeaponExpSmall) or 0)
+			data.Inventory.WeaponExpMedium = math.max(30, tonumber(data.Inventory.WeaponExpMedium) or 0)
+			data.Inventory.WeaponExpLarge = math.max(30, tonumber(data.Inventory.WeaponExpLarge) or 0)
+			data.TestWeaponExpGranted = true
+		end
+	
+		-- One-time development grant for testing the independent Forte tree.
+		-- This is a temporary test supply, not the final gameplay drop/reward source.
+		if data.TestForteMaterialsGranted ~= true then
+			data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+			data.Inventory.ForteMaterial_Lightning = math.max(600, tonumber(data.Inventory.ForteMaterial_Lightning) or 0)
+			data.Inventory.ForteMaterial_Ice = math.max(600, tonumber(data.Inventory.ForteMaterial_Ice) or 0)
+			data.TestForteMaterialsGranted = true
+		end
+	
+		end
 
 	-- Preserve old saves whose copies previously unlocked nodes automatically.
 	if data.ResonanceMigrationV1 ~= true then
@@ -406,81 +413,10 @@ local function MergeDefaults(data)
 		data.ResonanceMigrationV1 = true
 	end
 
-	--========================================================
-	-- GLOBAL DEVELOPMENT ROSTER RESET (V1)
-	--
-	-- Every existing profile is migrated once on its next login.
-	-- Currencies, materials, pity, guarantees and summon history
-	-- are intentionally preserved.
-	--========================================================
-	if data.RosterResetV1 ~= true then
-		data.Characters = {
-			Kafka = 1,
-			March7th = 1,
-		}
-
-		-- Keep the same three test weapons for every profile.
-		-- Five copies preserve the current refinement test setup.
-		data.Weapons = {
-			PatienceIsAllYouNeed = 5,
-			DayOneOfMyNewLife = 5,
-			Loop = 5,
-		}
-
-		local allowedCharacters = {
-			Kafka = true,
-			March7th = true,
-		}
-		local allowedWeapons = {
-			PatienceIsAllYouNeed = true,
-			DayOneOfMyNewLife = true,
-			Loop = true,
-		}
-
-		local function KeepAllowedKeys(source, allowed)
-			local result = {}
-			if type(source) == "table" then
-				for key, value in pairs(source) do
-					if allowed[key] then
-						result[key] = value
-					end
-				end
-			end
-			return result
-		end
-
-		data.CharacterProgress = KeepAllowedKeys(data.CharacterProgress, allowedCharacters)
-		data.WeaponProgress = KeepAllowedKeys(data.WeaponProgress, allowedWeapons)
-		data.ResonanceWavebands = KeepAllowedKeys(data.ResonanceWavebands, allowedCharacters)
-		data.ResonanceNodes = KeepAllowedKeys(data.ResonanceNodes, allowedCharacters)
-		data.UnlockedSkins = KeepAllowedKeys(data.UnlockedSkins, allowedCharacters)
-		data.EquippedSkins = KeepAllowedKeys(data.EquippedSkins, allowedCharacters)
-		data.Echoes = KeepAllowedKeys(data.Echoes, allowedCharacters)
-
-		local equippedWeapons = {}
-		for characterKey, weaponKey in pairs(type(data.EquippedWeapons) == "table" and data.EquippedWeapons or {}) do
-			if allowedCharacters[characterKey] and allowedWeapons[weaponKey] then
-				equippedWeapons[characterKey] = weaponKey
-			end
-		end
-		equippedWeapons.Kafka = equippedWeapons.Kafka or "PatienceIsAllYouNeed"
-		equippedWeapons.March7th = equippedWeapons.March7th or "DayOneOfMyNewLife"
-		data.EquippedWeapons = equippedWeapons
-
-		-- Inventory also stores summon records for characters and weapons.
-		-- Remove those records while leaving all material/resource stacks intact.
-		if type(data.Inventory) == "table" then
-			for itemKey, itemData in pairs(data.Inventory) do
-				if type(itemData) == "table"
-					and (itemData.Type == "Character" or itemData.Type == "Weapon") then
-					data.Inventory[itemKey] = nil
-				end
-			end
-		end
-
-		data.TestArchiveLoadoutGranted = true
-		data.RosterResetV1 = true
-	end
+	-- Legacy flag migration only. Never reset an existing player roster.
+	-- Older builds used this flag for a destructive test roster reset.
+	-- Mark it complete without changing owned characters, weapons or materials.
+	data.RosterResetV1 = true
 
 	-- Create progression records for characters already owned by the player.
 	-- Stats are intentionally data-driven and are not fabricated here.
@@ -623,7 +559,7 @@ function PlayerData.Load(player)
 		data = DeepCopy(DEFAULT_DATA)
 	end
 
-	local requiresRosterReset = data.RosterResetV1 ~= true
+	local requiresProfileMigration = data.RosterResetV1 ~= true
 	data = MergeDefaults(data)
 	data.Loaded = true
 
@@ -631,11 +567,11 @@ function PlayerData.Load(player)
 
 	UpdateLeaderstats(player, data)
 
-	-- Persist the one-time roster migration immediately for this profile.
-	if requiresRosterReset then
+	-- Persist the non-destructive profile migration immediately.
+	if requiresProfileMigration then
 		local saved = PlayerData.Save(player)
 		if not saved then
-			warn("[Stellar Odyssey] Roster reset will retry on the next save for " .. player.Name)
+			warn("[Stellar Odyssey] Profile migration save will retry on the next save for " .. player.Name)
 		end
 	end
 
