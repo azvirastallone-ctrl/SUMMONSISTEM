@@ -26,8 +26,9 @@ The server creates `SummonRequest`, `GetSummonData` and `OpenSummon` inside
 `ReplicatedStorage.StellarOdyssey`. Do not create duplicate remotes.
 
 The current SummonServer uses its own global featured-rotation logic and
-DataStore. `GlobalBannerRotations.luau` is a separate legacy module; do not
-install it unless the exact server version being used explicitly requires it.
+DataStore. `ServerScriptService/StellarServer/GlobalBannerRotations.luau` is a
+legacy reference module and is not a dependency of the current server. Do not
+install it or run a second rotation writer.
 
 ## Shared navigation
 
