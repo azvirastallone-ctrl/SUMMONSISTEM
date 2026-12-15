@@ -8,18 +8,18 @@ servidor no deben reemplazarse por una pantalla nueva.
 ```text
 ReplicatedStorage
 └── StellarOdyssey (Folder)
-    ├── AssetCatalog (ModuleScript)                 <- Assets/AssetCatalog.luau
-    ├── CharacterSystemConfig (ModuleScript)        <- Characters/CharacterSystemConfig.luau
-    └── UIController (ModuleScript)                 <- UI/UIController.luau
+    ├── AssetCatalog (ModuleScript)                 <- ReplicatedStorage/StellarOdyssey/AssetCatalog.luau
+    ├── CharacterSystemConfig (ModuleScript)        <- ReplicatedStorage/StellarOdyssey/CharacterSystemConfig.luau
+    └── UIController (ModuleScript)                 <- ReplicatedStorage/StellarOdyssey/UIController.luau
 
 ServerScriptService
 └── StellarServer (Folder)
-    ├── PlayerData (ModuleScript)                   <- PlayerData/PlayerData.luau
-    └── CharactersServer (Script)                   <- Characters/CharactersServer.luau
+    ├── PlayerData (ModuleScript)                   <- ServerScriptService/StellarServer/PlayerData.luau
+    └── CharactersServer (Script)                   <- ServerScriptService/StellarServer/CharactersServer.server.luau
 
 StarterGui
 └── CharactersGui (ScreenGui)
-    └── CharactersClient (LocalScript)              <- Characters/CharactersClient.luau
+    └── CharactersClient (LocalScript)              <- StarterGui/CharactersGui/CharactersClient.client.luau
 ```
 
 The Characters server creates `GetCharacterData` and `CharacterAction`
