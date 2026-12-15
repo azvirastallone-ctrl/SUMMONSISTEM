@@ -82,6 +82,7 @@ local DEFAULT_DATA = {
 	MissionState = {},
 	BattlePass = {},
 	RedeemedCodes = {},
+	Settings = {MusicVolume = 1, SFXVolume = 1, ScreenShake = true, DamageNumbers = true, ReducedEffects = false},
 
 	Loaded = false,
 }
@@ -329,6 +330,7 @@ local function MergeDefaults(data)
 		"MissionState",
 		"BattlePass",
 		"RedeemedCodes",
+		"Settings",
 		"ResonanceWavebands",
 		"ResonanceNodes",
 	}
