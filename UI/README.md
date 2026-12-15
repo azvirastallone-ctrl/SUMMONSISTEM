@@ -197,3 +197,38 @@ visual pass.
 
 All changes are committed to main. They still require installation in Roblox
 Studio and visual/responsive testing at desktop and mobile viewport sizes.
+
+
+## Team screen — six-unit loadout
+
+The Team destination is available from both the main navigation and the Home
+phone app grid. The screen presents six square unit slots (three on each side),
+a circular live render of the local Roblox avatar in the center, the five
+existing currency balances across the top, and the player's level/EXP panel
+along the bottom.
+
+The screen uses the existing `GetCharacterData` and `CharacterAction`
+RemoteFunctions from `CharactersServer`. Team equipment is stored in
+`PlayerData.EquippedTeam` and validated on the server: only owned characters
+can be assigned, slots are limited to 1–6, and the same unit cannot occupy
+multiple slots. Empty slots can be cleared. No duplicate character inventory
+or client-authoritative equipment state is introduced.
+
+Player progress fields (`PlayerLevel`, `PlayerExperience`, and
+`PlayerExperienceToNext`) are initialized safely for existing saves and
+exposed to the Team UI. The current project does not yet have a gameplay XP
+award pipeline, so these values display their stored/default progress until
+that reward system is connected.
+
+### Roblox Studio installation
+
+- `ReplicatedStorage > GachaLegendsUI > Screens > TeamScreen` (ModuleScript)
+- Replace `ReplicatedStorage > GachaLegendsUI > Config > NavigationConfig` (ModuleScript)
+- Replace `StarterPlayer > StarterPlayerScripts > Main` (LocalScript)
+- Replace `ServerScriptService > StellarServer > CharactersServer` (Script)
+- Replace `ServerScriptService > StellarServer > PlayerData` (ModuleScript)
+- Replace `ReplicatedStorage > GachaLegendsUI > Screens > HomeScreen` (ModuleScript)
+
+The existing `StellarOdyssey` folder, `AssetCatalog`, character inventory,
+and remotes are reused. Do not create duplicate remotes or another PlayerData
+module. Install the server modules before testing Team equipment.
