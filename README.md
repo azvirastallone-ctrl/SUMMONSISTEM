@@ -17,6 +17,7 @@ El repositorio replica los servicios de Roblox Studio. Las carpetas de primer ni
 
 - [Lista maestra de pendientes](Docs/Backlog/README.md)
 - [Ownership de datos y auditoría de seguridad](Docs/Backlog/DATA_OWNERSHIP.md)
+- [Plantilla de contenido Tower Defense](Docs/Backlog/TOWER_DEFENSE_CONTENT_TEMPLATE.md)
 - [Fases y prioridades](Docs/Backlog/PHASES.md)
 - [Checklist de pruebas en Studio](Docs/Backlog/STUDIO_VALIDATION.md)
 - [Mapa exacto de Roblox Studio](STUDIO_STRUCTURE.md)
@@ -28,6 +29,7 @@ El repositorio replica los servicios de Roblox Studio. Las carpetas de primer ni
 - [Shop](Docs/Systems/Shop/README.md)
 - [Missions](Docs/Systems/Missions/README.md)
 - [Lobby](Docs/Systems/Lobby/README.md)
+- [Tower Defense / Match Backend](Docs/Systems/TowerDefense/README.md)
 
 ## Sistemas protegidos y reglas
 
