@@ -31,6 +31,7 @@ El repositorio replica los servicios de Roblox Studio. Las carpetas de primer ni
 - [Lobby](Docs/Systems/Lobby/README.md)
 - [Tower Defense / Match Backend](Docs/Systems/TowerDefense/README.md)
 - [Codes / secure redemption](Docs/Systems/Codes/README.md)
+- [Profile and Settings](Docs/UI/README.md)
 
 ## Sistemas protegidos y reglas
 
