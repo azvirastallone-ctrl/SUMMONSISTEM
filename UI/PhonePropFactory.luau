@@ -164,7 +164,7 @@ function PhonePropFactory.Create(character, gripOffset)
         CFrame.new(0, 0.294, -0.050), COLORS.Gold, Enum.Material.Metal)
 
     createPart(model, "FrontCamera", Vector3.new(0.018, 0.018, 0.006),
-        CFrame.new(0.075, 0.294, -0.051), COLORS.Lens, Enum.Material.Glass,
+        CFrame.new(0.075, 0.294, -0.051) * CFrame.Angles(math.rad(90), 0, 0), COLORS.Lens, Enum.Material.Glass,
         Enum.PartType.Cylinder)
 
     -- Back camera island, visible when the prop is turned during the draw.
@@ -177,7 +177,7 @@ function PhonePropFactory.Create(character, gripOffset)
         Vector3.new(0.088, 0.211, 0.049),
     }) do
         createPart(model, "CameraLens" .. index, Vector3.new(0.027, 0.027, 0.009),
-            CFrame.new(position), COLORS.Lens, Enum.Material.Glass,
+            CFrame.new(position) * CFrame.Angles(math.rad(90), 0, 0), COLORS.Lens, Enum.Material.Glass,
             Enum.PartType.Cylinder)
     end
 
