@@ -34,10 +34,10 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 
 - [ ] Probar carga/guardado de PlayerData, autosave, salida, reingreso y fallos de DataStore.
 - [ ] Probar Characters: roster, equipo, armas, stats, upgrades, ascensiones y validación de servidor.
-- [ ] Probar Summon: banners, costes, tasas, pity, 50/50/garantía, historial, rotaciones y entrega.
-- [ ] Revisar que Summon y Characters usen el mismo PlayerData y no sobrescriban campos ajenos.
+- [~] **Auditoría estática:** SummonServer conserva el flujo y bloqueo Busy con rollback; falta prueba de banners, costes, pity, 50/50, historial y rotación en Studio.
+- [x] **Confirmado por código:** ambos requieren el mismo ServerScriptService.StellarServer.PlayerData; pruebas de concurrencia y persistencia pendientes.
 - [ ] Probar Lobby: prompts, cooldowns, destinos, regreso y solicitudes de UI.
-- [ ] Confirmar si GlobalBannerRotations es requerido por la versión actual; no instalarlo por defecto si SummonServer ya controla rotaciones.
+- [x] **Resuelto:** se eliminó el módulo de rotación duplicado y el require sin uso; SummonServer conserva la implementación activa.
 - [ ] Probar Shop UI sin habilitar compras ficticias.
 
 **Aceptación:** flujos heredados conservados, datos persistentes y sin errores/duplicados en Output.
