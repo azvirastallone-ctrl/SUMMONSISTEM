@@ -72,7 +72,7 @@ local details = create("TextLabel", {
     Position = UDim2.fromOffset(16, 31),
     Size = UDim2.new(0.58, -16, 0, 20),
     BackgroundTransparency = 1,
-    Text = "WAVE —    BASE —    COINS —",
+    Text = "HORDE — / —    BASE —    COINS —",
     TextColor3 = colors.Muted,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
@@ -245,9 +245,9 @@ else
             if activeMatch and not unitButtonsLoaded then loadDeployableUnits() end
             status.Text = string.upper(tostring(state.MapKey or "MATCH")) .. "  /  " .. string.upper(tostring(state.State or ""))
             status.TextColor3 = colors.Gold
-            details.Text = string.format("WAVE %s / %s    BASE %s    COINS %s    UNITS %s/%s",
-                tostring(state.CurrentWave or 0),
-                tostring(state.TotalWaves or 0),
+            details.Text = string.format("HORDE %s / %s    BASE %s    COINS %s    UNITS %s/%s",
+                tostring(state.CurrentHorde or 0),
+                tostring(state.TotalHordes or 0),
                 tostring(state.BaseHealth or 0),
                 tostring(state.Coins or 0),
                 tostring(state.UnitCount or 0),
