@@ -59,6 +59,7 @@ function MatchService.GetPublicState(match, player)
         Outcome = match.Outcome,
         CurrentHorde = match.CurrentHorde,
         TotalHordes = match.TotalHordes,
+        HordeTimeRemaining = match.HordeEndsAt and math.max(0, math.ceil(match.HordeEndsAt - os.clock())) or 0,
         BaseHealth = match.BaseHealth,
         Coins = match.Coins[player.UserId] or 0,
         UnitCount = #(match.UnitsByPlayer[player.UserId] or {}),
