@@ -18,7 +18,9 @@ gui.DisplayOrder = 50
 
 local folder = ReplicatedStorage:WaitForChild("StellarOdyssey")
 local Controller = require(folder:WaitForChild("UIController"))
-local GetData = folder:WaitForChild("GetSummonData")
+local GetCharacterData = folder:WaitForChild("GetCharacterData")
+local CharacterAction = folder:WaitForChild("CharacterAction")
+local CharacterConfig = require(folder:WaitForChild("CharacterSystemConfig"))
 
 local C = {
 	BG = Color3.fromRGB(3, 8, 15),
@@ -116,6 +118,7 @@ local walletLayout = create("UIListLayout", {
 local walletLabels = {}
 local currencies = {
 	{Key = "Azuras", Name = "AZURAS", Color = C.Gold},
+	{Key = "Oro", Name = "ORO", Color = C.Gold},
 	{Key = "Astralitas", Name = "ASTRALITAS", Color = C.Blue},
 	{Key = "Stardust", Name = "STARDUST", Color = C.Muted},
 	{Key = "PremiumStardust", Name = "PREMIUM STARDUST", Color = C.Gold},
@@ -170,50 +173,152 @@ create("UIPadding", {
 }, content)
 
 local categories = {
+	"TROOP SKINS",
 	"RECOMMENDED",
 	"BUNDLES",
 	"ITEM EXCHANGE",
 	"LIMITED EXCHANGE",
 	"POINTS SHOP",
 }
-local activeCategory = categories[1]
+local activeCategory = "TROOP SKINS"
 
-local function showNotice()
-	for _, child in ipairs(content:GetChildren()) do
-		if child:IsA("GuiObject") and not child:IsA("UIGridLayout") and not child:IsA("UIPadding") then
-			child:Destroy()
-		end
-	end
+local currentCharacterData = nil
 
-	local card = create("Frame", {
-		Size = UDim2.new(1, 0, 0, 184),
-		BackgroundColor3 = C.Panel2,
-	}, content)
-	corner(card, 12)
-	local heading = label(card, activeCategory, 17, C.Gold, Enum.Font.GothamBold)
-	heading.Position = UDim2.fromOffset(20, 20)
-	heading.Size = UDim2.new(1, -40, 0, 28)
-	local message = label(card,
-		"Exchange catalog is ready to be connected. No item can be purchased until its official price and reward are registered on the server.",
-		13, C.Muted)
-	message.Position = UDim2.fromOffset(20, 58)
-	message.Size = UDim2.new(1, -40, 0, 70)
-	message.TextWrapped = true
-	message.TextYAlignment = Enum.TextYAlignment.Top
-	local status = label(card, "SERVER-VALIDATED EXCHANGE  •  COMING IN THE NEXT SETUP", 10, C.Blue, Enum.Font.GothamBold)
-	status.Position = UDim2.fromOffset(20, 140)
-	status.Size = UDim2.new(1, -40, 0, 18)
+local function clearCatalog()
+    for _, child in ipairs(content:GetChildren()) do
+        if child:IsA("GuiObject") and not child:IsA("UIGridLayout") and not child:IsA("UIPadding") then
+            child:Destroy()
+        end
+    end
+end
+
+local function showNotice(message)
+    clearCatalog()
+    local card = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 184),
+        BackgroundColor3 = C.Panel2,
+    }, content)
+    corner(card, 12)
+    local heading = label(card, activeCategory, 17, C.Gold, Enum.Font.GothamBold)
+    heading.Position = UDim2.fromOffset(20, 20)
+    heading.Size = UDim2.new(1, -40, 0, 28)
+    local messageLabel = label(card, message, 13, C.Muted)
+    messageLabel.Position = UDim2.fromOffset(20, 58)
+    messageLabel.Size = UDim2.new(1, -40, 0, 70)
+    messageLabel.TextWrapped = true
+    messageLabel.TextYAlignment = Enum.TextYAlignment.Top
+    local status = label(card, "SERVER-VALIDATED CATALOG", 10, C.Blue, Enum.Font.GothamBold)
+    status.Position = UDim2.fromOffset(20, 140)
+    status.Size = UDim2.new(1, -40, 0, 18)
+end
+
+local function showSkinCatalog()
+    clearCatalog()
+    local skins = {}
+    for skinKey, skinInfo in pairs(CharacterConfig.Skins or {}) do
+        if type(skinInfo) == "table" and skinInfo.Source == "Shop" then
+            table.insert(skins, {Key = skinKey, Info = skinInfo})
+        end
+    end
+    table.sort(skins, function(a, b) return a.Key < b.Key end)
+
+    if #skins == 0 then
+        showNotice("No official troop skins are registered yet. The shop will list only skins with approved prices and server-side purchase rules.")
+        return
+    end
+
+    for index, entry in ipairs(skins) do
+        local skinKey, skinInfo = entry.Key, entry.Info
+        local card = create("Frame", {
+            Name = "Skin_" .. skinKey,
+            LayoutOrder = index,
+            BackgroundColor3 = C.Panel2,
+            BorderSizePixel = 0,
+        }, content)
+        corner(card, 12)
+        create("UIStroke", {Color = C.Gold, Transparency = 0.78, Thickness = 1}, card)
+
+        local title = label(card, skinInfo.DisplayName or skinKey, 15, C.Text, Enum.Font.GothamBold)
+        title.Position = UDim2.fromOffset(16, 16)
+        title.Size = UDim2.new(1, -32, 0, 26)
+
+        local character = label(card, "CHARACTER  /  " .. tostring(skinInfo.Character or "UNASSIGNED"), 9, C.Muted, Enum.Font.GothamMedium)
+        character.Position = UDim2.fromOffset(16, 49)
+        character.Size = UDim2.new(1, -32, 0, 18)
+
+        local price = math.max(0, math.floor(tonumber(skinInfo.Price) or 0))
+        local currency = tostring(skinInfo.Currency or "UNSET")
+        local priceLabel = label(card, string.format("%s  %s", tostring(price), currency:upper()), 12, C.Gold, Enum.Font.GothamBold)
+        priceLabel.Position = UDim2.fromOffset(16, 83)
+        priceLabel.Size = UDim2.new(1, -32, 0, 22)
+
+        local owned = currentCharacterData
+            and type(currentCharacterData.UnlockedSkins) == "table"
+            and currentCharacterData.UnlockedSkins[skinKey] == true
+
+        local buy = create("TextButton", {
+            Name = "PurchaseSkin",
+            Position = UDim2.new(0, 16, 1, -52),
+            Size = UDim2.new(1, -32, 0, 36),
+            BackgroundColor3 = owned and C.Panel or C.Gold,
+            BorderSizePixel = 0,
+            Text = owned and "OWNED" or "PURCHASE",
+            TextColor3 = owned and C.Muted or C.BG,
+            TextSize = 10,
+            Font = Enum.Font.GothamBold,
+            AutoButtonColor = not owned,
+            Active = not owned,
+        }, card)
+        corner(buy, 8)
+
+        buy.Activated:Connect(function()
+            if owned then return end
+            buy.Active = false
+            buy.Text = "PROCESSING..."
+            local ok, response = pcall(function()
+                return CharacterAction:InvokeServer("PurchaseSkin", {
+                    Character = skinInfo.Character,
+                    Skin = skinKey,
+                })
+            end)
+            if ok and type(response) == "table" and response.Success == true then
+                buy.Text = "OWNED"
+                buy.BackgroundColor3 = C.Panel
+                buy.TextColor3 = C.Muted
+                refreshWallet()
+            else
+                buy.Text = "TRY AGAIN"
+                buy.Active = true
+                local errorCode = type(response) == "table" and tostring(response.Error) or "REQUEST_FAILED"
+                priceLabel.Text = errorCode
+                priceLabel.TextColor3 = Color3.fromRGB(213, 105, 105)
+            end
+        end)
+    end
+end
+
+local function renderCategory()
+    if activeCategory == "TROOP SKINS" then
+        showSkinCatalog()
+    else
+        showNotice("This exchange category is not configured yet. No purchase is available until its catalog and server validation are implemented.")
+    end
 end
 
 local function refreshWallet()
-	local ok, data = pcall(function()
-		return GetData:InvokeServer()
-	end)
-	if not ok or type(data) ~= "table" or data.Success == false then return end
-	for key, amountLabel in pairs(walletLabels) do
-		local amount = tonumber(data[key]) or 0
-		amountLabel.Text = string.format("%s", amount)
-	end
+    local ok, data = pcall(function()
+        return GetCharacterData:InvokeServer()
+    end)
+    if not ok or type(data) ~= "table" or data.Success == false then return end
+    currentCharacterData = data
+    local currencies = data.Currencies or {}
+    for key, amountLabel in pairs(walletLabels) do
+        local amount = tonumber(currencies[key]) or 0
+        amountLabel.Text = string.format("%s", amount)
+    end
+    if activeCategory == "TROOP SKINS" then
+        showSkinCatalog()
+    end
 end
 
 local function selectCategory(category)
@@ -225,7 +330,7 @@ local function selectCategory(category)
 			child.TextColor3 = active and C.BG or C.Text
 		end
 	end
-	showNotice()
+	renderCategory()
 end
 
 for _, category in ipairs(categories) do
