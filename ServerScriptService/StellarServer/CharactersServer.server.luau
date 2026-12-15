@@ -274,7 +274,7 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 
     CharacterActionBusy[player] = true
     local ok, response = pcall(function()
-    	if type(action) ~= "string" or type(payload) ~= "table" then
+    	if type(action) ~= "string" or #action > 48 or type(payload) ~= "table" then
     		return {Success = false, Error = "InvalidRequest"}
     	end
     
@@ -282,6 +282,21 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     	if not data then
     		return {Success = false, Error = "DataNotLoaded"}
     	end
+
+        local function copyTable(source)
+            if type(source) ~= "table" then return source end
+            local copy = {}
+            for key, value in pairs(source) do
+                copy[key] = copyTable(value)
+            end
+            return copy
+        end
+
+        local equipmentSnapshot = {
+            EquippedWeapons = copyTable(data.EquippedWeapons),
+            EquippedSkins = copyTable(data.EquippedSkins),
+            Echoes = copyTable(data.Echoes),
+        }
     
     	-- Six-slot team loadout. The server validates ownership and uniqueness;
     	-- clients can never equip a character they do not own.
@@ -653,6 +668,10 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     
     	local saved = PlayerData.Save(player)
     	if not saved then
+
+            data.EquippedWeapons = equipmentSnapshot.EquippedWeapons
+            data.EquippedSkins = equipmentSnapshot.EquippedSkins
+            data.Echoes = equipmentSnapshot.Echoes
     		return {Success = false, Error = "SaveFailed"}
     	end
     
