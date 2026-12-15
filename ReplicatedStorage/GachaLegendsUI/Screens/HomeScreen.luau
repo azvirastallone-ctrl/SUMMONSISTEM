@@ -577,7 +577,7 @@ function HomeScreen:Build()
         gradient(iconPlate, 135,
             Color3.fromRGB(67, 61, 49),
             Color3.fromRGB(39, 37, 33),
-            Color3.fromRGB(30, 43, 60))
+            Color3.fromRGB(22, 21, 19))
 
         local iconText = label(iconPlate, "IconLetters", app.Mark, 13, ivory, fonts.Heading,
             UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), 47)
