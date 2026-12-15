@@ -7,6 +7,8 @@ Este mapa describe la arquitectura observada en el código actual. No significa 
 | Datos / acción | Fuente de verdad | Quién puede escribir | Validación |
 | --- | --- | --- | --- |
 | Perfil completo del jugador | `ServerScriptService/StellarServer/PlayerData.luau` | Servicios de servidor a través del módulo compartido | Perfil cargado, tipos, límites y guardado |
+| Preferencias de jugador | PlayerData.Settings | SettingsService / SettingsServer | Allowlist de claves, tipos, rangos y rollback |
+| Resumen de perfil | PlayerData | ProfileService / ProfileServer (solo lectura) | Campos derivados del perfil; no acepta mutaciones del cliente |
 | Azuras, Oro, Astralitas, Stardust, tickets | PlayerData | Servicios de servidor autorizados | Saldo suficiente, cantidades positivas, acción autorizada |
 | Roster de personajes | PlayerData.Characters | SummonServer (entrega) y CharactersServer (solo acciones de progresión/equipamiento cuando aplique) | Catálogo AssetCatalog, propiedad y cantidad |
 | Armas / equipo de personajes | PlayerData.Weapons / EquippedWeapons / WeaponProgress | SummonServer entrega; CharactersServer valida equipo y progreso | AssetCatalog, propiedad, requisitos y costes |
