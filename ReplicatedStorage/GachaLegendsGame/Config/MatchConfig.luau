@@ -17,6 +17,7 @@ Config.ActiveEnemiesFolder = "ActiveEnemies"
 Config.MaxUnitsPerPlayer = 6
 Config.StartingCoins = 0
 Config.MinimumUnitSpacing = 5
+Config.SellRefundPercent = 0 -- Set only after economy balancing.
 Config.UnitPlacementDistance = 160
 Config.UnitPlacementCooldown = 0.25
 Config.StartCooldown = 5
