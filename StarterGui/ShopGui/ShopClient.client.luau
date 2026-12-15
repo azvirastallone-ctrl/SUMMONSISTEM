@@ -23,14 +23,14 @@ local CharacterAction = folder:WaitForChild("CharacterAction")
 local CharacterConfig = require(folder:WaitForChild("CharacterSystemConfig"))
 
 local C = {
-	BG = Color3.fromRGB(3, 8, 15),
-	Panel = Color3.fromRGB(8, 17, 29),
-	Panel2 = Color3.fromRGB(16, 31, 48),
-	Line = Color3.fromRGB(92, 145, 174),
+	BG = Color3.fromRGB(11, 11, 12),
+	Panel = Color3.fromRGB(19, 19, 21),
+	Panel2 = Color3.fromRGB(29, 28, 26),
+	Line = Color3.fromRGB(112, 96, 69),
 	Text = Color3.fromRGB(239, 243, 250),
-	Muted = Color3.fromRGB(153, 181, 199),
+	Muted = Color3.fromRGB(166, 158, 143),
 	Gold = Color3.fromRGB(229, 192, 126),
-	Blue = Color3.fromRGB(105, 202, 225),
+	Blue = Color3.fromRGB(211, 174, 101),
 }
 
 local function create(className, properties, parent)
@@ -71,7 +71,7 @@ local header = create("Frame", {
 create("UIGradient", {
     Rotation = 0,
     Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 43, 62)),
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(37, 33, 26)),
         ColorSequenceKeypoint.new(1, C.Panel),
     }),
 }, header)
@@ -126,7 +126,7 @@ local currencies = {
 
 for _, currency in ipairs(currencies) do
 	local tile = create("Frame", {
-		Size = UDim2.new(0.24, -8, 0, 64),
+		Size = UDim2.new(0.18, -8, 0, 64),
 		BackgroundColor3 = C.Panel2,
 	}, wallet)
 	corner(tile, 9)
@@ -211,6 +211,8 @@ local function showNotice(message)
     status.Position = UDim2.fromOffset(20, 140)
     status.Size = UDim2.new(1, -40, 0, 18)
 end
+
+local refreshWallet
 
 local function showSkinCatalog()
     clearCatalog()
@@ -305,7 +307,7 @@ local function renderCategory()
     end
 end
 
-local function refreshWallet()
+refreshWallet = function()
     local ok, data = pcall(function()
         return GetCharacterData:InvokeServer()
     end)
