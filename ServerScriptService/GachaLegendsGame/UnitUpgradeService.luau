@@ -4,7 +4,7 @@
 local UnitUpgradeService = {}
 
 local function findOwnedUnit(match, player, model)
-    if not model or not model:IsA("Model") or not model.Parent
+    if typeof(model) ~= "Instance" or not model:IsA("Model") or not model.Parent
         or model:GetAttribute("MatchId") ~= match.Id
         or model:GetAttribute("OwnerUserId") ~= player.UserId then
         return false
