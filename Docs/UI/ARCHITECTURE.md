@@ -9,24 +9,24 @@ implemented until its code and installation guide exist.
 ```text
 ReplicatedStorage
 └── GachaLegendsUI (Folder)
-    ├── Theme (ModuleScript)                       <- UI/Theme.luau
-    ├── Components (ModuleScript)                  <- UI/Components.luau
-    ├── ScreenRegistry (ModuleScript)              <- UI/ScreenRegistry.luau
+    ├── Theme (ModuleScript)                       <- ReplicatedStorage/GachaLegendsUI/Theme.luau
+    ├── Components (ModuleScript)                  <- ReplicatedStorage/GachaLegendsUI/Components.luau
+    ├── ScreenRegistry (ModuleScript)              <- ReplicatedStorage/GachaLegendsUI/ScreenRegistry.luau
     ├── Config (Folder)
-    │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
-    │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
-    │   ├── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
-    │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
+    │   ├── NavigationConfig (ModuleScript)        <- ReplicatedStorage/GachaLegendsUI/Config/NavigationConfig.luau
+    │   ├── GameModeConfig (ModuleScript)           <- ReplicatedStorage/GachaLegendsUI/Config/GameModeConfig.luau
+    │   ├── TraitCatalog (ModuleScript)             <- ReplicatedStorage/GachaLegendsUI/Config/TraitCatalog.luau
+    │   └── FeaturePageConfig (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Config/FeaturePageConfig.luau
     └── Screens (Folder)
-        ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
-        ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
-        ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
-        ├── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
-        └── FeaturePageScreen (ModuleScript)         <- UI/Screens/FeaturePageScreen.luau
+        ├── HomeScreen (ModuleScript)               <- ReplicatedStorage/GachaLegendsUI/Screens/HomeScreen.luau
+        ├── LegacyScreenAdapter (ModuleScript)      <- ReplicatedStorage/GachaLegendsUI/Screens/LegacyScreenAdapter.luau
+        ├── GameModesScreen (ModuleScript)           <- ReplicatedStorage/GachaLegendsUI/Screens/GameModesScreen.luau
+        ├── EnchantmentScreen (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Screens/EnchantmentScreen.luau
+        └── FeaturePageScreen (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Screens/FeaturePageScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
-    └── Main (LocalScript)                          <- UI/Main.client.luau
+    └── Main (LocalScript)                          <- StarterPlayer/StarterPlayerScripts/Main.client.luau
 ```
 
 Main creates `GachaLegendsGui` at runtime. Do not create a duplicate ScreenGui.
