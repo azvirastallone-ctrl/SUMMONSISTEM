@@ -35,6 +35,7 @@ ReplicatedStorage
     │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau
     │   ├── MissionConfig (ModuleScript)              <- UI/Config/MissionConfig.luau
     │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
+    ├── PhonePropFactory (ModuleScript)             <- UI/PhonePropFactory.luau (provisional; isolated prop test only)
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
