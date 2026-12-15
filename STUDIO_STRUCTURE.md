@@ -22,6 +22,7 @@ ReplicatedStorage
 │   │   ├── FeaturePageConfig
 │   │   ├── GameModeConfig
 │   │   ├── MissionConfig
+│   │   ├── CodeConfig
 │   │   ├── NavigationConfig
 │   │   └── TraitCatalog
 │   └── Screens (Folder)
@@ -145,7 +146,7 @@ Los modelos de combate permanecen en ServerStorage y se clonan desde el servidor
 3. Copia los clientes de `StarterGui`.
 4. Copia `Main` y `LobbyClient` a `StarterPlayerScripts`.
 5. Coloca `OpenSummon` como Script hijo de la parte física de invocación.
-6. Instala MatchGui, GachaLegendsGame y MatchServer solo cuando vayas a preparar el modo; déjalo deshabilitado hasta completar el contenido de Docs/Systems/TowerDefense/README.md.\n7. Prueba en una experiencia privada y revisa Output antes de publicar.
+6. Instala CodeService y CodeServer junto a los demás módulos de StellarServer; CodeConfig va dentro de GachaLegendsUI/Config.\n7. Instala MatchGui, GachaLegendsGame y MatchServer solo cuando vayas a preparar el modo; déjalo deshabilitado hasta completar el contenido de Docs/Systems/TowerDefense/README.md.\n8. Prueba en una experiencia privada y revisa Output antes de publicar.
 
 ## Tower Defense — instalación adicional (modo deshabilitado)
 
