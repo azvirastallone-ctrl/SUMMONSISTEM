@@ -77,9 +77,12 @@ function EnchantmentScreen:Build()
         Position = UDim2.fromOffset(0, 62),
         Size = UDim2.new(1, 0, 0, 52),
         BackgroundColor3 = colors.Surface,
+        BackgroundTransparency = 0.05,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
     }, root)
-    corner(infoPanel, 7)
+    corner(infoPanel, 10)
+    create("UIGradient", {Rotation = 0, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 48, 68)), ColorSequenceKeypoint.new(1, colors.Surface)})}, infoPanel)
     stroke(infoPanel, colors.Border, 0.84)
 
     label(infoPanel, "Pity", "LEGENDARY TRAIT PITY  /  " .. tostring(TraitCatalog.LegendaryPity) .. " REROLLS",
@@ -110,8 +113,8 @@ function EnchantmentScreen:Build()
     }, root)
 
     create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 76),
+        CellPadding = UDim2.fromOffset(12, 12),
+        CellSize = UDim2.new(0.5, -6, 0, 96),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.TraitScroll)
@@ -121,15 +124,17 @@ function EnchantmentScreen:Build()
             Name = "Trait" .. index,
             LayoutOrder = index,
             BackgroundColor3 = colors.Surface,
+            BackgroundTransparency = 0.06,
             BorderSizePixel = 0,
+            ClipsDescendants = true,
         }, self.TraitScroll)
-        corner(card, 7)
-        stroke(card, colors.Border, 0.86)
+        corner(card, 10)
+        stroke(card, colors.Border, 0.72)
 
         label(card, "TraitName", trait.Name, 11, colors.Text, fonts.Heading,
-            UDim2.fromOffset(12, 8), UDim2.new(1, -24, 0, 19))
+            UDim2.fromOffset(14, 13), UDim2.new(1, -28, 0, 22))
         label(card, "TraitEffect", trait.Effect, 9, colors.TextSecondary, fonts.Body,
-            UDim2.fromOffset(12, 31), UDim2.new(1, -24, 0, 34)).TextWrapped = true
+            UDim2.fromOffset(14, 42), UDim2.new(1, -28, 0, 44)).TextWrapped = true
     end
 end
 
