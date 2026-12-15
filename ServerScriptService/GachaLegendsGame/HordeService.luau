@@ -150,6 +150,7 @@ function HordeService.Run(match, config, enemyService, activeEnemiesFolder, onSt
         if onState then onState(match) end
 
         local deadline = os.clock() + duration
+        match.HordeEndsAt = deadline
         while match.State == "Running" and match.BaseHealth > 0 and os.clock() < deadline do
             local enemyKey = chooseRandomEnemy(pool, totalWeight)
             if not enemyKey then return "Aborted", "RandomEnemyPoolEmpty" end
@@ -162,6 +163,7 @@ function HordeService.Run(match, config, enemyService, activeEnemiesFolder, onSt
             if remaining > 0 then task.wait(math.min(interval, remaining)) end
         end
 
+        match.HordeEndsAt = nil
         if match.BaseHealth <= 0 then return "Defeat", "BaseDestroyed" end
         if match.State ~= "Running" then return "Aborted", "MatchStopped" end
 
