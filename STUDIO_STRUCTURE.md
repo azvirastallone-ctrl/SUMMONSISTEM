@@ -73,6 +73,7 @@ ServerScriptService
 │   ├── WaveService (ModuleScript)
 │   ├── UnitPlacementService (ModuleScript)
 │   ├── UnitCombatService (ModuleScript)
+│   ├── UnitUpgradeService (ModuleScript)
 │   ├── MatchRewards (ModuleScript)
 │   └── MatchServer (Script)
 └── LobbyServer (Script)
