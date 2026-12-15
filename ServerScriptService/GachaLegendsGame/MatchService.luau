@@ -83,6 +83,7 @@ function MatchService.Finish(match, outcome)
         return false
     end
     match.State = outcome == "Aborted" and "Aborted" or "Finished"
+    match.HordeEndsAt = nil
     match.Outcome = outcome
     match.EndedAt = os.time()
     return true
