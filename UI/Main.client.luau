@@ -42,6 +42,10 @@ local previousGui = playerGui:FindFirstChild("GachaLegendsGui")
 if previousGui then
     previousGui:Destroy()
 end
+local previousPhoneOverlay = playerGui:FindFirstChild("GachaLegendsPhoneOverlay")
+if previousPhoneOverlay then
+    previousPhoneOverlay:Destroy()
+end
 
 local function create(className, properties, parent)
     return Components.Create(className, properties, parent)
@@ -63,11 +67,23 @@ local gui = create("ScreenGui", {
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, playerGui)
 
+-- Keep the floating PHONE control above legacy app ScreenGuis such as CharactersGui.
+-- The main app shell remains at DisplayOrder 20; only this small launcher uses a higher layer.
+local phoneOverlayGui = create("ScreenGui", {
+    Name = "GachaLegendsPhoneOverlay",
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    DisplayOrder = 100,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, playerGui)
+
 local shell = create("Frame", {
     Name = "Shell",
     Size = UDim2.fromScale(1, 1),
     BackgroundColor3 = colors.Background,
+    BackgroundTransparency = 1,
     BorderSizePixel = 0,
+    Visible = false,
 }, gui)
 
 local navigation = create("Frame", {
@@ -77,6 +93,7 @@ local navigation = create("Frame", {
     BorderSizePixel = 0,
     ClipsDescendants = true,
 }, shell)
+navigation.Visible = false
 addStroke(navigation, 0.86, 1)
 
 local brand = create("TextLabel", {
@@ -151,6 +168,7 @@ local header = create("Frame", {
     BackgroundTransparency = 0.18,
     BorderSizePixel = 0,
 }, shell)
+header.Visible = false
 
 create("Frame", {
     Name = "HeaderDivider",
@@ -210,17 +228,17 @@ local walletLabel = create("TextLabel", {
 
 local content = create("Frame", {
     Name = "ScreenContent",
-    Position = UDim2.new(0, NAV_WIDTH, 0, HEADER_HEIGHT),
-    Size = UDim2.new(1, -NAV_WIDTH, 1, -HEADER_HEIGHT),
+    Position = UDim2.fromScale(0, 0),
+    Size = UDim2.fromScale(1, 1),
     BackgroundTransparency = 1,
     ClipsDescendants = true,
 }, shell)
 
 local contentPadding = create("UIPadding", {
-    PaddingTop = UDim.new(0, 24),
-    PaddingBottom = UDim.new(0, 22),
-    PaddingLeft = UDim.new(0, 28),
-    PaddingRight = UDim.new(0, 28),
+    PaddingTop = UDim.new(0, 0),
+    PaddingBottom = UDim.new(0, 0),
+    PaddingLeft = UDim.new(0, 0),
+    PaddingRight = UDim.new(0, 0),
 }, content)
 
 local activeButtons = {}
@@ -313,6 +331,8 @@ local function setPlaceholder(key, labelText)
     placeholder.Visible = true
 end
 
+local floatingPhoneButton
+
 local function navigate(key, labelText)
     if type(key) ~= "string" or key == "" or currentKey == key then
         return
@@ -320,6 +340,12 @@ local function navigate(key, labelText)
 
     Registry.CloseActive("Navigation")
     currentKey = key
+
+    local isPhoneHub = key == "Home"
+    shell.Visible = not isPhoneHub
+    if floatingPhoneButton then
+        floatingPhoneButton.Visible = not isPhoneHub
+    end
 
     local displayName = labelText or key
     pageTitle.Text = string.upper(displayName)
@@ -335,6 +361,27 @@ local function navigate(key, labelText)
         setPlaceholder(key, displayName)
     end
 end
+
+floatingPhoneButton = create("TextButton", {
+    Name = "OpenPhoneButton",
+    AnchorPoint = Vector2.new(1, 1),
+    Position = UDim2.new(1, -24, 1, -24),
+    Size = UDim2.fromOffset(64, 48),
+    BackgroundColor3 = colors.SurfaceRaised,
+    BorderSizePixel = 0,
+    AutoButtonColor = true,
+    Text = "PHONE",
+    TextColor3 = colors.AccentWarm,
+    TextSize = 10,
+    Font = fonts.Heading,
+    Visible = false,
+    ZIndex = 60,
+}, phoneOverlayGui)
+addCorner(floatingPhoneButton, 12)
+addStroke(floatingPhoneButton, 0.45, 1)
+floatingPhoneButton.Activated:Connect(function()
+    navigate("Home", "PHONE")
+end)
 
 local function makeNavigationButton(item, parent, order)
     local button = create("TextButton", {
@@ -430,10 +477,11 @@ local function updateResponsiveLayout()
 
     local navWidth = shouldCompact and NAV_COMPACT_WIDTH or NAV_WIDTH
     navigation.Size = UDim2.new(0, navWidth, 1, 0)
-    header.Position = UDim2.new(0, navWidth, 0, 0)
-    header.Size = UDim2.new(1, -navWidth, 0, HEADER_HEIGHT)
-    content.Position = UDim2.new(0, navWidth, 0, HEADER_HEIGHT)
-    content.Size = UDim2.new(1, -navWidth, 1, -HEADER_HEIGHT)
+    -- App screens use the full viewport; the legacy navigation and header stay hidden.
+    header.Position = UDim2.fromScale(0, 0)
+    header.Size = UDim2.fromScale(1, 0)
+    content.Position = UDim2.fromScale(0, 0)
+    content.Size = UDim2.fromScale(1, 1)
 
     brand.Visible = not shouldCompact
     brandCaption.Visible = not shouldCompact
@@ -443,8 +491,17 @@ local function updateResponsiveLayout()
     footer.Position = UDim2.new(0, shouldCompact and 7 or 12, 1, -12)
     footer.Size = UDim2.new(1, shouldCompact and -14 or -24, 0, 72)
 
-    contentPadding.PaddingLeft = UDim.new(0, shouldCompact and 18 or 28)
-    contentPadding.PaddingRight = UDim.new(0, shouldCompact and 18 or 28)
+    contentPadding.PaddingLeft = UDim.new(0, 0)
+    contentPadding.PaddingRight = UDim.new(0, 0)
+    contentPadding.PaddingTop = UDim.new(0, 0)
+    contentPadding.PaddingBottom = UDim.new(0, 0)
+
+    if floatingPhoneButton then
+        local touchLayout = viewport.X < 850
+        floatingPhoneButton.Size = UDim2.fromOffset(touchLayout and 76 or 64, touchLayout and 50 or 48)
+        floatingPhoneButton.Position = UDim2.new(1, touchLayout and -14 or -24, 1, touchLayout and -14 or -24)
+        floatingPhoneButton.TextSize = touchLayout and 11 or 10
+    end
 
     for _, group in ipairs(NavigationConfig.Groups) do
         local heading = navScroll:FindFirstChild(group.Name .. "Heading")
@@ -487,6 +544,14 @@ local homeContext = {
     Theme = Theme,
     Components = Components,
     Content = content,
+    Overlay = gui,
+    OnPhoneDismiss = function()
+        Registry.CloseActive("PhoneDismiss")
+        currentKey = nil
+        if floatingPhoneButton then
+            floatingPhoneButton.Visible = true
+        end
+    end,
     Navigate = function(key)
         local labelText = key
         for _, group in ipairs(NavigationConfig.Groups) do
@@ -601,6 +666,34 @@ if legacyControllerModule then
             handleExternalClose
         )
         Registry.Register("Shop", shopAdapter)
+    end
+
+    -- External legacy entry points (world triggers, launchers and in-panel
+    -- shortcuts) must enter through the same registry as Home navigation.
+    -- Calls originating from an adapter carry "Navigation" and are ignored
+    -- here to prevent a navigation loop.
+    if LegacyController.OpenCharacters then
+        LegacyController.OpenCharacters.Event:Connect(function(_, source)
+            if source ~= "Navigation" then
+                navigate("Characters", "CHARACTERS")
+            end
+        end)
+    end
+
+    if LegacyController.OpenSummon then
+        LegacyController.OpenSummon.Event:Connect(function(source)
+            if source ~= "Navigation" then
+                navigate("Summon", "SUMMON")
+            end
+        end)
+    end
+
+    if LegacyController.OpenShop then
+        LegacyController.OpenShop.Event:Connect(function(source)
+            if source ~= "Navigation" then
+                navigate("Shop", "SHOP")
+            end
+        end)
     end
 end
 

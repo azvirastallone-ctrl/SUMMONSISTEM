@@ -2878,7 +2878,7 @@ local launcherHint = create("TextLabel", {
 }, launcher)
 
 launcher.MouseButton1Click:Connect(function()
-	openArchive(selectedKey, "Launcher")
+	Controller.ShowCharacter(selectedKey, "Launcher")
 end)
 
 UserInputService.InputBegan:Connect(function(input, processed)

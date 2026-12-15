@@ -8,6 +8,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Module | Status |
 | --- | --- |
 | Theme, Components, ScreenRegistry | Implemented |
+| PhonePropFactory | Provisional R6 phone prop; isolated Studio test pending; not integrated into HomeScreen |
 | NavigationConfig and Main controller | Implemented; requires Studio validation |
 | Home | Implemented; requires Studio validation |
 | LegacyScreenAdapter | Implemented |
@@ -34,6 +35,7 @@ ReplicatedStorage
     │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau
     │   ├── MissionConfig (ModuleScript)              <- UI/Config/MissionConfig.luau
     │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
+    ├── PhonePropFactory (ModuleScript)             <- UI/PhonePropFactory.luau (provisional; isolated prop test only)
     └── Screens (Folder)
         ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
         ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
@@ -117,12 +119,12 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Enchantment displays the current-board Oro/350-pity notes and labels the
   legacy trait-effect list as unconfirmed; it does not reroll, spend currency
   or assign traits.
+- Home is now a compact, HSR-inspired in-game phone hub rather than a full-screen landing page. Its app grid launches Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings through the shared `Context.Navigate(key)` route.
+- Selecting a full application closes the phone and opens its registered screen/legacy adapter. A floating PHONE button reopens the hub while playing. The phone close control hides the device and leaves the reopen button available.
+- Codes is an internal phone utility: its panel opens without closing the phone. The input and presentation are UI-only; redemption remains unavailable until a secure server-side code service and reward validation are implemented.
+- Future physical Lobby terminals should call the same navigation route; the phone and screen modules do not need to be rebuilt for that change.
 - Unregistered destinations show a development placeholder.
-- The sidebar becomes compact on narrower viewports. Physical Lobby terminals
-  can open Characters, Summon, Shop, Battle Pass, Missions, Guild, Index,
-  Profile and Game Modes through server-originated UI requests.
-- The header wallet is display-only until a server-authoritative currency
-  source is connected.
+- The former shared sidebar and global header are disabled. Each destination owns its own visible panel; legacy Characters, Summon and Shop keep their existing interfaces. Physical Lobby terminals can open registered destinations through server-originated UI requests.
 
 ## Mission backend installation and integration
 
@@ -151,6 +153,15 @@ Use [TEST_PLAN.md](TEST_PLAN.md) to verify installation and behavior. Testing
 must happen in a separate test experience/universe because the existing
 PlayerData module uses a persistent DataStore and includes one-time development
 migrations.
+
+
+## Provisional R6 phone prop — isolated test only
+
+`UI/PhonePropFactory.luau` builds a temporary Gacha Legends smartphone and attaches it to an R6 character's `Right Arm`. It is **not yet integrated** into HomeScreen or Main and has **not been validated in Roblox Studio**.
+
+For the isolated test only, add it as `ReplicatedStorage > GachaLegendsUI > PhonePropFactory` (ModuleScript). Confirm the prop appears, stays welded while moving, and has a usable screen/hand orientation before any UI integration. Its grip offset is provisional and must be tuned from an actual Studio test.
+
+Do not add cinematic camera handling, movement locking or animation playback yet. Those are a later phase, after the prop passes and the three R6 animation assets (`Phone_Open`, `Phone_Idle`, `Phone_Close`) have been authored and published. See [PROJECT_STATUS.md](../PROJECT_STATUS.md) for the handoff checklist and current limitations.
 
 ## Remaining build order
 

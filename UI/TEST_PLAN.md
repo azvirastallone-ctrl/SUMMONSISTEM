@@ -35,10 +35,17 @@ Follow the exact hierarchy in [UI/README.md](README.md).
 ## Shared navigation and Home
 
 - [ ] GachaLegendsGui appears once and remains after character respawn.
-- [ ] Home screen renders without Output errors.
-- [ ] Sidebar buttons select the correct destination.
-- [ ] The sidebar becomes compact when the viewport is narrowed.
-- [ ] Quick Access cards route to the correct destination.
+- [ ] The phone hub appears centered over the live world; it is the only launcher and does not become a full-screen Home page.
+- [ ] No generic Main landing panel, global sidebar or global application header appears behind destination screens.
+- [ ] Phone app grid displays Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile, Settings and Codes.
+- [ ] Selecting a full application closes the phone and opens that destination's own screen instance or protected legacy ScreenGui directly over the game.
+- [ ] Switching between destinations closes the previous destination panel before opening the next; no generic shared Main panel is shown.
+- [ ] The floating PHONE button reopens the phone from an application/gameplay view.
+- [ ] Closing the phone hides it but leaves the floating PHONE button available.
+- [ ] Codes opens an internal panel while the phone remains visible; closing Codes returns to the app grid.
+- [ ] Codes input does not claim a code was redeemed; it clearly reports that the secure redemption service is not connected.
+- [ ] Phone sizing remains usable at desktop and narrow viewport sizes; the app grid scrolls when needed.
+- [ ] The later physical Lobby terminal integration can call the same navigation route without creating duplicate screen controllers.
 - [ ] Unimplemented destinations show the development placeholder.
 - [ ] There is no duplicate Inventory button or separate troop Inventory screen.
 - [ ] Characters remains the owner of roster, weapons, stats, upgrades and ascensions.

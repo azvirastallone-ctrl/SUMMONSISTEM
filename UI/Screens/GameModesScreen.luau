@@ -26,7 +26,7 @@ local function corner(parent, radius)
 end
 
 local function stroke(parent, color, transparency)
-    create("UIStroke", {Color = color, Transparency = transparency or 0.82, Thickness = 1}, parent)
+    return create("UIStroke", {Color = color, Transparency = transparency or 0.82, Thickness = 1}, parent)
 end
 
 local function label(parent, name, text, size, color, font, position, dimensions)

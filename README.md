@@ -20,6 +20,7 @@ La rama `main` es la fuente principal de los archivos. Consulta primero los
 README de cada sistema antes de copiar scripts a Roblox Studio.
 
 - [UI y guía de instalación](UI/README.md)
+- [Estado actual del proyecto y siguiente entrega](PROJECT_STATUS.md)
 - [Arquitectura e integración](UI/ARCHITECTURE.md)
 - [Characters](Characters/README.md)
 - [Summon](Summon/README.md)
