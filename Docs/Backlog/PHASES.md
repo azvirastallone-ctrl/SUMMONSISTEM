@@ -52,7 +52,7 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 - [x] **Implementado en GitHub:** validación de propiedad/equipo, BuildArea, distancia, coste, límite y separación.
 - [x] **Implementado en GitHub:** targeting de enemigo más cercano, alcance, cooldown y daño server-side. Prioridades configurables pendientes.
 - [ ] Implementar habilidades activas/pasivas y efectos con validación de servidor.
-- [ ] Implementar venta/retiro de unidades y reembolso según balance aprobado.
+- [~] **Implementado en GitHub:** UnitUpgradeService valida ownership, nivel, stats/coste de upgrade y venta; reembolso configurable permanece en 0. Faltan niveles/precios aprobados y UI.
 - [ ] Implementar condición de victoria/derrota y salida/reconexión.
 - [x] **Implementado en GitHub:** MatchRewards persiste Oro y llama a RecordMatchCompletion con GUID del servidor; tabla de recompensas está en cero.
 - [~] **Implementado en GitHub:** despliegues, derrotas de enemigos, oleadas y final de partida llaman a MissionService; falta probar con partidas reales.
