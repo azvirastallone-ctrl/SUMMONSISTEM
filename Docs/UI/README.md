@@ -7,7 +7,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 
 | Module | Status |
 | --- | --- |
-| Theme, Components, ScreenRegistry | Current palette is ocean/navy + cyan/gold; conversion to the approved HSR charcoal/gold theme remains pending; Studio validation pending |
+| Theme, Components, ScreenRegistry | Shared Theme tokens and Home phone palette updated to charcoal/gold in GitHub; Studio visual/responsive validation pending |
 | Shared screen presentation | Feature pages, Game Modes, Enchantment, Missions and Battle Pass refreshed with cinematic depth and panel hierarchy |
 | Legacy Characters and Summon | Existing interfaces retained; color palettes unified with the legacy ocean-blue / restrained-gold palette |
 | PhonePropFactory | Provisional R6 phone prop; isolated Studio test pending; not integrated into HomeScreen |
@@ -118,7 +118,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Enchantment displays the current-board Oro/350-pity notes and labels the
   legacy trait-effect list as unconfirmed; it does not reroll, spend currency
   or assign traits.
-- Home is currently a compact in-game phone hub. The approved target direction is Honkai: Star Rail-inspired: charcoal/black surfaces, restrained gold accents, clean hierarchy and subtle motion. The current ocean-blue/cyan palette is transitional and must be updated. The agreed presentation is a physical R6 phone; PhonePropFactory remains provisional until its isolated Studio test passes. Its app grid launches Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings through the shared `Context.Navigate(key)` route.
+- Home is currently a compact in-game phone hub. The approved direction is Honkai: Star Rail-inspired: charcoal/black surfaces, restrained gold accents, clean hierarchy and subtle motion. Shared Theme tokens and Home phone colors have been updated in GitHub; legacy Characters/Summon palettes and Studio visual validation remain. The agreed presentation is a physical R6 phone; PhonePropFactory remains provisional until its isolated Studio test passes. Its app grid launches Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings through the shared `Context.Navigate(key)` route.
 - Selecting a full application closes the phone and opens its registered screen/legacy adapter. A floating PHONE button reopens the hub while playing. The phone close control hides the device and leaves the reopen button available.
 - Codes is an internal phone utility: its panel opens without closing the phone. The input and presentation are UI-only; redemption remains unavailable until a secure server-side code service and reward validation are implemented.
 - Future physical Lobby terminals should call the same navigation route; the phone and screen modules do not need to be rebuilt for that change.
