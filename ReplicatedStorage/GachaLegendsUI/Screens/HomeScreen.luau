@@ -80,11 +80,11 @@ function HomeScreen:Build()
 
     local fonts = self.Context.Theme.Fonts
     local ivory = Color3.fromRGB(241, 247, 250)
-    local muted = Color3.fromRGB(153, 181, 199)
-    local gold = Color3.fromRGB(224, 190, 128)
-    local paleBlue = Color3.fromRGB(105, 202, 225)
-    local line = Color3.fromRGB(104, 164, 190)
-    local panelColor = Color3.fromRGB(5, 13, 24)
+    local muted = Color3.fromRGB(166, 158, 143)
+    local gold = Color3.fromRGB(224, 187, 112)
+    local paleBlue = Color3.fromRGB(207, 171, 99)
+    local line = Color3.fromRGB(125, 106, 75)
+    local panelColor = Color3.fromRGB(9, 9, 10)
 
     local root = create("Frame", {
         Name = "PhoneHub",
@@ -270,9 +270,9 @@ function HomeScreen:Build()
         ZIndex = 41,
     }, root)
     gradient(panel, 135,
-        Color3.fromRGB(21, 49, 70),
-        Color3.fromRGB(10, 27, 43),
-        Color3.fromRGB(4, 11, 21))
+        Color3.fromRGB(31, 29, 25),
+        Color3.fromRGB(16, 16, 16),
+        Color3.fromRGB(7, 7, 8))
 
     local panelEdge = create("Frame", {
         Name = "PanelEdge",
@@ -335,7 +335,7 @@ function HomeScreen:Build()
         AnchorPoint = Vector2.new(1, 0),
         Position = UDim2.new(1, 0, 0, 0),
         Size = UDim2.new(0, 58, 1, 0),
-        BackgroundColor3 = Color3.fromRGB(5, 10, 18),
+        BackgroundColor3 = Color3.fromRGB(9, 9, 10),
         BackgroundTransparency = 0.10,
         BorderSizePixel = 0,
         ZIndex = 46,
@@ -377,20 +377,20 @@ function HomeScreen:Build()
         Name = "ProfileHeader",
         LayoutOrder = 1,
         Size = UDim2.new(1, 0, 0, 132),
-        BackgroundColor3 = Color3.fromRGB(29, 42, 59),
+        BackgroundColor3 = Color3.fromRGB(25, 24, 22),
         BackgroundTransparency = 0.16,
         BorderSizePixel = 0,
         ZIndex = 43,
     }, body)
     corner(header, 13)
     stroke(header, line, 0.82, 1)
-    gradient(header, 0, Color3.fromRGB(36, 50, 69), Color3.fromRGB(23, 35, 51), Color3.fromRGB(18, 28, 43))
+    gradient(header, 0, Color3.fromRGB(39, 36, 30), Color3.fromRGB(24, 23, 21), Color3.fromRGB(16, 16, 17))
 
     local avatarImage = create("ImageLabel", {
         Name = "PlayerAvatar",
         Position = UDim2.fromOffset(16, 17),
         Size = UDim2.fromOffset(76, 76),
-        BackgroundColor3 = Color3.fromRGB(48, 63, 82),
+        BackgroundColor3 = Color3.fromRGB(43, 41, 36),
         BorderSizePixel = 0,
         Image = "",
         ScaleType = Enum.ScaleType.Crop,
@@ -410,7 +410,7 @@ function HomeScreen:Build()
         Name = "ProfileProgressBack",
         Position = UDim2.fromOffset(109, 87),
         Size = UDim2.new(1, -128, 0, 4),
-        BackgroundColor3 = Color3.fromRGB(75, 88, 105),
+        BackgroundColor3 = Color3.fromRGB(62, 58, 50),
         BackgroundTransparency = 0.20,
         BorderSizePixel = 0,
         ZIndex = 45,
@@ -552,7 +552,7 @@ function HomeScreen:Build()
         local tile = create("TextButton", {
             Name = app.Key .. "App",
             LayoutOrder = order,
-            BackgroundColor3 = Color3.fromRGB(30, 42, 58),
+            BackgroundColor3 = Color3.fromRGB(29, 28, 26),
             BackgroundTransparency = 0.25,
             BorderSizePixel = 0,
             AutoButtonColor = false,
@@ -567,7 +567,7 @@ function HomeScreen:Build()
             AnchorPoint = Vector2.new(0.5, 0),
             Position = UDim2.new(0.5, 0, 0, 7),
             Size = UDim2.fromOffset(42, 42),
-            BackgroundColor3 = Color3.fromRGB(47, 62, 81),
+            BackgroundColor3 = Color3.fromRGB(50, 47, 41),
             BackgroundTransparency = 0.08,
             BorderSizePixel = 0,
             ZIndex = 46,
@@ -575,8 +575,8 @@ function HomeScreen:Build()
         corner(iconPlate, 12)
         stroke(iconPlate, paleBlue, 0.86, 1)
         gradient(iconPlate, 135,
-            Color3.fromRGB(60, 77, 99),
-            Color3.fromRGB(39, 54, 73),
+            Color3.fromRGB(67, 61, 49),
+            Color3.fromRGB(39, 37, 33),
             Color3.fromRGB(30, 43, 60))
 
         local iconText = label(iconPlate, "IconLetters", app.Mark, 13, ivory, fonts.Heading,
@@ -602,11 +602,11 @@ function HomeScreen:Build()
 
         tile.MouseEnter:Connect(function()
             tile.BackgroundTransparency = 0.08
-            iconPlate.BackgroundColor3 = Color3.fromRGB(63, 79, 100)
+            iconPlate.BackgroundColor3 = Color3.fromRGB(68, 62, 50)
         end)
         tile.MouseLeave:Connect(function()
             tile.BackgroundTransparency = 0.25
-            iconPlate.BackgroundColor3 = Color3.fromRGB(47, 62, 81)
+            iconPlate.BackgroundColor3 = Color3.fromRGB(50, 47, 41)
         end)
         tile.Activated:Connect(function()
             if app.Key == "Codes" then
@@ -627,7 +627,7 @@ function HomeScreen:Build()
         local button = create("TextButton", {
             Name = name,
             Size = UDim2.fromOffset(38, 38),
-            BackgroundColor3 = Color3.fromRGB(45, 57, 74),
+            BackgroundColor3 = Color3.fromRGB(38, 36, 32),
             BackgroundTransparency = 0.28,
             BorderSizePixel = 0,
             Text = textValue,
@@ -675,14 +675,14 @@ function HomeScreen:Build()
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.new(0.5, 0, 0.53, 0),
         Size = UDim2.new(1, -80, 0, 218),
-        BackgroundColor3 = Color3.fromRGB(11, 19, 32),
+        BackgroundColor3 = Color3.fromRGB(14, 13, 12),
         BorderSizePixel = 0,
         Visible = false,
         ZIndex = 60,
     }, panel)
     corner(codesPanel, 14)
     stroke(codesPanel, gold, 0.35, 1)
-    gradient(codesPanel, 135, Color3.fromRGB(31, 43, 60), Color3.fromRGB(15, 25, 41), Color3.fromRGB(9, 15, 26))
+    gradient(codesPanel, 135, Color3.fromRGB(41, 37, 29), Color3.fromRGB(22, 21, 19), Color3.fromRGB(12, 12, 12))
 
     label(codesPanel, "CodesTitle", "REDEEM CODE", 14, ivory, fonts.Heading,
         UDim2.fromOffset(16, 14), UDim2.new(1, -56, 0, 24), 61)
@@ -691,7 +691,7 @@ function HomeScreen:Build()
         Name = "CloseCodes",
         Position = UDim2.new(1, -38, 0, 11),
         Size = UDim2.fromOffset(25, 25),
-        BackgroundColor3 = Color3.fromRGB(42, 55, 73),
+        BackgroundColor3 = Color3.fromRGB(45, 41, 34),
         BorderSizePixel = 0,
         Text = "X",
         TextColor3 = ivory,
@@ -705,7 +705,7 @@ function HomeScreen:Build()
         Name = "CodeInput",
         Position = UDim2.fromOffset(16, 53),
         Size = UDim2.new(1, -32, 0, 40),
-        BackgroundColor3 = Color3.fromRGB(27, 40, 59),
+        BackgroundColor3 = Color3.fromRGB(35, 32, 27),
         BorderSizePixel = 0,
         ClearTextOnFocus = false,
         PlaceholderText = "Enter your code",
