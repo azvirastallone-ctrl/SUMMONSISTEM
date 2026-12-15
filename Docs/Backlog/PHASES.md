@@ -66,10 +66,10 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 - [ ] Conectar eventos reales (unidades desplegadas, enemigos derrotados, oleadas y upgrades) al MissionService.
 - [ ] Conectar fin de partida validado a RecordMatchCompletion con ID único de servidor.
 - [ ] Implementar grants de Battle Pass con claves de recompensa reales.
-- [ ] Implementar claims idempotentes y transacciones/rollback.
+- [~] **Parcial:** Codes ya usa ledger idempotente y rollback; Battle Pass todavía requiere grant adapters, catálogo de assets y claims persistentes.
 - [ ] Diseñar catálogo final de Shop con IDs, precios y límites aprobados.
 - [ ] Implementar compras seguras con MarketplaceService/receipts cuando corresponda.
-- [ ] Implementar Codes con validación server-side, expiración, límites y canje único.
+- [~] **Implementado en GitHub:** CodeService/CodeServer con formato, expiración, cooldown, ledger por jugador, rewards permitidos y rollback; catálogo sin códigos activos. Falta poblarlo con códigos/recompensas oficiales y probar.
 - [ ] Revisar fuentes/sumideros de monedas, recompensas, costes y límites.
 - [ ] Crear herramientas/configuración para temporadas y rotación de misiones.
 - [ ] Implementar XP/nivel de cuenta y progresión general si el diseño final lo requiere.
