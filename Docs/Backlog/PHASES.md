@@ -1,0 +1,130 @@
+# Gacha Legends — fases de implementación
+
+Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en paralelo cuando no compartan dependencias, pero no se debe habilitar una función antes de completar sus criterios de aceptación.
+
+## P0 — Seguridad, integridad y base de trabajo
+
+- [ ] Revisar el árbol completo y actualizar rutas obsoletas en todos los documentos.
+- [ ] Auditar dependencias entre PlayerData, Characters, Summon, Shop, Missions y Lobby.
+- [ ] Confirmar que no existan módulos de persistencia/remotes duplicados.
+- [ ] Crear una matriz de ownership de datos: quién escribe cada campo y qué servicio lo valida.
+- [ ] Definir experiencia de prueba separada para DataStore y migraciones.
+- [ ] Añadir registro de cambios y estado de instalación/pruebas por sistema.
+- [ ] Revisar errores de seguridad: remotes, validación de argumentos, rate limits, ownership y rollback.
+
+**Aceptación:** mapa de dependencias actualizado, sin contradicciones de rutas, y cada servicio nuevo tiene propietario de datos/validación definido.
+
+## P1 — UI principal, Home y teléfono R6
+
+- [ ] Unificar Theme con dirección HSR: carbón/negro, superficies grafito, dorado cálido y texto claro.
+- [ ] Revisar HomeScreen completo: jerarquía, espaciado, botones, escalado y legibilidad.
+- [ ] Revisar navegación y estado seleccionado, cierre, retorno a Home y accesibilidad táctil.
+- [ ] Verificar adaptadores Characters/Summon/Shop sin alterar sus sistemas.
+- [ ] Revisar pantallas Missions, Battle Pass, Game Modes, Enchantment, Team y páginas futuras.
+- [ ] Crear estados vacíos, carga, error, confirmación y bloqueo para cada pantalla.
+- [ ] Probar resoluciones de escritorio y móvil.
+- [ ] Probar PhonePropFactory de forma aislada en R6 y ajustar agarre/orientación.
+- [ ] Crear/publicar animaciones R6 Phone_Open, Phone_Idle y Phone_Close; registrar IDs reales.
+- [ ] Implementar controlador de teléfono/cámara/movimiento con restauración segura ante cierre, muerte y respawn.
+- [ ] Integrar teléfono físico con Home solo después de aprobar la prueba aislada.
+
+**Aceptación:** navegación completa sin duplicar ScreenGuis; UI legible en resoluciones objetivo; teléfono abre/cierra sin dejar cámara o controles bloqueados.
+
+## P2 — Integración de sistemas existentes
+
+- [ ] Probar carga/guardado de PlayerData, autosave, salida, reingreso y fallos de DataStore.
+- [ ] Probar Characters: roster, equipo, armas, stats, upgrades, ascensiones y validación de servidor.
+- [ ] Probar Summon: banners, costes, tasas, pity, 50/50/garantía, historial, rotaciones y entrega.
+- [ ] Revisar que Summon y Characters usen el mismo PlayerData y no sobrescriban campos ajenos.
+- [ ] Probar Lobby: prompts, cooldowns, destinos, regreso y solicitudes de UI.
+- [ ] Confirmar si GlobalBannerRotations es requerido por la versión actual; no instalarlo por defecto si SummonServer ya controla rotaciones.
+- [ ] Probar Shop UI sin habilitar compras ficticias.
+
+**Aceptación:** flujos heredados conservados, datos persistentes y sin errores/duplicados en Output.
+
+## P3 — Loop principal Tower Defense
+
+- [ ] Diseñar MatchService/MatchController server-authoritative.
+- [ ] Crear configuración de mapas, dificultad, rutas, spawn points y reglas de partida.
+- [ ] Crear biblioteca de enemigos y configuración de stats/oleadas.
+- [ ] Implementar EnemyService: spawn, movimiento por waypoints, vida, muerte y objetivo.
+- [ ] Implementar WaveService: secuencia, temporizadores, escalado, pausa y fin de oleada.
+- [ ] Implementar UnitPlacementService: selección, validación de zona/coste/límite y despliegue.
+- [ ] Implementar UnitCombatService: alcance, objetivos, cooldowns, daño y prioridades.
+- [ ] Implementar habilidades activas/pasivas y efectos con validación de servidor.
+- [ ] Implementar venta/retiro de unidades y reembolso según balance aprobado.
+- [ ] Implementar condición de victoria/derrota y salida/reconexión.
+- [ ] Implementar MatchRewards con recompensas calculadas en servidor.
+- [ ] Conectar eventos de match al MissionService y al progreso de Battle Pass.
+- [ ] Añadir HUD de partida: oleada, base/objetivo, monedas de partida, temporizador y estado.
+- [ ] Añadir telemetría/logs de partida y protección contra recompensas duplicadas.
+
+**Aceptación:** partida completa reproducible con despliegue, oleadas, combate, victoria/derrota y recompensa persistida sin confianza en el cliente.
+
+## P4 — Progresión y economía
+
+- [ ] Conectar eventos reales (unidades desplegadas, enemigos derrotados, oleadas y upgrades) al MissionService.
+- [ ] Conectar fin de partida validado a RecordMatchCompletion con ID único de servidor.
+- [ ] Implementar grants de Battle Pass con claves de recompensa reales.
+- [ ] Implementar claims idempotentes y transacciones/rollback.
+- [ ] Diseñar catálogo final de Shop con IDs, precios y límites aprobados.
+- [ ] Implementar compras seguras con MarketplaceService/receipts cuando corresponda.
+- [ ] Implementar Codes con validación server-side, expiración, límites y canje único.
+- [ ] Revisar fuentes/sumideros de monedas, recompensas, costes y límites.
+- [ ] Crear herramientas/configuración para temporadas y rotación de misiones.
+- [ ] Implementar XP/nivel de cuenta y progresión general si el diseño final lo requiere.
+
+**Aceptación:** ninguna moneda/recompensa se concede por solicitud directa del cliente; claims y compras son idempotentes y auditables.
+
+## P5 — Destinos y sistemas sociales/contenido
+
+- [ ] Preparar mapas y destinos reales para cada Game Mode.
+- [ ] Configurar PlaceIds reales solo cuando los Places estén publicados.
+- [ ] Implementar Index de personajes, enemigos, jefes y contenido descubierto.
+- [ ] Implementar Events con calendario, requisitos, progreso y recompensas temporales.
+- [ ] Implementar Raids: grupos, jefes, fases, participación, resultado y recompensas.
+- [ ] Implementar Guild: creación, miembros, permisos, contribuciones, misiones y ranking.
+- [ ] Implementar Profile: estadísticas de cuenta, unidades destacadas, insignias y personalización.
+- [ ] Implementar Settings: persistencia de preferencias, audio, accesibilidad y controles.
+- [ ] Definir sistemas faltantes de lobby (NPCs, laboratorio, costura, milestones, AFK y recompensas) según diseño aprobado.
+- [ ] Conectar cada terminal física a una ruta registrada y permisos de servidor.
+
+**Aceptación:** cada destino habilitado tiene backend real, reglas, datos persistentes y pruebas; lo incompleto permanece deshabilitado.
+
+## P6 — Arte, audio y presentación
+
+- [ ] Crear modelos 3D finales de personajes para ViewportFrames.
+- [ ] Crear modelos de enemigos y jefes.
+- [ ] Crear iconos de unidades, armas, monedas, objetos y materiales.
+- [ ] Crear arte de banners y eventos.
+- [ ] Crear VFX de ataques, habilidades, impactos, muerte y rarezas.
+- [ ] Crear animaciones de unidades/enemigos y animaciones UI necesarias.
+- [ ] Añadir SFX/UI feedback, música de lobby y música de combate con assets autorizados.
+- [ ] Definir iluminación, atmósfera y optimización del lobby/mapas.
+- [ ] Revisar accesibilidad visual, contraste y feedback de acciones.
+
+**Aceptación:** todo asset usado tiene fuente/ID válido, licencia/permiso adecuado y presupuesto de rendimiento comprobado.
+
+## P7 — QA, rendimiento y lanzamiento
+
+- [ ] Test funcional de cada sistema en servidor + varios clientes.
+- [ ] Test de DataStore, migraciones, fallos de guardado y rejoin.
+- [ ] Test de exploits básicos: spam remotes, valores inválidos, duplicación de rewards y teleport requests.
+- [ ] Test de latencia, desconexión y respawn durante partidas.
+- [ ] Perfilado de memoria, CPU, física, replicación y UI.
+- [ ] Optimizar modelos, VFX, animaciones y streaming del mapa.
+- [ ] Balancear dificultad, economía, drops y progresión.
+- [ ] Añadir manejo de errores y recuperación de sesión.
+- [ ] Preparar checklist de publicación, configuración de Places y permisos.
+- [ ] Ejecutar prueba cerrada y registrar bugs antes de lanzamiento.
+
+**Aceptación:** checklist completo, sin bugs críticos abiertos y con resultados de pruebas documentados.
+
+## Dependencias críticas
+
+- El loop Tower Defense (P3) debe existir antes de conectar progresión real de misiones y Battle Pass (P4).
+- No habilitar Battle Pass claims antes de tener assets y grant adapters.
+- No habilitar Shop/Codes antes de tener catálogo/reglas y validación de servidor.
+- No habilitar Game Modes antes de que sus destinos/PlaceIds reales estén preparados.
+- El teléfono cinematográfico depende de la prueba del prop R6 y de animaciones publicadas.
+- Guild/Raids/Events necesitan modelos de datos y ownership definidos antes de construir UI final.
