@@ -5,6 +5,7 @@
 --========================================================
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 
@@ -743,7 +744,52 @@ function HomeScreen:Build()
         codesPanel.Visible = false
     end)
     redeem.Activated:Connect(function()
-        status.Text = "Redemption is unavailable until the secure server service is implemented."
+        local code = codeInput.Text
+        if type(code) ~= "string" or string.gsub(code, "%s", "") == "" then
+            status.Text = "Enter a code first."
+            return
+        end
+
+        local shared = ReplicatedStorage:FindFirstChild("GachaLegendsUI")
+        local remotes = shared and shared:FindFirstChild("Remotes")
+        local redeemRemote = remotes and remotes:FindFirstChild("RedeemCode")
+        if not redeemRemote or not redeemRemote:IsA("RemoteFunction") then
+            status.Text = "Code service is unavailable. Please try again later."
+            return
+        end
+
+        redeem.Active = false
+        redeem.Text = "CHECKING..."
+        status.Text = "VALIDATING CODE WITH THE SERVER"
+
+        local ok, response = pcall(function()
+            return redeemRemote:InvokeServer(code)
+        end)
+
+        redeem.Active = true
+        redeem.Text = "REDEEM"
+
+        if not ok or type(response) ~= "table" then
+            status.Text = "The request failed. Please try again."
+            return
+        end
+
+        if response.Success == true then
+            local rewardLines = {}
+            for key, amount in pairs(response.Rewards or {}) do
+                if key == "Tickets" and type(amount) == "table" then
+                    for ticketKey, ticketAmount in pairs(amount) do
+                        table.insert(rewardLines, tostring(ticketAmount) .. " " .. ticketKey .. " Tickets")
+                    end
+                else
+                    table.insert(rewardLines, tostring(amount) .. " " .. tostring(key))
+                end
+            end
+            status.Text = "CODE REDEEMED  /  " .. table.concat(rewardLines, "  •  ")
+            codeInput.Text = ""
+        else
+            status.Text = "CODE NOT REDEEMED  /  " .. tostring(response.Error or "UnknownError")
+        end
     end)
 
     local function updateResponsiveLayout()
