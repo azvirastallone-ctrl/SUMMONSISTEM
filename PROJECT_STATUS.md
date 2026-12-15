@@ -37,7 +37,7 @@ Este documento distingue entre archivos presentes en GitHub, integración en Rob
 | Lobby | Configuración y teletransportes existentes | Construcción de zonas/destinos y pruebas |
 | Missions | Servicio y claims base; remotes limitados por frecuencia | Conectar eventos reales y probar guardados |
 | Battle Pass | Configuración, UI y XP base | Claims, grants y compras validadas |
-| Shop | UI existente | Catálogo final y compra server-side |
+| Shop | Catálogo de skins data-driven y compra server-side conectada; catálogo vacío | Registrar skins/precios aprobados y probar compras |
 | Game Modes | Selector y validación base | Mapas, spawns y PlaceIds reales |
 | Codes | Catálogo seguro vacío, CodeService/CodeServer y panel Home conectado | Añadir códigos/recompensas aprobados y probar canjes |
 | Guild / Raids / Events / Index | Páginas base/diseño | Backend, datos y acciones reales |
