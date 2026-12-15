@@ -33,9 +33,9 @@ Este documento distingue entre archivos presentes en GitHub, integración en Rob
 | Teléfono R6 | PhonePropFactory provisional | Prueba aislada, animaciones reales e integración |
 | Characters | Sistema existente conservado | Pruebas de integración y multiplayer |
 | Summon | Sistema existente conservado | Pruebas completas de gacha, rotación y persistencia |
-| PlayerData | Módulo compartido existente | Pruebas de migración, guardado y fallos |
+| PlayerData | Módulo compartido existente; grants de prueba y reset destructivo neutralizados | Session lock, concurrencia y pruebas de migración/guardado |
 | Lobby | Configuración y teletransportes existentes | Construcción de zonas/destinos y pruebas |
-| Missions | Servicio y claims base existentes | Conectar eventos reales de gameplay |
+| Missions | Servicio y claims base; remotes limitados por frecuencia | Conectar eventos reales y probar guardados |
 | Battle Pass | Configuración, UI y XP base | Claims, grants y compras validadas |
 | Shop | UI existente | Catálogo final y compra server-side |
 | Game Modes | Selector y validación base | Mapas, spawns y PlaceIds reales |
@@ -54,6 +54,7 @@ La lista completa y priorizada vive en:
 - [Lista maestra de pendientes](Docs/Backlog/README.md)
 - [Fases de implementación](Docs/Backlog/PHASES.md)
 - [Checklist de validación en Studio](Docs/Backlog/STUDIO_VALIDATION.md)
+- [Ownership de datos y auditoría de seguridad](Docs/Backlog/DATA_OWNERSHIP.md)
 
 La prioridad es P0 (integridad/arquitectura), P1 (UI/Home/teléfono), P2 (integración de sistemas existentes), P3 (loop Tower Defense), P4 (progresión/economía), P5 (modos y sistemas sociales), P6 (arte/audio) y P7 (QA/lanzamiento).
 
