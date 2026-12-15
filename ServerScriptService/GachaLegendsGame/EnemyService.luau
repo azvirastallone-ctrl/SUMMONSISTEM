@@ -4,6 +4,8 @@
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local MissionService = require(game:GetService("ServerScriptService"):WaitForChild("StellarServer"):WaitForChild("MissionService"))
+
 local EnemyService = {}
 
 local function getPrimaryPart(model)
@@ -150,6 +152,7 @@ function EnemyService.Damage(match, model, amount, attackingPlayer)
         local reward = math.max(0, math.floor(tonumber(model:GetAttribute("RewardCoins")) or 0))
         if attackingPlayer and match.Coins[attackingPlayer.UserId] ~= nil then
             match.Coins[attackingPlayer.UserId] += reward
+            MissionService.RecordProgress(attackingPlayer, "EnemiesDefeated", 1)
         end
         resolve(match, model, false)
         return true, "Defeated"
