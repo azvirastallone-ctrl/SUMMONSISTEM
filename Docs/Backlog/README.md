@@ -22,6 +22,7 @@ No se debe marcar como probado por el mero hecho de que el script exista. Las co
 - [PHASES.md](PHASES.md) — fases, prioridades, dependencias y criterios de aceptación.
 - [STUDIO_VALIDATION.md](STUDIO_VALIDATION.md) — checklist de instalación y pruebas manuales.
 - [DATA_OWNERSHIP.md](DATA_OWNERSHIP.md) — responsables de datos, remotes y hallazgos de seguridad.
+- [TOWER_DEFENSE_CONTENT_TEMPLATE.md](TOWER_DEFENSE_CONTENT_TEMPLATE.md) — plantilla para configurar contenido real de mapas/oleadas/unidades.
 
 ## Estado inicial conocido
 
@@ -32,7 +33,7 @@ No se debe marcar como probado por el mero hecho de que el script exista. Las co
 - Shop tiene interfaz, pero no catálogo final ni compras seguras.
 - Guild, Index, Raids, Events, Profile, Settings y Codes necesitan datos/acciones reales.
 - El Lobby tiene teletransporte/interacciones configurables; faltan zonas, destinos y contenido del mundo.
-- No hay evidencia en este repositorio de un loop completo de Tower Defense (oleadas, enemigos, despliegue de unidades, combate y recompensas) probado de extremo a extremo.
+- Ya existe un backend modular de Tower Defense (partidas, oleadas, enemigos, despliegue, combate y recompensas) con configuración deshabilitada; faltan contenido y pruebas de Studio.
 - PlayerData fue endurecido para evitar grants de prueba por defecto y una migración destructiva del roster; session-lock y concurrencia siguen pendientes.
 - El teléfono físico R6 es provisional: requiere prueba aislada antes de integrar animaciones/cámara.
 
