@@ -22,7 +22,7 @@ It is a test plan, not evidence that any script has already been tested.
 4. ReplicatedStorage > GachaLegendsUI and all child modules.
 5. StarterPlayer > StarterPlayerScripts > Main.
 
-Follow the exact hierarchy in [UI/README.md](README.md).
+Follow the exact hierarchy in [UI installation guide](README.md).
 
 ## Server checks
 
