@@ -137,88 +137,20 @@ function TeamScreen:Build()
         colors.Accent, fonts.Heading,
         UDim2.fromOffset(28, 47), UDim2.new(0.6, 0, 0, 16))
 
-    local wallet = create("Frame", {
-        Name = "CurrencyWallet",
-        AnchorPoint = Vector2.new(0, 0),
-        Position = UDim2.new(0, 24, 0, 68),
-        Size = UDim2.new(1, -48, 0, 48),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-    }, root)
-    create("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        HorizontalAlignment = Enum.HorizontalAlignment.Right,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        Padding = UDim.new(0, 7),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    }, wallet)
-
-    for index, currency in ipairs(CURRENCY_ORDER) do
-        local tile = create("Frame", {
-            Name = currency.Key,
-            LayoutOrder = index,
-            Size = UDim2.new(0.2, -6, 0, 42),
-            BackgroundColor3 = colors.Surface,
-            BackgroundTransparency = 0.08,
-            BorderSizePixel = 0,
-        }, wallet)
-        corner(tile, 8)
-        stroke(tile, colors.Border, 0.82, 1)
-        label(tile, "CurrencyName", currency.Label, 7, currency.Color, fonts.Heading,
-            UDim2.fromOffset(8, 4), UDim2.new(1, -14, 0, 12))
-        self.CurrencyLabels[currency.Key] = label(tile, "Amount", "—", 12,
-            colors.Text, fonts.Heading,
-            UDim2.fromOffset(8, 18), UDim2.new(1, -14, 0, 18))
-    end
-
     local formation = create("Frame", {
         Name = "FormationArea",
-        Position = UDim2.new(0, 0, 0, 126),
-        Size = UDim2.new(1, 0, 1, -234),
+        Position = UDim2.new(0, 0, 0, 72),
+        Size = UDim2.new(1, 0, 1, -132),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
     }, root)
-
-    local center = create("Frame", {
-        Name = "PlayerAvatarRing",
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.49),
-        Size = UDim2.fromOffset(228, 228),
-        BackgroundColor3 = colors.SurfaceRaised,
-        BorderSizePixel = 0,
-        ZIndex = 2,
-    }, formation)
-    corner(center, 120)
-    stroke(center, colors.Accent, 0.28, 2)
-    gradient(center, 45, Color3.fromRGB(26, 65, 84), Color3.fromRGB(5, 14, 26))
-
-    local avatar = create("ViewportFrame", {
-        Name = "PlayerAvatar",
-        Position = UDim2.fromOffset(8, 8),
-        Size = UDim2.new(1, -16, 1, -16),
-        BackgroundColor3 = colors.BackgroundDeep,
-        BackgroundTransparency = 0.12,
-        BorderSizePixel = 0,
-        Ambient = Color3.fromRGB(180, 202, 216),
-        LightColor = Color3.fromRGB(255, 239, 210),
-        LightDirection = Vector3.new(-0.4, -1, -0.3),
-        ZIndex = 3,
-    }, center)
-    corner(avatar, 120)
-    self.AvatarViewport = avatar
-    self.AvatarWorld = create("WorldModel", {Name = "AvatarWorld"}, avatar)
-    self.AvatarCamera = create("Camera", {Name = "AvatarCamera", FieldOfView = 34}, avatar)
-    avatar.CurrentCamera = self.AvatarCamera
-
-    label(center, "PlayerTag", "YOUR RESONATOR", 8, colors.AccentWarm, fonts.Heading,
-        UDim2.new(0.5, -70, 1, -28), UDim2.fromOffset(140, 16)).ZIndex = 4
 
     local function makeSlot(slotNumber, side, row)
         local slot = create("TextButton", {
             Name = "TeamSlot" .. slotNumber,
             AnchorPoint = Vector2.new(side == "Left" and 0 or 1, 0.5),
             Position = UDim2.new(side == "Left" and 0.055 or 0.945, 0, row, 0),
-            Size = UDim2.fromOffset(112, 122),
+            Size = UDim2.fromOffset(148, 164),
             BackgroundColor3 = colors.Surface,
             BackgroundTransparency = 0.06,
             BorderSizePixel = 0,
@@ -229,8 +161,26 @@ function TeamScreen:Build()
         corner(slot, 10)
         stroke(slot, colors.Border, 0.58, 1)
 
+        local viewport = create("ViewportFrame", {
+            Name = "UnitModelViewport",
+            Position = UDim2.fromOffset(5, 5),
+            Size = UDim2.new(1, -10, 1, -30),
+            BackgroundColor3 = colors.BackgroundDeep,
+            BackgroundTransparency = 0,
+            BorderSizePixel = 0,
+            Ambient = Color3.fromRGB(170, 190, 205),
+            LightColor = Color3.fromRGB(255, 235, 205),
+            LightDirection = Vector3.new(-0.4, -1, -0.3),
+            Visible = false,
+            ZIndex = 5,
+        }, slot)
+        corner(viewport, 7)
+        local world = create("WorldModel", {Name = "UnitWorld"}, viewport)
+        local camera = create("Camera", {Name = "UnitCamera", FieldOfView = 34}, viewport)
+        viewport.CurrentCamera = camera
+
         local art = create("ImageLabel", {
-            Name = "UnitPortrait",
+            Name = "UnitPortraitFallback",
             Position = UDim2.fromOffset(5, 5),
             Size = UDim2.new(1, -10, 1, -30),
             BackgroundColor3 = colors.SurfaceRaised,
@@ -282,6 +232,9 @@ function TeamScreen:Build()
         self.SlotCards[slotNumber] = {
             Button = slot,
             Art = art,
+            Viewport = viewport,
+            World = world,
+            Camera = camera,
             Empty = empty,
             Name = name,
             Clear = clear,
@@ -295,51 +248,10 @@ function TeamScreen:Build()
     makeSlot(5, "Right", 0.50)
     makeSlot(6, "Right", 0.78)
 
-    local bottom = create("Frame", {
-        Name = "PlayerExperiencePanel",
-        AnchorPoint = Vector2.new(0.5, 1),
-        Position = UDim2.new(0.5, 0, 1, -16),
-        Size = UDim2.new(1, -52, 0, 78),
-        BackgroundColor3 = colors.Surface,
-        BackgroundTransparency = 0.08,
-        BorderSizePixel = 0,
-        ZIndex = 4,
-    }, root)
-    corner(bottom, 11)
-    stroke(bottom, colors.Border, 0.76, 1)
-    gradient(bottom, 0, Color3.fromRGB(18, 42, 60), colors.Surface)
-
-    self.PlayerLevelLabel = label(bottom, "PlayerLevel", "PLAYER LEVEL  1", 12,
-        colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(18, 10), UDim2.fromOffset(180, 22))
-    self.PlayerExpLabel = label(bottom, "PlayerExperience", "0 / 1000 EXP", 9,
-        colors.TextSecondary, fonts.Medium,
-        UDim2.new(1, -180, 0, 10), UDim2.fromOffset(155, 20))
-    self.PlayerExpLabel.TextXAlignment = Enum.TextXAlignment.Right
-
-    local expBack = create("Frame", {
-        Name = "ExperienceTrack",
-        Position = UDim2.fromOffset(18, 43),
-        Size = UDim2.new(1, -36, 0, 9),
-        BackgroundColor3 = colors.BackgroundDeep,
-        BorderSizePixel = 0,
-        ZIndex = 5,
-    }, bottom)
-    corner(expBack, 8)
-    self.ExperienceFill = create("Frame", {
-        Name = "ExperienceFill",
-        Size = UDim2.new(0, 0, 1, 0),
-        BackgroundColor3 = colors.Accent,
-        BorderSizePixel = 0,
-        ZIndex = 6,
-    }, expBack)
-    corner(self.ExperienceFill, 8)
-    gradient(self.ExperienceFill, 0, colors.Accent, colors.AccentWarm)
-
     local preview = create("Frame", {
         Name = "BottomTeamPreview",
         AnchorPoint = Vector2.new(0.5, 1),
-        Position = UDim2.new(0.5, 0, 1, -145),
+        Position = UDim2.new(0.5, 0, 1, -48),
         Size = UDim2.new(1, -52, 0, 40),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -385,7 +297,7 @@ function TeamScreen:Build()
 
     self.StatusLabel = label(root, "TeamStatus", "SELECT A SLOT TO ASSIGN A UNIT",
         8, colors.TextMuted, fonts.Heading,
-        UDim2.new(0.5, -170, 1, -174), UDim2.fromOffset(340, 16))
+        UDim2.new(0.5, -170, 1, -20), UDim2.fromOffset(340, 16))
     self.StatusLabel.TextXAlignment = Enum.TextXAlignment.Center
     self.StatusLabel.ZIndex = 6
 
@@ -482,6 +394,54 @@ function TeamScreen:RenderAvatar()
     )
 end
 
+function TeamScreen:RenderUnitViewport(slot, characterKey)
+    local card = self.SlotCards[slot]
+    if not card or not card.World or not card.Camera then return false end
+
+    for _, child in ipairs(card.World:GetChildren()) do child:Destroy() end
+
+    local modelFolder = Stellar:FindFirstChild("CharacterModels")
+    if not modelFolder then return false end
+
+    local source = modelFolder:FindFirstChild(characterKey)
+    if not source or not source:IsA("Model") then return false end
+
+    local ok, clone = pcall(function()
+        local wasArchivable = source.Archivable
+        source.Archivable = true
+        local result = source:Clone()
+        source.Archivable = wasArchivable
+        return result
+    end)
+    if not ok or not clone then
+        warn("[Gacha Legends] Could not clone 3D character model: " .. tostring(characterKey))
+        return false
+    end
+
+    clone.Name = characterKey .. "_TeamPreview"
+    for _, descendant in ipairs(clone:GetDescendants()) do
+        if descendant:IsA("Script") or descendant:IsA("LocalScript") or descendant:IsA("ModuleScript") then
+            descendant:Destroy()
+        elseif descendant:IsA("BasePart") then
+            descendant.Anchored = true
+            descendant.CanCollide = false
+            descendant.CanTouch = false
+            descendant.CanQuery = false
+        end
+    end
+
+    clone.Parent = card.World
+    local boundsCFrame, boundsSize = clone:GetBoundingBox()
+    local focus = boundsCFrame.Position + Vector3.new(0, boundsSize.Y * 0.08, 0)
+    local distance = math.max(boundsSize.Y * 1.75, boundsSize.X * 1.9, boundsSize.Z * 2.5, 4)
+    card.Camera.FieldOfView = 34
+    card.Camera.CFrame = CFrame.lookAt(
+        focus + Vector3.new(distance * 0.10, boundsSize.Y * 0.06, distance),
+        focus
+    )
+    return true
+end
+
 function TeamScreen:updateResponsiveLayout()
     if not self.Root then return end
     local camera = workspace.CurrentCamera
@@ -490,27 +450,14 @@ function TeamScreen:updateResponsiveLayout()
     local mobile = viewport.X < 760
     local compact = viewport.X < 1050
 
-    local wallet = self.Root:FindFirstChild("CurrencyWallet")
-    if wallet then
-        wallet.Size = UDim2.new(1, -32, 0, 48)
-        wallet.Position = UDim2.new(0, 16, 0, 68)
-    end
-
-    local center = self.Root:FindFirstChild("FormationArea")
-        and self.Root.FormationArea:FindFirstChild("PlayerAvatarRing")
-    if center then
-        local diameter = mobile and 148 or (compact and 180 or 228)
-        center.Size = UDim2.fromOffset(diameter, diameter)
-    end
-
     for index, card in pairs(self.SlotCards) do
         local left = index <= 3
         local row = (index - 1) % 3
-        local width = mobile and 76 or (compact and 90 or 112)
-        local height = mobile and 92 or (compact and 104 or 122)
+        local width = mobile and 82 or (compact and 116 or 148)
+        local height = mobile and 104 or (compact and 132 or 164)
         card.Button.Size = UDim2.fromOffset(width, height)
-        card.Button.Position = UDim2.new(left and (mobile and 0.025 or 0.055) or (mobile and 0.975 or 0.945), 0,
-            row == 0 and 0.22 or (row == 1 and 0.5 or 0.78), 0)
+        card.Button.Position = UDim2.new(left and (mobile and 0.018 or 0.045) or (mobile and 0.982 or 0.955), 0,
+            row == 0 and 0.19 or (row == 1 and 0.5 or 0.81), 0)
         card.Name.TextSize = mobile and 7 or 8
     end
 
@@ -523,19 +470,6 @@ function TeamScreen:Render()
     if not self.Data then return end
     local data = self.Data
     local colors = self.Context.Theme.Colors
-
-    for _, currency in ipairs(CURRENCY_ORDER) do
-        local target = self.CurrencyLabels[currency.Key]
-        if target then target.Text = formatAmount((data.Currencies or {})[currency.Key]) end
-    end
-
-    local progress = data.PlayerProgress or {}
-    local level = math.max(1, math.floor(tonumber(progress.Level) or 1))
-    local experience = math.max(0, tonumber(progress.Experience) or 0)
-    local required = math.max(1, tonumber(progress.ExperienceToNext) or 1000)
-    self.PlayerLevelLabel.Text = string.format("PLAYER LEVEL  %d", level)
-    self.PlayerExpLabel.Text = string.format("%s / %s EXP", formatAmount(experience), formatAmount(required))
-    self.ExperienceFill.Size = UDim2.new(math.clamp(experience / required, 0, 1), 0, 1, 0)
 
     local equipped = data.EquippedTeam or {}
     for slot = 1, SLOT_COUNT do
@@ -564,8 +498,10 @@ function TeamScreen:Render()
         local key = equipped[tostring(slot)] or equipped[slot]
         local info = key and Assets.CharacterInfo and Assets.CharacterInfo[key]
         if info then
+            local hasModel = self:RenderUnitViewport(slot, key)
             card.Art.Image = imageForCharacter(key)
-            card.Art.Visible = card.Art.Image ~= ""
+            card.Art.Visible = not hasModel and card.Art.Image ~= ""
+            card.Viewport.Visible = hasModel
             card.Empty.Visible = false
             card.Name.Text = info.Name or key
             card.Clear.Visible = true
@@ -576,6 +512,8 @@ function TeamScreen:Render()
             if edge then edge.Color = rarityColor end
         else
             card.Art.Visible = false
+            card.Viewport.Visible = false
+            for _, child in ipairs(card.World:GetChildren()) do child:Destroy() end
             card.Empty.Visible = true
             card.Name.Text = "SLOT " .. slot
             card.Clear.Visible = false
@@ -724,14 +662,6 @@ function TeamScreen:Open()
     self:Build()
     self.Root.Visible = true
     self:Refresh()
-    self:RenderAvatar()
-
-    if self.CharacterConnection then self.CharacterConnection:Disconnect() end
-    self.CharacterConnection = player.CharacterAdded:Connect(function()
-        task.wait(1)
-        if self.Root and self.Root.Visible then self:RenderAvatar() end
-    end)
-
     if self.ViewportConnection then self.ViewportConnection:Disconnect() end
     local camera = workspace.CurrentCamera
     if camera then
@@ -745,10 +675,6 @@ function TeamScreen:Close()
     if self.Root then
         self.Root.Visible = false
         self.RosterPanel.Visible = false
-    end
-    if self.CharacterConnection then
-        self.CharacterConnection:Disconnect()
-        self.CharacterConnection = nil
     end
     if self.ViewportConnection then
         self.ViewportConnection:Disconnect()
