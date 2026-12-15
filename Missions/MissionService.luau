@@ -498,9 +498,9 @@ function MissionService.SetPremiumOwnership(player, ownsPremium)
         return false, status
     end
 
-    -- Premium is independent. It cannot grant Ultimate.
-    -- Removing Premium does not remove access already granted by Ultimate.
-    data.BattlePass.PremiumOwned = ownsPremium == true or data.BattlePass.UltimateOwned == true
+    -- Store direct Premium ownership separately. Effective Premium access is
+    -- calculated as PremiumOwned OR UltimateOwned in the replicated state.
+    data.BattlePass.PremiumOwned = ownsPremium == true
     if not PlayerData.Save(player) then
         return false, "SaveFailed"
     end
@@ -521,10 +521,9 @@ function MissionService.SetUltimateOwnership(player, ownsUltimate)
         return false, status
     end
 
-    data.BattlePass.UltimateOwned = ownsUltimate == true
-    if data.BattlePass.UltimateOwned then
-        data.BattlePass.PremiumOwned = true
-    end
+    -- Do not write PremiumOwned here: Ultimate grants Premium access through
+    -- the effective entitlement calculation, without converting it to a
+    -- separate Premium purchase.
 
     if not PlayerData.Save(player) then
         return false, "SaveFailed"
