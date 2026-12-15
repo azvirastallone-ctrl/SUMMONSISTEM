@@ -139,10 +139,15 @@ for _, currency in ipairs(currencies) do
 	walletLabels[currency.Key] = amount
 end
 
-local tabs = create("Frame", {
+local tabs = create("ScrollingFrame", {
 	Position = UDim2.fromOffset(28, 210),
 	Size = UDim2.new(1, -56, 0, 42),
 	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	CanvasSize = UDim2.new(),
+	AutomaticCanvasSize = Enum.AutomaticSize.X,
+	ScrollBarThickness = 2,
+	ScrollBarImageColor3 = C.Gold,
 }, root)
 create("UIListLayout", {
 	FillDirection = Enum.FillDirection.Horizontal,
@@ -160,11 +165,22 @@ local content = create("ScrollingFrame", {
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, root)
 corner(content, 12)
-create("UIGridLayout", {
+local contentGrid = create("UIGridLayout", {
 	CellSize = UDim2.new(0, 230, 0, 210),
 	CellPadding = UDim2.fromOffset(14, 14),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 }, content)
+
+local function updateShopGrid()
+    local width = content.AbsoluteSize.X
+    if width <= 0 then return end
+    local available = math.max(180, width - 32)
+    local columns = math.max(1, math.floor((available + 14) / (230 + 14)))
+    local cellWidth = math.max(180, (available - (columns - 1) * 14) / columns)
+    contentGrid.CellSize = UDim2.new(0, cellWidth, 0, 210)
+end
+content:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateShopGrid)
+updateShopGrid()
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 16),
 	PaddingLeft = UDim.new(0, 16),
