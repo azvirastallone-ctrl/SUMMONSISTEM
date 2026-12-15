@@ -8,18 +8,18 @@ presentation and summon flow are protected. Do not redesign or replace it.
 ```text
 ReplicatedStorage
 └── StellarOdyssey (Folder)
-    ├── AssetCatalog (ModuleScript)                 <- Assets/AssetCatalog.luau
-    ├── SummonConfig (ModuleScript)                  <- Summon/SummonConfig.luau
-    └── UIController (ModuleScript)                 <- UI/UIController.luau
+    ├── AssetCatalog (ModuleScript)                 <- ReplicatedStorage/StellarOdyssey/AssetCatalog.luau
+    ├── SummonConfig (ModuleScript)                  <- ReplicatedStorage/StellarOdyssey/SummonConfig.luau
+    └── UIController (ModuleScript)                 <- ReplicatedStorage/StellarOdyssey/UIController.luau
 
 ServerScriptService
 └── StellarServer (Folder)
-    ├── PlayerData (ModuleScript)                   <- PlayerData/PlayerData.luau
-    └── SummonServer (Script)                       <- Summon/SummonServer.luau
+    ├── PlayerData (ModuleScript)                   <- ServerScriptService/StellarServer/PlayerData.luau
+    └── SummonServer (Script)                       <- ServerScriptService/StellarServer/SummonServer.server.luau
 
 StarterGui
 └── SummonGui (ScreenGui)
-    └── SummonClient (LocalScript)                  <- Summon/SummonClient.luau
+    └── SummonClient (LocalScript)                  <- StarterGui/SummonGui/SummonClient.client.luau
 ```
 
 The server creates `SummonRequest`, `GetSummonData` and `OpenSummon` inside
