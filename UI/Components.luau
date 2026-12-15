@@ -62,6 +62,28 @@ function Components.Button(parent, text, theme, callback)
     return button
 end
 
+function Components.Gradient(parent, rotation, first, middle, last)
+    return Components.Create("UIGradient", {
+        Rotation = rotation or 0,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, first),
+            ColorSequenceKeypoint.new(0.52, middle),
+            ColorSequenceKeypoint.new(1, last),
+        }),
+    }, parent)
+end
+
+function Components.AccentBar(parent, color, width)
+    local bar = Components.Create("Frame", {
+        Name = "AccentBar",
+        Size = UDim2.new(0, width or 3, 1, 0),
+        BackgroundColor3 = color,
+        BorderSizePixel = 0,
+    }, parent)
+    Components.Corner(bar, 3)
+    return bar
+end
+
 function Components.Panel(parent, name, position, size, theme)
     local panel = Components.Create("Frame", {
         Name = name or "Panel",
