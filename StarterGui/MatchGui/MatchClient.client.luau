@@ -291,8 +291,16 @@ else
             local hit = workspace:Raycast(ray.Origin, ray.Direction * 1200, params)
             if not hit then return end
 
-            local model = hit.Instance:FindFirstAncestorWhichIsA("Model")
-            if model and model:GetAttribute("MatchId") and model:GetAttribute("OwnerUserId") == localPlayer.UserId
+            local model = nil
+            local ancestor = hit.Instance
+            while ancestor and ancestor ~= workspace do
+                if ancestor:IsA("Model") and ancestor:GetAttribute("MatchId") then
+                    model = ancestor
+                    break
+                end
+                ancestor = ancestor.Parent
+            end
+            if model and model:GetAttribute("OwnerUserId") == localPlayer.UserId
                 and model:GetAttribute("UnitKey") then
                 selectedUnitModel = model
                 selectedUnitKey = nil
