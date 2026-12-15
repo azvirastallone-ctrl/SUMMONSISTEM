@@ -336,9 +336,56 @@ function TeamScreen:Build()
     corner(self.ExperienceFill, 8)
     gradient(self.ExperienceFill, 0, colors.Accent, colors.AccentWarm)
 
+    local preview = create("Frame", {
+        Name = "BottomTeamPreview",
+        AnchorPoint = Vector2.new(0.5, 1),
+        Position = UDim2.new(0.5, 0, 1, -145),
+        Size = UDim2.new(1, -52, 0, 40),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ZIndex = 5,
+    }, root)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, preview)
+    self.PreviewSlots = {}
+    for slot = 1, SLOT_COUNT do
+        local previewSlot = create("Frame", {
+            Name = "PreviewSlot" .. slot,
+            LayoutOrder = slot,
+            Size = UDim2.fromOffset(38, 38),
+            BackgroundColor3 = colors.SurfaceRaised,
+            BorderSizePixel = 0,
+            ZIndex = 6,
+        }, preview)
+        corner(previewSlot, 7)
+        stroke(previewSlot, colors.Border, 0.72, 1)
+        local previewImage = create("ImageLabel", {
+            Name = "Portrait",
+            Size = UDim2.new(1, -4, 1, -4),
+            Position = UDim2.fromOffset(2, 2),
+            BackgroundTransparency = 1,
+            Image = "",
+            ScaleType = Enum.ScaleType.Crop,
+            Visible = false,
+            ZIndex = 7,
+        }, previewSlot)
+        corner(previewImage, 5)
+        local previewNumber = label(previewSlot, "SlotNumber", tostring(slot), 8,
+            colors.TextMuted, fonts.Heading,
+            UDim2.fromScale(0, 0), UDim2.fromScale(1, 1))
+        previewNumber.TextXAlignment = Enum.TextXAlignment.Center
+        previewNumber.ZIndex = 8
+        self.PreviewSlots[slot] = {Image = previewImage, Number = previewNumber}
+    end
+
     self.StatusLabel = label(root, "TeamStatus", "SELECT A SLOT TO ASSIGN A UNIT",
         8, colors.TextMuted, fonts.Heading,
-        UDim2.new(0.5, -170, 1, -111), UDim2.fromOffset(340, 18))
+        UDim2.new(0.5, -170, 1, -174), UDim2.fromOffset(340, 16))
     self.StatusLabel.TextXAlignment = Enum.TextXAlignment.Center
     self.StatusLabel.ZIndex = 6
 
@@ -396,7 +443,7 @@ function TeamScreen:Build()
     create("UIGridLayout", {
         CellSize = UDim2.new(0, 112, 0, 142),
         CellPadding = UDim2.fromOffset(10, 10),
-        SortOrder = Enum.SortOrder.Name,
+        SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.RosterScroll)
 
     self:updateResponsiveLayout()
@@ -491,6 +538,27 @@ function TeamScreen:Render()
     self.ExperienceFill.Size = UDim2.new(math.clamp(experience / required, 0, 1), 0, 1, 0)
 
     local equipped = data.EquippedTeam or {}
+    for slot = 1, SLOT_COUNT do
+        local preview = self.PreviewSlots[slot]
+        local previewKey = equipped[tostring(slot)] or equipped[slot]
+        local previewInfo = previewKey and Assets.CharacterInfo and Assets.CharacterInfo[previewKey]
+        if previewInfo then
+            preview.Image.Image = imageForCharacter(previewKey)
+            preview.Image.Visible = preview.Image.Image ~= ""
+            preview.Number.Visible = not preview.Image.Visible
+            local rarity = math.clamp(math.floor(tonumber(previewInfo.Rarity) or 4), 3, 5)
+            local rarityColor = rarity == 5 and Color3.fromRGB(232, 192, 119)
+                or (rarity == 4 and Color3.fromRGB(178, 143, 231) or colors.Accent)
+            local previewStroke = preview.Image.Parent:FindFirstChildOfClass("UIStroke")
+            if previewStroke then previewStroke.Color = rarityColor end
+        else
+            preview.Image.Visible = false
+            preview.Number.Visible = true
+            local previewStroke = preview.Image.Parent:FindFirstChildOfClass("UIStroke")
+            if previewStroke then previewStroke.Color = colors.Border end
+        end
+    end
+
     for slot = 1, SLOT_COUNT do
         local card = self.SlotCards[slot]
         local key = equipped[tostring(slot)] or equipped[slot]
