@@ -20,8 +20,8 @@ local SLOT_COUNT = 6
 local CURRENCY_ORDER = {
     {Key = "Azuras", Label = "AZURAS", Color = Color3.fromRGB(229, 192, 126)},
     {Key = "Oro", Label = "ORO", Color = Color3.fromRGB(232, 201, 125)},
-    {Key = "Astralitas", Label = "ASTRALITAS", Color = Color3.fromRGB(105, 202, 225)},
-    {Key = "Stardust", Label = "STARDUST", Color = Color3.fromRGB(173, 187, 205)},
+    {Key = "Astralitas", Label = "ASTRALITAS", Color = Color3.fromRGB(211, 174, 101)},
+    {Key = "Stardust", Label = "STARDUST", Color = Color3.fromRGB(190, 184, 171)},
     {Key = "PremiumStardust", Label = "PREMIUM STARDUST", Color = Color3.fromRGB(190, 157, 232)},
 }
 
@@ -117,7 +117,7 @@ function TeamScreen:Build()
         ClipsDescendants = true,
     }, self.Context.Content)
     self.Root = root
-    gradient(root, 28, Color3.fromRGB(8, 29, 46), Color3.fromRGB(2, 6, 13))
+    gradient(root, 28, Color3.fromRGB(12, 12, 13), Color3.fromRGB(2, 6, 13))
 
     local glow = create("Frame", {
         Name = "CenterAtmosphere",
@@ -168,7 +168,7 @@ function TeamScreen:Build()
             BackgroundColor3 = colors.BackgroundDeep,
             BackgroundTransparency = 0,
             BorderSizePixel = 0,
-            Ambient = Color3.fromRGB(170, 190, 205),
+            Ambient = Color3.fromRGB(190, 184, 171),
             LightColor = Color3.fromRGB(255, 235, 205),
             LightDirection = Vector3.new(-0.4, -1, -0.3),
             Visible = false,
@@ -210,7 +210,7 @@ function TeamScreen:Build()
             AnchorPoint = Vector2.new(1, 0),
             Position = UDim2.new(1, -2, 0, 2),
             Size = UDim2.fromOffset(22, 22),
-            BackgroundColor3 = Color3.fromRGB(8, 13, 22),
+            BackgroundColor3 = Color3.fromRGB(11, 11, 12),
             BackgroundTransparency = 0.08,
             BorderSizePixel = 0,
             Text = "×",
