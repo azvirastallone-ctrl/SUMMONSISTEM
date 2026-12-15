@@ -8,6 +8,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Module | Status |
 | --- | --- |
 | Theme, Components, ScreenRegistry | Implemented |
+| PhonePropFactory | Provisional R6 phone prop; isolated Studio test pending; not integrated into HomeScreen |
 | NavigationConfig and Main controller | Implemented; requires Studio validation |
 | Home | Implemented; requires Studio validation |
 | LegacyScreenAdapter | Implemented |
@@ -151,6 +152,15 @@ Use [TEST_PLAN.md](TEST_PLAN.md) to verify installation and behavior. Testing
 must happen in a separate test experience/universe because the existing
 PlayerData module uses a persistent DataStore and includes one-time development
 migrations.
+
+
+## Provisional R6 phone prop — isolated test only
+
+`UI/PhonePropFactory.luau` builds a temporary Gacha Legends smartphone and attaches it to an R6 character's `Right Arm`. It is **not yet integrated** into HomeScreen or Main and has **not been validated in Roblox Studio**.
+
+For the isolated test only, add it as `ReplicatedStorage > GachaLegendsUI > PhonePropFactory` (ModuleScript). Confirm the prop appears, stays welded while moving, and has a usable screen/hand orientation before any UI integration. Its grip offset is provisional and must be tuned from an actual Studio test.
+
+Do not add cinematic camera handling, movement locking or animation playback yet. Those are a later phase, after the prop passes and the three R6 animation assets (`Phone_Open`, `Phone_Idle`, `Phone_Close`) have been authored and published. See [PROJECT_STATUS.md](../PROJECT_STATUS.md) for the handoff checklist and current limitations.
 
 ## Remaining build order
 
