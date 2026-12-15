@@ -63,7 +63,7 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 
 ## P4 — Progresión y economía
 
-- [ ] Conectar eventos reales (unidades desplegadas, enemigos derrotados, oleadas y upgrades) al MissionService.
+- [ ] Conectar eventos reales (unidades desplegadas, enemigos derrotados, hordas y upgrades) al MissionService.
 - [ ] Conectar fin de partida validado a RecordMatchCompletion con ID único de servidor.
 - [ ] Implementar grants de Battle Pass con claves de recompensa reales.
 - [~] **Parcial:** Codes ya usa ledger idempotente y rollback; Battle Pass todavía requiere grant adapters, catálogo de assets y claims persistentes.
