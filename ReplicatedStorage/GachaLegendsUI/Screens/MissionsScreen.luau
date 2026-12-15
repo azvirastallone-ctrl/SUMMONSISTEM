@@ -113,9 +113,9 @@ function MissionsScreen:Build()
     create("UIGradient", {
         Rotation = 24,
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(8, 29, 46)),
-            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(5, 14, 26)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(2, 6, 13)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(12, 12, 13)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(9, 9, 10)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 6, 7)),
         }),
     }, atmosphere)
 
