@@ -498,12 +498,13 @@ function MissionService.SetPremiumOwnership(player, ownsPremium)
         return false, status
     end
 
-    -- Store direct Premium ownership separately. Effective Premium access is
-    -- calculated as PremiumOwned OR UltimateOwned in the replicated state.
+    local previous = data.BattlePass.PremiumOwned
     data.BattlePass.PremiumOwned = ownsPremium == true
     if not PlayerData.Save(player) then
+        data.BattlePass.PremiumOwned = previous
         return false, "SaveFailed"
     end
+
     pushState(player, true)
     return true
 end
@@ -521,13 +522,13 @@ function MissionService.SetUltimateOwnership(player, ownsUltimate)
         return false, status
     end
 
-    -- Do not write PremiumOwned here: Ultimate grants Premium access through
-    -- the effective entitlement calculation, without converting it to a
-    -- separate Premium purchase.
-
+    local previous = data.BattlePass.UltimateOwned
+    data.BattlePass.UltimateOwned = ownsUltimate == true
     if not PlayerData.Save(player) then
+        data.BattlePass.UltimateOwned = previous
         return false, "SaveFailed"
     end
+
     pushState(player, true)
     return true
 end
