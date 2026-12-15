@@ -15,7 +15,7 @@ El primer bloque del loop principal ya está creado en GitHub. Es una base serve
 | `ServerScriptService/GachaLegendsGame/UnitUpgradeService.luau` | Upgrade por nivel configurado y venta con reembolso configurable |
 | `ServerScriptService/GachaLegendsGame/MatchRewards.luau` | Recompensas persistentes e integración con misiones |
 | `ServerScriptService/GachaLegendsGame/MatchServer.server.luau` | Remotes, validación de inicio, cooldowns y orquestación |
-| `StarterGui/MatchGui/MatchClient.client.luau` | HUD de estado y solicitud de inicio |
+| `StarterGui/MatchGui/MatchClient.client.luau` | HUD, selector de unidades equipadas, click/tap para desplegar, selección de unidad y acciones upgrade/sell |
 
 ## Jerarquía necesaria en Studio
 
@@ -84,7 +84,7 @@ StarterGui
 
 - No hay catálogo real de unidades/enemigos ni modelos incluidos.
 - No hay mapa, rutas, wave data ni economía aprobada en el repositorio.
-- No hay aún interfaz de selección y colocación de unidades; el RemoteFunction server-side ya existe.
+- MatchClient ya permite seleccionar unidades configuradas/equipadas, tocar o hacer click dentro del mapa para desplegar, seleccionar una unidad aliada y solicitar upgrade/venta. Falta prueba de input y UX en Studio.
 - El backend de upgrade/venta ya existe con remotes validados; cada unidad necesita definir `Upgrades[level]` y el reembolso permanece en 0 hasta balance.
 - No hay mejoras/venta de unidades, habilidades activas, matchmaking de grupo ni reconexión a partidas.
 - No se ha probado en Roblox Studio.
