@@ -42,7 +42,7 @@ ReplicatedStorage
     └── LobbyConfig (ModuleScript)
 ```
 
-Los módulos dentro de `StellarOdyssey` conservan el nombre y la ruta que esperan los sistemas existentes. Los RemoteEvents y RemoteFunctions se crean por los scripts de servidor cuando corresponde; no crear duplicados.
+Los módulos dentro de `StellarOdyssey` conservan el nombre y la ruta que esperan los sistemas existentes. Los RemoteEvents y RemoteFunctions se crean por los scripts de servidor cuando corresponde; no crear duplicados. `GlobalBannerRotations.luau` queda en el repositorio como referencia legacy: la versión actual de SummonServer ya contiene su propia rotación global, por lo que no se instala como dependencia adicional.
 
 ## 2. ServerScriptService
 
@@ -52,7 +52,7 @@ ServerScriptService
 │   ├── PlayerData (ModuleScript; fuente única de datos)
 │   ├── SummonServer (Script)
 │   ├── CharactersServer (Script)
-│   ├── GlobalBannerRotations (ModuleScript)
+│   ├── GlobalBannerRotations (ModuleScript; LEGACY, NO INSTALAR POR DEFECTO)
 │   ├── SkinGrantService (ModuleScript)
 │   ├── MissionService (ModuleScript)
 │   └── MissionServer (Script)
