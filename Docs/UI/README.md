@@ -130,7 +130,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 
 ## Mission backend installation and integration
 
-See [Missions/README.md](../Systems/Missions/README.md) for the exact server installation, required season timestamp, UTC reset policy, RemoteFunctions and trusted gameplay API. Add `MissionService` and `MissionServer` under the existing `ServerScriptService > StellarServer` folder. The server API is not connected to gameplay events until match/gameplay controllers call it.
+See [Missions/README.md](../Systems/Missions/README.md) for the exact server installation, required season timestamp, UTC reset policy, RemoteFunctions and trusted gameplay API. Add `MissionService`, `MissionServer`, `CodeService`, `CodeServer`, `SettingsService`, `SettingsServer`, `ProfileService` and `ProfileServer` under the existing `ServerScriptService > StellarServer` folder. The server API is not connected to gameplay events until match/gameplay controllers call it.
 
 `PlayerData` now includes backward-compatible `MissionState` and `BattlePass` containers in the existing `StellarOdyssey_V4` profile. Do not create a second DataStore or PlayerData module.
 
@@ -140,8 +140,7 @@ Characters keeps its existing archive, model preview, weapons, stats, upgrades,
 ascensions, Forte, Resonance Chain, Echoes and outfits.
 Summon keeps its banner presentation, currency/ticket selection, pity,
 guarantee, history, reveal sequence and server reward logic.
-Shop is connected to navigation, but its purchase catalog and server purchase
-validation remain pending.
+Shop is connected to navigation and now lists configured skins from CharacterSystemConfig. Skin purchases call the existing server-validated CharactersServer action; the catalog is currently empty and generic bundles/exchanges remain pending.
 
 ## Feature specifications
 
