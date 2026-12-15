@@ -4,13 +4,13 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 
 ## P0 — Seguridad, integridad y base de trabajo
 
-- [ ] Revisar el árbol completo y actualizar rutas obsoletas en todos los documentos.
-- [ ] Auditar dependencias entre PlayerData, Characters, Summon, Shop, Missions y Lobby.
-- [ ] Confirmar que no existan módulos de persistencia/remotes duplicados.
-- [ ] Crear una matriz de ownership de datos: quién escribe cada campo y qué servicio lo valida.
+- [x] **Revisado:** árbol completo del repositorio inspeccionado y rutas principales de instalación corregidas; seguir auditando documentos al añadir sistemas.
+- [~] **Auditoría parcial:** contratos principales documentados en DATA_OWNERSHIP.md; falta revisar cada acción de Characters/Summon/Shop.
+- [x] **Revisión estática del árbol:** existe un único PlayerData; remotes se agrupan por sistema. Validación final en Studio pendiente.
+- [x] **Documentado:** DATA_OWNERSHIP.md contiene el mapa de ownership y remotes.
 - [ ] Definir experiencia de prueba separada para DataStore y migraciones.
-- [ ] Añadir registro de cambios y estado de instalación/pruebas por sistema.
-- [ ] Revisar errores de seguridad: remotes, validación de argumentos, rate limits, ownership y rollback.
+- [x] **Documentado:** backlog y checklist Studio separan implementación, integración y pruebas.
+- [~] **Auditoría parcial:** grants por defecto, reset de roster, setter Ultimate y rate limits de Missions/Lobby corregidos; falta auditoría completa de todos los remotes y compras.
 
 **Aceptación:** mapa de dependencias actualizado, sin contradicciones de rutas, y cada servicio nuevo tiene propietario de datos/validación definido.
 
@@ -20,9 +20,9 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 - [~] **En desarrollo:** HomeScreen alineado en GitHub con paleta carbón/dorado; falta revisión completa de jerarquía, espaciado, responsive y legibilidad en Studio.
 - [ ] Revisar navegación y estado seleccionado, cierre, retorno a Home y accesibilidad táctil.
 - [ ] Verificar adaptadores Characters/Summon/Shop sin alterar sus sistemas.
-- [ ] Revisar pantallas Missions, Battle Pass, Game Modes, Enchantment, Team y páginas futuras.
+- [x] **Implementado en GitHub:** paleta carbón/dorado aplicada a Missions, Battle Pass, Game Modes, Enchantment, Team y páginas futuras. Validación visual en Studio pendiente.
 - [ ] Crear estados vacíos, carga, error, confirmación y bloqueo para cada pantalla.
-- [ ] Probar resoluciones de escritorio y móvil.
+- [~] **Implementado en GitHub:** Feature Pages y Game Modes adaptan layout a pantallas estrechas; pruebas de resolución en Studio pendientes.
 - [ ] Probar PhonePropFactory de forma aislada en R6 y ajustar agarre/orientación.
 - [ ] Crear/publicar animaciones R6 Phone_Open, Phone_Idle y Phone_Close; registrar IDs reales.
 - [ ] Implementar controlador de teléfono/cámara/movimiento con restauración segura ante cierre, muerte y respawn.
