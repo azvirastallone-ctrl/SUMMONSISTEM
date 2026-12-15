@@ -154,7 +154,7 @@ Los modelos de combate permanecen en ServerStorage y se clonan desde el servidor
 3. Copia los clientes de `StarterGui`.
 4. Copia `Main` y `LobbyClient` a `StarterPlayerScripts`.
 5. Coloca `OpenSummon` como Script hijo de la parte física de invocación.
-6. Instala CodeService y CodeServer junto a los demás módulos de StellarServer; CodeConfig va dentro de GachaLegendsUI/Config.
+6. Instala CodeService/CodeServer, SettingsService/SettingsServer y ProfileService/ProfileServer junto a los demás módulos de StellarServer; CodeConfig va dentro de GachaLegendsUI/Config.
 7. Instala MatchGui, GachaLegendsGame y MatchServer solo cuando vayas a preparar el modo; déjalo deshabilitado hasta completar el contenido de Docs/Systems/TowerDefense/README.md.
 8. Prueba en una experiencia privada y revisa Output antes de publicar.
 
