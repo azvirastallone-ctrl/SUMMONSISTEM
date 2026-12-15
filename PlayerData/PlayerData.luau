@@ -43,6 +43,9 @@ local DEFAULT_DATA = {
 	Astralitas = 0,
 	Stardust = 0,
 	PremiumStardust = 0,
+	PlayerLevel = 1,
+	PlayerExperience = 0,
+	PlayerExperienceToNext = 1000,
 
 	Tickets = {
 		Golden = 0,
@@ -60,6 +63,7 @@ local DEFAULT_DATA = {
 	CharacterProgress = {},
 	WeaponProgress = {},
 	EquippedWeapons = {},
+	EquippedTeam = {},
 	UnlockedSkins = {},
 	EquippedSkins = {},
 	Echoes = {},
@@ -313,6 +317,7 @@ local function MergeDefaults(data)
 		"CharacterProgress",
 		"WeaponProgress",
 		"EquippedWeapons",
+		"EquippedTeam",
 		"UnlockedSkins",
 		"EquippedSkins",
 		"Echoes",
@@ -553,6 +558,9 @@ local function MergeDefaults(data)
 	data.Azuras = SafeNumber(data.Azuras, 0)
 	data.Oro = SafeNumber(data.Oro, 0)
 	data.Astralitas = SafeNumber(data.Astralitas, 0)
+	data.PlayerLevel = math.max(1, math.floor(SafeNumber(data.PlayerLevel, 1)))
+	data.PlayerExperience = math.max(0, SafeNumber(data.PlayerExperience, 0))
+	data.PlayerExperienceToNext = math.max(1, SafeNumber(data.PlayerExperienceToNext, 1000))
 
 	return data
 
