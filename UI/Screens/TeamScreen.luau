@@ -139,9 +139,9 @@ function TeamScreen:Build()
 
     local wallet = create("Frame", {
         Name = "CurrencyWallet",
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -24, 0, 14),
-        Size = UDim2.new(0.64, 0, 0, 52),
+        AnchorPoint = Vector2.new(0, 0),
+        Position = UDim2.new(0, 24, 0, 68),
+        Size = UDim2.new(1, -48, 0, 48),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
     }, root)
@@ -173,8 +173,8 @@ function TeamScreen:Build()
 
     local formation = create("Frame", {
         Name = "FormationArea",
-        Position = UDim2.new(0, 0, 0, 82),
-        Size = UDim2.new(1, 0, 1, -190),
+        Position = UDim2.new(0, 0, 0, 126),
+        Size = UDim2.new(1, 0, 1, -234),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
     }, root)
@@ -445,8 +445,8 @@ function TeamScreen:updateResponsiveLayout()
 
     local wallet = self.Root:FindFirstChild("CurrencyWallet")
     if wallet then
-        wallet.Size = UDim2.new(compact and 0.7 or 0.64, 0, 0, 52)
-        wallet.Position = UDim2.new(1, -12, 0, 14)
+        wallet.Size = UDim2.new(1, -32, 0, 48)
+        wallet.Position = UDim2.new(0, 16, 0, 68)
     end
 
     local center = self.Root:FindFirstChild("FormationArea")
