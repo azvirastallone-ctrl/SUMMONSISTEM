@@ -67,8 +67,8 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 - [ ] Conectar fin de partida validado a RecordMatchCompletion con ID único de servidor.
 - [ ] Implementar grants de Battle Pass con claves de recompensa reales.
 - [~] **Parcial:** Codes ya usa ledger idempotente y rollback; Battle Pass todavía requiere grant adapters, catálogo de assets y claims persistentes.
-- [ ] Diseñar catálogo final de Shop con IDs, precios y límites aprobados.
-- [ ] Implementar compras seguras con MarketplaceService/receipts cuando corresponda.
+- [~] **Implementado en GitHub:** ShopClient lista skins desde CharacterSystemConfig y llama a PurchaseSkin server-side; catálogo aún vacío. Faltan artículos y precios aprobados.
+- [~] **Parcial:** compras de skins por moneda interna ya validan propiedad, precio, saldo y rollback en CharactersServer. Compras Robux/ProcessReceipt y otros productos siguen pendientes.
 - [~] **Implementado en GitHub:** CodeService/CodeServer con formato, expiración, cooldown, ledger por jugador, rewards permitidos y rollback; catálogo sin códigos activos. Falta poblarlo con códigos/recompensas oficiales y probar.
 - [ ] Revisar fuentes/sumideros de monedas, recompensas, costes y límites.
 - [ ] Crear herramientas/configuración para temporadas y rotación de misiones.
