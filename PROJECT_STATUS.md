@@ -41,7 +41,7 @@ Este documento distingue entre archivos presentes en GitHub, integración en Rob
 | Game Modes | Selector y validación base | Mapas, spawns y PlaceIds reales |
 | Codes | Presentación UI | Servicio seguro de canje |
 | Guild / Raids / Events / Index / Profile / Settings | Páginas base/diseño | Backend, datos y acciones reales |
-| Tower Defense | No hay evidencia de loop completo probado | Partidas, oleadas, enemigos, despliegue, combate y rewards |
+| Tower Defense | Backend modular server-authoritative en GitHub; modo deshabilitado | Contenido real de mapas/modelos/oleadas/unidades, HUD de despliegue y pruebas |
 | Arte / audio | Parcial / assets no completos | Modelos, iconos, banners, VFX y SFX |
 | QA / lanzamiento | No validado | Multiplayer, exploits, rendimiento y balance |
 
@@ -55,8 +55,9 @@ La lista completa y priorizada vive en:
 - [Fases de implementación](Docs/Backlog/PHASES.md)
 - [Checklist de validación en Studio](Docs/Backlog/STUDIO_VALIDATION.md)
 - [Ownership de datos y auditoría de seguridad](Docs/Backlog/DATA_OWNERSHIP.md)
+- [Tower Defense backend y requisitos de Studio](Docs/Systems/TowerDefense/README.md)
 
-La prioridad es P0 (integridad/arquitectura), P1 (UI/Home/teléfono), P2 (integración de sistemas existentes), P3 (loop Tower Defense), P4 (progresión/economía), P5 (modos y sistemas sociales), P6 (arte/audio) y P7 (QA/lanzamiento).
+La prioridad es P0 (integridad/arquitectura), P1 (UI/Home/teléfono), P2 (integración de sistemas existentes), P3 (loop Tower Defense), P4 (progresión/economía), P5 (modos y sistemas sociales), P6 (arte/audio) y P7 (QA/lanzamiento). El backend inicial de P3 ya está en GitHub pero no está habilitado ni probado.
 
 ## Teléfono físico R6 — handoff
 
