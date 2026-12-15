@@ -15,7 +15,7 @@ local BattlePassScreen = {}
 BattlePassScreen.__index = BattlePassScreen
 
 local PATHS = {
-    {Key = "F2P", Title = "FREE PASS", Subtitle = "40 PULLS", Color = Color3.fromRGB(45, 151, 255)},
+    {Key = "F2P", Title = "FREE PASS", Subtitle = "40 PULLS", Color = Color3.fromRGB(190, 184, 171)},
     {Key = "PREMIUM", Title = "PREMIUM PASS", Subtitle = "80 EXTRA PULLS", Color = Color3.fromRGB(222, 65, 205)},
     {Key = "ULTIMATE", Title = "ULTIMATE PASS", Subtitle = "160 EXTRA PULLS", Color = Color3.fromRGB(245, 174, 55)},
 }
@@ -135,9 +135,9 @@ function BattlePassScreen:Build()
     create("UIGradient", {
         Rotation = 24,
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(8, 29, 46)),
-            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(5, 14, 26)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(2, 6, 13)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(12, 12, 13)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(9, 9, 10)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 6, 7)),
         }),
     }, atmosphere)
 
@@ -319,7 +319,7 @@ function BattlePassScreen:Build()
             local lock = create("TextLabel", {
                 Name = "LockOverlay",
                 Size = UDim2.fromScale(1, 1),
-                BackgroundColor3 = Color3.fromRGB(7, 9, 18),
+                BackgroundColor3 = Color3.fromRGB(11, 11, 12),
                 BackgroundTransparency = 0.18,
                 BorderSizePixel = 0,
                 Text = "LOCKED",
