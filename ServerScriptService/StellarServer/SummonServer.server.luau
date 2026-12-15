@@ -1457,21 +1457,6 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 
 		UpdateCurrencyDisplay(player, data)
 
-		-- Temporary diagnostic: confirms the real server-side counters after each pull.
-		print(string.format(
-			"[PITY DEBUG] Player=%s Banner=%s ProgressKey=%s | Stellar=%s Stellar2=%s Eternal=%s Event=%s Armament=%s Armament2=%s EternalArmament=%s EventArmament=%s",
-			player.Name,
-			tostring(bannerKey),
-			tostring(GetProgressKey(bannerKey)),
-			tostring(data.Pity.Stellar),
-			tostring(data.Pity.Stellar2),
-			tostring(data.Pity.Eternal),
-			tostring(data.Pity.Event),
-			tostring(data.Pity.Armament),
-			tostring(data.Pity.Armament2),
-			tostring(data.Pity.EternalArmament),
-			tostring(data.Pity.EventArmament)
-		))
 
 		local saved = false
 
@@ -1489,6 +1474,17 @@ SummonRequest.OnServerInvoke = function(player, bannerKey, amount, paymentType)
 					saveResult
 				)
 			end
+		end
+
+		if not saved then
+			RestoreSnapshot(data, snapshot)
+			UpdateCurrencyDisplay(player, data)
+			warn("[Stellar Odyssey] Summon rolled back because the profile save failed:", player.Name)
+			return {
+				Success = false,
+				Error = "SaveFailed",
+				Message = "The summon was not committed. Please try again.",
+			}
 		end
 
 		local updatedData = GetClientData(player)
