@@ -81,6 +81,7 @@ local DEFAULT_DATA = {
 	-- Individual mission and Battle Pass progression.
 	MissionState = {},
 	BattlePass = {},
+	RedeemedCodes = {},
 
 	Loaded = false,
 }
@@ -327,6 +328,7 @@ local function MergeDefaults(data)
 		"Echoes",
 		"MissionState",
 		"BattlePass",
+		"RedeemedCodes",
 		"ResonanceWavebands",
 		"ResonanceNodes",
 	}
