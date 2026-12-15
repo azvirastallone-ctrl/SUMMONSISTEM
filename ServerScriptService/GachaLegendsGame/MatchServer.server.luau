@@ -59,6 +59,66 @@ local function getMapFolder(world, mapConfig)
     return maps and maps:FindFirstChild(mapConfig.WorkspaceFolder)
 end
 
+local function validateMapContent(mapFolder, mapConfig)
+    local spawnPart = mapFolder:FindFirstChild(mapConfig.EnemySpawnPart)
+    local pathFolder = mapFolder:FindFirstChild(mapConfig.EnemyPathFolder)
+    local basePart = mapFolder:FindFirstChild(mapConfig.BasePart)
+    local buildArea = mapFolder:FindFirstChild(mapConfig.BuildAreaPart)
+    if not spawnPart or not spawnPart:IsA("BasePart")
+        or not pathFolder or not pathFolder:IsA("Folder")
+        or not basePart or not basePart:IsA("BasePart")
+        or not buildArea or not buildArea:IsA("BasePart") then
+        return false, "MapPartsMissing"
+    end
+
+    local waypointCount = 0
+    for _, item in ipairs(pathFolder:GetChildren()) do
+        if item:IsA("BasePart") then waypointCount += 1 end
+    end
+    if waypointCount < 2 then return false, "EnemyPathNeedsTwoWaypoints" end
+
+    local assets = ServerStorage:FindFirstChild(Config.ServerStorageAssetsFolder)
+    local enemyFolder = assets and assets:FindFirstChild("Enemies")
+    local unitFolder = assets and assets:FindFirstChild("Units")
+    if not enemyFolder or not unitFolder then return false, "ServerAssetsFoldersMissing" end
+
+    local enabledUnits = 0
+    for unitKey, definition in pairs(Config.Units or {}) do
+        if type(definition) == "table" and definition.Enabled == true then
+            local modelName = definition.ModelName or unitKey
+            local model = unitFolder:FindFirstChild(modelName)
+            if not model or not model:IsA("Model") then
+                return false, "UnitModelMissing:" .. tostring(modelName)
+            end
+            enabledUnits += 1
+        end
+    end
+    if enabledUnits == 0 then return false, "UnitCatalogNotReady" end
+
+    for waveIndex, wave in ipairs(mapConfig.Waves or {}) do
+        if type(wave) ~= "table" or type(wave.Groups) ~= "table" or #wave.Groups == 0 then
+            return false, "WaveGroupMissing:" .. tostring(waveIndex)
+        end
+        for _, group in ipairs(wave.Groups) do
+            local enemyKey = group.EnemyKey
+            local definition = Config.Enemies[enemyKey]
+            if type(definition) ~= "table" or definition.Enabled ~= true then
+                return false, "EnemyNotConfigured:" .. tostring(enemyKey)
+            end
+            local modelName = definition.ModelName or enemyKey
+            local model = enemyFolder:FindFirstChild(modelName)
+            if not model or not model:IsA("Model") then
+                return false, "EnemyModelMissing:" .. tostring(modelName)
+            end
+            if (tonumber(group.Count) or 0) < 1 then
+                return false, "InvalidWaveGroupCount"
+            end
+        end
+    end
+
+    return true
+end
+
 local function runMatch(player, mapKey)
     if Config.Enabled ~= true then
         return {Success = false, Error = "MatchSystemDisabled"}
@@ -85,12 +145,9 @@ local function runMatch(player, mapKey)
 
     local mapFolder = getMapFolder(world, mapConfig)
     if not mapFolder then return {Success = false, Error = "MapFolderMissing"} end
-    local spawnPart = mapFolder:FindFirstChild(mapConfig.EnemySpawnPart)
-    local pathFolder = mapFolder:FindFirstChild(mapConfig.EnemyPathFolder)
-    local basePart = mapFolder:FindFirstChild(mapConfig.BasePart)
-    local buildArea = mapFolder:FindFirstChild(mapConfig.BuildAreaPart)
-    if not spawnPart or not pathFolder or not basePart or not buildArea then
-        return {Success = false, Error = "MapPartsMissing"}
+    local contentReady, contentError = validateMapContent(mapFolder, mapConfig)
+    if not contentReady then
+        return {Success = false, Error = contentError}
     end
 
     local data = require(game:GetService("ServerScriptService"):WaitForChild("StellarServer"):WaitForChild("PlayerData")).Get(player)
@@ -99,7 +156,7 @@ local function runMatch(player, mapKey)
 
     local activeUnits = getOrCreate(world, Config.ActiveUnitsFolder, "Folder")
     local activeEnemies = getOrCreate(world, Config.ActiveEnemiesFolder, "Folder")
-    local match, createError = MatchService.Create(player, mapKey, mapFolder, mapConfig)
+    local match, createError = MatchService.Create(player, mapKey, mapFolder, mapConfig, Config.StartingCoins)
     if not match then return {Success = false, Error = createError} end
     match.UnitLimit = Config.MaxUnitsPerPlayer
     match.State = "Running"
