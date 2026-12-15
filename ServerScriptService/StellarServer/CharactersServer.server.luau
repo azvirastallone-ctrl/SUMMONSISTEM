@@ -265,394 +265,415 @@ GetCharacterData.OnServerInvoke = function(player)
 	return BuildClientData(player)
 end
 
+local CharacterActionBusy = {}
+
 CharacterAction.OnServerInvoke = function(player, action, payload)
-	if type(action) ~= "string" or type(payload) ~= "table" then
-		return {Success = false, Error = "InvalidRequest"}
-	end
+    if CharacterActionBusy[player] then
+        return {Success = false, Error = "RequestInProgress"}
+    end
 
-	local data = GetOwnedCharacterData(player)
-	if not data then
-		return {Success = false, Error = "DataNotLoaded"}
-	end
+    CharacterActionBusy[player] = true
+    local ok, response = pcall(function()
+    	if type(action) ~= "string" or type(payload) ~= "table" then
+    		return {Success = false, Error = "InvalidRequest"}
+    	end
+    
+    	local data = GetOwnedCharacterData(player)
+    	if not data then
+    		return {Success = false, Error = "DataNotLoaded"}
+    	end
+    
+    	-- Six-slot team loadout. The server validates ownership and uniqueness;
+    	-- clients can never equip a character they do not own.
+    	if action == "EquipTeamSlot" then
+    		local slot = tonumber(payload.Slot)
+    		local characterKey = payload.Character
+    		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
+    			return {Success = false, Error = "InvalidTeamSlot"}
+    		end
+    		if not IsValidCharacter(characterKey) then
+    			return {Success = false, Error = "InvalidCharacter"}
+    		end
+    		if (tonumber(data.Characters[characterKey]) or 0) < 1 then
+    			return {Success = false, Error = "CharacterNotOwned"}
+    		end
+    		for equippedSlot, equippedCharacter in pairs(data.EquippedTeam) do
+    			if tonumber(equippedSlot) ~= slot and equippedCharacter == characterKey then
+    				return {Success = false, Error = "CharacterAlreadyEquipped"}
+    			end
+    		end
+    		local previous = data.EquippedTeam[tostring(slot)]
+    		data.EquippedTeam[tostring(slot)] = characterKey
+    		if not PlayerData.Save(player) then
+    			data.EquippedTeam[tostring(slot)] = previous
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    	elseif action == "ClearTeamSlot" then
+    		local slot = tonumber(payload.Slot)
+    		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
+    			return {Success = false, Error = "InvalidTeamSlot"}
+    		end
+    		local slotKey = tostring(slot)
+    		local previous = data.EquippedTeam[slotKey]
+    		data.EquippedTeam[slotKey] = nil
+    		if not PlayerData.Save(player) then
+    			data.EquippedTeam[slotKey] = previous
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    	end
+    
+    	local characterKey = payload.Character
+    	if not IsValidCharacter(characterKey) then
+    		return {Success = false, Error = "InvalidCharacter"}
+    	end
+    	if (tonumber(data.Characters[characterKey]) or 0) < 1 then
+    		return {Success = false, Error = "CharacterNotOwned"}
+    	end
+    
+    	if action == "ActivateResonance" then
+    		local nodeIndex = tonumber(payload.Node)
+    		if not nodeIndex or nodeIndex ~= math.floor(nodeIndex) or nodeIndex < 1 or nodeIndex > 6 then
+    			return {Success = false, Error = "InvalidResonanceNode"}
+    		end
+    		local nodeKey = tostring(nodeIndex)
+    		local nodeStates = data.ResonanceNodes[characterKey]
+    		if type(nodeStates) ~= "table" then
+    			nodeStates = {}
+    			data.ResonanceNodes[characterKey] = nodeStates
+    		end
+    		if nodeStates[nodeKey] == true then return {Success = false, Error = "ResonanceAlreadyUnlocked"} end
+    		if nodeIndex > 1 and nodeStates[tostring(nodeIndex - 1)] ~= true then
+    			return {Success = false, Error = "PreviousResonanceRequired"}
+    		end
+    		local wavebands = math.max(0, math.floor(tonumber(data.ResonanceWavebands[characterKey]) or 0))
+    		if wavebands < 1 then return {Success = false, Error = "MissingWaveband"} end
+    		data.ResonanceWavebands[characterKey] = wavebands - 1
+    		nodeStates[nodeKey] = true
+    		if not PlayerData.Save(player) then
+    			data.ResonanceWavebands[characterKey] = wavebands
+    			nodeStates[nodeKey] = nil
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    	elseif action == "UpgradeSkill" then
+    		local progress = EnsureProgress(data, characterKey)
+    		local skillKey = payload.Skill
+    		local validSkill = false
+    		for _, configuredSkill in ipairs(Config.Progression.SkillKeys or {}) do
+    			if configuredSkill == skillKey then validSkill = true break end
+    		end
+    		if not validSkill then return {Success = false, Error = "InvalidSkill"} end
+    
+    		local forte = Config.ForteProgression or {}
+    		local maxSkillLevel = math.clamp(math.floor(tonumber(forte.MaxLevel) or 10), 1, 10)
+    		local currentLevel = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
+    		if currentLevel >= maxSkillLevel then return {Success = false, Error = "SkillMaxLevel"} end
+    
+    		local characterInfo = Assets.CharacterInfo[characterKey]
+    		local element = characterInfo and characterInfo.Element
+    		local materialKey = (forte.ElementMaterials or {})[element]
+    		if type(materialKey) ~= "string" or materialKey == "" then
+    			return {Success = false, Error = "ForteMaterialNotConfigured"}
+    		end
+    
+    		local nextLevel = currentLevel + 1
+    		local goldCost = math.max(0, math.floor((tonumber(forte.BaseGoldCost) or 0)
+    			+ nextLevel * (tonumber(forte.GoldCostPerLevel) or 0)))
+    		local materialCost = math.max(1, math.floor((tonumber(forte.BaseMaterialCost) or 1)
+    			+ (nextLevel - 1) * (tonumber(forte.MaterialCostPerLevel) or 0)))
+    		if (tonumber(data.Oro) or 0) < goldCost then return {Success = false, Error = "InsufficientOro"} end
+    		if (tonumber(data.Inventory[materialKey]) or 0) < materialCost then
+    			return {Success = false, Error = "MissingMaterial:" .. materialKey}
+    		end
+    
+    		local oldGold = data.Oro
+    		local oldMaterial = data.Inventory[materialKey]
+    		progress.Skills[skillKey] = nextLevel
+    		data.Oro = (tonumber(data.Oro) or 0) - goldCost
+    		data.Inventory[materialKey] = (tonumber(data.Inventory[materialKey]) or 0) - materialCost
+    		if not PlayerData.Save(player) then
+    			progress.Skills[skillKey] = currentLevel
+    			data.Oro = oldGold
+    			data.Inventory[materialKey] = oldMaterial
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    	elseif action == "LevelUp" then
+    		local progress = EnsureProgress(data, characterKey)
+    		local target = tonumber(payload.TargetLevel)
+    		if not target or target ~= math.floor(target) then return {Success = false, Error = "InvalidTargetLevel"} end
+    		target = math.floor(target)
+    		local cap = GetLevelCap(progress.Ascension)
+    		if target <= progress.Level then return {Success = false, Error = "TargetNotHigher"} end
+    		if target > cap then return {Success = false, Error = "LevelCapReached"} end
+    		local cost = GetLevelCost(progress.Level, target)
+    		local balance = math.max(0, tonumber(data.Oro) or 0)
+    		if balance < cost then return {Success = false, Error = "InsufficientOro"} end
+    		local oldLevel, oldGold = progress.Level, data.Oro
+    		progress.Level = target
+    		data.Oro = balance - cost
+    		if not PlayerData.Save(player) then
+    			progress.Level, data.Oro = oldLevel, oldGold
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    	elseif action == "AscendCharacter" then
+    		local progress = EnsureProgress(data, characterKey)
+    		local nextAscension = progress.Ascension + 1
+    		if nextAscension > 6 then return {Success = false, Error = "MaxAscension"} end
+    		local requiredLevel = nextAscension == 6 and 90 or (nextAscension * 15)
+    		if progress.Level < requiredLevel then return {Success = false, Error = "RequiredLevel"} end
+    		local requirements = GetAscensionRequirements(characterKey, nextAscension)
+    		if not requirements then return {Success = false, Error = "AscensionNotConfigured"} end
+    		local gold = math.max(0, tonumber(data.Oro) or 0)
+    		if gold < requirements.Gold then return {Success = false, Error = "InsufficientOro"} end
+    		for itemKey, amount in pairs(requirements.Materials) do
+    			if (tonumber(data.Inventory[itemKey]) or 0) < amount then
+    				return {Success = false, Error = "MissingMaterial:" .. itemKey}
+    			end
+    		end
+    		local oldGold, oldAscension = data.Oro, progress.Ascension
+    		local oldItems = {}
+    		data.Oro = gold - requirements.Gold
+    		for itemKey, amount in pairs(requirements.Materials) do
+    			oldItems[itemKey] = data.Inventory[itemKey]
+    			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - amount
+    		end
+    		progress.Ascension = nextAscension
+    		if not PlayerData.Save(player) then
+    			data.Oro, progress.Ascension = oldGold, oldAscension
+    			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    	elseif action == "EquipWeapon" then
+    		local weaponKey = payload.Weapon
+    		if weaponKey == nil or weaponKey == "" then
+    			data.EquippedWeapons[characterKey] = nil
+    		else
+    			if not IsValidWeapon(weaponKey) then
+    				return {Success = false, Error = "InvalidWeapon"}
+    			end
+    			if (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
+    				return {Success = false, Error = "WeaponNotOwned"}
+    			end
+    			local characterClass = Assets.CharacterInfo[characterKey].Class
+    			local weaponClass = Assets.WeaponInfo[weaponKey].Class
+    			if type(characterClass) == "string" and characterClass ~= ""
+    				and type(weaponClass) == "string" and weaponClass ~= ""
+    				and characterClass ~= weaponClass then
+    				return {Success = false, Error = "WeaponPathMismatch"}
+    			end
+    			data.EquippedWeapons[characterKey] = weaponKey
+    		end
+    
+    	elseif action == "AddWeaponExperience" then
+    		local weaponKey = payload.Weapon
+    		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
+    			return {Success = false, Error = "WeaponNotOwned"}
+    		end
+    		local progress = EnsureWeaponProgress(data, weaponKey)
+    		local cap = GetWeaponLevelCap(progress.Ascension)
+    		if progress.Level >= cap then return {Success = false, Error = "WeaponLevelCapReached"} end
+    		local allowed = (Config.WeaponProgression or {}).ExperienceMaterials or {}
+    		local materials = type(payload.Materials) == "table" and payload.Materials or {}
+    		local expGain, oldItems = 0, {}
+    		for itemKey, expValue in pairs(allowed) do
+    			local amount = math.floor(tonumber(materials[itemKey]) or 0)
+    			if amount < 0 or amount > 20 then return {Success = false, Error = "InvalidMaterialAmount"} end
+    			if amount > 0 then
+    				if (tonumber(data.Inventory[itemKey]) or 0) < amount then
+    					return {Success = false, Error = "MissingMaterial:" .. itemKey}
+    				end
+    				oldItems[itemKey] = data.Inventory[itemKey]
+    				expGain += amount * math.floor(tonumber(expValue) or 0)
+    			end
+    		end
+    		if expGain <= 0 then return {Success = false, Error = "NoWeaponExperienceSelected"} end
+    		local oldLevel, oldExp, oldOro = progress.Level, progress.Experience, data.Oro
+    		local newLevel = progress.Level
+    		local newExp = progress.Experience + expGain
+    		while newLevel < cap and newExp >= GetWeaponExpRequired(newLevel) do
+    			newExp -= GetWeaponExpRequired(newLevel)
+    			newLevel += 1
+    		end
+    		if newLevel >= cap then newExp = 0 end
+    		local oroCost = newLevel > oldLevel and GetWeaponLevelCost(oldLevel, newLevel) or 0
+    		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
+    		progress.Level, progress.Experience = newLevel, newExp
+    		data.Oro = (tonumber(data.Oro) or 0) - oroCost
+    		for itemKey in pairs(oldItems) do
+    			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - math.floor(tonumber(materials[itemKey]) or 0)
+    		end
+    		if not PlayerData.Save(player) then
+    			progress.Level, progress.Experience, data.Oro = oldLevel, oldExp, oldOro
+    			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    
+    	elseif action == "AscendWeapon" then
+    		local weaponKey = payload.Weapon
+    		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
+    			return {Success = false, Error = "WeaponNotOwned"}
+    		end
+    		local progress = EnsureWeaponProgress(data, weaponKey)
+    		local nextAscension = progress.Ascension + 1
+    		local definition = ((Config.WeaponProgression or {}).AscensionCosts or {})[nextAscension]
+    		if not definition then return {Success = false, Error = "MaxWeaponAscension"} end
+    		if progress.Level < GetWeaponLevelCap(progress.Ascension) then
+    			return {Success = false, Error = "WeaponLevelCapRequired"}
+    		end
+    		local oroCost = math.max(0, math.floor(tonumber(definition.Oro) or 0))
+    		local ironCost = math.max(0, math.floor(tonumber(definition.Iron) or 0))
+    		local coreCost = math.max(0, math.floor(tonumber(definition.WeaponCore) or 0))
+    		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
+    		if (tonumber(data.Inventory.Iron) or 0) < ironCost then return {Success = false, Error = "MissingMaterial:Iron"} end
+    		if (tonumber(data.Inventory.WeaponCore) or 0) < coreCost then return {Success = false, Error = "MissingMaterial:WeaponCore"} end
+    		local oldAscension, oldOro = progress.Ascension, data.Oro
+    		local oldIron, oldCore = data.Inventory.Iron, data.Inventory.WeaponCore
+    		progress.Ascension = nextAscension
+    		data.Oro = data.Oro - oroCost
+    		data.Inventory.Iron = data.Inventory.Iron - ironCost
+    		data.Inventory.WeaponCore = data.Inventory.WeaponCore - coreCost
+    		if not PlayerData.Save(player) then
+    			progress.Ascension, data.Oro = oldAscension, oldOro
+    			data.Inventory.Iron, data.Inventory.WeaponCore = oldIron, oldCore
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    	elseif action == "RefineWeapon" then
+    		local weaponKey = payload.Weapon
+    		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 2 then
+    			return {Success = false, Error = "MissingWeaponDuplicate"}
+    		end
+    		local progress = EnsureWeaponProgress(data, weaponKey)
+    		local maxRank = (Config.WeaponProgression or {}).MaxRank or 5
+    		if progress.Rank >= maxRank then return {Success = false, Error = "MaxWeaponRank"} end
+    		local oldCopies, oldRank = data.Weapons[weaponKey], progress.Rank
+    		data.Weapons[weaponKey] = data.Weapons[weaponKey] - 1
+    		progress.Rank = progress.Rank + 1
+    		if not PlayerData.Save(player) then
+    			data.Weapons[weaponKey], progress.Rank = oldCopies, oldRank
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    	elseif action == "PurchaseSkin" then
+    		local skinKey = payload.Skin
+    		local skinInfo = type(skinKey) == "string" and Config.Skins[skinKey] or nil
+    		if type(skinInfo) ~= "table" or skinInfo.Character ~= characterKey then
+    			return {Success = false, Error = "InvalidSkin"}
+    		end
+    		if skinInfo.Source ~= "Shop" then
+    			return {Success = false, Error = "SkinNotForDirectPurchase"}
+    		end
+    		if data.UnlockedSkins[skinKey] == true then
+    			return {Success = false, Error = "SkinAlreadyOwned"}
+    		end
+    
+    		local currency = skinInfo.Currency
+    		local price = math.floor(tonumber(skinInfo.Price) or 0)
+    		local currencyFields = {
+    			Azuras = "Azuras",
+    			Astralitas = "Astralitas",
+    			Stardust = "Stardust",
+    			PremiumStardust = "PremiumStardust",
+    		}
+    		if not currencyFields[currency] or price <= 0 then
+    			return {Success = false, Error = "SkinPriceNotConfigured"}
+    		end
+    		local field = currencyFields[currency]
+    		local balance = math.max(0, tonumber(data[field]) or 0)
+    		if balance < price then
+    			return {Success = false, Error = "InsufficientCurrency"}
+    		end
+    
+    		-- Charge and grant in one save operation; revert the in-memory
+    		-- changes if the DataStore write fails.
+    		data[field] = balance - price
+    		data.UnlockedSkins[skinKey] = true
+    		local saved = PlayerData.Save(player)
+    		if not saved then
+    			data[field] = balance
+    			data.UnlockedSkins[skinKey] = nil
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		if currency == "Azuras" then
+    			local leaderstats = player:FindFirstChild("leaderstats")
+    			local value = leaderstats and leaderstats:FindFirstChild("Azuras")
+    			if value then value.Value = data.Azuras end
+    		end
+    
+    	elseif action == "EquipSkin" then
+    		local skinKey = payload.Skin
+    		if skinKey == nil or skinKey == "" then
+    			data.EquippedSkins[characterKey] = nil
+    		else
+    			local skinInfo = Config.Skins[skinKey]
+    			if type(skinInfo) ~= "table" or skinInfo.Character ~= characterKey then
+    				return {Success = false, Error = "InvalidSkin"}
+    			end
+    			if data.UnlockedSkins[skinKey] ~= true then
+    				return {Success = false, Error = "SkinNotOwned"}
+    			end
+    			data.EquippedSkins[characterKey] = skinKey
+    		end
+    
+    	elseif action == "EquipEcho" then
+    		local slot = payload.Slot
+    		local echoKey = payload.Echo
+    		local validSlot = false
+    		for _, allowedSlot in ipairs(Config.EchoSlots) do
+    			if slot == allowedSlot then validSlot = true break end
+    		end
+    		if not validSlot then
+    			return {Success = false, Error = "InvalidEchoSlot"}
+    		end
+    		if echoKey == nil or echoKey == "" then
+    			if type(data.Echoes[characterKey]) == "table" then
+    				data.Echoes[characterKey][slot] = nil
+    			end
+    		else
+    			-- Echo inventory is not implemented yet. Do not accept client-created items.
+    			return {Success = false, Error = "EchoInventoryNotImplemented"}
+    		end
+    
+    	else
+    		return {Success = false, Error = "UnknownAction"}
+    	end
+    
+    	local saved = PlayerData.Save(player)
+    	if not saved then
+    		return {Success = false, Error = "SaveFailed"}
+    	end
+    
+    	return {
+    		Success = true,
+    		Data = BuildClientData(player),
+    	}
+    end)
+    CharacterActionBusy[player] = nil
 
-	-- Six-slot team loadout. The server validates ownership and uniqueness;
-	-- clients can never equip a character they do not own.
-	if action == "EquipTeamSlot" then
-		local slot = tonumber(payload.Slot)
-		local characterKey = payload.Character
-		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
-			return {Success = false, Error = "InvalidTeamSlot"}
-		end
-		if not IsValidCharacter(characterKey) then
-			return {Success = false, Error = "InvalidCharacter"}
-		end
-		if (tonumber(data.Characters[characterKey]) or 0) < 1 then
-			return {Success = false, Error = "CharacterNotOwned"}
-		end
-		for equippedSlot, equippedCharacter in pairs(data.EquippedTeam) do
-			if tonumber(equippedSlot) ~= slot and equippedCharacter == characterKey then
-				return {Success = false, Error = "CharacterAlreadyEquipped"}
-			end
-		end
-		local previous = data.EquippedTeam[tostring(slot)]
-		data.EquippedTeam[tostring(slot)] = characterKey
-		if not PlayerData.Save(player) then
-			data.EquippedTeam[tostring(slot)] = previous
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-	elseif action == "ClearTeamSlot" then
-		local slot = tonumber(payload.Slot)
-		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
-			return {Success = false, Error = "InvalidTeamSlot"}
-		end
-		local slotKey = tostring(slot)
-		local previous = data.EquippedTeam[slotKey]
-		data.EquippedTeam[slotKey] = nil
-		if not PlayerData.Save(player) then
-			data.EquippedTeam[slotKey] = previous
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-	end
+    if not ok then
+        warn("[CharactersServer] Character action failed for", player.Name, response)
+        return {Success = false, Error = "ServerError"}
+    end
 
-	local characterKey = payload.Character
-	if not IsValidCharacter(characterKey) then
-		return {Success = false, Error = "InvalidCharacter"}
-	end
-	if (tonumber(data.Characters[characterKey]) or 0) < 1 then
-		return {Success = false, Error = "CharacterNotOwned"}
-	end
-
-	if action == "ActivateResonance" then
-		local nodeIndex = tonumber(payload.Node)
-		if not nodeIndex or nodeIndex ~= math.floor(nodeIndex) or nodeIndex < 1 or nodeIndex > 6 then
-			return {Success = false, Error = "InvalidResonanceNode"}
-		end
-		local nodeKey = tostring(nodeIndex)
-		local nodeStates = data.ResonanceNodes[characterKey]
-		if type(nodeStates) ~= "table" then
-			nodeStates = {}
-			data.ResonanceNodes[characterKey] = nodeStates
-		end
-		if nodeStates[nodeKey] == true then return {Success = false, Error = "ResonanceAlreadyUnlocked"} end
-		if nodeIndex > 1 and nodeStates[tostring(nodeIndex - 1)] ~= true then
-			return {Success = false, Error = "PreviousResonanceRequired"}
-		end
-		local wavebands = math.max(0, math.floor(tonumber(data.ResonanceWavebands[characterKey]) or 0))
-		if wavebands < 1 then return {Success = false, Error = "MissingWaveband"} end
-		data.ResonanceWavebands[characterKey] = wavebands - 1
-		nodeStates[nodeKey] = true
-		if not PlayerData.Save(player) then
-			data.ResonanceWavebands[characterKey] = wavebands
-			nodeStates[nodeKey] = nil
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-
-	elseif action == "UpgradeSkill" then
-		local progress = EnsureProgress(data, characterKey)
-		local skillKey = payload.Skill
-		local validSkill = false
-		for _, configuredSkill in ipairs(Config.Progression.SkillKeys or {}) do
-			if configuredSkill == skillKey then validSkill = true break end
-		end
-		if not validSkill then return {Success = false, Error = "InvalidSkill"} end
-
-		local forte = Config.ForteProgression or {}
-		local maxSkillLevel = math.clamp(math.floor(tonumber(forte.MaxLevel) or 10), 1, 10)
-		local currentLevel = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
-		if currentLevel >= maxSkillLevel then return {Success = false, Error = "SkillMaxLevel"} end
-
-		local characterInfo = Assets.CharacterInfo[characterKey]
-		local element = characterInfo and characterInfo.Element
-		local materialKey = (forte.ElementMaterials or {})[element]
-		if type(materialKey) ~= "string" or materialKey == "" then
-			return {Success = false, Error = "ForteMaterialNotConfigured"}
-		end
-
-		local nextLevel = currentLevel + 1
-		local goldCost = math.max(0, math.floor((tonumber(forte.BaseGoldCost) or 0)
-			+ nextLevel * (tonumber(forte.GoldCostPerLevel) or 0)))
-		local materialCost = math.max(1, math.floor((tonumber(forte.BaseMaterialCost) or 1)
-			+ (nextLevel - 1) * (tonumber(forte.MaterialCostPerLevel) or 0)))
-		if (tonumber(data.Oro) or 0) < goldCost then return {Success = false, Error = "InsufficientOro"} end
-		if (tonumber(data.Inventory[materialKey]) or 0) < materialCost then
-			return {Success = false, Error = "MissingMaterial:" .. materialKey}
-		end
-
-		local oldGold = data.Oro
-		local oldMaterial = data.Inventory[materialKey]
-		progress.Skills[skillKey] = nextLevel
-		data.Oro = (tonumber(data.Oro) or 0) - goldCost
-		data.Inventory[materialKey] = (tonumber(data.Inventory[materialKey]) or 0) - materialCost
-		if not PlayerData.Save(player) then
-			progress.Skills[skillKey] = currentLevel
-			data.Oro = oldGold
-			data.Inventory[materialKey] = oldMaterial
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-
-	elseif action == "LevelUp" then
-		local progress = EnsureProgress(data, characterKey)
-		local target = tonumber(payload.TargetLevel)
-		if not target or target ~= math.floor(target) then return {Success = false, Error = "InvalidTargetLevel"} end
-		target = math.floor(target)
-		local cap = GetLevelCap(progress.Ascension)
-		if target <= progress.Level then return {Success = false, Error = "TargetNotHigher"} end
-		if target > cap then return {Success = false, Error = "LevelCapReached"} end
-		local cost = GetLevelCost(progress.Level, target)
-		local balance = math.max(0, tonumber(data.Oro) or 0)
-		if balance < cost then return {Success = false, Error = "InsufficientOro"} end
-		local oldLevel, oldGold = progress.Level, data.Oro
-		progress.Level = target
-		data.Oro = balance - cost
-		if not PlayerData.Save(player) then
-			progress.Level, data.Oro = oldLevel, oldGold
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-
-	elseif action == "AscendCharacter" then
-		local progress = EnsureProgress(data, characterKey)
-		local nextAscension = progress.Ascension + 1
-		if nextAscension > 6 then return {Success = false, Error = "MaxAscension"} end
-		local requiredLevel = nextAscension == 6 and 90 or (nextAscension * 15)
-		if progress.Level < requiredLevel then return {Success = false, Error = "RequiredLevel"} end
-		local requirements = GetAscensionRequirements(characterKey, nextAscension)
-		if not requirements then return {Success = false, Error = "AscensionNotConfigured"} end
-		local gold = math.max(0, tonumber(data.Oro) or 0)
-		if gold < requirements.Gold then return {Success = false, Error = "InsufficientOro"} end
-		for itemKey, amount in pairs(requirements.Materials) do
-			if (tonumber(data.Inventory[itemKey]) or 0) < amount then
-				return {Success = false, Error = "MissingMaterial:" .. itemKey}
-			end
-		end
-		local oldGold, oldAscension = data.Oro, progress.Ascension
-		local oldItems = {}
-		data.Oro = gold - requirements.Gold
-		for itemKey, amount in pairs(requirements.Materials) do
-			oldItems[itemKey] = data.Inventory[itemKey]
-			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - amount
-		end
-		progress.Ascension = nextAscension
-		if not PlayerData.Save(player) then
-			data.Oro, progress.Ascension = oldGold, oldAscension
-			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-
-	elseif action == "EquipWeapon" then
-		local weaponKey = payload.Weapon
-		if weaponKey == nil or weaponKey == "" then
-			data.EquippedWeapons[characterKey] = nil
-		else
-			if not IsValidWeapon(weaponKey) then
-				return {Success = false, Error = "InvalidWeapon"}
-			end
-			if (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
-				return {Success = false, Error = "WeaponNotOwned"}
-			end
-			local characterClass = Assets.CharacterInfo[characterKey].Class
-			local weaponClass = Assets.WeaponInfo[weaponKey].Class
-			if type(characterClass) == "string" and characterClass ~= ""
-				and type(weaponClass) == "string" and weaponClass ~= ""
-				and characterClass ~= weaponClass then
-				return {Success = false, Error = "WeaponPathMismatch"}
-			end
-			data.EquippedWeapons[characterKey] = weaponKey
-		end
-
-	elseif action == "AddWeaponExperience" then
-		local weaponKey = payload.Weapon
-		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
-			return {Success = false, Error = "WeaponNotOwned"}
-		end
-		local progress = EnsureWeaponProgress(data, weaponKey)
-		local cap = GetWeaponLevelCap(progress.Ascension)
-		if progress.Level >= cap then return {Success = false, Error = "WeaponLevelCapReached"} end
-		local allowed = (Config.WeaponProgression or {}).ExperienceMaterials or {}
-		local materials = type(payload.Materials) == "table" and payload.Materials or {}
-		local expGain, oldItems = 0, {}
-		for itemKey, expValue in pairs(allowed) do
-			local amount = math.floor(tonumber(materials[itemKey]) or 0)
-			if amount < 0 or amount > 20 then return {Success = false, Error = "InvalidMaterialAmount"} end
-			if amount > 0 then
-				if (tonumber(data.Inventory[itemKey]) or 0) < amount then
-					return {Success = false, Error = "MissingMaterial:" .. itemKey}
-				end
-				oldItems[itemKey] = data.Inventory[itemKey]
-				expGain += amount * math.floor(tonumber(expValue) or 0)
-			end
-		end
-		if expGain <= 0 then return {Success = false, Error = "NoWeaponExperienceSelected"} end
-		local oldLevel, oldExp, oldOro = progress.Level, progress.Experience, data.Oro
-		local newLevel = progress.Level
-		local newExp = progress.Experience + expGain
-		while newLevel < cap and newExp >= GetWeaponExpRequired(newLevel) do
-			newExp -= GetWeaponExpRequired(newLevel)
-			newLevel += 1
-		end
-		if newLevel >= cap then newExp = 0 end
-		local oroCost = newLevel > oldLevel and GetWeaponLevelCost(oldLevel, newLevel) or 0
-		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
-		progress.Level, progress.Experience = newLevel, newExp
-		data.Oro = (tonumber(data.Oro) or 0) - oroCost
-		for itemKey in pairs(oldItems) do
-			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - math.floor(tonumber(materials[itemKey]) or 0)
-		end
-		if not PlayerData.Save(player) then
-			progress.Level, progress.Experience, data.Oro = oldLevel, oldExp, oldOro
-			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-
-
-	elseif action == "AscendWeapon" then
-		local weaponKey = payload.Weapon
-		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
-			return {Success = false, Error = "WeaponNotOwned"}
-		end
-		local progress = EnsureWeaponProgress(data, weaponKey)
-		local nextAscension = progress.Ascension + 1
-		local definition = ((Config.WeaponProgression or {}).AscensionCosts or {})[nextAscension]
-		if not definition then return {Success = false, Error = "MaxWeaponAscension"} end
-		if progress.Level < GetWeaponLevelCap(progress.Ascension) then
-			return {Success = false, Error = "WeaponLevelCapRequired"}
-		end
-		local oroCost = math.max(0, math.floor(tonumber(definition.Oro) or 0))
-		local ironCost = math.max(0, math.floor(tonumber(definition.Iron) or 0))
-		local coreCost = math.max(0, math.floor(tonumber(definition.WeaponCore) or 0))
-		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
-		if (tonumber(data.Inventory.Iron) or 0) < ironCost then return {Success = false, Error = "MissingMaterial:Iron"} end
-		if (tonumber(data.Inventory.WeaponCore) or 0) < coreCost then return {Success = false, Error = "MissingMaterial:WeaponCore"} end
-		local oldAscension, oldOro = progress.Ascension, data.Oro
-		local oldIron, oldCore = data.Inventory.Iron, data.Inventory.WeaponCore
-		progress.Ascension = nextAscension
-		data.Oro = data.Oro - oroCost
-		data.Inventory.Iron = data.Inventory.Iron - ironCost
-		data.Inventory.WeaponCore = data.Inventory.WeaponCore - coreCost
-		if not PlayerData.Save(player) then
-			progress.Ascension, data.Oro = oldAscension, oldOro
-			data.Inventory.Iron, data.Inventory.WeaponCore = oldIron, oldCore
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-
-	elseif action == "RefineWeapon" then
-		local weaponKey = payload.Weapon
-		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 2 then
-			return {Success = false, Error = "MissingWeaponDuplicate"}
-		end
-		local progress = EnsureWeaponProgress(data, weaponKey)
-		local maxRank = (Config.WeaponProgression or {}).MaxRank or 5
-		if progress.Rank >= maxRank then return {Success = false, Error = "MaxWeaponRank"} end
-		local oldCopies, oldRank = data.Weapons[weaponKey], progress.Rank
-		data.Weapons[weaponKey] = data.Weapons[weaponKey] - 1
-		progress.Rank = progress.Rank + 1
-		if not PlayerData.Save(player) then
-			data.Weapons[weaponKey], progress.Rank = oldCopies, oldRank
-			return {Success = false, Error = "SaveFailed"}
-		end
-		return {Success = true, Data = BuildClientData(player)}
-
-	elseif action == "PurchaseSkin" then
-		local skinKey = payload.Skin
-		local skinInfo = type(skinKey) == "string" and Config.Skins[skinKey] or nil
-		if type(skinInfo) ~= "table" or skinInfo.Character ~= characterKey then
-			return {Success = false, Error = "InvalidSkin"}
-		end
-		if skinInfo.Source ~= "Shop" then
-			return {Success = false, Error = "SkinNotForDirectPurchase"}
-		end
-		if data.UnlockedSkins[skinKey] == true then
-			return {Success = false, Error = "SkinAlreadyOwned"}
-		end
-
-		local currency = skinInfo.Currency
-		local price = math.floor(tonumber(skinInfo.Price) or 0)
-		local currencyFields = {
-			Azuras = "Azuras",
-			Astralitas = "Astralitas",
-			Stardust = "Stardust",
-			PremiumStardust = "PremiumStardust",
-		}
-		if not currencyFields[currency] or price <= 0 then
-			return {Success = false, Error = "SkinPriceNotConfigured"}
-		end
-		local field = currencyFields[currency]
-		local balance = math.max(0, tonumber(data[field]) or 0)
-		if balance < price then
-			return {Success = false, Error = "InsufficientCurrency"}
-		end
-
-		-- Charge and grant in one save operation; revert the in-memory
-		-- changes if the DataStore write fails.
-		data[field] = balance - price
-		data.UnlockedSkins[skinKey] = true
-		local saved = PlayerData.Save(player)
-		if not saved then
-			data[field] = balance
-			data.UnlockedSkins[skinKey] = nil
-			return {Success = false, Error = "SaveFailed"}
-		end
-		if currency == "Azuras" then
-			local leaderstats = player:FindFirstChild("leaderstats")
-			local value = leaderstats and leaderstats:FindFirstChild("Azuras")
-			if value then value.Value = data.Azuras end
-		end
-
-	elseif action == "EquipSkin" then
-		local skinKey = payload.Skin
-		if skinKey == nil or skinKey == "" then
-			data.EquippedSkins[characterKey] = nil
-		else
-			local skinInfo = Config.Skins[skinKey]
-			if type(skinInfo) ~= "table" or skinInfo.Character ~= characterKey then
-				return {Success = false, Error = "InvalidSkin"}
-			end
-			if data.UnlockedSkins[skinKey] ~= true then
-				return {Success = false, Error = "SkinNotOwned"}
-			end
-			data.EquippedSkins[characterKey] = skinKey
-		end
-
-	elseif action == "EquipEcho" then
-		local slot = payload.Slot
-		local echoKey = payload.Echo
-		local validSlot = false
-		for _, allowedSlot in ipairs(Config.EchoSlots) do
-			if slot == allowedSlot then validSlot = true break end
-		end
-		if not validSlot then
-			return {Success = false, Error = "InvalidEchoSlot"}
-		end
-		if echoKey == nil or echoKey == "" then
-			if type(data.Echoes[characterKey]) == "table" then
-				data.Echoes[characterKey][slot] = nil
-			end
-		else
-			-- Echo inventory is not implemented yet. Do not accept client-created items.
-			return {Success = false, Error = "EchoInventoryNotImplemented"}
-		end
-
-	else
-		return {Success = false, Error = "UnknownAction"}
-	end
-
-	local saved = PlayerData.Save(player)
-	if not saved then
-		return {Success = false, Error = "SaveFailed"}
-	end
-
-	return {
-		Success = true,
-		Data = BuildClientData(player),
-	}
+    return response
 end
+
+Players.PlayerRemoving:Connect(function(player)
+    CharacterActionBusy[player] = nil
+end)
 
 Players.PlayerAdded:Connect(function(player)
 	task.defer(function()
