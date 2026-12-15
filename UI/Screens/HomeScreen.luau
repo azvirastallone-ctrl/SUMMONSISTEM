@@ -79,12 +79,12 @@ function HomeScreen:Build()
     if self.Root then return end
 
     local fonts = self.Context.Theme.Fonts
-    local ivory = Color3.fromRGB(242, 242, 239)
-    local muted = Color3.fromRGB(160, 174, 192)
-    local gold = Color3.fromRGB(218, 184, 125)
-    local paleBlue = Color3.fromRGB(151, 184, 211)
-    local line = Color3.fromRGB(174, 192, 213)
-    local panelColor = Color3.fromRGB(8, 13, 23)
+    local ivory = Color3.fromRGB(241, 247, 250)
+    local muted = Color3.fromRGB(153, 181, 199)
+    local gold = Color3.fromRGB(224, 190, 128)
+    local paleBlue = Color3.fromRGB(105, 202, 225)
+    local line = Color3.fromRGB(104, 164, 190)
+    local panelColor = Color3.fromRGB(5, 13, 24)
 
     local root = create("Frame", {
         Name = "PhoneHub",
@@ -270,9 +270,9 @@ function HomeScreen:Build()
         ZIndex = 41,
     }, root)
     gradient(panel, 135,
-        Color3.fromRGB(27, 39, 55),
-        Color3.fromRGB(14, 22, 35),
-        Color3.fromRGB(7, 11, 20))
+        Color3.fromRGB(21, 49, 70),
+        Color3.fromRGB(10, 27, 43),
+        Color3.fromRGB(4, 11, 21))
 
     local panelEdge = create("Frame", {
         Name = "PanelEdge",
