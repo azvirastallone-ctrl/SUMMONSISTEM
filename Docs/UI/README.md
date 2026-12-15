@@ -27,29 +27,29 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 ```text
 ReplicatedStorage
 └── GachaLegendsUI (Folder)
-    ├── Theme (ModuleScript)                       <- UI/Theme.luau
-    ├── Components (ModuleScript)                  <- UI/Components.luau
-    ├── ScreenRegistry (ModuleScript)              <- UI/ScreenRegistry.luau
+    ├── Theme (ModuleScript)                       <- ReplicatedStorage/GachaLegendsUI/Theme.luau
+    ├── Components (ModuleScript)                  <- ReplicatedStorage/GachaLegendsUI/Components.luau
+    ├── ScreenRegistry (ModuleScript)              <- ReplicatedStorage/GachaLegendsUI/ScreenRegistry.luau
     ├── Config (Folder)
-    │   ├── NavigationConfig (ModuleScript)        <- UI/Config/NavigationConfig.luau
-    │   ├── GameModeConfig (ModuleScript)           <- UI/Config/GameModeConfig.luau
-    │   ├── TraitCatalog (ModuleScript)             <- UI/Config/TraitCatalog.luau
-    │   ├── BattlePassConfig (ModuleScript)          <- UI/Config/BattlePassConfig.luau
-    │   ├── MissionConfig (ModuleScript)              <- UI/Config/MissionConfig.luau
-    │   └── FeaturePageConfig (ModuleScript)         <- UI/Config/FeaturePageConfig.luau
-    ├── PhonePropFactory (ModuleScript)             <- UI/PhonePropFactory.luau (provisional; isolated prop test only)
+    │   ├── NavigationConfig (ModuleScript)        <- ReplicatedStorage/GachaLegendsUI/Config/NavigationConfig.luau
+    │   ├── GameModeConfig (ModuleScript)           <- ReplicatedStorage/GachaLegendsUI/Config/GameModeConfig.luau
+    │   ├── TraitCatalog (ModuleScript)             <- ReplicatedStorage/GachaLegendsUI/Config/TraitCatalog.luau
+    │   ├── BattlePassConfig (ModuleScript)          <- ReplicatedStorage/GachaLegendsUI/Config/BattlePassConfig.luau
+    │   ├── MissionConfig (ModuleScript)              <- ReplicatedStorage/GachaLegendsUI/Config/MissionConfig.luau
+    │   └── FeaturePageConfig (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Config/FeaturePageConfig.luau
+    ├── PhonePropFactory (ModuleScript)             <- ReplicatedStorage/GachaLegendsUI/PhonePropFactory.luau (provisional; isolated prop test only)
     └── Screens (Folder)
-        ├── HomeScreen (ModuleScript)               <- UI/Screens/HomeScreen.luau
-        ├── LegacyScreenAdapter (ModuleScript)      <- UI/Screens/LegacyScreenAdapter.luau
-        ├── GameModesScreen (ModuleScript)           <- UI/Screens/GameModesScreen.luau
-        ├── EnchantmentScreen (ModuleScript)         <- UI/Screens/EnchantmentScreen.luau
-        ├── BattlePassScreen (ModuleScript)          <- UI/Screens/BattlePassScreen.luau
-        ├── MissionsScreen (ModuleScript)             <- UI/Screens/MissionsScreen.luau
-        └── FeaturePageScreen (ModuleScript)         <- UI/Screens/FeaturePageScreen.luau
+        ├── HomeScreen (ModuleScript)               <- ReplicatedStorage/GachaLegendsUI/Screens/HomeScreen.luau
+        ├── LegacyScreenAdapter (ModuleScript)      <- ReplicatedStorage/GachaLegendsUI/Screens/LegacyScreenAdapter.luau
+        ├── GameModesScreen (ModuleScript)           <- ReplicatedStorage/GachaLegendsUI/Screens/GameModesScreen.luau
+        ├── EnchantmentScreen (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Screens/EnchantmentScreen.luau
+        ├── BattlePassScreen (ModuleScript)          <- ReplicatedStorage/GachaLegendsUI/Screens/BattlePassScreen.luau
+        ├── MissionsScreen (ModuleScript)             <- ReplicatedStorage/GachaLegendsUI/Screens/MissionsScreen.luau
+        └── FeaturePageScreen (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Screens/FeaturePageScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
-    └── Main (LocalScript)                          <- UI/Main.client.luau
+    └── Main (LocalScript)                          <- StarterPlayer/StarterPlayerScripts/Main.client.luau
 ```
 
 Main creates `GachaLegendsGui` at runtime. Do not create a duplicate ScreenGui.
@@ -59,27 +59,27 @@ Main creates `GachaLegendsGui` at runtime. Do not create a duplicate ScreenGui.
 ```text
 ReplicatedStorage
 └── StellarOdyssey (Folder)
-    ├── AssetCatalog (ModuleScript)                 <- Assets/AssetCatalog.luau
-    ├── CharacterSystemConfig (ModuleScript)        <- Characters/CharacterSystemConfig.luau
-    ├── SummonConfig (ModuleScript)                  <- Summon/SummonConfig.luau
-    └── UIController (ModuleScript)                 <- UI/UIController.luau
+    ├── AssetCatalog (ModuleScript)                 <- ReplicatedStorage/StellarOdyssey/AssetCatalog.luau
+    ├── CharacterSystemConfig (ModuleScript)        <- ReplicatedStorage/StellarOdyssey/CharacterSystemConfig.luau
+    ├── SummonConfig (ModuleScript)                  <- ReplicatedStorage/StellarOdyssey/SummonConfig.luau
+    └── UIController (ModuleScript)                 <- ReplicatedStorage/StellarOdyssey/UIController.luau
 
 ServerScriptService
 └── StellarServer (Folder)
-    ├── PlayerData (ModuleScript)                   <- PlayerData/PlayerData.luau
-    ├── SummonServer (Script)                       <- Summon/SummonServer.luau
-    ├── CharactersServer (Script)                   <- Characters/CharactersServer.luau
-    ├── SkinGrantService (ModuleScript)             <- Shop/SkinGrantService.luau
-    ├── MissionService (ModuleScript)                <- Missions/MissionService.luau
-    └── MissionServer (Script)                       <- Missions/MissionServer.server.luau
+    ├── PlayerData (ModuleScript)                   <- ServerScriptService/StellarServer/PlayerData.luau
+    ├── SummonServer (Script)                       <- ServerScriptService/StellarServer/SummonServer.server.luau
+    ├── CharactersServer (Script)                   <- ServerScriptService/StellarServer/CharactersServer.server.luau
+    ├── SkinGrantService (ModuleScript)             <- ServerScriptService/StellarServer/SkinGrantService.luau
+    ├── MissionService (ModuleScript)                <- ServerScriptService/StellarServer/MissionService.luau
+    └── MissionServer (Script)                       <- ServerScriptService/StellarServer/MissionServer.server.luau
 
 StarterGui
 ├── CharactersGui (ScreenGui)
-│   └── CharactersClient (LocalScript)              <- Characters/CharactersClient.luau
+│   └── CharactersClient (LocalScript)              <- StarterGui/CharactersGui/CharactersClient.client.luau
 ├── SummonGui (ScreenGui)
-│   └── SummonClient (LocalScript)                  <- Summon/SummonClient.luau
+│   └── SummonClient (LocalScript)                  <- StarterGui/SummonGui/SummonClient.client.luau
 └── ShopGui (ScreenGui)
-    └── ShopClient (LocalScript)                    <- Shop/ShopClient.luau
+    └── ShopClient (LocalScript)                    <- StarterGui/ShopGui/ShopClient.client.luau
 ```
 
 The server scripts create their own RemoteFunctions/RemoteEvents. Do not create
@@ -127,7 +127,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 
 ## Mission backend installation and integration
 
-See [Missions/README.md](../Missions/README.md) for the exact server installation, required season timestamp, UTC reset policy, RemoteFunctions and trusted gameplay API. Add `MissionService` and `MissionServer` under the existing `ServerScriptService > StellarServer` folder. The server API is not connected to gameplay events until match/gameplay controllers call it.
+See [Missions/README.md](../Systems/Missions/README.md) for the exact server installation, required season timestamp, UTC reset policy, RemoteFunctions and trusted gameplay API. Add `MissionService` and `MissionServer` under the existing `ServerScriptService > StellarServer` folder. The server API is not connected to gameplay events until match/gameplay controllers call it.
 
 `PlayerData` now includes backward-compatible `MissionState` and `BattlePass` containers in the existing `StellarOdyssey_V4` profile. Do not create a second DataStore or PlayerData module.
 
@@ -156,7 +156,7 @@ migrations.
 
 ## Provisional R6 phone prop — isolated test only
 
-`UI/PhonePropFactory.luau` builds a temporary Gacha Legends smartphone and attaches it to an R6 character's `Right Arm`. It is **not yet integrated** into HomeScreen or Main and has **not been validated in Roblox Studio**.
+`ReplicatedStorage/GachaLegendsUI/PhonePropFactory.luau` builds a temporary Gacha Legends smartphone and attaches it to an R6 character's `Right Arm`. It is **not yet integrated** into HomeScreen or Main and has **not been validated in Roblox Studio**.
 
 For the isolated test only, add it as `ReplicatedStorage > GachaLegendsUI > PhonePropFactory` (ModuleScript). Confirm the prop appears, stays welded while moving, and has a usable screen/hand orientation before any UI integration. Its grip offset is provisional and must be tuned from an actual Studio test.
 
