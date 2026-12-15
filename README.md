@@ -16,6 +16,7 @@ El repositorio replica los servicios de Roblox Studio. Las carpetas de primer ni
 ## Empieza aquí
 
 - [Lista maestra de pendientes](Docs/Backlog/README.md)
+- [Ownership de datos y auditoría de seguridad](Docs/Backlog/DATA_OWNERSHIP.md)
 - [Fases y prioridades](Docs/Backlog/PHASES.md)
 - [Checklist de pruebas en Studio](Docs/Backlog/STUDIO_VALIDATION.md)
 - [Mapa exacto de Roblox Studio](STUDIO_STRUCTURE.md)
