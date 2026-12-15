@@ -1,10 +1,8 @@
 --========================================================
--- GACHA LEGENDS - CONFIG-DRIVEN FEATURE PAGE
--- ReplicatedStorage > GachaLegendsUI > Screens > FeaturePageScreen
---
--- Shared presentation for systems whose design is known but whose server
--- data/actions are not implemented. Each destination receives its own
--- config and independent screen instance.
+-- GACHA LEGENDS - CINEMATIC FEATURE PAGE
+-- Shared visual shell for design/status destinations.
+-- Data and status remain sourced from FeaturePageConfig.
+-- No gameplay actions are fabricated by this presentation layer.
 --========================================================
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,9 +15,7 @@ FeaturePageScreen.__index = FeaturePageScreen
 
 local function create(className, properties, parent)
     local object = Instance.new(className)
-    for key, value in pairs(properties or {}) do
-        object[key] = value
-    end
+    for key, value in pairs(properties or {}) do object[key] = value end
     object.Parent = parent
     return object
 end
@@ -28,11 +24,22 @@ local function corner(parent, radius)
     create("UICorner", {CornerRadius = UDim.new(0, radius)}, parent)
 end
 
-local function stroke(parent, color, transparency)
-    create("UIStroke", {
+local function stroke(parent, color, transparency, thickness)
+    return create("UIStroke", {
         Color = color,
         Transparency = transparency or 0.82,
-        Thickness = 1,
+        Thickness = thickness or 1,
+    }, parent)
+end
+
+local function gradient(parent, rotation, first, middle, last)
+    create("UIGradient", {
+        Rotation = rotation,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, first),
+            ColorSequenceKeypoint.new(0.52, middle),
+            ColorSequenceKeypoint.new(1, last),
+        }),
     }, parent)
 end
 
@@ -43,7 +50,7 @@ local function label(parent, name, text, size, color, font, position, dimensions
         Size = dimensions,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Text = text,
+        Text = tostring(text or ""),
         TextColor3 = color,
         TextSize = size,
         Font = font,
@@ -55,7 +62,6 @@ end
 function FeaturePageScreen.new(context, pageKey)
     local config = FeaturePageConfig[pageKey]
     assert(config, "Missing FeaturePageConfig entry for " .. tostring(pageKey))
-
     return setmetatable({
         Context = context,
         PageKey = pageKey,
@@ -65,9 +71,7 @@ function FeaturePageScreen.new(context, pageKey)
 end
 
 function FeaturePageScreen:Build()
-    if self.Root then
-        return
-    end
+    if self.Root then return end
 
     local theme = self.Context.Theme
     local colors = theme.Colors
@@ -77,57 +81,109 @@ function FeaturePageScreen:Build()
     local root = create("Frame", {
         Name = self.PageKey .. "Screen",
         Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
+        BackgroundColor3 = colors.Background,
+        BackgroundTransparency = 0.12,
+        BorderSizePixel = 0,
         Visible = false,
+        ClipsDescendants = true,
     }, self.Context.Content)
     self.Root = root
 
-    label(root, "Title", config.Title, 25, colors.Text, fonts.Display,
-        UDim2.fromOffset(2, 0), UDim2.new(0.75, 0, 0, 32))
-    label(root, "Subtitle", config.Subtitle, 9, colors.TextMuted, fonts.Heading,
-        UDim2.fromOffset(3, 34), UDim2.new(0.8, 0, 0, 18))
-
-    local statusPanel = create("Frame", {
-        Name = "StatusPanel",
-        Position = UDim2.fromOffset(0, 62),
-        Size = UDim2.new(1, 0, 0, 76),
-        BackgroundColor3 = colors.Surface,
+    local atmosphere = create("Frame", {
+        Name = "Atmosphere",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = colors.BackgroundDeep,
+        BackgroundTransparency = 0.08,
         BorderSizePixel = 0,
+        ZIndex = 0,
     }, root)
-    corner(statusPanel, 8)
-    stroke(statusPanel, colors.Border, 0.82)
+    gradient(atmosphere, 28,
+        Color3.fromRGB(8, 28, 45),
+        Color3.fromRGB(5, 13, 25),
+        Color3.fromRGB(2, 6, 13))
 
-    create("Frame", {
-        Name = "Accent",
-        Size = UDim2.new(0, 3, 1, 0),
-        BackgroundColor3 = colors.AccentWarm,
+    local glow = create("Frame", {
+        Name = "TopGlow",
+        Position = UDim2.new(0.54, 0, -0.32, 0),
+        Size = UDim2.fromScale(0.68, 0.72),
+        BackgroundColor3 = colors.Accent,
+        BackgroundTransparency = 0.94,
         BorderSizePixel = 0,
-    }, statusPanel)
+        ZIndex = 0,
+    }, root)
+    corner(glow, 300)
 
-    label(statusPanel, "Status", config.Status, 9, colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(16, 9), UDim2.new(1, -32, 0, 17))
+    local title = label(root, "Title", config.Title, 28, colors.Text, fonts.Display,
+        UDim2.fromOffset(28, 18), UDim2.new(0.72, 0, 0, 36))
+    title.ZIndex = 2
+    local subtitle = label(root, "Subtitle", config.Subtitle, 9, colors.Accent, fonts.Heading,
+        UDim2.fromOffset(30, 55), UDim2.new(0.82, 0, 0, 18))
+    subtitle.ZIndex = 2
 
-    local description = label(statusPanel, "Description", config.Description, 10,
+    local hero = create("Frame", {
+        Name = "CinematicStatusPanel",
+        Position = UDim2.fromOffset(28, 88),
+        Size = UDim2.new(1, -56, 0, 112),
+        BackgroundColor3 = colors.Surface,
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+        ZIndex = 1,
+    }, root)
+    corner(hero, 12)
+    stroke(hero, colors.Border, 0.68)
+    gradient(hero, 0,
+        Color3.fromRGB(23, 55, 76),
+        Color3.fromRGB(13, 31, 49),
+        Color3.fromRGB(8, 16, 29))
+
+    local edge = create("Frame", {
+        Name = "AccentEdge",
+        Size = UDim2.new(0, 3, 1, -28),
+        Position = UDim2.fromOffset(0, 14),
+        BackgroundColor3 = colors.Accent,
+        BorderSizePixel = 0,
+        ZIndex = 3,
+    }, hero)
+    corner(edge, 3)
+
+    local eyebrow = label(hero, "StatusEyebrow", "GACHA LEGENDS  /  SYSTEM STATUS",
+        8, colors.AccentWarm, fonts.Heading,
+        UDim2.fromOffset(20, 12), UDim2.new(0.7, 0, 0, 14))
+    eyebrow.ZIndex = 3
+
+    local status = label(hero, "Status", config.Status, 10, colors.Accent, fonts.Heading,
+        UDim2.fromOffset(20, 31), UDim2.new(0.95, -40, 0, 20))
+    status.ZIndex = 3
+
+    local description = label(hero, "Description", config.Description, 10,
         colors.TextSecondary, fonts.Body,
-        UDim2.fromOffset(16, 31), UDim2.new(1, -32, 0, 36))
+        UDim2.fromOffset(20, 57), UDim2.new(0.96, -40, 0, 43))
     description.TextWrapped = true
     description.TextYAlignment = Enum.TextYAlignment.Top
+    description.ZIndex = 3
+
+    local sectionHeading = label(root, "SectionHeading", "AVAILABLE SYSTEMS",
+        9, colors.TextMuted, fonts.Heading,
+        UDim2.fromOffset(30, 214), UDim2.new(0.7, 0, 0, 18))
+    sectionHeading.ZIndex = 2
 
     self.SectionScroll = create("ScrollingFrame", {
         Name = "FeatureSections",
-        Position = UDim2.fromOffset(0, 150),
-        Size = UDim2.new(1, 0, 1, -150),
+        Position = UDim2.fromOffset(28, 242),
+        Size = UDim2.new(1, -56, 1, -260),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 3,
-        ScrollBarImageColor3 = colors.Border,
+        ScrollBarImageColor3 = colors.Accent,
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         CanvasSize = UDim2.new(),
+        ZIndex = 2,
     }, root)
 
     create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(12, 12),
-        CellSize = UDim2.new(0.5, -7, 0, 116),
+        CellPadding = UDim2.fromOffset(14, 14),
+        CellSize = UDim2.new(0.5, -8, 0, 132),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.SectionScroll)
@@ -137,23 +193,38 @@ function FeaturePageScreen:Build()
             Name = "Section" .. index,
             LayoutOrder = index,
             BackgroundColor3 = colors.Surface,
+            BackgroundTransparency = 0.08,
             BorderSizePixel = 0,
+            ClipsDescendants = true,
         }, self.SectionScroll)
-        corner(card, 8)
-        stroke(card, colors.Border, 0.86)
+        corner(card, 10)
+        stroke(card, colors.Border, 0.78)
 
-        label(card, "SectionTitle", section.Title, 11, colors.Text, fonts.Heading,
-            UDim2.fromOffset(13, 9), UDim2.new(1, -26, 0, 19))
+        local topLine = create("Frame", {
+            Name = "TopAccent",
+            Size = UDim2.new(1, 0, 0, 2),
+            BackgroundColor3 = index % 2 == 0 and colors.AccentWarm or colors.Accent,
+            BorderSizePixel = 0,
+        }, card)
+
+        local indexLabel = label(card, "Index", string.format("%02d", index), 9,
+            colors.TextMuted, fonts.Heading,
+            UDim2.new(1, -40, 0, 12), UDim2.fromOffset(26, 16))
+        indexLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+        label(card, "SectionTitle", section.Title, 12, colors.Text, fonts.Heading,
+            UDim2.fromOffset(15, 14), UDim2.new(1, -58, 0, 22))
 
         local detail = label(card, "SectionDetail", section.Detail, 9,
             colors.TextSecondary, fonts.Body,
-            UDim2.fromOffset(13, 32), UDim2.new(1, -26, 0, 53))
+            UDim2.fromOffset(15, 43), UDim2.new(1, -30, 0, 54))
         detail.TextWrapped = true
         detail.TextYAlignment = Enum.TextYAlignment.Top
 
-        label(card, "SectionStatus", section.Status or "PENDING", 8,
+        local statusLine = label(card, "SectionStatus", section.Status or "PENDING", 8,
             colors.AccentWarm, fonts.Heading,
-            UDim2.fromOffset(13, 91), UDim2.new(1, -26, 0, 15))
+            UDim2.fromOffset(15, 105), UDim2.new(1, -30, 0, 15))
+        statusLine.TextTruncate = Enum.TextTruncate.AtEnd
     end
 end
 
@@ -163,9 +234,7 @@ function FeaturePageScreen:Open()
 end
 
 function FeaturePageScreen:Close()
-    if self.Root then
-        self.Root.Visible = false
-    end
+    if self.Root then self.Root.Visible = false end
 end
 
 return FeaturePageScreen
