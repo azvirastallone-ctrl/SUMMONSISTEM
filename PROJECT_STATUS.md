@@ -39,7 +39,7 @@ Este documento distingue entre archivos presentes en GitHub, integración en Rob
 | Battle Pass | Configuración, UI y XP base | Claims, grants y compras validadas |
 | Shop | UI existente | Catálogo final y compra server-side |
 | Game Modes | Selector y validación base | Mapas, spawns y PlaceIds reales |
-| Codes | Presentación UI | Servicio seguro de canje |
+| Codes | Catálogo seguro vacío, CodeService/CodeServer y panel Home conectado | Añadir códigos/recompensas aprobados y probar canjes |
 | Guild / Raids / Events / Index / Profile / Settings | Páginas base/diseño | Backend, datos y acciones reales |
 | Tower Defense | Backend modular server-authoritative en GitHub; modo deshabilitado | Contenido real de mapas/modelos/oleadas/unidades, HUD de despliegue y pruebas |
 | Arte / audio | Parcial / assets no completos | Modelos, iconos, banners, VFX y SFX |
