@@ -92,11 +92,11 @@ remote for submitting mission progress.
 - A mission claim checks its target, category, current period and claimed flag
   on the server. The daily bonus requires all three daily claims.
 - BP EXP is capped at 215,028; level 100 is the maximum.
-- Premium ownership is false by default. Only a trusted server purchase or
-  entitlement service may call `SetPremiumOwnership`; no client remote exists.
-- Battle Pass reward claiming is intentionally not enabled yet. Reward assets
-  still contain placeholder keys and the final reward grant adapters have not
-  been approved.
+- Premium and Ultimate ownership are false by default. A trusted server purchase/entitlement handler may call `SetPremiumOwnership` or `SetUltimateOwnership`; no client remote exists. Ultimate grants Premium automatically; Premium never grants Ultimate.
+- `SetUltimateOwnership(player, true)` grants both paid tracks. `SetPremiumOwnership(player, true)` grants Premium only.
+- Legacy `P2W` claimed-reward data is retained as Premium claim data during migration.
+- Battle Pass reward claiming is intentionally not enabled yet. Reward assets still contain placeholder keys and final reward grant adapters have not been approved.
+- The three independent tracks award 40 / 80 / 160 pulls respectively (6,400 / 12,800 / 25,600 Azuras at 160 Azuras per pull). A player with Ultimate entitlement has access to all three tracks, for 280 pulls total.
 
 ## Current integration limitation
 
