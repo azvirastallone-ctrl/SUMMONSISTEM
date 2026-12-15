@@ -159,6 +159,7 @@ else
 end
 
 if Config.Enabled == true then
+    root.Visible = true
     startButton.Active = true
 else
     root.Visible = false
