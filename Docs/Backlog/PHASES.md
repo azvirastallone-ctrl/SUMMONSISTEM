@@ -84,8 +84,8 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 - [ ] Implementar Events con calendario, requisitos, progreso y recompensas temporales.
 - [ ] Implementar Raids: grupos, jefes, fases, participación, resultado y recompensas.
 - [ ] Implementar Guild: creación, miembros, permisos, contribuciones, misiones y ranking.
-- [ ] Implementar Profile: estadísticas de cuenta, unidades destacadas, insignias y personalización.
-- [ ] Implementar Settings: persistencia de preferencias, audio, accesibilidad y controles.
+- [~] **Implementado en GitHub:** ProfileService/ProfileScreen muestra nombre, nivel, EXP, personajes, armas, skins y monedas existentes; faltan estadísticas de combate, nametags y personalización.
+- [~] **Implementado en GitHub:** SettingsService/SettingsScreen guarda volumen, screen shake, damage numbers y reduced effects. Faltan hooks de aplicación real a SoundGroups, cámara y VFX.
 - [ ] Definir sistemas faltantes de lobby (NPCs, laboratorio, costura, milestones, AFK y recompensas) según diseño aprobado.
 - [ ] Conectar cada terminal física a una ruta registrada y permisos de servidor.
 
