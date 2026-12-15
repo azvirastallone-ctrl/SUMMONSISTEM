@@ -43,7 +43,7 @@ Este documento distingue entre archivos presentes en GitHub, integración en Rob
 | Guild / Raids / Events / Index | Páginas base/diseño | Backend, datos y acciones reales |
 | Profile | Resumen real de PlayerData | Estadísticas de combate, nametags y personalización |
 | Settings | Preferencias persistentes | Aplicar volumen/efectos a sistemas de audio y gameplay |
-| Tower Defense | Backend modular server-authoritative en GitHub (partidas, oleadas, placement, combate, upgrade/venta); modo deshabilitado | Contenido real de mapas/modelos/oleadas/unidades, balance y pruebas de Studio |
+| Tower Defense | Backend server-authoritative con hordas continuas de 3 min, selección aleatoria ponderada, minijefes, jefe por horda y jefe final; modo deshabilitado | Definir cantidad de hordas, clasificar roster, asignar pesos, modelos/mapas/unidades, balance y pruebas de Studio |
 | Arte / audio | Parcial / assets no completos | Modelos, iconos, banners, VFX y SFX |
 | QA / lanzamiento | No validado | Multiplayer, exploits, rendimiento y balance |
 
