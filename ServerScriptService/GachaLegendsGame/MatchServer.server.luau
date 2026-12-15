@@ -259,6 +259,11 @@ if startPart and startPart:IsA("BasePart") and Config.Enabled == true then
     prompt.RequiresLineOfSight = false
     prompt.Parent = startPart
     prompt.Triggered:Connect(function(player)
+        local now = os.clock()
+        local previous = startCooldowns[player]
+        if previous and now - previous < Config.StartCooldown then return end
+        startCooldowns[player] = now
+
         local result = runMatch(player, Config.DefaultMapKey)
         if not result.Success then
             warn("[GachaLegendsGame] Match start rejected:", player.Name, result.Error)
