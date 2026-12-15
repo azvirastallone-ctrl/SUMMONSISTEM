@@ -69,10 +69,16 @@ local function ensurePlayerData(player)
 
     ensureTable(battlePass, "ClaimedRewards")
     ensureTable(battlePass.ClaimedRewards, "F2P")
-    ensureTable(battlePass.ClaimedRewards, "P2W")
+    -- Backward compatibility: old P2W claims become Premium claims.
+    if type(battlePass.ClaimedRewards.P2W) == "table" then
+        battlePass.ClaimedRewards.PREMIUM = battlePass.ClaimedRewards.PREMIUM or battlePass.ClaimedRewards.P2W
+    end
+    ensureTable(battlePass.ClaimedRewards, "PREMIUM")
+    ensureTable(battlePass.ClaimedRewards, "ULTIMATE")
 
     battlePass.XP = math.max(0, math.floor(tonumber(battlePass.XP) or 0))
-    battlePass.PremiumOwned = battlePass.PremiumOwned == true
+    battlePass.UltimateOwned = battlePass.UltimateOwned == true
+    battlePass.PremiumOwned = battlePass.PremiumOwned == true or battlePass.UltimateOwned
 
     return data
 end
@@ -102,7 +108,8 @@ local function resetSeasonData(data)
     data.BattlePass.SeasonId = seasonId
     data.BattlePass.XP = 0
     data.BattlePass.PremiumOwned = false
-    data.BattlePass.ClaimedRewards = {F2P = {}, P2W = {}}
+    data.BattlePass.UltimateOwned = false
+    data.BattlePass.ClaimedRewards = {F2P = {}, PREMIUM = {}, ULTIMATE = {}}
 
     data.MissionState = {
         SeasonId = seasonId,
@@ -253,7 +260,13 @@ local function buildState(data, active, seasonStatus, periods)
             XPForNextLevel = xpForNext,
             LevelCap = BattlePassConfig.Season.LevelCap,
             TotalXPForLevel100 = BattlePassConfig.Season.TotalBPExpForLevel100,
-            PremiumOwned = data.BattlePass.PremiumOwned == true,
+            PremiumOwned = data.BattlePass.PremiumOwned == true or data.BattlePass.UltimateOwned == true,
+            UltimateOwned = data.BattlePass.UltimateOwned == true,
+            PassOwnership = {
+                F2P = true,
+                PREMIUM = data.BattlePass.PremiumOwned == true or data.BattlePass.UltimateOwned == true,
+                ULTIMATE = data.BattlePass.UltimateOwned == true,
+            },
         },
 
         Missions = {
@@ -485,7 +498,34 @@ function MissionService.SetPremiumOwnership(player, ownsPremium)
         return false, status
     end
 
-    data.BattlePass.PremiumOwned = ownsPremium == true
+    -- Premium is independent. It cannot grant Ultimate.
+    -- Removing Premium does not remove access already granted by Ultimate.
+    data.BattlePass.PremiumOwned = ownsPremium == true or data.BattlePass.UltimateOwned == true
+    if not PlayerData.Save(player) then
+        return false, "SaveFailed"
+    end
+    pushState(player, true)
+    return true
+end
+
+-- Ultimate is the highest entitlement: it grants both paid tracks.
+-- This method must only be called by a trusted server purchase/receipt handler.
+function MissionService.SetUltimateOwnership(player, ownsUltimate)
+    local data = ensurePlayerData(player)
+    if not data then
+        return false, "PlayerDataNotLoaded"
+    end
+
+    local active, status = ensureSeasonAndPeriods(data, os.time())
+    if not active then
+        return false, status
+    end
+
+    data.BattlePass.UltimateOwned = ownsUltimate == true
+    if data.BattlePass.UltimateOwned then
+        data.BattlePass.PremiumOwned = true
+    end
+
     if not PlayerData.Save(player) then
         return false, "SaveFailed"
     end
