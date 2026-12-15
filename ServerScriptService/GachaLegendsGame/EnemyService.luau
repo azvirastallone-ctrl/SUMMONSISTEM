@@ -80,6 +80,7 @@ function EnemyService.Spawn(match, enemyKey, config, activeFolder)
 
     local health = math.max(1, tonumber(definition.Health) or 1)
     model:SetAttribute("EnemyKey", enemyKey)
+    model:SetAttribute("EnemyCategory", definition.Category or "Unclassified")
     model:SetAttribute("MatchId", match.Id)
     model:SetAttribute("Health", health)
     model:SetAttribute("MaxHealth", health)
