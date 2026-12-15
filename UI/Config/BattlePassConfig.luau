@@ -2,7 +2,7 @@
 -- GACHA LEGENDS - BATTLE PASS REWARD CATALOG
 -- ReplicatedStorage > GachaLegendsUI > Config > BattlePassConfig
 --
--- 100 levels per individual path. This is a design catalog only:
+-- 100 levels across three independent reward paths. This is a design catalog only:
 -- claims, BP EXP, ownership and persistence remain server-authoritative
 -- and are intentionally not connected by this module.
 --========================================================
@@ -33,11 +33,11 @@ local function reward(kind, category, name, amount, extra)
     return item
 end
 
-local function makePath(pathKey, displayName, oroPerDrop, azurasPerDrop, mandatory, isPremium)
+local function makePath(pathKey, displayName, oroPerDrop, azurasPerDrop, mandatory, passType)
     local path = {
         Key = pathKey,
         DisplayName = displayName,
-        IsPremium = isPremium,
+        PassType = passType,
         CurrencyTotals = {
             Oro = oroPerDrop * 20,
             Azuras = azurasPerDrop * 20,
@@ -132,21 +132,29 @@ local function makePath(pathKey, displayName, oroPerDrop, azurasPerDrop, mandato
     return path
 end
 
-local f2p = makePath("F2P", "FREE PATH", 2500, 320, {
+local f2p = makePath("F2P", "FREE PASS", 2500, 320, {
     UnitA = 5,
     UnitB = 1,
     WeaponTokens = 2,
     UnitTokens = 2,
     UltimateSkins = 0,
-}, false)
+}, "Free")
 
-local p2w = makePath("P2W", "PREMIUM PATH", 7500, 640, {
+local premium = makePath("PREMIUM", "PREMIUM PASS", 7500, 640, {
     UnitA = 2,
     UnitB = 6,
     WeaponTokens = 1,
     UnitTokens = 1,
     UltimateSkins = 1,
-}, true)
+}, "Premium")
+
+local ultimate = makePath("ULTIMATE", "ULTIMATE PASS", 12000, 1280, {
+    UnitA = 0,
+    UnitB = 0,
+    WeaponTokens = 2,
+    UnitTokens = 2,
+    UltimateSkins = 2,
+}, "Ultimate")
 
 local function addUnitWeaponBundle(path, unitKey, weaponKey, levels, indicator)
     for copyIndex, level in ipairs(levels) do
@@ -175,8 +183,8 @@ end
 -- The first bundle unlocks the unit; later bundles are duplicates.
 addUnitWeaponBundle(f2p, "UnitA", "UnitAWeapon", {20, 40, 55, 70, 85}, "UA")
 addUnitWeaponBundle(f2p, "UnitB", "UnitBWeapon", {100}, "UB")
-addUnitWeaponBundle(p2w, "UnitA", "UnitAWeapon", {25, 65}, "UA")
-addUnitWeaponBundle(p2w, "UnitB", "UnitBWeapon", {15, 30, 45, 60, 75, 90}, "UB")
+addUnitWeaponBundle(premium, "UnitA", "UnitAWeapon", {25, 65}, "UA")
+addUnitWeaponBundle(premium, "UnitB", "UnitBWeapon", {15, 30, 45, 60, 75, 90}, "UB")
 
 local function addToken(path, level, tokenType, count)
     table.insert(path.Levels[level].Rewards, reward(
@@ -192,22 +200,46 @@ addToken(f2p, 35, "WeaponToken", 1)
 addToken(f2p, 80, "WeaponToken", 1)
 addToken(f2p, 50, "UnitToken", 1)
 addToken(f2p, 95, "UnitToken", 1)
-addToken(p2w, 55, "WeaponToken", 1)
-addToken(p2w, 85, "UnitToken", 1)
+addToken(premium, 55, "WeaponToken", 1)
+addToken(premium, 85, "UnitToken", 1)
 
 -- The premium final level is the exclusive Ultimate skin.
-table.insert(p2w.Levels[100].Rewards, reward(
+table.insert(premium.Levels[100].Rewards, reward(
     "UltimateSkin",
     "Ultimate",
     "Ultimate Skin",
     1,
-    {AssetKey = "BP_P2W_ULTIMATE_SKIN", Indicator = "UB"}
+    {AssetKey = "BP_PREMIUM_FINAL_SKIN", Indicator = "UB"}
 ))
 
 -- The F2P final level is the Unit B + its weapon bundle (added above).
+-- Ultimate is an independent 160-pull reward track. Owning it also unlocks Premium.
+addToken(ultimate, 35, "WeaponToken", 2)
+addToken(ultimate, 50, "UnitToken", 2)
+table.insert(ultimate.Levels[100].Rewards, reward(
+    "UltimateSkin",
+    "Ultimate",
+    "Ultimate Exclusive Skin",
+    1,
+    {AssetKey = "BP_ULTIMATE_FINAL_SKIN", Indicator = "ULT"}
+))
+
 Config.Paths = {
     F2P = f2p,
-    P2W = p2w,
+    PREMIUM = premium,
+    ULTIMATE = ultimate,
+}
+
+Config.PullCostAzuras = 160
+Config.PullTotals = {
+    F2P = 40,
+    PREMIUM = 80,
+    ULTIMATE = 160,
+}
+Config.AzurasTotals = {
+    F2P = 6400,
+    PREMIUM = 12800,
+    ULTIMATE = 25600,
 }
 
 -- XP required to advance from the supplied level to the next one.
