@@ -5,16 +5,16 @@
 local Theme = {}
 
 Theme.Colors = {
-    Background = Color3.fromRGB(7, 9, 14),
-    BackgroundDeep = Color3.fromRGB(3, 5, 9),
-    Surface = Color3.fromRGB(14, 18, 26),
-    SurfaceRaised = Color3.fromRGB(22, 28, 39),
-    SurfaceHover = Color3.fromRGB(31, 39, 53),
-    Border = Color3.fromRGB(105, 119, 139),
-    Text = Color3.fromRGB(244, 246, 250),
-    TextSecondary = Color3.fromRGB(173, 183, 199),
-    TextMuted = Color3.fromRGB(119, 132, 151),
-    Accent = Color3.fromRGB(205, 218, 232),
+    Background = Color3.fromRGB(4, 8, 15),
+    BackgroundDeep = Color3.fromRGB(2, 5, 10),
+    Surface = Color3.fromRGB(9, 17, 28),
+    SurfaceRaised = Color3.fromRGB(15, 29, 45),
+    SurfaceHover = Color3.fromRGB(24, 45, 65),
+    Border = Color3.fromRGB(93, 142, 169),
+    Text = Color3.fromRGB(241, 247, 250),
+    TextSecondary = Color3.fromRGB(166, 190, 205),
+    TextMuted = Color3.fromRGB(111, 143, 164),
+    Accent = Color3.fromRGB(108, 205, 225),
     AccentWarm = Color3.fromRGB(222, 185, 117),
     Success = Color3.fromRGB(135, 205, 163),
     Warning = Color3.fromRGB(235, 190, 105),
@@ -45,10 +45,10 @@ Theme.Fonts = {
 }
 
 Theme.Layout = {
-    HeaderHeight = 68,
+    HeaderHeight = 72,
     SideRailWidth = 76,
-    ContentPadding = 28,
-    PanelRadius = 10,
+    ContentPadding = 32,
+    PanelRadius = 12,
     ButtonRadius = 7,
     MotionFast = 0.12,
     MotionNormal = 0.2,
