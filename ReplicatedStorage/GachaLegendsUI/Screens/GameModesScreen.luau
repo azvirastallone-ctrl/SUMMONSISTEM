@@ -105,7 +105,7 @@ function GameModesScreen:Build()
         ClipsDescendants = true,
     }, root)
     corner(self.DetailPanel, 12)
-    create("UIGradient", {Rotation = 135, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 48, 68)), ColorSequenceKeypoint.new(1, colors.BackgroundDeep)})}, self.DetailPanel)
+    create("UIGradient", {Rotation = 135, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(37, 33, 26)), ColorSequenceKeypoint.new(1, colors.BackgroundDeep)})}, self.DetailPanel)
     stroke(self.DetailPanel, colors.Border, 0.78)
 
     self.DetailTitle = label(self.DetailPanel, "ModeTitle", "DUNGEONS", 20,
