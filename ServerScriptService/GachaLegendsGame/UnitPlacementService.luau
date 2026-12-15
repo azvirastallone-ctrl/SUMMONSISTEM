@@ -109,6 +109,8 @@ function UnitPlacementService.Place(player, match, unitKey, position, config, ac
     model:SetAttribute("MatchId", match.Id)
     model:SetAttribute("OwnerUserId", player.UserId)
     model:SetAttribute("UnitKey", unitKey)
+    model:SetAttribute("Level", 1)
+    model:SetAttribute("TotalCost", cost)
     model:SetAttribute("Damage", math.max(0, tonumber(definition.Damage) or 0))
     model:SetAttribute("Range", math.max(0, tonumber(definition.Range) or 0))
     model:SetAttribute("Cooldown", math.max(0.1, tonumber(definition.Cooldown) or 1))
