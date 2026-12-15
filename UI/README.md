@@ -199,26 +199,39 @@ All changes are committed to main. They still require installation in Roblox
 Studio and visual/responsive testing at desktop and mobile viewport sizes.
 
 
-## Team screen — six-unit loadout
+## Team screen — six-unit 3D formation preparation
 
-The Team destination is available from both the main navigation and the Home
-phone app grid. The screen presents six square unit slots (three on each side),
-a circular live render of the local Roblox avatar in the center, the five
-existing currency balances across the top, and the player's level/EXP panel
-along the bottom.
+The Team destination is a separate unit-equipment screen. Currency balances and
+player EXP are not displayed inside this screen; those belong to the always-on
+Tower Defense lobby HUD, which is a separate interface.
 
-The screen uses the existing `GetCharacterData` and `CharacterAction`
-RemoteFunctions from `CharactersServer`. Team equipment is stored in
-`PlayerData.EquippedTeam` and validated on the server: only owned characters
-can be assigned, slots are limited to 1–6, and the same unit cannot occupy
-multiple slots. Empty slots can be cleared. No duplicate character inventory
-or client-authoritative equipment state is introduced.
+The formation has six unit slots. Each slot is ready to render a full 3D
+character model through its own Roblox ViewportFrame. Until a model is supplied,
+the slot falls back to the character portrait already registered in
+`AssetCatalog`. The existing owned-unit selector remains available, and
+equipment continues to use the existing `GetCharacterData` and
+`CharacterAction` RemoteFunctions.
 
-Player progress fields (`PlayerLevel`, `PlayerExperience`, and
-`PlayerExperienceToNext`) are initialized safely for existing saves and
-exposed to the Team UI. The current project does not yet have a gameplay XP
-award pipeline, so these values display their stored/default progress until
-that reward system is connected.
+### 3D model library contract
+
+Create this folder in Roblox Studio:
+
+- `ReplicatedStorage > StellarOdyssey > CharacterModels` (Folder)
+
+Place one Model inside it for every character that should have a 3D preview.
+The Model's name must exactly match that character's key in
+`AssetCatalog.CharacterInfo` and the owned-character data (for example,
+`Kafka` or `Seele`). The preview clones the model locally into a
+`WorldModel`, anchors its BaseParts, disables collisions, and automatically
+frames its bounding box with a ViewportFrame camera. A PrimaryPart is not
+required for the current static preview.
+
+Use clean, complete character rigs with their accessories parented under the
+Model. Do not put gameplay Scripts or LocalScripts inside the preview model.
+The current prepared preview is static; idle animation playback, model-specific
+camera offsets, and the final cinematic shared 3D stage can be added after the
+actual rigs are imported and checked in Studio. No fake model assets or asset
+IDs are included.
 
 ### Roblox Studio installation
 
