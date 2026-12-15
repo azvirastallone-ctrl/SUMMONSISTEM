@@ -7,7 +7,9 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 
 | Module | Status |
 | --- | --- |
-| Theme, Components, ScreenRegistry | Implemented |
+| Theme, Components, ScreenRegistry | Cinematic ocean-blue palette and reusable gradient/accent helpers committed; Studio validation pending |
+| Shared screen presentation | Feature pages, Game Modes, Enchantment, Missions and Battle Pass refreshed with cinematic depth and panel hierarchy |
+| Legacy Characters and Summon | Existing interfaces retained; color palettes unified with the ocean-blue / restrained-gold direction |
 | PhonePropFactory | Provisional R6 phone prop; isolated Studio test pending; not integrated into HomeScreen |
 | NavigationConfig and Main controller | Implemented; requires Studio validation |
 | Home | Implemented; requires Studio validation |
@@ -116,7 +118,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
 - Enchantment displays the current-board Oro/350-pity notes and labels the
   legacy trait-effect list as unconfirmed; it does not reroll, spend currency
   or assign traits.
-- Home is now a compact, HSR-inspired in-game phone hub rather than a full-screen landing page. Its app grid launches Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings through the shared `Context.Navigate(key)` route.
+- Home remains a compact in-game phone hub, now using the cinematic ocean-blue lighting, restrained gold accents and atmospheric panel treatment. The visual direction for the overall UI is Wuthering Waves-inspired rather than a direct copy. Its app grid launches Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings through the shared `Context.Navigate(key)` route.
 - Selecting a full application closes the phone and opens its registered screen/legacy adapter. A floating PHONE button reopens the hub while playing. The phone close control hides the device and leaves the reopen button available.
 - Codes is an internal phone utility: its panel opens without closing the phone. The input and presentation are UI-only; redemption remains unavailable until a secure server-side code service and reward validation are implemented.
 - Future physical Lobby terminals should call the same navigation route; the phone and screen modules do not need to be rebuilt for that change.
@@ -178,3 +180,20 @@ Do not add cinematic camera handling, movement locking or animation playback yet
 - Do not invent remotes, data fields, costs, rewards or asset IDs.
 - Do not destroy other ScreenGuis or shared Lighting effects.
 - Install and test one phase at a time in Roblox Studio.
+
+
+## Cinematic visual pass — 2026-12-14
+
+The shared theme now uses deep ocean/navy surfaces, resonant cyan highlights,
+restrained warm-gold accents and brighter cool-white text. Reusable gradient
+and accent-bar helpers are available through Components.
+
+The visual pass updated Home, FeaturePage, Game Modes, Enchantment, Missions
+and Battle Pass presentation. Characters and Summon keep their existing
+screens, data flow, remotes, banner/reveal behavior and character actions;
+their palettes were aligned with the shared cinematic direction. No gameplay
+logic, purchase rules, reward claims, or server authority was changed by this
+visual pass.
+
+All changes are committed to main. They still require installation in Roblox
+Studio and visual/responsive testing at desktop and mobile viewport sizes.
