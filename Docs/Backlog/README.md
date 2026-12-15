@@ -23,6 +23,8 @@ No se debe marcar como probado por el mero hecho de que el script exista. Las co
 - [STUDIO_VALIDATION.md](STUDIO_VALIDATION.md) — checklist de instalación y pruebas manuales.
 - [DATA_OWNERSHIP.md](DATA_OWNERSHIP.md) — responsables de datos, remotes y hallazgos de seguridad.
 - [TOWER_DEFENSE_CONTENT_TEMPLATE.md](TOWER_DEFENSE_CONTENT_TEMPLATE.md) — plantilla para configurar contenido real de mapas/oleadas/unidades.
+- [ASSET_REGISTER.md](ASSET_REGISTER.md) — inventario de modelos, imágenes, VFX, audio y animaciones.
+- [QA_LOG.md](QA_LOG.md) — registro de pruebas con evidencia.
 
 ## Estado inicial conocido
 
