@@ -89,8 +89,8 @@ function GameModesScreen:Build()
     }, root)
 
     create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 92),
+        CellPadding = UDim2.fromOffset(12, 12),
+        CellSize = UDim2.new(0.5, -6, 0, 124),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.ModeScroll)
@@ -100,9 +100,12 @@ function GameModesScreen:Build()
         Position = UDim2.new(0.6, 0, 0, 64),
         Size = UDim2.new(0.4, 0, 1, -64),
         BackgroundColor3 = colors.Surface,
+        BackgroundTransparency = 0.06,
         BorderSizePixel = 0,
+        ClipsDescendants = true,
     }, root)
-    corner(self.DetailPanel, 10)
+    corner(self.DetailPanel, 12)
+    create("UIGradient", {Rotation = 135, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 48, 68)), ColorSequenceKeypoint.new(1, colors.BackgroundDeep)})}, self.DetailPanel)
     stroke(self.DetailPanel, colors.Border, 0.78)
 
     self.DetailTitle = label(self.DetailPanel, "ModeTitle", "DUNGEONS", 20,
@@ -207,7 +210,7 @@ function GameModesScreen:SelectMode(mode)
             or self.Context.Theme.Colors.Surface
         local outline = card:FindFirstChild("CardStroke")
         if outline then
-            outline.Transparency = selected and 0.48 or 0.86
+            outline.Transparency = selected and 0.28 or 0.78
         end
     end
 
@@ -248,16 +251,16 @@ function GameModesScreen:BuildCards()
             AutoButtonColor = false,
             Text = "",
         }, self.ModeScroll)
-        corner(card, 8)
+        corner(card, 10)
         local outline = stroke(card, colors.Border, 0.86)
         outline.Name = "CardStroke"
 
         label(card, "ModeName", mode.Name, 12, colors.Text, fonts.Heading,
-            UDim2.fromOffset(12, 10), UDim2.new(1, -24, 0, 20))
+            UDim2.fromOffset(14, 16), UDim2.new(1, -28, 0, 24))
         label(card, "Category", mode.Category, 8, colors.AccentWarm, fonts.Heading,
-            UDim2.fromOffset(12, 34), UDim2.new(1, -24, 0, 15))
+            UDim2.fromOffset(14, 47), UDim2.new(1, -28, 0, 16))
         label(card, "Status", mode.Status, 8, colors.TextMuted, fonts.Medium,
-            UDim2.fromOffset(12, 58), UDim2.new(1, -24, 0, 16))
+            UDim2.fromOffset(14, 77), UDim2.new(1, -28, 0, 20))
 
         card.Activated:Connect(function()
             self:SelectMode(mode)
