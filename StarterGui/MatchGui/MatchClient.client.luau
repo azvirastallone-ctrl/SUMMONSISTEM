@@ -205,6 +205,8 @@ else
                 button.Activated:Connect(function()
                     selectedUnitKey = unitKey
                     selectedUnitModel = nil
+                    upgradeButton.Active = false
+                    sellButton.Active = false
                     setStatus("SELECTED UNIT  /  " .. tostring(unitKey), colors.Gold)
                 end)
             end
@@ -261,7 +263,11 @@ else
             end
             local ok, response = pcall(function() return remote:InvokeServer(selectedUnitModel) end)
             if ok and type(response) == "table" and response.Success then
-                if remote == requestSell then selectedUnitModel = nil end
+                if remote == requestSell then
+                    selectedUnitModel = nil
+                    upgradeButton.Active = false
+                    sellButton.Active = false
+                end
                 setStatus(remote == requestUpgrade and "UNIT UPGRADED" or "UNIT SOLD", colors.Success)
             else
                 setStatus(type(response) == "table" and response.Error or "UNIT ACTION FAILED", colors.Danger)
@@ -302,7 +308,7 @@ else
                 end)
                 if ok and type(response) == "table" and response.Success then
                     setStatus("UNIT DEPLOYED  /  " .. tostring(response.UnitKey), colors.Success)
-                    details.Text = "WAVE " .. tostring(0) .. "    BASE —    COINS " .. tostring(response.Coins or 0)
+                    details.Text = "UNITS " .. tostring(response.UnitCount or 0) .. "    COINS " .. tostring(response.Coins or 0)
                 else
                     setStatus(type(response) == "table" and response.Error or "PLACEMENT FAILED", colors.Danger)
                 end
@@ -315,6 +321,8 @@ else
             unitButtonsLoaded = false
             selectedUnitKey = nil
             selectedUnitModel = nil
+            upgradeButton.Active = false
+            sellButton.Active = false
             if type(result) ~= "table" then return end
             local outcome = tostring(result.Outcome or "MATCH ENDED")
             setStatus(outcome, outcome == "Victory" and colors.Success or colors.Danger)
