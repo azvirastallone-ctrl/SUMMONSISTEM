@@ -19,7 +19,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Enchantment | Read-only trait reference; no reroll service |
 | Missions | Dedicated catalog, server-owned progress service and validated claim remotes implemented; temporary 45-day test season active, gameplay event hooks pending |
 | Battle Pass | Three horizontal 100-level Free / Premium / Ultimate lanes; shared BP EXP/level display; reward grants, purchases and claims pending |
-| Guild, Missions, Index, Raids, Events, Profile, Settings | Design/status pages registered; server data/actions pending |
+| Guild, Missions, Index, Raids and Events | Design/status pages registered; server data/actions pending |
 | Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
 
 ## Exact Roblox Studio installation — shared UI
@@ -45,7 +45,9 @@ ReplicatedStorage
         ├── EnchantmentScreen (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Screens/EnchantmentScreen.luau
         ├── BattlePassScreen (ModuleScript)          <- ReplicatedStorage/GachaLegendsUI/Screens/BattlePassScreen.luau
         ├── MissionsScreen (ModuleScript)             <- ReplicatedStorage/GachaLegendsUI/Screens/MissionsScreen.luau
-        └── FeaturePageScreen (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Screens/FeaturePageScreen.luau
+        ├── FeaturePageScreen (ModuleScript)         <- ReplicatedStorage/GachaLegendsUI/Screens/FeaturePageScreen.luau
+        ├── ProfileScreen (ModuleScript)              <- ReplicatedStorage/GachaLegendsUI/Screens/ProfileScreen.luau
+        └── SettingsScreen (ModuleScript)             <- ReplicatedStorage/GachaLegendsUI/Screens/SettingsScreen.luau
 
 StarterPlayer
 └── StarterPlayerScripts
@@ -120,6 +122,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
   or assign traits.
 - Home is currently a compact in-game phone hub. The approved direction is Honkai: Star Rail-inspired: charcoal/black surfaces, restrained gold accents, clean hierarchy and subtle motion. Shared Theme, Home, Team, Feature Pages, Game Modes, Enchantment, Missions and Battle Pass use charcoal/gold styling in GitHub. Legacy Characters/Summon screens remain protected and are not restyled in this pass. Studio visual validation remains. The agreed presentation is a physical R6 phone; PhonePropFactory remains provisional until its isolated Studio test passes. Its app grid launches Characters, Summon, Shop, Missions, Battle Pass, Game Modes, Enchantment, Guild, Index, Raids, Events, Profile and Settings through the shared `Context.Navigate(key)` route.
 - Selecting a full application closes the phone and opens its registered screen/legacy adapter. A floating PHONE button reopens the hub while playing. The phone close control hides the device and leaves the reopen button available.
+- Profile now reads the live PlayerData summary (level, roster, weapons, skins and currencies) without inventing untracked combat statistics. Settings reads and saves the supported preference fields through SettingsService; actual volume/effect hooks still need integration with SoundGroups and gameplay VFX.
 - Codes is an internal phone utility: its panel opens without closing the phone. The input calls CodeServer through a RemoteFunction; CodeService validates the catalog, expiration, per-player redemption ledger and currency/ticket rewards on the server. The catalog is intentionally empty until official codes and reward amounts are approved.
 - Future physical Lobby terminals should call the same navigation route; the phone and screen modules do not need to be rebuilt for that change.
 - Unregistered destinations show a development placeholder.
