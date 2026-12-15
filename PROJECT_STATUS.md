@@ -1,80 +1,93 @@
-# Gacha Legends — project status
+# Gacha Legends — estado del proyecto
 
-> Last documentation update: 2026-12-14  
-> Working branch: `ui/home-button-navigation`  
-> Repository: [azvirastallone-ctrl/SUMMONSISTEM](https://github.com/azvirastallone-ctrl/SUMMONSISTEM)
+> Última revisión documental: 2026-12-15  
+> Rama principal de trabajo: `main`  
+> Repositorio: [azvirastallone-ctrl/SUMMONSISTEM](https://github.com/azvirastallone-ctrl/SUMMONSISTEM)
 
-This file records the current development handoff. It distinguishes code present in GitHub from features that have actually been validated in Roblox Studio. A file existing in the repository does **not** mean it has been installed or tested in Studio.
+Este documento distingue entre archivos presentes en GitHub, integración en Roblox Studio y pruebas realizadas. **La presencia de código en el repositorio no significa que esté instalado, integrado ni probado en Studio.**
 
-## Working agreement
+## Acuerdo de trabajo vigente
 
-- Prepare and review changes in GitHub first.
-- Work on `ui/home-button-navigation`; do not push directly to `main` or merge branches unless explicitly approved.
-- Fetch the latest file and blob SHA before every edit.
-- Make focused commits with descriptive messages.
-- Preserve existing gameplay systems and data contracts. Do not replace working systems just to simplify integration.
-- Install and test one phase at a time in a separate Roblox test experience.
-- Mark a feature Studio-tested only after the developer has run it in Studio and reported the result.
+- Trabajar directamente sobre `main`, como se acordó.
+- Leer la versión más reciente antes de modificar archivos y usar commits enfocados.
+- Mantener la jerarquía del repositorio alineada con los servicios de Roblox Studio.
+- Preservar Characters, Summon y el PlayerData compartido.
+- No duplicar persistencia, remotes, monedas ni ownership de datos.
+- No inventar IDs de assets, animaciones, PlaceIds, modelos o reglas económicas.
+- No habilitar funciones que todavía dependan de datos o validación inexistentes.
+- Marcar como probado en Studio únicamente cuando exista resultado real reportado.
 
-## Current branch snapshot
+## Dirección del proyecto
 
-- The branch contains the shared UI foundation, phone-style Home hub, navigation and adapters for legacy Characters, Summon and Shop interfaces.
-- The UI documentation also records Game Modes, Enchantment, Missions and Battle Pass work, plus design/status pages for future destinations.
-- Existing Characters and Summon systems are protected. Characters remains the source of truth for owned troops, equipment and character progression. Summon retains its existing banner, pity, guarantee, history and reward flow.
-- Mission and Battle Pass code/configuration exists, but gameplay event hooks and reward/purchase claim flows remain incomplete as documented in `UI/README.md`.
-- The repository includes `UI/PhonePropFactory.luau`, a provisional procedural smartphone prop intended for an R6 character's `Right Arm`. It has not yet been integrated into HomeScreen/Main and has not been validated in Roblox Studio.
-- The phone's cinematic open/idle/close animations, camera framing and movement lock are planned, not implemented. Animation asset IDs have not been supplied or published.
+- UI: **Honkai: Star Rail**, con superficies oscuras/grafito, detalles dorados, tipografía clara y presentación premium.
+- Home: experiencia de teléfono físico en avatar R6.
+- Código: módulos pequeños por sistema, configuración separada, lógica autoritativa en servidor y documentación junto a cada sistema.
+- Organización: carpetas de primer nivel equivalentes a los servicios de Roblox Studio.
 
-## Phone prop — current handoff
+## Estado de implementación conocido
 
-**File:** `UI/PhonePropFactory.luau`  
-**Studio destination when ready for the isolated prop test:** `ReplicatedStorage > GachaLegendsUI > PhonePropFactory` (ModuleScript)
+| Área | Estado en GitHub | Pendiente principal |
+| --- | --- | --- |
+| UI compartida / navegación | Base implementada | Validación en Studio y pase visual HSR |
+| Home | Pantalla y navegación presentes | Pulido, responsive y validación |
+| Teléfono R6 | PhonePropFactory provisional | Prueba aislada, animaciones reales e integración |
+| Characters | Sistema existente conservado | Pruebas de integración y multiplayer |
+| Summon | Sistema existente conservado | Pruebas completas de gacha, rotación y persistencia |
+| PlayerData | Módulo compartido existente | Pruebas de migración, guardado y fallos |
+| Lobby | Configuración y teletransportes existentes | Construcción de zonas/destinos y pruebas |
+| Missions | Servicio y claims base existentes | Conectar eventos reales de gameplay |
+| Battle Pass | Configuración, UI y XP base | Claims, grants y compras validadas |
+| Shop | UI existente | Catálogo final y compra server-side |
+| Game Modes | Selector y validación base | Mapas, spawns y PlaceIds reales |
+| Codes | Presentación UI | Servicio seguro de canje |
+| Guild / Raids / Events / Index / Profile / Settings | Páginas base/diseño | Backend, datos y acciones reales |
+| Tower Defense | No hay evidencia de loop completo probado | Partidas, oleadas, enemigos, despliegue, combate y rewards |
+| Arte / audio | Parcial / assets no completos | Modelos, iconos, banners, VFX y SFX |
+| QA / lanzamiento | No validado | Multiplayer, exploits, rendimiento y balance |
 
-The module builds a temporary Gacha Legends smartphone from Parts, welds its pieces to a GripRoot, and welds that root to the R6 `Right Arm`. It exposes:
+Los estados anteriores son un inventario documental del repositorio, no una certificación de que los scripts funcionan en Studio.
 
-- `PhonePropFactory.Create(character, gripOffset)`
-- `PhonePropFactory.Remove(character)`
-- `PhonePropFactory.GetDefaultGripOffset()`
+## Próxima fuente de trabajo
 
-The default grip offset is provisional and must be visually tuned in Studio. The prop should first be tested by itself. Do not integrate it into the phone UI or add animation/camera control until the prop's placement and attachment are confirmed.
+La lista completa y priorizada vive en:
 
-### Prop test checklist
+- [Lista maestra de pendientes](Docs/Backlog/README.md)
+- [Fases de implementación](Docs/Backlog/PHASES.md)
+- [Checklist de validación en Studio](Docs/Backlog/STUDIO_VALIDATION.md)
 
-- [ ] Install the ModuleScript at the path above.
-- [ ] Confirm the place uses an R6 avatar.
-- [ ] Confirm the prop is generated without errors.
-- [ ] Confirm it is attached to `Right Arm`.
-- [ ] Confirm every part stays welded while the character moves.
-- [ ] Check screen orientation, back details and hand alignment.
-- [ ] Adjust the grip offset only after reviewing an in-Studio screenshot.
-- [ ] Remove any temporary test LocalScript after validation.
+La prioridad es P0 (integridad/arquitectura), P1 (UI/Home/teléfono), P2 (integración de sistemas existentes), P3 (loop Tower Defense), P4 (progresión/economía), P5 (modos y sistemas sociales), P6 (arte/audio) y P7 (QA/lanzamiento).
 
-## Planned cinematic phone sequence
+## Teléfono físico R6 — handoff
 
-After the prop passes its isolated test:
+**Archivo:** `ReplicatedStorage/GachaLegendsUI/PhonePropFactory.luau`  
+**Destino en Studio:** `ReplicatedStorage > GachaLegendsUI > PhonePropFactory` (ModuleScript).
 
-1. Create/publish three animations authored for R6: `Phone_Open`, `Phone_Idle` (looped), and `Phone_Close`.
-2. Record the real Roblox animation asset IDs; never use placeholder or invented IDs.
-3. Implement a separate cinematic controller for animation, camera and movement handling.
-4. Preserve and restore the player's prior camera and control state on close, death, respawn, errors and navigation to another app.
-5. Ensure the avatar preview in HomeScreen includes/synchronizes the prop if the prop is visible in the viewport.
-6. Validate repeated open/close, respawn, death and app-navigation flows in Studio.
+El módulo genera un teléfono provisional con Parts y lo une al `Right Arm` del avatar R6. El offset y la orientación necesitan revisión visual real.
 
-The intended motion is a cinematic one-handed phone draw using the R6 right arm. The camera should frame the character while the phone hub is open. Movement should be locked only while appropriate and restored safely afterward.
+### Prueba aislada requerida
 
-## Next actions
+- [ ] Instalar el ModuleScript en una experiencia de test R6.
+- [ ] Confirmar que se crea sin errores.
+- [ ] Confirmar que queda unido al Right Arm al caminar/saltar.
+- [ ] Revisar orientación, escala, pantalla y agarre.
+- [ ] Ajustar el grip offset usando capturas reales de Studio.
+- [ ] Retirar scripts temporales de prueba.
 
-1. **Immediate:** run the isolated R6 phone prop test in Studio; report screenshots and any Output errors.
-2. Tune the prop offset/orientation based on the actual test result.
-3. Only after prop approval, create and publish the three R6 animations.
-4. Implement the cinematic controller as a separate module and integrate it with the existing HomeScreen lifecycle and Main navigation.
-5. Validate the complete phone experience in Studio.
-6. Continue the documented UI validation and remaining gameplay integrations in `UI/README.md` and `UI/TEST_PLAN.md`.
+Solo después de aprobar la prueba se deben crear/publicar `Phone_Open`, `Phone_Idle` y `Phone_Close`, registrar sus IDs reales e implementar el controlador de cámara/movimiento. No usar IDs de ejemplo.
 
-## What is not being claimed
+## Sistemas protegidos y dependencias
 
-- The provisional phone prop has not been Studio-tested.
-- The phone prop is not yet installed or wired into HomeScreen.
-- Cinematic phone animations, camera control and movement locking are not implemented.
-- No claim is made that every feature listed in the UI roadmap is fully playable.
-- This documentation update does not change `main`, install anything into the user's local Roblox Studio, or run a Studio test.
+- Characters es la fuente de verdad para roster, equipamiento y progresión de personajes.
+- Summon conserva banners, costes, rates, pity, garantía, historial, rotaciones y entrega de recompensas.
+- `ServerScriptService.StellarServer.PlayerData` es la persistencia compartida.
+- `ReplicatedStorage.StellarOdyssey` y `ReplicatedStorage.LobbySystem` se mantienen por compatibilidad.
+- Los scripts existentes crean sus propios remotes; verificar antes de crear nuevos.
+- `GlobalBannerRotations.luau` no debe instalarse automáticamente: el README de Summon indica que SummonServer mantiene su propia lógica de rotación. Confirmar la dependencia de la versión exacta antes de usarlo.
+
+## Lo que todavía no se afirma
+
+- No se afirma que el proyecto completo esté instalado en Roblox Studio.
+- No se afirma que Home, Characters, Summon, Lobby o los sistemas nuevos hayan pasado pruebas funcionales.
+- No se afirma que el loop Tower Defense esté completo.
+- No se afirma que existan mapas/PlaceIds, modelos, animaciones o audio finales.
+- Los commits de GitHub no sincronizan automáticamente la experiencia local de Roblox Studio.
