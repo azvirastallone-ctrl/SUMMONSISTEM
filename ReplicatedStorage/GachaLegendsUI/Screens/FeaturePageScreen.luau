@@ -181,12 +181,21 @@ function FeaturePageScreen:Build()
         ZIndex = 2,
     }, root)
 
-    create("UIGridLayout", {
+    local sectionGrid = create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(14, 14),
         CellSize = UDim2.new(0.5, -8, 0, 132),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.SectionScroll)
+
+    local function updateSectionLayout()
+        local narrow = root.AbsoluteSize.X < 760
+        sectionGrid.CellPadding = UDim2.fromOffset(narrow and 8 or 14, 12)
+        sectionGrid.CellSize = UDim2.new(narrow and 1 or 0.5, narrow and -4 or -8, 0, narrow and 118 or 132)
+        sectionGrid.FillDirectionMaxCells = narrow and 1 or 2
+    end
+    root:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateSectionLayout)
+    updateSectionLayout()
 
     for index, section in ipairs(config.Sections or {}) do
         local card = create("Frame", {
