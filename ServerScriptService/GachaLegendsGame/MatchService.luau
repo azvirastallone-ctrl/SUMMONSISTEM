@@ -7,7 +7,7 @@ local MatchService = {}
 local matches = {}
 local playerMatches = {}
 
-function MatchService.Create(player, mapKey, mapFolder, mapConfig)
+function MatchService.Create(player, mapKey, mapFolder, mapConfig, startingCoins)
     if not player or playerMatches[player] then
         return nil, "PlayerAlreadyInMatch"
     end
@@ -24,7 +24,7 @@ function MatchService.Create(player, mapKey, mapFolder, mapConfig)
         Outcome = nil,
         Players = {player},
         PlayerByUserId = {[player.UserId] = player},
-        Coins = {[player.UserId] = 0},
+        Coins = {[player.UserId] = math.max(0, math.floor(tonumber(startingCoins) or 0))},
         Units = {},
         UnitsByPlayer = {[player.UserId] = {}},
         Enemies = {},
