@@ -82,7 +82,7 @@ function EnchantmentScreen:Build()
         ClipsDescendants = true,
     }, root)
     corner(infoPanel, 10)
-    create("UIGradient", {Rotation = 0, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 48, 68)), ColorSequenceKeypoint.new(1, colors.Surface)})}, infoPanel)
+    create("UIGradient", {Rotation = 0, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(37, 33, 26)), ColorSequenceKeypoint.new(1, colors.Surface)})}, infoPanel)
     stroke(infoPanel, colors.Border, 0.84)
 
     label(infoPanel, "Pity", "LEGENDARY TRAIT PITY  /  " .. tostring(TraitCatalog.LegendaryPity) .. " REROLLS",
