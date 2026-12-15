@@ -88,12 +88,14 @@ function GameModesScreen:Build()
         CanvasSize = UDim2.new(),
     }, root)
 
-    create("UIGridLayout", {
+    local modeGrid = create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(12, 12),
         CellSize = UDim2.new(0.5, -6, 0, 124),
         FillDirectionMaxCells = 2,
         SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.ModeScroll)
+
+    self.ModeGrid = modeGrid
 
     self.DetailPanel = create("Frame", {
         Name = "ModeDetails",
@@ -107,6 +109,23 @@ function GameModesScreen:Build()
     corner(self.DetailPanel, 12)
     create("UIGradient", {Rotation = 135, Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(37, 33, 26)), ColorSequenceKeypoint.new(1, colors.BackgroundDeep)})}, self.DetailPanel)
     stroke(self.DetailPanel, colors.Border, 0.78)
+
+    local function updateResponsiveLayout()
+        local narrow = root.AbsoluteSize.X < 820
+        if narrow then
+            self.ModeScroll.Position = UDim2.new(0, 0, 0, 64)
+            self.ModeScroll.Size = UDim2.new(1, 0, 0.39, -8)
+            self.DetailPanel.Position = UDim2.new(0, 0, 0.43, 0)
+            self.DetailPanel.Size = UDim2.new(1, 0, 0.57, 0)
+        else
+            self.ModeScroll.Position = UDim2.fromOffset(0, 64)
+            self.ModeScroll.Size = UDim2.new(0.58, -10, 1, -64)
+            self.DetailPanel.Position = UDim2.new(0.6, 0, 0, 64)
+            self.DetailPanel.Size = UDim2.new(0.4, 0, 1, -64)
+        end
+    end
+    root:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateResponsiveLayout)
+    updateResponsiveLayout()
 
     self.DetailTitle = label(self.DetailPanel, "ModeTitle", "DUNGEONS", 20,
         colors.Text, fonts.Display,
