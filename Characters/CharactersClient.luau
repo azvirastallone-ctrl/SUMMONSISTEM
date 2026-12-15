@@ -32,15 +32,15 @@ local GetCharacterData = folder:WaitForChild("GetCharacterData")
 local CharacterAction = folder:WaitForChild("CharacterAction")
 
 local COLORS = {
-	Background = Color3.fromRGB(2, 4, 7),
-	Panel = Color3.fromRGB(8, 13, 19),
-	Panel2 = Color3.fromRGB(17, 24, 32),
-	Panel3 = Color3.fromRGB(27, 35, 44),
-	Line = Color3.fromRGB(105, 120, 135),
+	Background = Color3.fromRGB(3, 8, 15),
+	Panel = Color3.fromRGB(7, 16, 27),
+	Panel2 = Color3.fromRGB(12, 26, 41),
+	Panel3 = Color3.fromRGB(19, 39, 57),
+	Line = Color3.fromRGB(92, 145, 174),
 	Text = Color3.fromRGB(239, 243, 248),
 	Muted = Color3.fromRGB(169, 183, 198),
-	Gold = Color3.fromRGB(224, 231, 239),
-	Blue = Color3.fromRGB(176, 201, 222),
+	Gold = Color3.fromRGB(224, 190, 128),
+	Blue = Color3.fromRGB(105, 202, 225),
 	Green = Color3.fromRGB(190, 213, 201),
 	Red = Color3.fromRGB(218, 180, 180),
 }
