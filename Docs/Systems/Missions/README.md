@@ -7,9 +7,9 @@ Install both files as children of the existing server folder:
 ```text
 ServerScriptService
 └── StellarServer
-    ├── PlayerData (ModuleScript)          <- PlayerData/PlayerData.luau
-    ├── MissionService (ModuleScript)      <- Missions/MissionService.luau
-    └── MissionServer (Script)             <- Missions/MissionServer.server.luau
+    ├── PlayerData (ModuleScript)          <- ServerScriptService/StellarServer/PlayerData.luau
+    ├── MissionService (ModuleScript)      <- ServerScriptService/StellarServer/MissionService.luau
+    └── MissionServer (Script)             <- ServerScriptService/StellarServer/MissionServer.server.luau
 ```
 
 Do not create another PlayerData ModuleScript or another DataStore. MissionService
@@ -27,7 +27,7 @@ Do not manually create duplicate remotes.
 
 ## Season launch configuration — required before claims can activate
 
-Open `UI/Config/MissionConfig.luau` and configure:
+Open `ReplicatedStorage/GachaLegendsUI/Config/MissionConfig.luau` and configure:
 
 - `Config.Season.Id`: currently `SEASON_001_TEST`.
 - `Config.Season.StartUnix`: currently `1797207316` (Unix seconds, UTC).
