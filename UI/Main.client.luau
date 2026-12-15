@@ -27,6 +27,7 @@ local EnchantmentScreenModule = require(shared:WaitForChild("Screens"):WaitForCh
 local FeaturePageScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("FeaturePageScreen"))
 local BattlePassScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("BattlePassScreen"))
 local MissionsScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("MissionsScreen"))
+local TeamScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("TeamScreen"))
 
 local colors = Theme.Colors
 local fonts = Theme.Fonts
@@ -587,6 +588,7 @@ Registry.Register("GameModes", GameModesScreenModule.new(homeContext))
 Registry.Register("Enchantment", EnchantmentScreenModule.new(homeContext))
 Registry.Register("BattlePass", BattlePassScreenModule.new(homeContext))
 Registry.Register("Missions", MissionsScreenModule.new(homeContext))
+Registry.Register("Team", TeamScreenModule.new(homeContext))
 
 for _, pageKey in ipairs({
     "Guild",
