@@ -1,19 +1,31 @@
 --========================================================
--- GACHA LEGENDS - BATTLE PASS SCREEN
+-- GACHA LEGENDS - THREE-LANE BATTLE PASS
 -- ReplicatedStorage > GachaLegendsUI > Screens > BattlePassScreen
 --
--- Read-only presentation of the 100-level reward tracks.
--- No claim, purchase, XP, or persistence action is enabled here.
+-- 100 shared XP levels, three independent horizontal reward tracks.
+-- Reward claiming and paid purchases remain server-authoritative and
+-- are intentionally not exposed as client-side grants in this screen.
 --========================================================
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("GachaLegendsUI")
-local BattlePassConfig = require(
-    Shared:WaitForChild("Config"):WaitForChild("BattlePassConfig")
-)
+local BattlePassConfig = require(Shared:WaitForChild("Config"):WaitForChild("BattlePassConfig"))
 
 local BattlePassScreen = {}
 BattlePassScreen.__index = BattlePassScreen
+
+local PATHS = {
+    {Key = "F2P", Title = "FREE PASS", Subtitle = "40 PULLS", Color = Color3.fromRGB(45, 151, 255)},
+    {Key = "PREMIUM", Title = "PREMIUM PASS", Subtitle = "80 EXTRA PULLS", Color = Color3.fromRGB(222, 65, 205)},
+    {Key = "ULTIMATE", Title = "ULTIMATE PASS", Subtitle = "160 EXTRA PULLS", Color = Color3.fromRGB(245, 174, 55)},
+}
+
+local CELL_WIDTH = 112
+local CELL_GAP = 7
+local LABEL_WIDTH = 142
+local ROW_HEIGHT = 112
+local HEADER_HEIGHT = 34
+local TRACK_WIDTH = LABEL_WIDTH + 100 * (CELL_WIDTH + CELL_GAP) + 12
 
 local function create(className, properties, parent)
     local object = Instance.new(className)
@@ -85,21 +97,19 @@ function BattlePassScreen.new(context)
     return setmetatable({
         Context = context,
         Root = nil,
-        SelectedPath = "F2P",
-        Cards = {},
         State = nil,
         StateConnection = nil,
         SeasonTag = nil,
         ProgressLabel = nil,
         ProgressHint = nil,
         ProgressFill = nil,
+        RewardCells = {},
+        PathStatusLabels = {},
     }, BattlePassScreen)
 end
 
 function BattlePassScreen:Build()
-    if self.Root then
-        return
-    end
+    if self.Root then return end
 
     local theme = self.Context.Theme
     local colors = theme.Colors
@@ -110,35 +120,37 @@ function BattlePassScreen:Build()
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         Visible = false,
+        ClipsDescendants = true,
     }, self.Context.Content)
     self.Root = root
 
-    label(root, "Title", "BATTLE PASS", 25, colors.Text, fonts.Display,
-        UDim2.fromOffset(2, 0), UDim2.new(0.7, 0, 0, 32))
-    label(root, "Subtitle", "100 LEVELS  /  TWO REWARD PATHS  /  SEASON PROGRESSION", 9,
+    label(root, "Title", "SMASH PASS", 25, colors.Text, fonts.Display,
+        UDim2.fromOffset(2, 0), UDim2.new(0.65, 0, 0, 32))
+    label(root, "Subtitle", "CHAPTER 01  /  100 STAGES  /  THREE REWARD TRACKS", 9,
         colors.TextMuted, fonts.Heading,
         UDim2.fromOffset(3, 34), UDim2.new(0.9, 0, 0, 18))
 
     local overview = create("Frame", {
         Name = "Overview",
-        Position = UDim2.fromOffset(0, 61),
-        Size = UDim2.new(1, 0, 0, 92),
+        Position = UDim2.fromOffset(0, 59),
+        Size = UDim2.new(1, 0, 0, 86),
         BackgroundColor3 = colors.Surface,
         BorderSizePixel = 0,
     }, root)
     corner(overview, 8)
     stroke(overview, colors.Border, 0.78)
 
-    label(overview, "SeasonLabel", "SEASON REWARD TRACK", 9, colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(15, 10), UDim2.new(0.5, 0, 0, 16))
-    self.ProgressLabel = label(overview, "ProgressLabel", "LEVEL 1 / 100", 16, colors.Text, fonts.Display,
-        UDim2.fromOffset(15, 31), UDim2.new(0.42, 0, 0, 24))
+    label(overview, "SeasonLabel", "SEASON REWARD PROGRESS", 9, colors.AccentWarm, fonts.Heading,
+        UDim2.fromOffset(15, 8), UDim2.new(0.5, 0, 0, 16))
+    self.ProgressLabel = label(overview, "ProgressLabel", "LEVEL 1 / 100", 17, colors.Text, fonts.Display,
+        UDim2.fromOffset(15, 27), UDim2.new(0.42, 0, 0, 24))
     self.ProgressHint = label(overview, "ProgressHint", "0 / 215,028 BP EXP", 8,
         colors.TextMuted, fonts.Medium,
-        UDim2.fromOffset(15, 62), UDim2.new(0.66, 0, 0, 14))
+        UDim2.fromOffset(15, 55), UDim2.new(0.66, 0, 0, 13))
+
     local progressBar = create("Frame", {
         Name = "ProgressBar",
-        Position = UDim2.fromOffset(15, 81),
+        Position = UDim2.fromOffset(15, 73),
         Size = UDim2.new(0.64, 0, 0, 4),
         BackgroundColor3 = colors.BackgroundDeep,
         BorderSizePixel = 0,
@@ -152,11 +164,11 @@ function BattlePassScreen:Build()
     }, progressBar)
     corner(self.ProgressFill, 3)
 
-    local seasonTag = create("TextLabel", {
+    self.SeasonTag = create("TextLabel", {
         Name = "SeasonTag",
         AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -14, 0, 13),
-        Size = UDim2.fromOffset(116, 25),
+        Position = UDim2.new(1, -14, 0, 12),
+        Size = UDim2.fromOffset(126, 25),
         BackgroundColor3 = colors.SurfaceRaised,
         BorderSizePixel = 0,
         Text = tostring(BattlePassConfig.Season.DurationDays) .. " DAY SEASON",
@@ -164,164 +176,156 @@ function BattlePassScreen:Build()
         TextSize = 8,
         Font = fonts.Heading,
     }, overview)
-    corner(seasonTag, 5)
-    self.SeasonTag = seasonTag
-
-    local pathTabs = create("Frame", {
-        Name = "PathTabs",
-        Position = UDim2.fromOffset(0, 164),
-        Size = UDim2.new(1, 0, 0, 42),
-        BackgroundTransparency = 1,
-    }, root)
-
-    local freeButton = create("TextButton", {
-        Name = "F2PPathButton",
-        Size = UDim2.new(0.5, -5, 1, 0),
-        BackgroundColor3 = colors.AccentWarm,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "FREE PATH  /  F2P",
-        TextColor3 = colors.BackgroundDeep,
-        TextSize = 10,
-        Font = fonts.Heading,
-    }, pathTabs)
-    corner(freeButton, 6)
-
-    local premiumButton = create("TextButton", {
-        Name = "P2WPathButton",
-        Position = UDim2.new(0.5, 5, 0, 0),
-        Size = UDim2.new(0.5, -5, 1, 0),
-        BackgroundColor3 = colors.Surface,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "PREMIUM PATH  /  P2W",
-        TextColor3 = colors.TextSecondary,
-        TextSize = 10,
-        Font = fonts.Heading,
-    }, pathTabs)
-    corner(premiumButton, 6)
-    stroke(premiumButton, colors.Border, 0.72)
+    corner(self.SeasonTag, 5)
 
     local totals = create("Frame", {
-        Name = "CurrencyTotals",
-        Position = UDim2.fromOffset(0, 214),
-        Size = UDim2.new(1, 0, 0, 48),
+        Name = "PullTotals",
+        Position = UDim2.fromOffset(0, 153),
+        Size = UDim2.new(1, 0, 0, 42),
         BackgroundColor3 = colors.BackgroundDeep,
         BorderSizePixel = 0,
     }, root)
     corner(totals, 6)
-    label(totals, "OroTotal", "TOTAL ORO  —", 9, colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(13, 0), UDim2.new(0.5, -13, 1, 0))
-    label(totals, "AzurasTotal", "TOTAL AZURAS  —", 9, colors.Text, fonts.Heading,
-        UDim2.new(0.5, 8, 0, 0), UDim2.new(0.5, -20, 1, 0))
+    label(totals, "FreeTotal", "FREE  40 PULLS  /  6,400 AZURAS", 9,
+        PATHS[1].Color, fonts.Heading, UDim2.fromScale(0, 0), UDim2.new(0.333, 0, 1, 0))
+    label(totals, "PremiumTotal", "PREMIUM  +80  /  12,800", 9,
+        PATHS[2].Color, fonts.Heading, UDim2.new(0.333, 0, 0, 0), UDim2.new(0.334, 0, 1, 0))
+    label(totals, "UltimateTotal", "ULTIMATE  +160  /  25,600", 9,
+        PATHS[3].Color, fonts.Heading, UDim2.new(0.667, 0, 0, 0), UDim2.new(0.333, 0, 1, 0))
 
-    self.RewardScroll = create("ScrollingFrame", {
-        Name = "RewardTrack",
-        Position = UDim2.fromOffset(0, 271),
-        Size = UDim2.new(1, 0, 1, -271),
+    local trackFrame = create("Frame", {
+        Name = "ThreeLaneTrack",
+        Position = UDim2.fromOffset(0, 202),
+        Size = UDim2.new(1, 0, 1, -202),
+        BackgroundColor3 = colors.BackgroundDeep,
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+    }, root)
+    corner(trackFrame, 7)
+
+    self.TrackScroll = create("ScrollingFrame", {
+        Name = "HorizontalRewardTrack",
+        Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        ScrollBarThickness = 3,
+        ScrollBarThickness = 5,
         ScrollBarImageColor3 = colors.Border,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        CanvasSize = UDim2.new(),
-    }, root)
+        ScrollingDirection = Enum.ScrollingDirection.X,
+        CanvasSize = UDim2.fromOffset(TRACK_WIDTH, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.None,
+        ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+    }, trackFrame)
 
-    self.Grid = create("UIGridLayout", {
-        CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 112),
-        FillDirectionMaxCells = 2,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    }, self.RewardScroll)
+    local trackContent = create("Frame", {
+        Name = "TrackContent",
+        Size = UDim2.fromOffset(TRACK_WIDTH, HEADER_HEIGHT + ROW_HEIGHT * 3 + 18),
+        BackgroundTransparency = 1,
+    }, self.TrackScroll)
 
-    freeButton.Activated:Connect(function()
-        self:SelectPath("F2P")
-    end)
-    premiumButton.Activated:Connect(function()
-        self:SelectPath("P2W")
-    end)
+    local stageHeader = create("Frame", {
+        Name = "StageHeader",
+        Position = UDim2.fromOffset(0, 0),
+        Size = UDim2.new(1, 0, 0, HEADER_HEIGHT),
+        BackgroundColor3 = colors.Surface,
+        BorderSizePixel = 0,
+    }, trackContent)
+    label(stageHeader, "StageLabel", "STAGE", 9, colors.TextMuted, fonts.Heading,
+        UDim2.fromOffset(14, 0), UDim2.fromOffset(LABEL_WIDTH - 14, HEADER_HEIGHT))
 
-    self.FreeButton = freeButton
-    self.PremiumButton = premiumButton
-    self.OroTotal = totals.OroTotal
-    self.AzurasTotal = totals.AzurasTotal
-    self:SelectPath("F2P")
-end
-
-function BattlePassScreen:SelectPath(pathKey)
-    local path = BattlePassConfig.Paths[pathKey]
-    if not path then
-        return
-    end
-
-    self.SelectedPath = pathKey
-    local colors = self.Context.Theme.Colors
-    local fonts = self.Context.Theme.Fonts
-
-    local selectedColor = colors.AccentWarm
-    self.FreeButton.BackgroundColor3 = pathKey == "F2P" and selectedColor or colors.Surface
-    self.FreeButton.TextColor3 = pathKey == "F2P" and colors.BackgroundDeep or colors.TextSecondary
-    self.PremiumButton.BackgroundColor3 = pathKey == "P2W" and selectedColor or colors.Surface
-    self.PremiumButton.TextColor3 = pathKey == "P2W" and colors.BackgroundDeep or colors.TextSecondary
-
-    self.OroTotal.Text = "TOTAL ORO  " .. formatNumber(path.CurrencyTotals.Oro)
-    self.AzurasTotal.Text = "TOTAL AZURAS  " .. formatNumber(path.CurrencyTotals.Azuras)
-
-    for _, child in ipairs(self.RewardScroll:GetChildren()) do
-        if child:IsA("Frame") then
-            child:Destroy()
-        end
-    end
-
-    for levelNumber, levelData in ipairs(path.Levels) do
-        local card = create("Frame", {
-            Name = "Level" .. levelNumber,
-            LayoutOrder = levelNumber,
-            BackgroundColor3 = colors.Surface,
-            BorderSizePixel = 0,
-        }, self.RewardScroll)
-        corner(card, 7)
-        stroke(card, colors.Border, 0.82)
-
-        local levelBadge = create("TextLabel", {
-            Name = "LevelNumber",
-            Position = UDim2.fromOffset(10, 9),
-            Size = UDim2.fromOffset(43, 22),
+    for level = 1, 100 do
+        local x = LABEL_WIDTH + 6 + (level - 1) * (CELL_WIDTH + CELL_GAP)
+        local stage = create("TextLabel", {
+            Name = "Stage" .. level,
+            Position = UDim2.fromOffset(x, 4),
+            Size = UDim2.fromOffset(CELL_WIDTH, HEADER_HEIGHT - 8),
             BackgroundColor3 = colors.SurfaceRaised,
             BorderSizePixel = 0,
-            Text = string.format("%03d", levelNumber),
-            TextColor3 = colors.AccentWarm,
-            TextSize = 10,
+            Text = tostring(level),
+            TextColor3 = colors.TextSecondary,
+            TextSize = 9,
             Font = fonts.Heading,
-        }, card)
-        corner(levelBadge, 4)
+        }, stageHeader)
+        corner(stage, 4)
+    end
 
-        label(card, "Tier", string.upper(levelData.Tier), 8, colors.TextMuted, fonts.Heading,
-            UDim2.fromOffset(61, 9), UDim2.new(1, -70, 0, 22))
+    for rowIndex, pathInfo in ipairs(PATHS) do
+        local y = HEADER_HEIGHT + 6 + (rowIndex - 1) * (ROW_HEIGHT + 5)
+        local path = BattlePassConfig.Paths[pathInfo.Key]
+        local left = create("Frame", {
+            Name = pathInfo.Key .. "Label",
+            Position = UDim2.fromOffset(0, y),
+            Size = UDim2.fromOffset(LABEL_WIDTH, ROW_HEIGHT),
+            BackgroundColor3 = pathInfo.Color,
+            BorderSizePixel = 0,
+        }, trackContent)
+        corner(left, 7)
 
-        local lines = {}
-        for _, item in ipairs(levelData.Rewards) do
-            table.insert(lines, rewardText(item))
-        end
-        local rewardLabel = label(card, "Rewards", table.concat(lines, "\n"), 9,
-            colors.Text, fonts.Medium,
-            UDim2.fromOffset(11, 39), UDim2.new(1, -22, 1, -47))
-        rewardLabel.TextWrapped = true
-        rewardLabel.TextYAlignment = Enum.TextYAlignment.Top
-        rewardLabel.TextTruncate = Enum.TextTruncate.AtEnd
+        local title = label(left, "PathTitle", pathInfo.Title, 10, Color3.new(1, 1, 1), fonts.Heading,
+            UDim2.fromOffset(11, 13), UDim2.new(1, -18, 0, 20))
+        title.TextWrapped = true
+        label(left, "PullCount", pathInfo.Subtitle, 9, Color3.new(1, 1, 1), fonts.Heading,
+            UDim2.fromOffset(11, 38), UDim2.new(1, -18, 0, 16))
+        local status = label(left, "OwnershipStatus", pathInfo.Key == "F2P" and "ALWAYS AVAILABLE" or "LOCKED",
+            8, Color3.new(1, 1, 1), fonts.Medium,
+            UDim2.fromOffset(11, 70), UDim2.new(1, -18, 0, 25))
+        status.TextWrapped = true
+        self.PathStatusLabels[pathInfo.Key] = status
 
-        if levelNumber == 100 then
-            stroke(card, colors.AccentWarm, 0.3, 1.5)
+        for levelNumber, levelData in ipairs(path.Levels) do
+            local x = LABEL_WIDTH + 6 + (levelNumber - 1) * (CELL_WIDTH + CELL_GAP)
+            local cell = create("Frame", {
+                Name = pathInfo.Key .. "_Level" .. levelNumber,
+                Position = UDim2.fromOffset(x, y),
+                Size = UDim2.fromOffset(CELL_WIDTH, ROW_HEIGHT),
+                BackgroundColor3 = colors.Surface,
+                BorderSizePixel = 0,
+                ClipsDescendants = true,
+            }, trackContent)
+            corner(cell, 6)
+            stroke(cell, pathInfo.Color, 0.48, 1)
+
+            local tier = label(cell, "Tier", string.upper(levelData.Tier), 7, pathInfo.Color, fonts.Heading,
+                UDim2.fromOffset(7, 5), UDim2.new(1, -14, 0, 14))
+            tier.TextTruncate = Enum.TextTruncate.AtEnd
+
+            local rewardLabel = label(cell, "Reward", "", 8, colors.Text, fonts.Medium,
+                UDim2.fromOffset(7, 23), UDim2.new(1, -14, 1, -30))
+            local lines = {}
+            for _, item in ipairs(levelData.Rewards) do
+                table.insert(lines, rewardText(item))
+            end
+            rewardLabel.Text = table.concat(lines, "\n")
+            rewardLabel.TextWrapped = true
+            rewardLabel.TextYAlignment = Enum.TextYAlignment.Top
+            rewardLabel.TextTruncate = Enum.TextTruncate.AtEnd
+
+            local lock = create("TextLabel", {
+                Name = "LockOverlay",
+                Size = UDim2.fromScale(1, 1),
+                BackgroundColor3 = Color3.fromRGB(7, 9, 18),
+                BackgroundTransparency = 0.18,
+                BorderSizePixel = 0,
+                Text = "LOCKED",
+                TextColor3 = colors.TextSecondary,
+                TextSize = 9,
+                Font = fonts.Heading,
+                Visible = true,
+                ZIndex = 4,
+            }, cell)
+            self.RewardCells[pathInfo.Key .. ":" .. levelNumber] = {
+                Cell = cell,
+                Lock = lock,
+                Path = pathInfo.Key,
+                Level = levelNumber,
+            }
         end
     end
 end
 
 function BattlePassScreen:ApplyProgressState(state)
-    if type(state) ~= "table" or not state.Success then
-        return
-    end
-
+    if type(state) ~= "table" or not state.Success then return end
     self.State = state
+
     local bp = state.BattlePass or {}
     local level = math.clamp(math.floor(tonumber(bp.Level) or 1), 1, 100)
     local xp = math.max(0, math.floor(tonumber(bp.XP) or 0))
@@ -342,23 +346,45 @@ function BattlePassScreen:ApplyProgressState(state)
     if not state.SeasonConfigured then
         self.SeasonTag.Text = "DATE PENDING"
     elseif state.SeasonActive then
-        self.SeasonTag.Text = tostring(state.SeasonDay or 1) .. " / 45 DAYS"
+        self.SeasonTag.Text = tostring(state.SeasonDay or 1) .. " / "
+            .. tostring(BattlePassConfig.Season.DurationDays) .. " DAYS"
     else
         self.SeasonTag.Text = string.upper(tostring(state.SeasonStatus or "INACTIVE"))
+    end
+
+    local ownership = bp.PassOwnership or {}
+    local premiumOwned = ownership.PREMIUM == true or bp.PremiumOwned == true
+    local ultimateOwned = ownership.ULTIMATE == true or bp.UltimateOwned == true
+    local unlocked = {
+        F2P = true,
+        PREMIUM = premiumOwned or ultimateOwned,
+        ULTIMATE = ultimateOwned,
+    }
+
+    self.PathStatusLabels.F2P.Text = "ALWAYS AVAILABLE"
+    self.PathStatusLabels.PREMIUM.Text = premiumOwned and "UNLOCKED" or "PURCHASE PREMIUM"
+    self.PathStatusLabels.ULTIMATE.Text = ultimateOwned and "UNLOCKED" or "PURCHASE ULTIMATE"
+
+    for _, entry in pairs(self.RewardCells) do
+        local levelLocked = entry.Level > level
+        local passLocked = not unlocked[entry.Path]
+        entry.Lock.Visible = levelLocked or passLocked
+        if passLocked then
+            entry.Lock.Text = "LOCKED"
+        elseif levelLocked then
+            entry.Lock.Text = "LEVEL " .. tostring(entry.Level)
+        end
+        entry.Cell.BackgroundTransparency = levelLocked and 0.08 or 0
     end
 end
 
 function BattlePassScreen:RefreshProgress()
     local remotes = Shared:WaitForChild("Remotes", 10)
-    if not remotes then
-        return
-    end
+    if not remotes then return end
 
     local getState = remotes:WaitForChild("GetMissionState", 10)
     local updated = remotes:WaitForChild("MissionStateUpdated", 10)
-    if not getState or not updated then
-        return
-    end
+    if not getState or not updated then return end
 
     if not self.StateConnection then
         self.StateConnection = updated.OnClientEvent:Connect(function(state)
@@ -369,9 +395,7 @@ function BattlePassScreen:RefreshProgress()
     local ok, state = pcall(function()
         return getState:InvokeServer()
     end)
-    if ok then
-        self:ApplyProgressState(state)
-    end
+    if ok then self:ApplyProgressState(state) end
 end
 
 function BattlePassScreen:Open()
@@ -381,9 +405,7 @@ function BattlePassScreen:Open()
 end
 
 function BattlePassScreen:Close()
-    if self.Root then
-        self.Root.Visible = false
-    end
+    if self.Root then self.Root.Visible = false end
 end
 
 return BattlePassScreen
