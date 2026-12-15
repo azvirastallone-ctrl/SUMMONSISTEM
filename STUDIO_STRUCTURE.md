@@ -1,107 +1,123 @@
-# Gacha Legends — estructura de Roblox Studio
+# Gacha Legends — estructura oficial de Roblox Studio
 
-Este documento es el mapa oficial entre los archivos fuente de este repositorio y su ubicación dentro de Roblox Studio.
+**Repositorio:** `azvirastallone-ctrl/SUMMONSISTEM`  
+**Rama base:** `main`
 
-**Rama de trabajo:** `main`  
-**Repositorio:** `azvirastallone-ctrl/SUMMONSISTEM`
-
-## Regla de organización
-
-- Los archivos fuente viven en las carpetas de sistema del repositorio.
-- La jerarquía de abajo indica exactamente dónde debe colocarse cada archivo en Studio.
-- No se crean copias de un mismo ModuleScript en distintos servicios.
-- No se reemplazan sistemas existentes sin revisar primero sus dependencias.
-- GitHub no instala ni sincroniza automáticamente los archivos con Studio; la instalación se realiza siguiendo este mapa.
+Este repositorio usa nombres de carpetas iguales a los servicios de Roblox Studio. Cada archivo de código se encuentra bajo el servicio donde debe instalarse. Los archivos dentro de `Docs/` son documentación y no se copian a Studio.
 
 ## 1. ReplicatedStorage
 
 ```text
 ReplicatedStorage
 ├── GachaLegendsUI (Folder)
-│   ├── Theme (ModuleScript)                         <- UI/Theme.luau
-│   ├── Components (ModuleScript)                     <- UI/Components.luau
-│   ├── ScreenRegistry (ModuleScript)                 <- UI/ScreenRegistry.luau
-│   ├── UIController (ModuleScript)                   <- UI/UIController.luau
+│   ├── Assets (Folder)
+│   │   └── References (Folder)
+│   │       └── HWgwBE_aQAEGVzM (1).jpeg
+│   ├── Theme (ModuleScript)
+│   ├── Components (ModuleScript)
+│   ├── ScreenRegistry (ModuleScript)
+│   ├── PhonePropFactory (ModuleScript; provisional)
 │   ├── Config (Folder)
-│   │   ├── NavigationConfig                          <- UI/Config/NavigationConfig.luau
-│   │   ├── GameModeConfig                             <- UI/Config/GameModeConfig.luau
-│   │   ├── TraitCatalog                               <- UI/Config/TraitCatalog.luau
-│   │   ├── BattlePassConfig                           <- UI/Config/BattlePassConfig.luau
-│   │   ├── MissionConfig                              <- UI/Config/MissionConfig.luau
-│   │   └── FeaturePageConfig                          <- UI/Config/FeaturePageConfig.luau
+│   │   ├── BattlePassConfig
+│   │   ├── FeaturePageConfig
+│   │   ├── GameModeConfig
+│   │   ├── MissionConfig
+│   │   ├── NavigationConfig
+│   │   └── TraitCatalog
 │   └── Screens (Folder)
-│       ├── HomeScreen                                 <- UI/Screens/HomeScreen.luau
-│       ├── LegacyScreenAdapter                        <- UI/Screens/LegacyScreenAdapter.luau
-│       ├── GameModesScreen                            <- UI/Screens/GameModesScreen.luau
-│       ├── EnchantmentScreen                          <- UI/Screens/EnchantmentScreen.luau
-│       ├── FeaturePageScreen                          <- UI/Screens/FeaturePageScreen.luau
-│       ├── MissionsScreen                             <- UI/Screens/MissionsScreen.luau
-│       ├── BattlePassScreen                           <- UI/Screens/BattlePassScreen.luau
-│       └── TeamScreen                                 <- UI/Screens/TeamScreen.luau
-│
-└── StellarOdyssey (Folder)                            <- compatibilidad con sistemas existentes
-    ├── AssetCatalog                                   <- Assets/AssetCatalog.luau
-    ├── CharacterSystemConfig                          <- Characters/CharacterSystemConfig.luau
-    ├── SummonConfig                                   <- Summon/SummonConfig.luau
-    └── UIController                                   <- UI/UIController.luau (si la integración actual lo requiere)
+│       ├── BattlePassScreen
+│       ├── EnchantmentScreen
+│       ├── FeaturePageScreen
+│       ├── GameModesScreen
+│       ├── HomeScreen
+│       ├── LegacyScreenAdapter
+│       ├── MissionsScreen
+│       └── TeamScreen
+├── StellarOdyssey (Folder; NO RENOMBRAR)
+│   ├── AssetCatalog (ModuleScript)
+│   ├── CharacterSystemConfig (ModuleScript)
+│   ├── SummonConfig (ModuleScript)
+│   └── UIController (ModuleScript)
+└── LobbySystem (Folder)
+    └── LobbyConfig (ModuleScript)
 ```
 
-**Importante:** los RemoteEvents y RemoteFunctions de Summon, Characters y Missions son creados por sus scripts de servidor. No los dupliques manualmente. Consulta los README de cada sistema antes de instalarlos.
+Los módulos dentro de `StellarOdyssey` conservan el nombre y la ruta que esperan los sistemas existentes. Los RemoteEvents y RemoteFunctions se crean por los scripts de servidor cuando corresponde; no crear duplicados.
 
 ## 2. ServerScriptService
 
 ```text
 ServerScriptService
-└── StellarServer (Folder)
-    ├── PlayerData (ModuleScript)                      <- PlayerData/PlayerData.luau
-    ├── SummonServer (Script)                          <- Summon/SummonServer.luau
-    ├── CharactersServer (Script)                      <- Characters/CharactersServer.luau
-    ├── SkinGrantService (ModuleScript)                <- Shop/SkinGrantService.luau
-    ├── MissionService (ModuleScript)                  <- Missions/MissionService.luau
-    └── MissionServer (Script)                         <- Missions/MissionServer.server.luau
+├── StellarServer (Folder)
+│   ├── PlayerData (ModuleScript; fuente única de datos)
+│   ├── SummonServer (Script)
+│   ├── CharactersServer (Script)
+│   ├── GlobalBannerRotations (ModuleScript)
+│   ├── SkinGrantService (ModuleScript)
+│   ├── MissionService (ModuleScript)
+│   └── MissionServer (Script)
+└── LobbyServer (Script)
 ```
 
-Todos los sistemas que usan datos del jugador deben compartir el mismo módulo `PlayerData`. No crees un segundo DataStore ni cambies el nombre existente sin una migración aprobada.
+Todos los sistemas de jugador deben compartir el mismo `StellarServer.PlayerData`. No crear otro DataStore de jugador ni duplicar este módulo.
 
-## 3. StarterPlayer
-
-```text
-StarterPlayer
-└── StarterPlayerScripts
-    └── Main (LocalScript)                             <- UI/Main.client.luau
-```
-
-Este controlador crea `GachaLegendsGui` durante la ejecución. No crees otro ScreenGui con ese nombre.
-
-## 4. StarterGui
-
-Los clientes heredados siguen instalándose aquí mientras se completa su integración con la interfaz compartida:
+## 3. StarterGui
 
 ```text
 StarterGui
 ├── CharactersGui (ScreenGui)
-│   └── CharactersClient (LocalScript)                <- Characters/CharactersClient.luau
+│   └── CharactersClient (LocalScript)
 ├── SummonGui (ScreenGui)
-│   └── SummonClient (LocalScript)                    <- Summon/SummonClient.luau
+│   └── SummonClient (LocalScript)
 └── ShopGui (ScreenGui)
-    └── ShopClient (LocalScript)                      <- Shop/ShopClient.luau
+    └── ShopClient (LocalScript)
 ```
 
-No elimines estas interfaces hasta validar sus adaptadores en una sesión de prueba de Roblox Studio.
+Son clientes heredados. No los elimines hasta validar la integración de sus adaptadores en Studio.
+
+## 4. StarterPlayer
+
+```text
+StarterPlayer
+└── StarterPlayerScripts
+    ├── Main (LocalScript)
+    └── LobbyClient (LocalScript)
+```
+
+`Main` crea `GachaLegendsGui` durante la ejecución. No crees otro ScreenGui con ese nombre.
 
 ## 5. Workspace
 
-Los modelos, partes de interacción, terminales, elevadores y puntos de aparición pertenecen al mapa del juego. Sus nombres y jerarquía deben documentarse en el README del sistema que los utiliza. No se generan ni reemplazan automáticamente desde estos scripts.
+```text
+Workspace
+└── Interactions
+    └── SummonPart (Part)
+        └── OpenSummon (Script)
+```
 
-## Orden de instalación recomendado
+`OpenSummon.server.luau` debe instalarse como Script hijo de la parte que abre la interfaz de invocación. El script usa `script.Parent` como la parte física. Si tu parte tiene otro nombre, puedes conservar el nombre real de tu parte en Studio y colocar el Script dentro de ella.
 
-1. Instalar los módulos compartidos de `ReplicatedStorage/GachaLegendsUI`.
-2. Instalar `ReplicatedStorage/StellarOdyssey` y comprobar que los módulos heredados requeridos existan.
-3. Instalar `ServerScriptService/StellarServer` respetando la dependencia compartida de `PlayerData`.
-4. Instalar `StarterPlayerScripts/Main`.
-5. Instalar las interfaces heredadas de `StarterGui` y probar navegación.
-6. Probar en una experiencia de prueba antes de publicar.
+El sistema de Lobby existente también espera `Workspace.Lobby` con las carpetas/partes definidas por `LobbyConfig`. No se crean automáticamente las piezas del mapa.
 
-## Estado de validación
+## 6. Carpetas reservadas y documentación
 
-Que un archivo exista en GitHub no significa que ya esté instalado o probado en Roblox Studio. Marca cada paso como validado únicamente después de ejecutarlo en Studio y revisar la ventana Output.
+- `ServerStorage/`: reservado para modelos y recompensas que deban permanecer solo en servidor; todavía no contiene archivos fuente.
+- `Lighting/` y `SoundService/`: se configuran directamente en Studio; no hay scripts actuales que deban copiarse allí.
+- `Docs/`: documentación, planes de prueba y especificaciones; no se instala en el juego.
+
+## Orden de instalación
+
+1. Copia `ReplicatedStorage/GachaLegendsUI`, `ReplicatedStorage/StellarOdyssey` y `ReplicatedStorage/LobbySystem`.
+2. Copia `ServerScriptService/StellarServer` y `ServerScriptService/LobbyServer`.
+3. Copia los clientes de `StarterGui`.
+4. Copia `Main` y `LobbyClient` a `StarterPlayerScripts`.
+5. Coloca `OpenSummon` como Script hijo de la parte física de invocación.
+6. Prueba en una experiencia privada y revisa Output antes de publicar.
+
+## Reglas de seguridad de la migración
+
+- Esta reorganización cambia las rutas del repositorio, no la lógica de los scripts.
+- `ReplicatedStorage.StellarOdyssey` se mantiene por compatibilidad.
+- `LobbySystem` de ReplicatedStorage también se mantiene porque el servidor y el cliente lo esperan por nombre.
+- No crear una segunda persistencia ni duplicar RemoteEvents/RemoteFunctions.
+- La existencia de un archivo en GitHub no significa que esté instalado o probado en Roblox Studio.

@@ -2,38 +2,39 @@
 
 Repositorio principal de scripts, configuraciones y documentación de Gacha Legends.
 
-## Carpetas
+## Organización
 
-- `Assets/`: catálogo central de imágenes, modelos y recursos.
-- `Characters/`: sistema existente de personajes, equipamiento y progresión.
-- `LobbySystem/`: interacción y teletransporte del lobby.
-- `Misc/`: utilidades todavía pendientes de clasificación.
-- `Missions/`: servicio de misiones, progreso de Battle Pass y guía de integración del servidor.
-- `PlayerData/`: persistencia existente de datos de jugador.
-- `Shop/`: interfaz de intercambio y helper de entrega de skins; compras pendientes.
-- `Summon/`: sistema gacha existente, banners, pity, historial y resultados.
-- `UI/`: capa compartida de interfaz, navegación y adaptadores de pantallas existentes.
+El repositorio replica los servicios de Roblox Studio. Las carpetas de primer nivel indican el servicio real donde debe instalarse cada archivo:
 
-## Fuente de verdad e instalación
+- `ReplicatedStorage/`: módulos compartidos, configuraciones, catálogos y compatibilidad con `StellarOdyssey`.
+- `ServerScriptService/`: scripts y módulos de servidor.
+- `ServerStorage/`: reservado para contenido de servidor que no se replica al cliente (aún sin archivos).
+- `StarterGui/`: clientes heredados que conservan sus ScreenGui.
+- `StarterPlayer/StarterPlayerScripts/`: controladores LocalScript del jugador.
+- `Workspace/`: scripts que deben ser hijos de partes del mundo.
+- `Docs/`: documentación y especificaciones; no se copia a Roblox Studio.
 
-La rama `main` es la fuente principal de los archivos. Consulta primero los
-README de cada sistema antes de copiar scripts a Roblox Studio.
+## Guías
 
-- [UI y guía de instalación](UI/README.md)
 - [Mapa exacto de Roblox Studio](STUDIO_STRUCTURE.md)
-- [Estado actual del proyecto y siguiente entrega](PROJECT_STATUS.md)
-- [Arquitectura e integración](UI/ARCHITECTURE.md)
-- [Characters](Characters/README.md)
-- [Summon](Summon/README.md)
-- [Shop](Shop/README.md)
-- [Missions / MissionService](Missions/README.md)
+- [Estado actual del proyecto](PROJECT_STATUS.md)
+- [Arquitectura de UI](Docs/UI/ARCHITECTURE.md)
+- [Guía de UI](Docs/UI/README.md)
+- [Characters](Docs/Systems/Characters/README.md)
+- [Summon](Docs/Systems/Summon/README.md)
+- [Shop](Docs/Systems/Shop/README.md)
+- [Missions](Docs/Systems/Missions/README.md)
+- [Lobby](Docs/Systems/Lobby/README.md)
 
-## Reglas importantes
+## Sistemas protegidos y reglas
 
-- Summon y Characters contienen sistemas existentes que deben conservarse.
+- `Characters` y `Summon` se conservan como sistemas existentes; esta migración solo cambia la ubicación de sus archivos en el repositorio.
 - No renombrar `ReplicatedStorage.StellarOdyssey` ni sus dependencias.
-- No crear un segundo sistema de persistencia de jugador.
-- No considerar un sistema terminado hasta que tenga código, documentación
-  de instalación y pruebas realizadas en Roblox Studio.
-- Los módulos nuevos deben integrarse gradualmente y no reemplazar sistemas
-  protegidos sin una migración aprobada.
+- No crear un segundo sistema de persistencia: todos los servicios existentes comparten `ServerScriptService.StellarServer.PlayerData`.
+- Los remotes de Summon, Characters y Missions se crean desde servidor; no crear duplicados manualmente.
+- No considerar un sistema terminado hasta instalarlo y probarlo en Roblox Studio.
+- GitHub no sincroniza automáticamente con Roblox Studio. Usa el mapa de instalación.
+
+## Nota sobre el proyecto
+
+La reorganización de carpetas no implica que los scripts ya estén instalados, ni que hayan sido probados en Roblox Studio. Consulta `PROJECT_STATUS.md` y los planes de prueba antes de publicar.
