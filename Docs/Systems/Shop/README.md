@@ -9,17 +9,17 @@ not complete; displayed placeholder items must not be treated as purchasable.
 ```text
 ReplicatedStorage
 └── StellarOdyssey (Folder)
-    ├── UIController (ModuleScript)                 <- UI/UIController.luau
+    ├── UIController (ModuleScript)                 <- ReplicatedStorage/StellarOdyssey/UIController.luau
     └── (SummonServer creates GetSummonData RemoteFunction)
 
 ServerScriptService
 └── StellarServer (Folder)
-    ├── PlayerData (ModuleScript)                   <- PlayerData/PlayerData.luau
-    └── SkinGrantService (ModuleScript)             <- Shop/SkinGrantService.luau
+    ├── PlayerData (ModuleScript)                   <- ServerScriptService/StellarServer/PlayerData.luau
+    └── SkinGrantService (ModuleScript)             <- ServerScriptService/StellarServer/SkinGrantService.luau
 
 StarterGui
 └── ShopGui (ScreenGui)
-    └── ShopClient (LocalScript)                    <- Shop/ShopClient.luau
+    └── ShopClient (LocalScript)                    <- StarterGui/ShopGui/ShopClient.client.luau
 ```
 
 The Shop client reads currency data through the existing
