@@ -18,7 +18,7 @@ Este mapa describe la arquitectura observada en el código actual. No significa 
 | Entitlements Premium/Ultimate | PlayerData.BattlePass | Servicio de recibos/entitlements de servidor (pendiente) mediante MissionService | Receipt validado y persistencia |
 | Interacciones del Lobby | Config Lobby + mundo | LobbyServer | ProximityPrompt, cooldown, parte destino válida |
 | Shop / compras | Catálogo y recibos pendientes | Servicio de compras server-side (pendiente) | Precio/ítem en servidor, ProcessReceipt idempotente |
-| Códigos | Catálogo y canjes pendientes | CodeService server-side (pendiente) | Código activo, límites, jugador y claim único |
+| Códigos | `CodeConfig` + `PlayerData.RedeemedCodes` | CodeService / CodeServer | Código activo, expiración, cooldown, ledger único y rollback; catálogo está vacío |
 | Match / recompensas | MatchService / MatchConfig | MatchServer, WaveService, EnemyService, UnitPlacementService, MatchRewards | Resultado auténtico, ID único, cálculo de servidor; sistema aún deshabilitado |
 
 ## Remotes actuales
@@ -38,6 +38,7 @@ No crear remotes manualmente si el servidor ya los genera. No aceptar del client
 - [x] La antigua migración `RosterResetV1` ya no reemplaza personajes, armas ni materiales. Solo marca la bandera como migrada.
 - [x] `MissionService.SetUltimateOwnership` ahora escribe el entitlement y revierte el valor en memoria si falla el guardado.
 - [x] MissionServer aplica límites de frecuencia a lectura y claim, y limita longitudes de argumentos.
+- [x] CodeService/CodeServer valida formato, expiración, tipos/cantidades de rewards, cooldown, canje repetido y rollback de guardado.
 - [x] LobbyServer limita las solicitudes repetidas de entrada a modos.
 - [x] Se eliminó el require sin uso y el módulo GlobalBannerRotations duplicado; la rotación global queda en SummonServer.
 
