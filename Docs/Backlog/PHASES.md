@@ -16,8 +16,8 @@ Este plan reúne todas las prioridades acordadas. Las fases pueden avanzar en pa
 
 ## P1 — UI principal, Home y teléfono R6
 
-- [ ] Unificar Theme con dirección HSR: carbón/negro, superficies grafito, dorado cálido y texto claro.
-- [ ] Revisar HomeScreen completo: jerarquía, espaciado, botones, escalado y legibilidad.
+- [x] **Implementado en GitHub:** actualizar tokens compartidos Theme a carbón/negro, superficies grafito, dorado cálido y texto claro. Pendiente validación visual en Studio.
+- [~] **En desarrollo:** HomeScreen alineado en GitHub con paleta carbón/dorado; falta revisión completa de jerarquía, espaciado, responsive y legibilidad en Studio.
 - [ ] Revisar navegación y estado seleccionado, cierre, retorno a Home y accesibilidad táctil.
 - [ ] Verificar adaptadores Characters/Summon/Shop sin alterar sus sistemas.
 - [ ] Revisar pantallas Missions, Battle Pass, Game Modes, Enchantment, Team y páginas futuras.
