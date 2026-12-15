@@ -39,13 +39,13 @@ No crear remotes manualmente si el servidor ya los genera. No aceptar del client
 - [x] `MissionService.SetUltimateOwnership` ahora escribe el entitlement y revierte el valor en memoria si falla el guardado.
 - [x] MissionServer aplica límites de frecuencia a lectura y claim, y limita longitudes de argumentos.
 - [x] LobbyServer limita las solicitudes repetidas de entrada a modos.
-- [x] GlobalBannerRotations está identificado como módulo legacy/no requerido por la versión actual de SummonServer; no instalarlo por defecto.
+- [x] Se eliminó el require sin uso y el módulo GlobalBannerRotations duplicado; la rotación global queda en SummonServer.
 
 ## Riesgos pendientes antes de producción
 
 - [ ] PlayerData no tiene todavía un bloqueo de sesión explícito por usuario. Evaluar ProfileStore/session-locking o mecanismo equivalente antes de producción.
 - [ ] PlayerData.Save usa UpdateAsync devolviendo una copia completa del cache; revisar concurrencia, serialización de guardados y conflictos de sesión.
-- [ ] Revisar todos los métodos de CharacterAction y SummonRequest para rate limit, payloads y rollback.
+- [~] CharacterAction ahora serializa mutaciones y captura errores; SummonRequest ya usa bloqueo Busy y rollback. Falta revisar cada payload/coste y añadir métricas de frecuencia.
 - [ ] Implementar ProcessReceipt idempotente para compras y entitlements.
 - [ ] Implementar catálogo seguro de Shop/Codes y evitar que el cliente suministre recompensas/precios.
 - [ ] Definir política de reintentos y recuperación de DataStore, sin continuar con datos incompletos.
