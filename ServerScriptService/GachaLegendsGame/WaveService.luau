@@ -26,7 +26,8 @@ function WaveService.Run(match, config, enemyService, activeEnemiesFolder, onSta
                 if match.State ~= "Running" or match.BaseHealth <= 0 then break end
                 local ok, reason = enemyService.Spawn(match, group.EnemyKey, config, activeEnemiesFolder)
                 if not ok then
-                    warn("[GachaLegendsGame] Enemy spawn skipped:", reason, group.EnemyKey)
+                    warn("[GachaLegendsGame] Enemy spawn failed:", reason, group.EnemyKey)
+                    return "Aborted", "EnemySpawnFailed:" .. tostring(reason)
                 end
                 if onState then onState(match) end
                 task.wait(interval)
