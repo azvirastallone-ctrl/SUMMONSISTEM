@@ -1,24 +1,24 @@
 -- GACHA LEGENDS UI THEME
 -- Install as ReplicatedStorage > GachaLegendsUI > Theme (ModuleScript).
--- Shared visual tokens. Keep screen-specific layout out of this module.
+-- Shared visual tokens: charcoal surfaces, warm gold accents, clear ivory text.
 
 local Theme = {}
 
 Theme.Colors = {
-    Background = Color3.fromRGB(4, 8, 15),
-    BackgroundDeep = Color3.fromRGB(2, 5, 10),
-    Surface = Color3.fromRGB(9, 17, 28),
-    SurfaceRaised = Color3.fromRGB(15, 29, 45),
-    SurfaceHover = Color3.fromRGB(24, 45, 65),
-    Border = Color3.fromRGB(93, 142, 169),
-    Text = Color3.fromRGB(241, 247, 250),
-    TextSecondary = Color3.fromRGB(166, 190, 205),
-    TextMuted = Color3.fromRGB(111, 143, 164),
-    Accent = Color3.fromRGB(108, 205, 225),
-    AccentWarm = Color3.fromRGB(222, 185, 117),
-    Success = Color3.fromRGB(135, 205, 163),
-    Warning = Color3.fromRGB(235, 190, 105),
-    Danger = Color3.fromRGB(220, 112, 119),
+    Background = Color3.fromRGB(11, 11, 12),
+    BackgroundDeep = Color3.fromRGB(7, 7, 8),
+    Surface = Color3.fromRGB(19, 19, 21),
+    SurfaceRaised = Color3.fromRGB(29, 28, 26),
+    SurfaceHover = Color3.fromRGB(42, 39, 33),
+    Border = Color3.fromRGB(112, 96, 69),
+    Text = Color3.fromRGB(244, 241, 233),
+    TextSecondary = Color3.fromRGB(190, 184, 171),
+    TextMuted = Color3.fromRGB(133, 126, 111),
+    Accent = Color3.fromRGB(211, 174, 101),
+    AccentWarm = Color3.fromRGB(238, 202, 128),
+    Success = Color3.fromRGB(135, 190, 145),
+    Warning = Color3.fromRGB(224, 177, 92),
+    Danger = Color3.fromRGB(213, 105, 105),
 }
 
 Theme.Rarity = {
