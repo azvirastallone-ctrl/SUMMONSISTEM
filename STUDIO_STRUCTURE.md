@@ -70,7 +70,7 @@ ServerScriptService
 ├── GachaLegendsGame (Folder)
 │   ├── MatchService (ModuleScript)
 │   ├── EnemyService (ModuleScript)
-│   ├── WaveService (ModuleScript)
+│   ├── HordeService (ModuleScript)
 │   ├── UnitPlacementService (ModuleScript)
 │   ├── UnitCombatService (ModuleScript)
 │   ├── UnitUpgradeService (ModuleScript)
@@ -161,7 +161,7 @@ Los modelos de combate permanecen en ServerStorage y se clonan desde el servidor
 
 ## Tower Defense — instalación adicional (modo deshabilitado)
 
-La base de partida vive en `ReplicatedStorage/GachaLegendsGame`, `ServerScriptService/GachaLegendsGame`, `StarterGui/MatchGui`, `Workspace/GachaLegendsGame` y `ServerStorage/GachaLegendsAssets`. Instala los módulos como se muestran arriba. `MatchConfig.Enabled` y `Maps.Normal.Enabled` permanecen en `false` hasta que existan mapa, rutas, modelos, unidades, oleadas y balance. Sigue [Tower Defense README](Docs/Systems/TowerDefense/README.md).
+La base de partida vive en `ReplicatedStorage/GachaLegendsGame`, `ServerScriptService/GachaLegendsGame`, `StarterGui/MatchGui`, `Workspace/GachaLegendsGame` y `ServerStorage/GachaLegendsAssets`. Instala los módulos como se muestran arriba. `MatchConfig.Enabled` y `Maps.Normal.Enabled` permanecen en `false` hasta que existan mapa, rutas, modelos, unidades, catálogo/pesos de enemigos, jefes y balance. Sigue [Tower Defense README](Docs/Systems/TowerDefense/README.md).
 
 ## Reglas de seguridad de la migración
 
