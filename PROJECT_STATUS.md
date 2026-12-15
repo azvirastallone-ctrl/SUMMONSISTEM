@@ -32,7 +32,7 @@ Este documento distingue entre archivos presentes en GitHub, integración en Rob
 | Home | Pantalla y navegación presentes | Pulido, responsive y validación |
 | Teléfono R6 | PhonePropFactory provisional | Prueba aislada, animaciones reales e integración |
 | Characters | Sistema existente conservado | Pruebas de integración y multiplayer |
-| Summon | Sistema existente conservado | Pruebas completas de gacha, rotación y persistencia |
+| Summon | Sistema existente conservado; dependencia de rotación duplicada eliminada | Pruebas completas de gacha, rotación y persistencia |
 | PlayerData | Módulo compartido existente; grants de prueba y reset destructivo neutralizados | Session lock, concurrencia y pruebas de migración/guardado |
 | Lobby | Configuración y teletransportes existentes | Construcción de zonas/destinos y pruebas |
 | Missions | Servicio y claims base; remotes limitados por frecuencia | Conectar eventos reales y probar guardados |
