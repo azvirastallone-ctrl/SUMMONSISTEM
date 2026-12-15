@@ -72,7 +72,7 @@ local details = create("TextLabel", {
     Position = UDim2.fromOffset(16, 31),
     Size = UDim2.new(0.58, -16, 0, 20),
     BackgroundTransparency = 1,
-    Text = "HORDE — / —    BASE —    COINS —",
+    Text = "HORDE — / —    03:00    BASE —    COINS —",
     TextColor3 = colors.Muted,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
@@ -245,13 +245,14 @@ else
             if activeMatch and not unitButtonsLoaded then loadDeployableUnits() end
             status.Text = string.upper(tostring(state.MapKey or "MATCH")) .. "  /  " .. string.upper(tostring(state.State or ""))
             status.TextColor3 = colors.Gold
-            details.Text = string.format("HORDE %s / %s    BASE %s    COINS %s    UNITS %s/%s",
+            local remaining = math.max(0, tonumber(state.HordeTimeRemaining) or 0)
+            local timerText = string.format("%02d:%02d", math.floor(remaining / 60), remaining % 60)
+            details.Text = string.format("HORDE %s/%s  %s  BASE %s  COINS %s",
                 tostring(state.CurrentHorde or 0),
                 tostring(state.TotalHordes or 0),
+                timerText,
                 tostring(state.BaseHealth or 0),
-                tostring(state.Coins or 0),
-                tostring(state.UnitCount or 0),
-                tostring(state.UnitLimit or 6))
+                tostring(state.Coins or 0))
             startButton.Text = activeMatch and "MATCH ACTIVE" or "START MATCH"
             startButton.Active = Config.Enabled == true and not activeMatch
         end)
