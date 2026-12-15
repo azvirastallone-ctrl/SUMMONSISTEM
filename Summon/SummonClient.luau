@@ -31,21 +31,21 @@ gui.DisplayOrder = 40
 --========================================================
 
 local Colors = {
-	Background = Color3.fromRGB(9, 11, 17),
-	Panel = Color3.fromRGB(18, 21, 30),
-	Panel2 = Color3.fromRGB(31, 36, 49),
+	Background = Color3.fromRGB(3, 8, 15),
+	Panel = Color3.fromRGB(8, 17, 29),
+	Panel2 = Color3.fromRGB(16, 31, 48),
 	White = Color3.fromRGB(245, 245, 250),
 	Muted = Color3.fromRGB(165, 175, 190),
-	Gold = Color3.fromRGB(255, 220, 120),
-	Blue = Color3.fromRGB(100, 185, 255),
-	Purple = Color3.fromRGB(190, 125, 255),
+	Gold = Color3.fromRGB(229, 192, 126),
+	Blue = Color3.fromRGB(105, 202, 225),
+	Purple = Color3.fromRGB(170, 145, 226),
 	NeonWhite = Color3.fromRGB(255, 255, 255),
 }
 
 local RarityColors = {
-	[3] = Color3.fromRGB(100, 175, 255),
-	[4] = Color3.fromRGB(190, 125, 255),
-	[5] = Color3.fromRGB(255, 220, 120),
+	[3] = Color3.fromRGB(105, 202, 225),
+	[4] = Color3.fromRGB(170, 145, 226),
+	[5] = Color3.fromRGB(229, 192, 126),
 }
 
 --========================================================
