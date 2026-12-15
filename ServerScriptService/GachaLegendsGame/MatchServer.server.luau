@@ -15,6 +15,7 @@ local MatchService = require(ServerFolder:WaitForChild("MatchService"))
 local EnemyService = require(ServerFolder:WaitForChild("EnemyService"))
 local WaveService = require(ServerFolder:WaitForChild("WaveService"))
 local UnitPlacementService = require(ServerFolder:WaitForChild("UnitPlacementService"))
+local UnitUpgradeService = require(ServerFolder:WaitForChild("UnitUpgradeService"))
 local MatchRewards = require(ServerFolder:WaitForChild("MatchRewards"))
 
 local function getOrCreate(parent, name, className)
@@ -34,11 +35,14 @@ local remotes = getOrCreate(Shared, "Remotes", "Folder")
 local requestStart = getOrCreate(remotes, "RequestMatchStart", "RemoteFunction")
 local requestPlacement = getOrCreate(remotes, "RequestUnitPlacement", "RemoteFunction")
 local getMatchState = getOrCreate(remotes, "GetMatchState", "RemoteFunction")
+local requestUnitUpgrade = getOrCreate(remotes, "RequestUnitUpgrade", "RemoteFunction")
+local requestUnitSell = getOrCreate(remotes, "RequestUnitSell", "RemoteFunction")
 local matchStateUpdated = getOrCreate(remotes, "MatchStateUpdated", "RemoteEvent")
 local matchEnded = getOrCreate(remotes, "MatchEnded", "RemoteEvent")
 
 local startCooldowns = {}
 local placementCooldowns = {}
+local unitActionCooldowns = {}
 
 local function getWorld()
     local world = workspace:FindFirstChild(Config.WorldFolder)
@@ -236,9 +240,32 @@ getMatchState.OnServerInvoke = function(player)
     return MatchService.GetPublicState(match, player)
 end
 
+local function canUseUnitAction(player)
+    local now = os.clock()
+    local previous = unitActionCooldowns[player]
+    if previous and now - previous < 0.25 then return false end
+    unitActionCooldowns[player] = now
+    return true
+end
+
+requestUnitUpgrade.OnServerInvoke = function(player, model)
+    if not canUseUnitAction(player) then return {Success = false, Error = "RateLimited"} end
+    local match = MatchService.GetByPlayer(player)
+    if not match then return {Success = false, Error = "NoActiveMatch"} end
+    return UnitUpgradeService.Upgrade(player, match, model, Config)
+end
+
+requestUnitSell.OnServerInvoke = function(player, model)
+    if not canUseUnitAction(player) then return {Success = false, Error = "RateLimited"} end
+    local match = MatchService.GetByPlayer(player)
+    if not match then return {Success = false, Error = "NoActiveMatch"} end
+    return UnitUpgradeService.Sell(player, match, model, Config)
+end
+
 Players.PlayerRemoving:Connect(function(player)
     startCooldowns[player] = nil
     placementCooldowns[player] = nil
+    unitActionCooldowns[player] = nil
     local match = MatchService.RemovePlayer(player)
     if match and match.State == "Aborted" then
         EnemyService.ClearMatch(match)
