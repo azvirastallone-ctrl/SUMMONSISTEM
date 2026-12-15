@@ -627,6 +627,7 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     			local value = leaderstats and leaderstats:FindFirstChild("Azuras")
     			if value then value.Value = data.Azuras end
     		end
+            return {Success = true, Data = BuildClientData(player)}
     
     	elseif action == "EquipSkin" then
     		local skinKey = payload.Skin
