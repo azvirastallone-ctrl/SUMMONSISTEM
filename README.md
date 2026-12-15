@@ -1,21 +1,23 @@
 # GACHA LEGENDS — Roblox systems
 
-Repositorio principal de scripts, configuraciones y documentación de Gacha Legends.
+Repositorio principal de scripts, configuraciones, assets de referencia y documentación de Gacha Legends.
 
 ## Organización
 
-El repositorio replica los servicios de Roblox Studio. Las carpetas de primer nivel indican el servicio real donde debe instalarse cada archivo:
+El repositorio replica los servicios de Roblox Studio. Las carpetas de primer nivel indican el servicio donde debe instalarse cada archivo:
 
 - `ReplicatedStorage/`: módulos compartidos, configuraciones, catálogos y compatibilidad con `StellarOdyssey`.
 - `ServerScriptService/`: scripts y módulos de servidor.
-- `ServerStorage/`: reservado para contenido de servidor que no se replica al cliente (aún sin archivos).
 - `StarterGui/`: clientes heredados que conservan sus ScreenGui.
-- `StarterPlayer/StarterPlayerScripts/`: controladores LocalScript del jugador.
+- `StarterPlayer/`: controladores LocalScript del jugador.
 - `Workspace/`: scripts que deben ser hijos de partes del mundo.
-- `Docs/`: documentación y especificaciones; no se copia a Roblox Studio.
+- `Docs/`: documentación, especificaciones, fases y pruebas; no se copia a Roblox Studio.
 
-## Guías
+## Empieza aquí
 
+- [Lista maestra de pendientes](Docs/Backlog/README.md)
+- [Fases y prioridades](Docs/Backlog/PHASES.md)
+- [Checklist de pruebas en Studio](Docs/Backlog/STUDIO_VALIDATION.md)
 - [Mapa exacto de Roblox Studio](STUDIO_STRUCTURE.md)
 - [Estado actual del proyecto](PROJECT_STATUS.md)
 - [Arquitectura de UI](Docs/UI/ARCHITECTURE.md)
@@ -28,13 +30,18 @@ El repositorio replica los servicios de Roblox Studio. Las carpetas de primer ni
 
 ## Sistemas protegidos y reglas
 
-- `Characters` y `Summon` se conservan como sistemas existentes; esta migración solo cambia la ubicación de sus archivos en el repositorio.
+- `Characters` y `Summon` se conservan como sistemas existentes. No reemplazar sus contratos de datos/acciones sin una revisión específica.
 - No renombrar `ReplicatedStorage.StellarOdyssey` ni sus dependencias.
-- No crear un segundo sistema de persistencia: todos los servicios existentes comparten `ServerScriptService.StellarServer.PlayerData`.
-- Los remotes de Summon, Characters y Missions se crean desde servidor; no crear duplicados manualmente.
+- No crear un segundo sistema de persistencia: los sistemas existentes comparten `ServerScriptService.StellarServer.PlayerData`.
+- Los remotes se crean desde los scripts de servidor correspondientes; inspeccionar antes de añadir otros.
+- Monedas, compras, recompensas, ownership, progreso y teletransportes deben validarse en servidor.
 - No considerar un sistema terminado hasta instalarlo y probarlo en Roblox Studio.
 - GitHub no sincroniza automáticamente con Roblox Studio. Usa el mapa de instalación.
 
-## Nota sobre el proyecto
+## Dirección visual
 
-La reorganización de carpetas no implica que los scripts ya estén instalados, ni que hayan sido probados en Roblox Studio. Consulta `PROJECT_STATUS.md` y los planes de prueba antes de publicar.
+La dirección acordada para la interfaz es Honkai: Star Rail: base oscura/grafito, acentos dorados, superficies limpias, jerarquía clara y animaciones discretas. Home está planteado como un teléfono físico para avatar R6; la integración cinematográfica depende de pruebas y assets reales.
+
+## Nota
+
+La reorganización de carpetas y los commits de documentación no implican que los scripts ya estén instalados, ni que hayan sido probados en Roblox Studio. Consulta el backlog y el estado del proyecto antes de publicar.
