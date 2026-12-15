@@ -102,6 +102,23 @@ function MissionsScreen:Build()
     }, self.Context.Content)
     self.Root = root
 
+    local atmosphere = create("Frame", {
+        Name = "CinematicAtmosphere",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = colors.BackgroundDeep,
+        BackgroundTransparency = 0.12,
+        BorderSizePixel = 0,
+        ZIndex = 0,
+    }, root)
+    create("UIGradient", {
+        Rotation = 24,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(8, 29, 46)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(5, 14, 26)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(2, 6, 13)),
+        }),
+    }, atmosphere)
+
     label(root, "Title", "MISSIONS", 25, colors.Text, fonts.Display,
         UDim2.fromOffset(2, 0), UDim2.new(0.7, 0, 0, 32))
     label(root, "Subtitle", "OPERATIONS  /  OBJECTIVES  /  BATTLE PASS EXP", 9,
