@@ -1569,8 +1569,8 @@ for _, player in ipairs(Players:GetPlayers()) do
 	task.spawn(LoadPlayer, player)
 end
 
-local GlobalBannerRotations =
-	require(ServerFolder:WaitForChild("GlobalBannerRotations"))
+-- Global featured rotations are implemented in this server file.
+-- Do not load a second rotation module or write to a parallel rotation store.
 --========================================================
 -- INITIALIZATION LOG
 --========================================================
