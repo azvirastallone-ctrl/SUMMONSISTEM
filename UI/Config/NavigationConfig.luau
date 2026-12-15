@@ -11,6 +11,7 @@ NavigationConfig.Groups = {
         Items = {
             { Key = "Home", Label = "HOME", Short = "HM" },
             { Key = "Characters", Label = "CHARACTERS", Short = "CH" },
+            { Key = "Team", Label = "TEAM", Short = "TM" },
             { Key = "Summon", Label = "SUMMON", Short = "SU" },
         },
     },
