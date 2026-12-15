@@ -38,8 +38,11 @@ ReplicatedStorage
 │   ├── CharacterSystemConfig (ModuleScript)
 │   ├── SummonConfig (ModuleScript)
 │   └── UIController (ModuleScript)
-└── LobbySystem (Folder)
-    └── LobbyConfig (ModuleScript)
+├── LobbySystem (Folder)
+│   └── LobbyConfig (ModuleScript)
+└── GachaLegendsGame (Folder)
+    └── Config (Folder)
+        └── MatchConfig (ModuleScript)
 ```
 
 Los módulos dentro de `StellarOdyssey` conservan el nombre y la ruta que esperan los sistemas existentes. Los RemoteEvents y RemoteFunctions se crean por los scripts de servidor cuando corresponde; no crear duplicados. La rotación global está implementada dentro de `SummonServer`; no se instala un módulo de rotación adicional.
@@ -55,6 +58,14 @@ ServerScriptService
 │   ├── SkinGrantService (ModuleScript)
 │   ├── MissionService (ModuleScript)
 │   └── MissionServer (Script)
+├── GachaLegendsGame (Folder)
+│   ├── MatchService (ModuleScript)
+│   ├── EnemyService (ModuleScript)
+│   ├── WaveService (ModuleScript)
+│   ├── UnitPlacementService (ModuleScript)
+│   ├── UnitCombatService (ModuleScript)
+│   ├── MatchRewards (ModuleScript)
+│   └── MatchServer (Script)
 └── LobbyServer (Script)
 ```
 
@@ -68,8 +79,10 @@ StarterGui
 │   └── CharactersClient (LocalScript)
 ├── SummonGui (ScreenGui)
 │   └── SummonClient (LocalScript)
-└── ShopGui (ScreenGui)
-    └── ShopClient (LocalScript)
+├── ShopGui (ScreenGui)
+│   └── ShopClient (LocalScript)
+└── MatchGui (ScreenGui)
+    └── MatchClient (LocalScript)
 ```
 
 Son clientes heredados. No los elimines hasta validar la integración de sus adaptadores en Studio.
@@ -89,16 +102,37 @@ StarterPlayer
 
 ```text
 Workspace
-└── Interactions
-    └── SummonPart (Part)
-        └── OpenSummon (Script)
+├── Interactions
+│   └── SummonPart (Part)
+│       └── OpenSummon (Script)
+└── GachaLegendsGame (Folder; world content required by MatchConfig)
+    ├── MatchStart (Part)
+    ├── Maps (Folder)
+    │   └── Normal (Folder)
+    │       ├── EnemySpawn (Part)
+    │       ├── EnemyPath (Folder; numbered waypoint Parts)
+    │       ├── BaseCore (Part)
+    │       └── BuildArea (Part)
+    ├── ActiveEnemies (Folder; created by MatchServer)
+    └── ActiveUnits (Folder; created by MatchServer)
 ```
 
 `OpenSummon.server.luau` debe instalarse como Script hijo de la parte que abre la interfaz de invocación. El script usa `script.Parent` como la parte física. Si tu parte tiene otro nombre, puedes conservar el nombre real de tu parte en Studio y colocar el Script dentro de ella.
 
 El sistema de Lobby existente también espera `Workspace.Lobby` con las carpetas/partes definidas por `LobbyConfig`. No se crean automáticamente las piezas del mapa.
 
-## 6. Carpetas reservadas y documentación
+## 6. ServerStorage
+
+```text
+ServerStorage
+└── GachaLegendsAssets (Folder)
+    ├── Enemies (Folder; enemy Models)
+    └── Units (Folder; unit Models)
+```
+
+Los modelos de combate permanecen en ServerStorage y se clonan desde el servidor. No se replican como catálogo editable por el cliente.
+
+## 7. Carpetas reservadas y documentación
 
 - `ServerStorage/`: reservado para modelos y recompensas que deban permanecer solo en servidor; todavía no contiene archivos fuente.
 - `Lighting/` y `SoundService/`: se configuran directamente en Studio; no hay scripts actuales que deban copiarse allí.
@@ -111,7 +145,11 @@ El sistema de Lobby existente también espera `Workspace.Lobby` con las carpetas
 3. Copia los clientes de `StarterGui`.
 4. Copia `Main` y `LobbyClient` a `StarterPlayerScripts`.
 5. Coloca `OpenSummon` como Script hijo de la parte física de invocación.
-6. Prueba en una experiencia privada y revisa Output antes de publicar.
+6. Instala MatchGui, GachaLegendsGame y MatchServer solo cuando vayas a preparar el modo; déjalo deshabilitado hasta completar el contenido de Docs/Systems/TowerDefense/README.md.\n7. Prueba en una experiencia privada y revisa Output antes de publicar.
+
+## Tower Defense — instalación adicional (modo deshabilitado)
+
+La base de partida vive en `ReplicatedStorage/GachaLegendsGame`, `ServerScriptService/GachaLegendsGame`, `StarterGui/MatchGui`, `Workspace/GachaLegendsGame` y `ServerStorage/GachaLegendsAssets`. Instala los módulos como se muestran arriba. `MatchConfig.Enabled` y `Maps.Normal.Enabled` permanecen en `false` hasta que existan mapa, rutas, modelos, unidades, oleadas y balance. Sigue [Tower Defense README](Docs/Systems/TowerDefense/README.md).
 
 ## Reglas de seguridad de la migración
 
