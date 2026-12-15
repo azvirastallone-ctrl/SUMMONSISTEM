@@ -1,9 +1,7 @@
 -- GACHA LEGENDS - UNIT PLACEMENT SERVICE
 -- ServerScriptService > GachaLegendsGame > UnitPlacementService (ModuleScript)
 
-local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlayerData = require(game:GetService("ServerScriptService"):WaitForChild("StellarServer"):WaitForChild("PlayerData"))
 local MissionService = require(game:GetService("ServerScriptService"):WaitForChild("StellarServer"):WaitForChild("MissionService"))
@@ -79,6 +77,14 @@ function UnitPlacementService.Place(player, match, unitKey, position, config, ac
     local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
     if not root or (root.Position - position).Magnitude > (tonumber(config.UnitPlacementDistance) or 160) then
         return {Success = false, Error = "PlacementTooFar"}
+    end
+
+    local minimumSpacing = math.max(0, tonumber(config.MinimumUnitSpacing) or 5)
+    for _, existing in ipairs(unitList) do
+        if existing and existing.Parent
+            and (existing:GetPivot().Position - position).Magnitude < minimumSpacing then
+            return {Success = false, Error = "PlacementTooClose"}
+        end
     end
 
     local cost = math.max(0, math.floor(tonumber(definition.Cost) or 0))
