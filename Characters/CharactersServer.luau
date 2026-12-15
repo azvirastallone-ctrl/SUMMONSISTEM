@@ -55,6 +55,7 @@ local function GetOwnedCharacterData(player)
 	data.Weapons = type(data.Weapons) == "table" and data.Weapons or {}
 	data.CharacterProgress = type(data.CharacterProgress) == "table" and data.CharacterProgress or {}
 	data.EquippedWeapons = type(data.EquippedWeapons) == "table" and data.EquippedWeapons or {}
+	data.EquippedTeam = type(data.EquippedTeam) == "table" and data.EquippedTeam or {}
 	data.UnlockedSkins = type(data.UnlockedSkins) == "table" and data.UnlockedSkins or {}
 	data.EquippedSkins = type(data.EquippedSkins) == "table" and data.EquippedSkins or {}
 	data.Echoes = type(data.Echoes) == "table" and data.Echoes or {}
@@ -242,6 +243,12 @@ local function BuildClientData(player)
 		UnlockedSkins = unlockedSkins,
 		EquippedSkins = data.EquippedSkins,
 		EquippedWeapons = data.EquippedWeapons,
+		EquippedTeam = data.EquippedTeam,
+		PlayerProgress = {
+			Level = math.max(1, math.floor(tonumber(data.PlayerLevel) or 1)),
+			Experience = math.max(0, tonumber(data.PlayerExperience) or 0),
+			ExperienceToNext = math.max(1, tonumber(data.PlayerExperienceToNext) or 1000),
+		},
 		Echoes = echoes,
 		Inventory = data.Inventory,
 		Currencies = {
@@ -266,6 +273,47 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 	local data = GetOwnedCharacterData(player)
 	if not data then
 		return {Success = false, Error = "DataNotLoaded"}
+	end
+
+	-- Six-slot team loadout. The server validates ownership and uniqueness;
+	-- clients can never equip a character they do not own.
+	if action == "EquipTeamSlot" then
+		local slot = tonumber(payload.Slot)
+		local characterKey = payload.Character
+		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
+			return {Success = false, Error = "InvalidTeamSlot"}
+		end
+		if not IsValidCharacter(characterKey) then
+			return {Success = false, Error = "InvalidCharacter"}
+		end
+		if (tonumber(data.Characters[characterKey]) or 0) < 1 then
+			return {Success = false, Error = "CharacterNotOwned"}
+		end
+		for equippedSlot, equippedCharacter in pairs(data.EquippedTeam) do
+			if tonumber(equippedSlot) ~= slot and equippedCharacter == characterKey then
+				return {Success = false, Error = "CharacterAlreadyEquipped"}
+			end
+		end
+		local previous = data.EquippedTeam[tostring(slot)]
+		data.EquippedTeam[tostring(slot)] = characterKey
+		if not PlayerData.Save(player) then
+			data.EquippedTeam[tostring(slot)] = previous
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+	elseif action == "ClearTeamSlot" then
+		local slot = tonumber(payload.Slot)
+		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
+			return {Success = false, Error = "InvalidTeamSlot"}
+		end
+		local slotKey = tostring(slot)
+		local previous = data.EquippedTeam[slotKey]
+		data.EquippedTeam[slotKey] = nil
+		if not PlayerData.Save(player) then
+			data.EquippedTeam[slotKey] = previous
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
 	end
 
 	local characterKey = payload.Character
