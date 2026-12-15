@@ -13,7 +13,7 @@ local Config = require(Shared:WaitForChild("Config"):WaitForChild("MatchConfig")
 local ServerFolder = script.Parent
 local MatchService = require(ServerFolder:WaitForChild("MatchService"))
 local EnemyService = require(ServerFolder:WaitForChild("EnemyService"))
-local WaveService = require(ServerFolder:WaitForChild("WaveService"))
+local HordeService = require(ServerFolder:WaitForChild("HordeService"))
 local UnitPlacementService = require(ServerFolder:WaitForChild("UnitPlacementService"))
 local UnitUpgradeService = require(ServerFolder:WaitForChild("UnitUpgradeService"))
 local MatchRewards = require(ServerFolder:WaitForChild("MatchRewards"))
@@ -104,30 +104,8 @@ local function validateMapContent(mapFolder, mapConfig)
     end
     if enabledUnits == 0 then return false, "UnitCatalogNotReady" end
 
-    for waveIndex, wave in ipairs(mapConfig.Waves or {}) do
-        if type(wave) ~= "table" or type(wave.Groups) ~= "table" or #wave.Groups == 0 then
-            return false, "WaveGroupMissing:" .. tostring(waveIndex)
-        end
-        for _, group in ipairs(wave.Groups) do
-            local enemyKey = group.EnemyKey
-            local definition = Config.Enemies[enemyKey]
-            if type(definition) ~= "table" or definition.Enabled ~= true then
-                return false, "EnemyNotConfigured:" .. tostring(enemyKey)
-            end
-            local modelName = definition.ModelName or enemyKey
-            local model = enemyFolder:FindFirstChild(modelName)
-            if not model or not model:IsA("Model") then
-                return false, "EnemyModelMissing:" .. tostring(modelName)
-            end
-            if (tonumber(definition.Health) or 0) <= 0
-                or (tonumber(definition.Speed) or 0) <= 0 then
-                return false, "EnemyStatsInvalid:" .. tostring(enemyKey)
-            end
-            if (tonumber(group.Count) or 0) < 1 then
-                return false, "InvalidWaveGroupCount"
-            end
-        end
-    end
+    local hordeOk, hordeError = HordeService.Validate(mapConfig, Config, enemyFolder)
+    if not hordeOk then return false, hordeError end
 
     return true
 end
@@ -143,7 +121,7 @@ local function runMatch(player, mapKey)
     if type(mapConfig) ~= "table" or mapConfig.Enabled ~= true then
         return {Success = false, Error = "MapNotEnabled"}
     end
-    if type(mapConfig.Waves) ~= "table" or #mapConfig.Waves == 0
+    if (tonumber(mapConfig.HordeCount) or 0) < 1
         or (tonumber(mapConfig.BaseHealth) or 0) <= 0 then
         return {Success = false, Error = "MapConfigurationIncomplete"}
     end
@@ -178,7 +156,7 @@ local function runMatch(player, mapKey)
 
     pushState(match)
     task.spawn(function()
-        local outcome, reason = WaveService.Run(match, Config, EnemyService, activeEnemies, pushState)
+        local outcome, reason = HordeService.Run(match, Config, EnemyService, activeEnemies, pushState)
         if match.State == "Running" then
             MatchService.Finish(match, outcome)
         end
