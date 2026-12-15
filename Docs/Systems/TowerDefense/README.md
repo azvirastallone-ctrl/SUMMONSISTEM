@@ -1,21 +1,52 @@
-# Tower Defense — backend de partida
+# Tower Defense — sistema de hordas continuas
 
-El primer bloque del loop principal ya está creado en GitHub. Es una base server-authoritative, no una afirmación de que el modo esté listo para jugar: permanece deshabilitada hasta instalar mapa, modelos, oleadas, unidades y valores de balance aprobados.
+El loop de combate usa **hordas**, no oleadas tradicionales. Cada horda mantiene una ventana de aparición continua de 3 minutos: durante ese tiempo el servidor genera enemigos aleatorios desde el catálogo configurado. No existen grupos de enemigos preescritos por oleada.
+
+El backend permanece deshabilitado hasta que existan mapas, unidades, enemigos, pesos de aparición, jefes y balance aprobados. La lógica ya contempla el nuevo flujo, pero todavía no hay probabilidades ni roster real configurados.
 
 ## Archivos
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `ReplicatedStorage/GachaLegendsGame/Config/MatchConfig.luau` | Configuración de mapas, unidades, enemigos, economía y recompensas |
-| `ServerScriptService/GachaLegendsGame/MatchService.luau` | Crear, consultar, terminar y liberar partidas |
+| `ReplicatedStorage/GachaLegendsGame/Config/MatchConfig.luau` | Mapas, duración/ritmo de hordas, catálogo y categorías de enemigos, pesos, unidades, economía y recompensas |
+| `ServerScriptService/GachaLegendsGame/MatchService.luau` | Crear, consultar, terminar y liberar partidas; publica horda actual/total |
 | `ServerScriptService/GachaLegendsGame/EnemyService.luau` | Spawn, movimiento por waypoints, vida, daño y llegada a la base |
-| `ServerScriptService/GachaLegendsGame/WaveService.luau` | Secuencia de oleadas, intermedios y condición de victoria/derrota |
+| `ServerScriptService/GachaLegendsGame/HordeService.luau` | Generación continua aleatoria, pesos de aparición, jefes de horda y jefe final |
 | `ServerScriptService/GachaLegendsGame/UnitPlacementService.luau` | Ownership, equipo, coste, área y límite de despliegue |
 | `ServerScriptService/GachaLegendsGame/UnitCombatService.luau` | Selección de objetivo, alcance, daño y cooldown |
 | `ServerScriptService/GachaLegendsGame/UnitUpgradeService.luau` | Upgrade por nivel configurado y venta con reembolso configurable |
 | `ServerScriptService/GachaLegendsGame/MatchRewards.luau` | Recompensas persistentes e integración con misiones |
 | `ServerScriptService/GachaLegendsGame/MatchServer.server.luau` | Remotes, validación de inicio, cooldowns y orquestación |
-| `StarterGui/MatchGui/MatchClient.client.luau` | HUD, selector de unidades equipadas, click/tap para desplegar, selección de unidad y acciones upgrade/sell |
+| `StarterGui/MatchGui/MatchClient.client.luau` | HUD, horda actual/total, selector de unidades, despliegue y acciones upgrade/sell |
+
+## Reglas de aparición
+
+Cada entrada de `Config.Enemies` debe tener una categoría:
+
+| Categoría | Comportamiento |
+| --- | --- |
+| `Common` | Entra en el sorteo aleatorio durante los 3 minutos |
+| `Elite` | Entra en el sorteo aleatorio durante los 3 minutos |
+| `MiniBoss` | Puede aparecer aleatoriamente durante los 3 minutos |
+| `HordeBoss` | Se genera al terminar cada horda que no sea la final |
+| `FinalBoss` | Se genera al terminar la última horda; es el jefe principal |
+
+Las tres categorías aleatorias usan `SpawnWeight`. La probabilidad real de una entrada es:
+
+`probabilidad = SpawnWeight del enemigo / suma de SpawnWeight de todo el catálogo aleatorio`
+
+Los pesos son relativos, no porcentajes. Por ejemplo, un peso 20 frente a un peso 10 equivale a una proporción 2:1 dentro del pool elegible. No se han asignado valores de ejemplo como balance real: todos los pesos deben permanecer en 0 hasta aprobar el catálogo y las probabilidades.
+
+## Ciclo de cada horda
+
+1. El servidor publica el número de horda actual.
+2. Durante exactamente 180 segundos, genera enemigos de forma continua según `HordeSpawnIntervalSeconds`.
+3. Cada selección aleatoria se hace con el pool de categorías `Common`, `Elite` y `MiniBoss`, ponderado por `SpawnWeight`.
+4. Al terminar el temporizador, deja de generar enemigos normales y aparece el jefe de esa horda (`HordeBoss`).
+5. La siguiente horda no comienza hasta derrotar al jefe de horda y limpiar los enemigos que sigan vivos.
+6. En la última horda, el jefe de cierre es `FinalBoss`, no un `HordeBoss`. Derrotarlo da la victoria.
+
+La cadencia técnica inicial está en `HordeSpawnIntervalSeconds = 1` y es provisional, pendiente de pruebas de densidad y rendimiento. La duración sí queda fijada en 180 segundos.
 
 ## Jerarquía necesaria en Studio
 
@@ -29,7 +60,7 @@ ServerScriptService
 └── GachaLegendsGame (Folder)
     ├── MatchService (ModuleScript)
     ├── EnemyService (ModuleScript)
-    ├── WaveService (ModuleScript)
+    ├── HordeService (ModuleScript)
     ├── UnitPlacementService (ModuleScript)
     ├── UnitCombatService (ModuleScript)
     ├── UnitUpgradeService (ModuleScript)
@@ -52,40 +83,35 @@ Workspace
     │       └── BuildArea (Part)
     ├── ActiveEnemies (Folder; creado por servidor)
     └── ActiveUnits (Folder; creado por servidor)
-
-StarterGui
-└── MatchGui (ScreenGui)
-    └── MatchClient (LocalScript)
 ```
 
-## Cómo habilitar un mapa
+## Cómo preparar un mapa y su catálogo
 
 1. Crear la jerarquía anterior con Parts reales y probar la ruta en Studio.
-2. Poner modelos de enemigos en `ServerStorage/GachaLegendsAssets/Enemies`.
-3. Poner modelos de unidades en `ServerStorage/GachaLegendsAssets/Units`.
-4. Registrar en MatchConfig cada enemigo con `Enabled=true`, `ModelName`, `Health`, `Speed`, `BaseDamage` y `RewardCoins`.
-5. Registrar unidades con `Enabled=true`, `CharacterKey`, `ModelName`, `Cost`, `Damage`, `Range` y `Cooldown`.
-6. Definir `StartingCoins`, `BaseHealth`, `Waves` y recompensas de Oro tras aprobar el balance.
-7. Configurar `Maps.Normal.Enabled=true` y después `Config.Enabled=true`.
-8. Probar en una experiencia privada con varios clientes antes de publicar.
+2. Poner los modelos de enemigos en `ServerStorage/GachaLegendsAssets/Enemies`.
+3. Poner los modelos de unidades en `ServerStorage/GachaLegendsAssets/Units`.
+4. Registrar cada enemigo con `Enabled`, `Category`, `SpawnWeight`, `ModelName`, `Health`, `Speed`, `BaseDamage` y `RewardCoins`.
+5. Clasificar el catálogo antes de asignar pesos: Common, Elite, MiniBoss, HordeBoss y FinalBoss.
+6. Asignar `HordeBossKey` y `FinalBossKey` al mapa. Son referencias a entradas del catálogo, no nombres de modelos inventados.
+7. Definir `HordeCount`, `StartingCoins`, `BaseHealth`, unidades, upgrades y recompensas tras aprobar el balance.
+8. Configurar `Maps.Normal.Enabled=true` y después `Config.Enabled=true`, únicamente tras validar todo en una experiencia privada.
 
-## Reglas de partida
+## Reglas de partida y seguridad
 
+- El servidor es dueño del estado, temporizador, selección aleatoria, pesos, spawn, movimiento, combate, monedas y resultado.
 - El jugador debe estar cerca de `MatchStart` para pedir entrada.
-- El servidor comprueba mapa, partes, waypoints, wave groups, modelos, stats y perfil.
 - Solo se pueden desplegar unidades que el jugador posea y tenga equipadas en su equipo.
 - Las posiciones deben estar dentro de BuildArea y no demasiado cerca de otra unidad.
-- Enemigos, movimiento, vida, daño, monedas de partida, resultado y rewards son controlados por servidor.
-- Cada fin de partida usa un GUID de servidor para evitar repetir el claim de misión.
-- Las misiones reciben progreso solo desde el servidor.
-- Si falla el spawn de un enemigo o falta contenido, la partida se aborta; nunca se declara victoria por omitir contenido faltante.
+- El servidor valida que haya pool aleatorio con peso positivo, modelos y estadísticas, y los dos tipos de jefe.
+- Si falla un spawn o falta contenido, la partida se aborta; nunca se declara victoria por omitir contenido faltante.
 
-## Limitaciones pendientes
+## Pendientes
 
-- No hay catálogo real de unidades/enemigos ni modelos incluidos.
-- No hay mapa, rutas, wave data ni economía aprobada en el repositorio.
+- No hay catálogo real de enemigos ni modelos incluidos.
+- No hay probabilidades aprobadas. Los `SpawnWeight` permanecen en 0.
+- Falta decidir el número total de hordas y balancear la cadencia de aparición.
+- Falta configurar las referencias de jefe de horda y jefe final con modelos reales.
+- No hay mapa, unidades ni economía aprobados.
 - MatchClient ya permite seleccionar unidades configuradas/equipadas, tocar o hacer click dentro del mapa para desplegar, seleccionar una unidad aliada y solicitar upgrade/venta. Falta prueba de input y UX en Studio.
-- El backend de upgrade/venta ya existe con remotes validados; cada unidad necesita definir `Upgrades[level]` y el reembolso permanece en 0 hasta balance.
-- No hay mejoras/venta de unidades, habilidades activas, matchmaking de grupo ni reconexión a partidas.
-- No se ha probado en Roblox Studio.
-- Las recompensas están en 0 y el modo está deshabilitado por seguridad.
+- No hay habilidades activas/pasivas, matchmaking de grupo ni reconexión a partidas.
+- No se ha probado en Roblox Studio; el modo permanece deshabilitado.
