@@ -21,14 +21,14 @@ local Controller = require(folder:WaitForChild("UIController"))
 local GetData = folder:WaitForChild("GetSummonData")
 
 local C = {
-	BG = Color3.fromRGB(7, 10, 16),
-	Panel = Color3.fromRGB(15, 20, 30),
-	Panel2 = Color3.fromRGB(22, 29, 42),
-	Line = Color3.fromRGB(55, 67, 87),
+	BG = Color3.fromRGB(3, 8, 15),
+	Panel = Color3.fromRGB(8, 17, 29),
+	Panel2 = Color3.fromRGB(16, 31, 48),
+	Line = Color3.fromRGB(92, 145, 174),
 	Text = Color3.fromRGB(239, 243, 250),
-	Muted = Color3.fromRGB(143, 155, 174),
-	Gold = Color3.fromRGB(224, 185, 105),
-	Blue = Color3.fromRGB(105, 170, 225),
+	Muted = Color3.fromRGB(153, 181, 199),
+	Gold = Color3.fromRGB(229, 192, 126),
+	Blue = Color3.fromRGB(105, 202, 225),
 }
 
 local function create(className, properties, parent)
@@ -66,6 +66,13 @@ local header = create("Frame", {
 	BackgroundColor3 = C.Panel,
 	BorderSizePixel = 0,
 }, root)
+create("UIGradient", {
+    Rotation = 0,
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 43, 62)),
+        ColorSequenceKeypoint.new(1, C.Panel),
+    }),
+}, header)
 local title = label(header, "STELLAR EXCHANGE", 24, C.Text, Enum.Font.GothamBold)
 title.Position = UDim2.fromOffset(32, 12)
 title.Size = UDim2.new(0.5, 0, 0, 30)
