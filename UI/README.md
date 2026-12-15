@@ -16,7 +16,7 @@ Each screen is an independent ModuleScript registered through ScreenRegistry.
 | Game Modes | Mode elevator selection; server destination validation pending Studio test |
 | Enchantment | Read-only trait reference; no reroll service |
 | Missions | Dedicated catalog, server-owned progress service and validated claim remotes implemented; temporary 45-day test season active, gameplay event hooks pending |
-| Battle Pass | Dedicated 100-level F2P/P2W catalog; live BP EXP/level display connected to MissionService; reward grants, premium purchase and claims pending |
+| Battle Pass | Three horizontal 100-level Free / Premium / Ultimate lanes; shared BP EXP/level display; reward grants, purchases and claims pending |
 | Guild, Missions, Index, Raids, Events, Profile, Settings | Design/status pages registered; server data/actions pending |
 | Separate Inventory / Armory / Progression menus | Intentionally not created to avoid duplicating Characters |
 
@@ -108,10 +108,7 @@ character list, weapon equipment, stats, upgrades and ascensions.
   `StellarOdyssey.UIController` BindableEvents. Lobby terminals also use its
   `OpenPage` event to route registered shared screens.
 - Missions has a dedicated daily, weekly and season-milestone catalog. MissionService validates objective progress, duplicate claims and match completion on the server. Gameplay controllers still need to call its trusted API. The daily reset is 00:00 UTC (18:00 on the previous day in central Mexico, UTC-6). `Config.Season.StartUnix` is temporarily set to 1797207316 for the test season SEASON_001_TEST, beginning 2026-12-14 00:15:16 UTC (18:15:16 central Mexico on Dec 13). Replace it before official launch. Guild and clan missions remain unconfigured.
-- Battle Pass displays 100 levels in separate F2P and P2W paths. The catalog
-  totals are fixed at 50,000 Oro / 6,400 Azuras for F2P and 150,000 Oro /
-  12,800 Azuras for P2W. Unit rewards are paired with their matching weapon.
-  The exact level curve is 800 XP at level 1, increasing by 28 per level; level 99 requires 3,544 XP and level 100 requires 215,028 total. Mission claims and match XP are saved through the existing PlayerData cache. Battle Pass reward claims, premium purchase and placeholder asset grants remain pending.
+- Battle Pass now displays three horizontally scrolling 100-level lanes: Free (40 pulls / 6,400 Azuras), Premium (80 additional pulls / 12,800 Azuras) and Ultimate (160 additional pulls / 25,600 Azuras). Each pull costs 160 Azuras. Ultimate ownership also unlocks Premium; Premium does not unlock Ultimate. The Free catalog currently totals 50,000 Oro and the Premium catalog 150,000 Oro. Unit rewards remain paired with their matching weapon in those existing tracks. The shared XP curve remains 800 XP at level 1, increasing by 28 per level; level 99 requires 3,544 XP and level 100 requires 215,028 total. Mission claims and match XP are saved through PlayerData. Battle Pass reward claims, purchase receipts and placeholder asset grants remain pending.
 - Game Modes is the mode-elevator selection interface. It can request a server
   teleport only after a mode is enabled in the server-owned GameModeConfig and
   has either a valid same-place spawn part or an approved PlaceId. All modes
