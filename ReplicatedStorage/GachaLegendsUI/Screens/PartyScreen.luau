@@ -474,11 +474,12 @@ function PartyScreen:RenderMembers()
 
     local members = self.PartyState and self.PartyState.Members or {}
     if #members == 0 then
-        members = {{
+        members = {self.SelfMember or {
             UserId = player.UserId,
             Name = player.Name,
             DisplayName = player.DisplayName,
             IsLeader = true,
+            EquippedUnits = {},
         }}
     end
 
@@ -616,6 +617,7 @@ function PartyScreen:Refresh()
         return
     end
     self.PartyState = result.Party
+    self.SelfMember = result.SelfMember
     self.Invitations = result.Invitations or {}
     self:RenderMembers()
     self:RenderPlayers()
