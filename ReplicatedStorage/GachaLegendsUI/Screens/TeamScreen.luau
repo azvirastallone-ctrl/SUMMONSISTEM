@@ -63,6 +63,59 @@ local function imageForCharacter(key)
     return Assets.Image(entry.Portrait or entry.Icon or "")
 end
 
+-- Expected inside each character Model:
+-- SlotPoses (Folder)
+--   PoseSlot1 (Animation)
+--   PoseSlot2 (Animation)
+--   ...
+--   PoseSlot6 (Animation)
+-- Each animation is selected by the character's equipped team position.
+local function playSlotPose(model, slot)
+    local poseFolder = model:FindFirstChild("SlotPoses", true)
+        or model:FindFirstChild("Poses", true)
+    if not poseFolder then return nil end
+
+    local pose = poseFolder:FindFirstChild("PoseSlot" .. tostring(slot))
+    if not pose or not pose:IsA("Animation") or pose.AnimationId == "" then
+        return nil
+    end
+
+    local humanoid = model:FindFirstChildOfClass("Humanoid")
+    local animator
+    if humanoid then
+        animator = humanoid:FindFirstChildOfClass("Animator")
+        if not animator then
+            animator = Instance.new("Animator")
+            animator.Parent = humanoid
+        end
+    else
+        local controller = model:FindFirstChildOfClass("AnimationController")
+        if not controller then
+            controller = Instance.new("AnimationController")
+            controller.Name = "ViewportAnimationController"
+            controller.Parent = model
+        end
+        animator = controller:FindFirstChildOfClass("Animator")
+        if not animator then
+            animator = Instance.new("Animator")
+            animator.Parent = controller
+        end
+    end
+
+    local ok, track = pcall(function()
+        return animator:LoadAnimation(pose)
+    end)
+    if not ok or not track then
+        warn("[TeamScreen] Could not load PoseSlot" .. tostring(slot) .. " for " .. model.Name)
+        return nil
+    end
+
+    track.Looped = true
+    track.Priority = Enum.AnimationPriority.Action
+    track:Play(0.2, 1, 1)
+    return track
+end
+
 local function cloneModel(source)
     local changed = {}
     local previous = source.Archivable
@@ -347,6 +400,11 @@ end
 
 function TeamScreen:RenderFormation()
     if not self.StageWorld then return end
+    self.ActivePoseTracks = self.ActivePoseTracks or {}
+    for _, track in ipairs(self.ActivePoseTracks) do
+        pcall(function() track:Stop(0) end)
+    end
+    table.clear(self.ActivePoseTracks)
     for _, child in ipairs(self.StageWorld:GetChildren()) do child:Destroy() end
 
     local modelFolder = Stellar:FindFirstChild("CharacterModels")
@@ -375,6 +433,10 @@ function TeamScreen:RenderFormation()
                     end
                     clone.Parent = self.StageWorld
                     clone:PivotTo(CFrame.new(X_POSITIONS[slot], 0, 0))
+                    local poseTrack = playSlotPose(clone, slot)
+                    if poseTrack then
+                        table.insert(self.ActivePoseTracks, poseTrack)
+                    end
                     local bounds, size = clone:GetBoundingBox()
                     maxHeight = math.max(maxHeight, size.Y)
                     local bottom = bounds.Position.Y - size.Y / 2
