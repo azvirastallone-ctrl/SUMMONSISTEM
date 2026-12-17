@@ -53,11 +53,9 @@ local function getEquippedUnits(member)
     local data = PlayerData.Get(member)
     if not data or not data.Loaded then return {} end
 
-    -- EquippedTeam is the authoritative mirror of the currently selected
-    -- Team preset (01-06). Read it directly so Party always shows the
-    -- exact formation currently active in the Team screen.
+    -- EquippedTeam is the committed gameplay lineup. It changes only when
+    -- the player presses EQUIP TEAM, never when they browse/edit another preset.
     local equippedTeam = type(data.EquippedTeam) == "table" and data.EquippedTeam or {}
-    local activePreset = math.clamp(math.floor(tonumber(data.ActiveTeamPreset) or 1), 1, 6)
 
     local units = {}
     for slot = 1, 6 do
