@@ -27,7 +27,7 @@ Do not create duplicate remotes manually.
 
 ## Quest board rules
 
-- The guild posts exactly **10 available contracts** per rotation.
+- The guild posts exactly **6 available contracts** per rotation.
 - The board rotates every **3,600 seconds (1 hour)** using a server-time period.
 - Players may have at most **2 accepted, unclaimed contracts** at once.
 - A completed contract remains in an active slot until its reward is claimed.
@@ -39,13 +39,17 @@ Do not create duplicate remotes manually.
 
 The catalog is in `ReplicatedStorage/GachaLegendsUI/Config/MissionConfig.luau`.
 It currently contains 15 board contracts; the server deterministically selects
-10 unique offers for each one-hour period. Contracts are ranked from 1 to 5 stars
+6 unique offers for each one-hour period. Contracts are ranked from 1 to 5 stars
 in the current catalog. Board contract rewards include individual Player EXP,
 Battle Pass EXP, Rank EXP, Oro, Azuras, and 1–3 guaranteed random item slots.
-The item slots are selected from the live `Assets.InventoryItems` catalog in
-`ReplicatedStorage/StellarOdyssey/AssetCatalog.luau`; the selected keys are
-existing `data.Inventory` item IDs, not quest-specific hardcoded entries.
-Higher-star contracts grant larger EXP/currency ranges and more item slots.
+Every item reward slot is shown as its own square preview tile. The exact item is
+rolled when the reward is claimed from the live `Assets.InventoryItems` catalog.
+Catalog items declare a `Classification` (Common, Uncommon, Rare or Epic), and
+each mission difficulty has its own classification probability table in
+`MissionConfig.Rewards.ItemClassificationChances`. Once a classification is
+rolled, an eligible item within that class is selected using its catalog Weight.
+The current catalog only includes real inventory IDs; future objects can be
+added to the catalog without changing the mission definitions.
 
 ## Server gameplay integration
 
@@ -111,4 +115,4 @@ not progress. Do not simulate or fabricate mission events.
 
 ## Reward economy
 
-Board contract rewards are rolled by the server when the completed contract is claimed. Player EXP, BP EXP, Rank EXP, Oro and Azuras use star-based ranges in `MissionConfig.Rewards`. One, two or three inventory items are selected independently from the current `Assets.InventoryItems` catalog according to mission star level, then credited using their actual catalog keys in `data.Inventory`. The client never determines reward amounts, item selection or drop outcomes.
+Board contract rewards are rolled by the server when the completed contract is claimed. Player EXP, BP EXP, Rank EXP, Oro and Azuras use star-based ranges in `MissionConfig.Rewards`. One, two or three inventory items are selected independently from the current `Assets.InventoryItems` catalog according to mission star level. The server first rolls an item classification using the star-based probability table, then chooses an eligible object from that class using its catalog weight. All items are credited using their actual catalog keys in `data.Inventory`. The client never determines reward amounts, item classifications, item selection or drop outcomes.
