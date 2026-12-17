@@ -466,6 +466,17 @@ for _, group in ipairs(NavigationConfig.Groups) do
     end
 end
 
+-- Safety fallback: keep PARTY available even if a stale or overridden
+-- NavigationConfig is loaded at runtime. Avoid creating a duplicate button.
+if not activeButtons.Party then
+    makeNavigationButton({
+        Key = "Party",
+        Label = "PARTY",
+        Short = "PT",
+    }, navScroll, 500)
+    warn("[GachaLegendsUI] PARTY navigation fallback created; check the loaded NavigationConfig.")
+end
+
 for index, item in ipairs(NavigationConfig.FooterItems) do
     makeNavigationButton(item, footer, index)
 end
