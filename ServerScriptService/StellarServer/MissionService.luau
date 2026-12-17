@@ -195,75 +195,95 @@ local function addRankExperience(data, amount)
     return granted, selected.Name, nextRank and math.max(0, nextRank.RequiredTotalXP - data.RankExperience) or 0
 end
 
-local function getMissionDropPool(star)
+local function getMissionDropPool(star, classification)
     local pool = {}
     for itemId, definition in pairs(Assets.InventoryItems or {}) do
         if type(definition) == "table"
+            and tostring(definition.Classification or "Common") == classification
             and math.floor(tonumber(definition.MinMissionStar) or 1) <= star
             and (tonumber(definition.Weight) or 0) > 0 then
-            table.insert(pool, {
-                Item = itemId,
-                Name = tostring(definition.Name or itemId),
-                Weight = math.max(0, tonumber(definition.Weight) or 0),
-            })
+            table.insert(pool, {Item = itemId, Name = tostring(definition.Name or itemId),
+                Weight = math.max(0, tonumber(definition.Weight) or 0), Classification = classification})
         end
     end
     table.sort(pool, function(a, b) return a.Item < b.Item end)
     return pool
 end
 
+local function getEligibleClassificationChances(star)
+    local configured = Config.Rewards.ItemClassificationChances[star] or {}
+    local eligible, total = {}, 0
+    for _, classification in ipairs({"Common", "Uncommon", "Rare", "Epic"}) do
+        local chance = math.max(0, tonumber(configured[classification]) or 0)
+        if chance > 0 and #getMissionDropPool(star, classification) > 0 then
+            table.insert(eligible, {Name = classification, Weight = chance})
+            total += chance
+        end
+    end
+    if total <= 0 then
+        return #getMissionDropPool(star, "Common") > 0 and {{Name = "Common", Weight = 100, Chance = 100}} or {}
+    end
+    for _, entry in ipairs(eligible) do
+        entry.Chance = math.floor((entry.Weight / total) * 1000 + 0.5) / 10
+    end
+    return eligible
+end
+
 local function buildRewardPreview(star)
     local currency = Config.Rewards.Currency[star]
-    local pool = getMissionDropPool(star)
-    local names = {}
-    for index, item in ipairs(pool) do
-        if index <= 4 then table.insert(names, item.Name) end
+    local chanceEntries, labels = getEligibleClassificationChances(star), {}
+    for _, entry in ipairs(chanceEntries) do
+        table.insert(labels, string.upper(entry.Name) .. " " .. tostring(entry.Chance) .. "%")
     end
-    if #pool > 4 then table.insert(names, "+" .. tostring(#pool - 4) .. " more") end
     return {
         PlayerExpMin = Config.Rewards.PlayerExperience[star].Min,
         PlayerExpMax = Config.Rewards.PlayerExperience[star].Max,
         RankExpMin = Config.Rewards.RankExperience[star].Min,
         RankExpMax = Config.Rewards.RankExperience[star].Max,
-        OroMin = currency.Oro.Min,
-        OroMax = currency.Oro.Max,
-        AzurasMin = currency.Azuras.Min,
-        AzurasMax = currency.Azuras.Max,
+        OroMin = currency.Oro.Min, OroMax = currency.Oro.Max,
+        AzurasMin = currency.Azuras.Min, AzurasMax = currency.Azuras.Max,
         ItemSlots = Config.Rewards.ItemSlots[star] or 1,
-        DropSummary = table.concat(names, " / "),
+        ItemClassificationChances = chanceEntries,
+        DropSummary = table.concat(labels, "  /  "),
     }
 end
 
 local function grantCatalogDrops(data, star)
-    local pool = getMissionDropPool(star)
     local slots = math.max(1, math.floor(tonumber(Config.Rewards.ItemSlots[star]) or 1))
     local amountRange = Config.Rewards.ItemAmounts[star] or {Min = 1, Max = 1}
-    local granted = {}
+    local chances, granted = getEligibleClassificationChances(star), {}
     data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
-    local totalWeight = 0
-    for _, item in ipairs(pool) do totalWeight += item.Weight end
-    if totalWeight <= 0 then return granted end
+    local totalChance = 0
+    for _, entry in ipairs(chances) do totalChance += entry.Weight end
+    if totalChance <= 0 then return granted end
 
     for _ = 1, slots do
-        local roll = math.random() * totalWeight
-        local running, selected = 0, pool[#pool]
-        for _, item in ipairs(pool) do
-            running += item.Weight
-            if roll <= running then selected = item; break end
+        local roll = math.random() * totalChance
+        local running, selectedClass = 0, chances[#chances]
+        for _, entry in ipairs(chances) do
+            running += entry.Weight
+            if roll <= running then selectedClass = entry; break end
         end
-        local amount = math.random(
-            math.floor(tonumber(amountRange.Min) or 1),
-            math.floor(tonumber(amountRange.Max) or 1)
-        )
-        data.Inventory[selected.Item] = math.max(0, tonumber(data.Inventory[selected.Item]) or 0) + amount
-        local existing
-        for _, entry in ipairs(granted) do
-            if entry.Item == selected.Item then existing = entry; break end
-        end
-        if existing then
-            existing.Amount += amount
-        else
-            table.insert(granted, {Item = selected.Item, Name = selected.Name, Amount = amount})
+        local pool, itemWeight = getMissionDropPool(star, selectedClass.Name), 0
+        for _, item in ipairs(pool) do itemWeight += item.Weight end
+        if itemWeight > 0 then
+            local itemRoll, itemRunning = math.random() * itemWeight, 0
+            local selected = pool[#pool]
+            for _, item in ipairs(pool) do
+                itemRunning += item.Weight
+                if itemRoll <= itemRunning then selected = item; break end
+            end
+            local amount = math.random(math.floor(tonumber(amountRange.Min) or 1),
+                math.floor(tonumber(amountRange.Max) or 1))
+            data.Inventory[selected.Item] = math.max(0, tonumber(data.Inventory[selected.Item]) or 0) + amount
+            local existing
+            for _, entry in ipairs(granted) do if entry.Item == selected.Item then existing = entry; break end end
+            if existing then
+                existing.Amount += amount
+            else
+                table.insert(granted, {Item = selected.Item, Name = selected.Name,
+                    Classification = selected.Classification, Amount = amount})
+            end
         end
     end
     return granted
