@@ -19,7 +19,11 @@ TeamScreen.__index = TeamScreen
 
 local SLOT_COUNT = 6
 local PRESET_COUNT = 6
-local X_POSITIONS = {-8.2, -4.9, -1.65, 1.65, 4.9, 8.2}
+-- Staggered stage positions create a layered, off-center formation.
+local X_POSITIONS = {-8.4, -5.35, -2.15, 1.25, 4.75, 8.35}
+local Z_POSITIONS = {-2.8, 1.9, -1.7, 2.5, -2.25, 1.35}
+local SLOT_SCREEN_X = {0.085, 0.255, 0.425, 0.595, 0.765, 0.935}
+local SLOT_SCREEN_Y = {0.59, 0.46, 0.63, 0.45, 0.60, 0.48}
 
 local function create(className, properties, parent)
     local object = Instance.new(className)
@@ -283,8 +287,8 @@ function TeamScreen:Build()
         local hit = create("TextButton", {
             Name = "FormationSlot" .. slot,
             AnchorPoint = Vector2.new(0.5, 0.5),
-            Position = UDim2.new(x, 0, 0.61, 0),
-            Size = UDim2.new(1 / SLOT_COUNT, 0, 0.70, 0),
+            Position = UDim2.new(SLOT_SCREEN_X[slot], 0, SLOT_SCREEN_Y[slot], 0),
+            Size = UDim2.new(1 / SLOT_COUNT, 0, 0.76, 0),
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             AutoButtonColor = false,
@@ -432,7 +436,7 @@ function TeamScreen:RenderFormation()
                         end
                     end
                     clone.Parent = self.StageWorld
-                    clone:PivotTo(CFrame.new(X_POSITIONS[slot], 0, 0))
+                    clone:PivotTo(CFrame.new(X_POSITIONS[slot], 0, Z_POSITIONS[slot]))
                     local poseTrack = playSlotPose(clone, slot)
                     if poseTrack then
                         table.insert(self.ActivePoseTracks, poseTrack)
@@ -629,8 +633,8 @@ function TeamScreen:updateResponsiveLayout()
     self.StageViewport.Size = UDim2.new(1, -(mobile and 82 or 112), 1, 0)
     for slot, entry in pairs(self.SlotButtons) do
         local x = (slot - 0.5) / SLOT_COUNT
-        entry.Button.Position = UDim2.new(x, 0, 0.61, 0)
-        entry.Button.Size = UDim2.new(1 / SLOT_COUNT, 0, 0.70, 0)
+        entry.Button.Position = UDim2.new(SLOT_SCREEN_X[slot], 0, SLOT_SCREEN_Y[slot], 0)
+        entry.Button.Size = UDim2.new(1 / SLOT_COUNT, 0, 0.76, 0)
         entry.Name.TextSize = mobile and 7 or (compact and 9 or 11)
         entry.Plus.TextSize = mobile and 30 or 42
     end
