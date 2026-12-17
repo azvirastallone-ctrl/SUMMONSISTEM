@@ -403,6 +403,22 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
             }, unitTile)
             corner(unitImage, 5)
             unitImage:SetAttribute("UnitName", unit.Name or unit.Key or "")
+            local namePlate = create("TextLabel", {
+                Name = "UnitName",
+                AnchorPoint = Vector2.new(0, 1),
+                Position = UDim2.new(0, 0, 1, 0),
+                Size = UDim2.new(1, 0, 0, 19),
+                BackgroundColor3 = Color3.fromRGB(7, 12, 18),
+                BackgroundTransparency = 0.18,
+                BorderSizePixel = 0,
+                Text = tostring(unit.Name or unit.Key or "UNIT"),
+                TextColor3 = Color3.fromRGB(245, 247, 249),
+                TextSize = 7,
+                Font = fonts.Heading,
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                ZIndex = unitImage.ZIndex + 1,
+            }, unitTile)
+            namePlate.TextXAlignment = Enum.TextXAlignment.Center
         elseif unit then
             local initials = label(unitTile, "UnitInitial", string.sub(unit.Name or unit.Key or "?", 1, 1),
                 14, Color3.fromRGB(219, 235, 244), fonts.Heading,
@@ -616,7 +632,7 @@ function PartyScreen:Open()
         self.RefreshLoopActive = true
         task.spawn(function()
             while self.Root and self.Root.Visible do
-                task.wait(8)
+                task.wait(2)
                 if self.Root and self.Root.Visible then
                     self:Refresh()
                 end
