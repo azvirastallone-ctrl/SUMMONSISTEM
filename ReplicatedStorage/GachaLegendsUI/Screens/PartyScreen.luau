@@ -315,8 +315,8 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
     username.TextXAlignment = Enum.TextXAlignment.Center
     username.TextTruncate = Enum.TextTruncate.AtEnd
 
-    -- Show the six formation slots beneath the player's profile.
-    local equippedTitle = label(card, "EquippedTitle", "EQUIPPED UNITS", 6,
+    -- Six equipped units are displayed in two clear rows of three.
+    label(card, "EquippedTitle", "EQUIPPED UNITS", 6,
         Color3.fromRGB(142, 169, 184), fonts.Heading,
         UDim2.new(0, 8, 0, 115), UDim2.new(1, -16, 0, 11))
 
@@ -326,29 +326,29 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
         unitsBySlot[tonumber(unit.Slot) or 0] = unit
     end
 
-    local unitRow = create("Frame", {
+    local unitGrid = create("Frame", {
         Name = "EquippedUnits",
-        Position = UDim2.new(0, 7, 0, 130),
-        Size = UDim2.new(1, -14, 0, 34),
+        Position = UDim2.new(0, 7, 0, 129),
+        Size = UDim2.new(1, -14, 0, 78),
         BackgroundTransparency = 1,
     }, card)
-    create("UIListLayout", {
+    create("UIGridLayout", {
+        Name = "EquippedUnitsLayout",
+        CellPadding = UDim2.fromOffset(4, 4),
+        CellSize = UDim2.new(1/3, -3, 0, 37),
+        FillDirectionMaxCells = 3,
         FillDirection = Enum.FillDirection.Horizontal,
-        HorizontalAlignment = Enum.HorizontalAlignment.Center,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        Padding = UDim.new(0, 3),
         SortOrder = Enum.SortOrder.LayoutOrder,
-    }, unitRow)
+    }, unitGrid)
 
     for slot = 1, 6 do
         local unit = unitsBySlot[slot]
         local unitTile = create("Frame", {
             Name = "UnitSlot_" .. slot,
             LayoutOrder = slot,
-            Size = UDim2.new(1/6, -3, 1, 0),
             BackgroundColor3 = Color3.fromRGB(17, 25, 33),
             BorderSizePixel = 0,
-        }, unitRow)
+        }, unitGrid)
         corner(unitTile, 4)
         stroke(unitTile, unit and (unit.Rarity >= 5 and Color3.fromRGB(232, 184, 91)
             or unit.Rarity == 4 and Color3.fromRGB(164, 124, 222)
@@ -375,6 +375,40 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
                 UDim2.fromScale(0, 0), UDim2.fromScale(1, 1))
             emptySlot.TextXAlignment = Enum.TextXAlignment.Center
         end
+    end
+
+    -- Player profile stats shown under the formation.
+    local statsRow = create("Frame", {
+        Name = "PlayerStats",
+        Position = UDim2.new(0, 7, 0, 213),
+        Size = UDim2.new(1, -14, 0, 31),
+        BackgroundColor3 = Color3.fromRGB(20, 30, 39),
+        BorderSizePixel = 0,
+    }, card)
+    corner(statsRow, 5)
+
+    local statValues = {
+        {"LV", tostring(member.Level or 1)},
+        {"WINS", tostring(member.Wins or 0)},
+        {"LOSSES", tostring(member.Losses or 0)},
+        {"RANK", tostring(member.Rank or "UNRANKED")},
+    }
+    for statIndex, stat in ipairs(statValues) do
+        local statCell = create("Frame", {
+            Name = "Stat_" .. stat[1],
+            Position = UDim2.new((statIndex - 1) / 4, 0, 0, 0),
+            Size = UDim2.new(1/4, 0, 1, 0),
+            BackgroundTransparency = 1,
+        }, statsRow)
+        local statLabel = label(statCell, "Label", stat[1], 6,
+            Color3.fromRGB(119, 146, 161), fonts.Heading,
+            UDim2.new(0, 0, 0, 2), UDim2.new(1, 0, 0, 10))
+        statLabel.TextXAlignment = Enum.TextXAlignment.Center
+        local statValue = label(statCell, "Value", stat[2], 9,
+            Color3.fromRGB(231, 242, 248), fonts.Heading,
+            UDim2.new(0, 0, 0, 12), UDim2.new(1, 0, 0, 15))
+        statValue.TextXAlignment = Enum.TextXAlignment.Center
+        statValue.TextTruncate = Enum.TextTruncate.AtEnd
     end
 
     if member.IsLeader then
