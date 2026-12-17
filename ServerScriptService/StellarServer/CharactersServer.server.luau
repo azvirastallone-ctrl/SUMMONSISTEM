@@ -63,6 +63,35 @@ local function GetOwnedCharacterData(player)
 		for slot, characterKey in pairs(data.EquippedTeam) do legacy[tostring(slot)] = characterKey end
 		data.TeamPresets[tostring(data.ActiveTeamPreset)] = legacy
 	end
+
+	-- One-time cleanup for empty presets that older builds accidentally filled
+	-- with an exact copy of EquippedTeam when the player selected them.
+	if data.TeamPresetCleanupV1 ~= true then
+		local function sameTeam(first, second)
+			for slot = 1, 6 do
+				local key = tostring(slot)
+				if (first[key] or first[slot]) ~= (second[key] or second[slot]) then
+					return false
+				end
+			end
+			for slot in pairs(first) do
+				local numericSlot = tonumber(slot)
+				if not numericSlot or numericSlot < 1 or numericSlot > 6 then
+					return false
+				end
+			end
+			return true
+		end
+		for preset = 1, 6 do
+			local presetKey = tostring(preset)
+			local savedPreset = data.TeamPresets[presetKey]
+			if preset ~= data.ActiveTeamPreset and type(savedPreset) == "table"
+				and next(savedPreset) ~= nil and sameTeam(savedPreset, data.EquippedTeam) then
+				data.TeamPresets[presetKey] = {}
+			end
+		end
+		data.TeamPresetCleanupV1 = true
+	end
 	data.UnlockedSkins = type(data.UnlockedSkins) == "table" and data.UnlockedSkins or {}
 	data.EquippedSkins = type(data.EquippedSkins) == "table" and data.EquippedSkins or {}
 	data.Echoes = type(data.Echoes) == "table" and data.Echoes or {}
