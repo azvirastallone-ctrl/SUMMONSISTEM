@@ -315,10 +315,56 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
     username.TextXAlignment = Enum.TextXAlignment.Center
     username.TextTruncate = Enum.TextTruncate.AtEnd
 
-    -- Six equipped units are displayed in two clear rows of three.
+    -- Player stats are split into left (level/rank) and right (wins/losses).
+    local statsRow = create("Frame", {
+        Name = "PlayerStats",
+        Position = UDim2.new(0, 7, 0, 115),
+        Size = UDim2.new(1, -14, 0, 36),
+        BackgroundColor3 = Color3.fromRGB(20, 30, 39),
+        BorderSizePixel = 0,
+    }, card)
+    corner(statsRow, 5)
+
+    local function makeStatGroup(name, xScale, statA, valueA, statB, valueB)
+        local group = create("Frame", {
+            Name = name,
+            Position = UDim2.new(xScale, 0, 0, 0),
+            Size = UDim2.new(0.5, 0, 1, 0),
+            BackgroundTransparency = 1,
+        }, statsRow)
+
+        local first = label(group, statA .. "Label", statA, 6,
+            Color3.fromRGB(119, 146, 161), fonts.Heading,
+            UDim2.new(0, 4, 0, 3), UDim2.new(0.42, -4, 0, 11))
+        first.TextXAlignment = Enum.TextXAlignment.Left
+        local firstValue = label(group, statA .. "Value", valueA, 8,
+            Color3.fromRGB(231, 242, 248), fonts.Heading,
+            UDim2.new(0, 4, 0, 15), UDim2.new(0.42, -4, 0, 16))
+        firstValue.TextXAlignment = Enum.TextXAlignment.Left
+        firstValue.TextTruncate = Enum.TextTruncate.AtEnd
+
+        local second = label(group, statB .. "Label", statB, 6,
+            Color3.fromRGB(119, 146, 161), fonts.Heading,
+            UDim2.new(0.48, 0, 0, 3), UDim2.new(0.52, -4, 0, 11))
+        second.TextXAlignment = Enum.TextXAlignment.Left
+        local secondValue = label(group, statB .. "Value", valueB, 8,
+            Color3.fromRGB(231, 242, 248), fonts.Heading,
+            UDim2.new(0.48, 0, 0, 15), UDim2.new(0.52, -4, 0, 16))
+        secondValue.TextXAlignment = Enum.TextXAlignment.Left
+        secondValue.TextTruncate = Enum.TextTruncate.AtEnd
+    end
+
+    makeStatGroup("ProgressStats", 0,
+        "LEVEL", tostring(member.Level or 1),
+        "RANK", tostring(member.Rank or "UNRANKED"))
+    makeStatGroup("RecordStats", 0.5,
+        "WINS", tostring(member.Wins or 0),
+        "LOSSES", tostring(member.Losses or 0))
+
+    -- Larger 3-by-2 unit portraits, with a square constraint on every slot.
     label(card, "EquippedTitle", "EQUIPPED UNITS", 6,
         Color3.fromRGB(142, 169, 184), fonts.Heading,
-        UDim2.new(0, 8, 0, 115), UDim2.new(1, -16, 0, 11))
+        UDim2.new(0, 8, 0, 155), UDim2.new(1, -16, 0, 10))
 
     local units = type(member.EquippedUnits) == "table" and member.EquippedUnits or {}
     local unitsBySlot = {}
@@ -328,14 +374,14 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
 
     local unitGrid = create("Frame", {
         Name = "EquippedUnits",
-        Position = UDim2.new(0, 7, 0, 129),
-        Size = UDim2.new(1, -14, 0, 78),
+        Position = UDim2.new(0, 7, 0, 168),
+        Size = UDim2.new(1, -14, 0, 90),
         BackgroundTransparency = 1,
     }, card)
     create("UIGridLayout", {
         Name = "EquippedUnitsLayout",
-        CellPadding = UDim2.fromOffset(4, 4),
-        CellSize = UDim2.new(1/3, -3, 0, 37),
+        CellPadding = UDim2.fromOffset(5, 5),
+        CellSize = UDim2.new(1/3, -4, 0.5, -3),
         FillDirectionMaxCells = 3,
         FillDirection = Enum.FillDirection.Horizontal,
         SortOrder = Enum.SortOrder.LayoutOrder,
@@ -349,10 +395,14 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
             BackgroundColor3 = Color3.fromRGB(17, 25, 33),
             BorderSizePixel = 0,
         }, unitGrid)
-        corner(unitTile, 4)
+        corner(unitTile, 5)
+        create("UIAspectRatioConstraint", {
+            AspectRatio = 1,
+            DominantAxis = Enum.DominantAxis.Width,
+        }, unitTile)
         stroke(unitTile, unit and (unit.Rarity >= 5 and Color3.fromRGB(232, 184, 91)
             or unit.Rarity == 4 and Color3.fromRGB(164, 124, 222)
-            or Color3.fromRGB(91, 151, 174)) or Color3.fromRGB(72, 91, 104), 0.35, 1)
+            or Color3.fromRGB(91, 151, 174)) or Color3.fromRGB(72, 91, 104), 0.3, 1.2)
 
         if unit and type(unit.Image) == "string" and unit.Image ~= "" then
             local unitImage = create("ImageLabel", {
@@ -362,53 +412,19 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
                 Image = unit.Image,
                 ScaleType = Enum.ScaleType.Crop,
             }, unitTile)
-            corner(unitImage, 4)
+            corner(unitImage, 5)
             unitImage:SetAttribute("UnitName", unit.Name or unit.Key or "")
         elseif unit then
             local initials = label(unitTile, "UnitInitial", string.sub(unit.Name or unit.Key or "?", 1, 1),
-                11, Color3.fromRGB(219, 235, 244), fonts.Heading,
+                14, Color3.fromRGB(219, 235, 244), fonts.Heading,
                 UDim2.fromScale(0, 0), UDim2.fromScale(1, 1))
             initials.TextXAlignment = Enum.TextXAlignment.Center
         else
-            local emptySlot = label(unitTile, "EmptyUnit", tostring(slot), 8,
+            local emptySlot = label(unitTile, "EmptyUnit", tostring(slot), 10,
                 Color3.fromRGB(93, 113, 126), fonts.Heading,
                 UDim2.fromScale(0, 0), UDim2.fromScale(1, 1))
             emptySlot.TextXAlignment = Enum.TextXAlignment.Center
         end
-    end
-
-    -- Player profile stats shown under the formation.
-    local statsRow = create("Frame", {
-        Name = "PlayerStats",
-        Position = UDim2.new(0, 7, 0, 213),
-        Size = UDim2.new(1, -14, 0, 31),
-        BackgroundColor3 = Color3.fromRGB(20, 30, 39),
-        BorderSizePixel = 0,
-    }, card)
-    corner(statsRow, 5)
-
-    local statValues = {
-        {"LV", tostring(member.Level or 1)},
-        {"WINS", tostring(member.Wins or 0)},
-        {"LOSSES", tostring(member.Losses or 0)},
-        {"RANK", tostring(member.Rank or "UNRANKED")},
-    }
-    for statIndex, stat in ipairs(statValues) do
-        local statCell = create("Frame", {
-            Name = "Stat_" .. stat[1],
-            Position = UDim2.new((statIndex - 1) / 4, 0, 0, 0),
-            Size = UDim2.new(1/4, 0, 1, 0),
-            BackgroundTransparency = 1,
-        }, statsRow)
-        local statLabel = label(statCell, "Label", stat[1], 6,
-            Color3.fromRGB(119, 146, 161), fonts.Heading,
-            UDim2.new(0, 0, 0, 2), UDim2.new(1, 0, 0, 10))
-        statLabel.TextXAlignment = Enum.TextXAlignment.Center
-        local statValue = label(statCell, "Value", stat[2], 9,
-            Color3.fromRGB(231, 242, 248), fonts.Heading,
-            UDim2.new(0, 0, 0, 12), UDim2.new(1, 0, 0, 15))
-        statValue.TextXAlignment = Enum.TextXAlignment.Center
-        statValue.TextTruncate = Enum.TextTruncate.AtEnd
     end
 
     if member.IsLeader then
