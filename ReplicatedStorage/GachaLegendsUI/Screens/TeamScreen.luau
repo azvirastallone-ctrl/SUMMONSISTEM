@@ -156,6 +156,9 @@ function TeamScreen.new(context)
         StatusLabel = nil,
         PresetButtons = {},
         SlotButtons = {},
+        EquippedTeamButton = nil,
+        EquippedTeamPanel = nil,
+        EquippedTeamRows = {},
         ViewportConnection = nil,
         CharacterConnection = nil,
     }, TeamScreen)
@@ -318,6 +321,92 @@ function TeamScreen:Build()
     teamName.TextStrokeTransparency = 0.5
     self.ActiveTeamName = teamName
 
+    -- Simple toggle button for a readable summary of the currently equipped team.
+    local equippedButton = create("TextButton", {
+        Name = "EquippedTeamToggle",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -24, 0, 22),
+        Size = UDim2.fromOffset(190, 34),
+        BackgroundColor3 = Color3.fromRGB(17, 25, 34),
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        AutoButtonColor = true,
+        Text = "EQUIPPED TEAM  ▼",
+        TextColor3 = Color3.fromRGB(244, 220, 174),
+        TextSize = 10,
+        Font = fonts.Heading,
+        ZIndex = 20,
+    }, root)
+    corner(equippedButton, 7)
+    stroke(equippedButton, Color3.fromRGB(208, 177, 116), 0.38, 1)
+    self.EquippedTeamButton = equippedButton
+
+    local equippedPanel = create("Frame", {
+        Name = "EquippedTeamDropdown",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -24, 0, 63),
+        Size = UDim2.fromOffset(230, 258),
+        BackgroundColor3 = Color3.fromRGB(10, 15, 22),
+        BackgroundTransparency = 0.035,
+        BorderSizePixel = 0,
+        Visible = false,
+        ZIndex = 21,
+    }, root)
+    corner(equippedPanel, 9)
+    stroke(equippedPanel, Color3.fromRGB(208, 177, 116), 0.42, 1)
+    self.EquippedTeamPanel = equippedPanel
+
+    label(equippedPanel, "DropdownTitle", "CURRENT FORMATION", 9,
+        Color3.fromRGB(224, 190, 132), fonts.Heading,
+        UDim2.fromOffset(12, 7), UDim2.new(1, -24, 0, 20), 23)
+
+    for slot = 1, SLOT_COUNT do
+        local row = create("Frame", {
+            Name = "EquippedSlot" .. slot,
+            Position = UDim2.fromOffset(9, 31 + (slot - 1) * 36),
+            Size = UDim2.new(1, -18, 0, 32),
+            BackgroundColor3 = Color3.fromRGB(25, 31, 39),
+            BackgroundTransparency = 0.18,
+            BorderSizePixel = 0,
+            ZIndex = 22,
+        }, equippedPanel)
+        corner(row, 5)
+
+        label(row, "SlotNumber", string.format("%02d", slot), 8,
+            Color3.fromRGB(190, 178, 151), fonts.Heading,
+            UDim2.fromOffset(7, 0), UDim2.fromOffset(22, 32), 24)
+
+        local portrait = create("ImageLabel", {
+            Name = "Portrait",
+            Position = UDim2.fromOffset(31, 3),
+            Size = UDim2.fromOffset(26, 26),
+            BackgroundColor3 = Color3.fromRGB(12, 17, 24),
+            BorderSizePixel = 0,
+            Image = "",
+            ScaleType = Enum.ScaleType.Crop,
+            ZIndex = 24,
+        }, row)
+        corner(portrait, 4)
+
+        local characterName = label(row, "CharacterName", "EMPTY", 9,
+            Color3.fromRGB(190, 199, 205), fonts.Heading,
+            UDim2.fromOffset(65, 0), UDim2.new(1, -72, 1, 0), 24)
+        characterName.TextTruncate = Enum.TextTruncate.AtEnd
+
+        self.EquippedTeamRows[slot] = {
+            Portrait = portrait,
+            Name = characterName,
+        }
+    end
+
+    equippedButton.Activated:Connect(function()
+        equippedPanel.Visible = not equippedPanel.Visible
+        equippedButton.Text = equippedPanel.Visible and "EQUIPPED TEAM  ▲" or "EQUIPPED TEAM  ▼"
+        if equippedPanel.Visible then
+            self:RenderEquippedTeam()
+        end
+    end)
+
     self.StatusLabel = label(root, "TeamStatus", "SELECT A CHARACTER POSITION TO EDIT",
         8, Color3.fromRGB(220, 224, 219), fonts.Heading,
         UDim2.new(0.5, -190, 1, -29), UDim2.fromOffset(380, 16), 15)
@@ -404,6 +493,33 @@ function TeamScreen:Build()
     self:updateResponsiveLayout()
 end
 
+function TeamScreen:RenderEquippedTeam()
+    if not self.EquippedTeamRows then return end
+    local equipped = self.Data and self.Data.EquippedTeam or {}
+
+    for slot = 1, SLOT_COUNT do
+        local key = equipped[tostring(slot)] or equipped[slot]
+        local info = key and Assets.CharacterInfo and Assets.CharacterInfo[key]
+        local row = self.EquippedTeamRows[slot]
+        if row then
+            row.Portrait.Image = key and imageForCharacter(key) or ""
+            row.Name.Text = key and (info and (info.Name or key) or key) or "EMPTY"
+            row.Name.TextColor3 = key and Color3.fromRGB(238, 238, 232)
+                or Color3.fromRGB(132, 145, 153)
+
+            local rarity = info and tonumber(info.Rarity) or 0
+            local rarityColor = rarity >= 5 and Color3.fromRGB(235, 195, 120)
+                or (rarity == 4 and Color3.fromRGB(183, 146, 230)
+                    or Color3.fromRGB(115, 177, 222))
+            local outline = row.Portrait:FindFirstChildOfClass("UIStroke")
+            if outline then outline:Destroy() end
+            if key then
+                stroke(row.Portrait, rarityColor, 0.25, 1)
+            end
+        end
+    end
+end
+
 function TeamScreen:RenderFormation()
     if not self.StageWorld then return end
     self.ActivePoseTracks = self.ActivePoseTracks or {}
@@ -471,6 +587,8 @@ function TeamScreen:RenderFormation()
         button.Plus.Visible = key == nil
         button.Name.Text = info and (info.Name or key) or ""
     end
+
+    self:RenderEquippedTeam()
 end
 
 function TeamScreen:RenderPresets()
