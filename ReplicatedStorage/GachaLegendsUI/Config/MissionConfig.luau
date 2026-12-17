@@ -38,7 +38,7 @@ local function quest(id, title, description, objectiveType, target, bpExp, diffi
         Target = target,
         BPExp = bpExp,
         Difficulty = difficulty,
-        Star = ({EASY = 1, NORMAL = 2, HARD = 3, ELITE = 4})[difficulty] or 1,
+        Star = ({EASY = 1, NORMAL = 2, HARD = 3, ELITE = 4, LEGEND = 5})[difficulty] or 1,
         Category = "Board",
         Track = "Individual",
     }
@@ -58,9 +58,9 @@ Config.Individual = {
         quest("Q010", "Master Engineer", "Improve your units before the next operation.", "UnitsUpgraded", 18, 400, "HARD"),
         quest("Q011", "Monster Breaker", "Defeat a relentless wave of enemies.", "EnemiesDefeated", 300, 520, "ELITE"),
         quest("Q012", "Grand Deployment", "Deploy units repeatedly across battles.", "UnitsDeployed", 25, 500, "ELITE"),
-        quest("Q013", "Unbreakable Line", "Clear a major series of enemy waves.", "WavesCleared", 40, 600, "ELITE"),
-        quest("Q014", "Champion's Record", "Complete a series of missions.", "MatchesCompleted", 6, 620, "ELITE"),
-        quest("Q015", "Grand Strategist", "Upgrade units for a major operation.", "UnitsUpgraded", 30, 580, "ELITE"),
+        quest("Q013", "Unbreakable Line", "Clear a major series of enemy waves.", "WavesCleared", 40, 600, "LEGEND"),
+        quest("Q014", "Champion's Record", "Complete a series of missions.", "MatchesCompleted", 6, 620, "LEGEND"),
+        quest("Q015", "Grand Strategist", "Upgrade units for a major operation.", "UnitsUpgraded", 30, 580, "LEGEND"),
     },
 
     Milestones = {
@@ -81,6 +81,7 @@ Config.Rewards = {
         [4] = {Oro = {Min = 1800, Max = 2600}, Azuras = {Min = 14, Max = 22}},
         [5] = {Oro = {Min = 2800, Max = 4000}, Azuras = {Min = 22, Max = 35}},
     },
+    BonusDropChance = {[1] = 35, [2] = 50, [3] = 65, [4] = 80, [5] = 95},
     BonusDrops = {
         [1] = {
             {Item = "Iron", Min = 1, Max = 2, Weight = 65, Name = "Iron"},
@@ -110,7 +111,8 @@ Config.Rewards = {
             {Item = "ForteMaterial_Lightning", Min = 1, Max = 2, Weight = 15, Name = "Forte Material"},
         },
     },
-},
+}
+
 Config.MatchCompletion = {
     ObjectiveType = "MatchesCompleted",
     BPExpPerMatch = 200,
