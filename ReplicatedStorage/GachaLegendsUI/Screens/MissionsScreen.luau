@@ -289,10 +289,12 @@ function MissionsScreen:CreatePoster(mission, index, category)
     local rewards
     if category == "Board" then
         rewards = {
+            {"PLAYER EXP", numberText(preview.PlayerExpMin or 0) .. "-" .. numberText(preview.PlayerExpMax or 0), Color3.fromRGB(71, 101, 133)},
             {"BP EXP", "+" .. numberText(mission.BPExp), RED},
+            {"RANK EXP", numberText(preview.RankExpMin or 0) .. "-" .. numberText(preview.RankExpMax or 0), Color3.fromRGB(116, 77, 137)},
             {"ORO", numberText(preview.OroMin or 0) .. "-" .. numberText(preview.OroMax or 0), Color3.fromRGB(119, 91, 43)},
             {"AZURAS", numberText(preview.AzurasMin or 0) .. "-" .. numberText(preview.AzurasMax or 0), Color3.fromRGB(54, 105, 139)},
-            {"BONUS DROP", tostring(preview.BonusDropChance or 0) .. "%", INK},
+            {"ITEM SLOTS", tostring(preview.ItemSlots or 1) .. " RANDOM", INK},
         }
     else
         rewards = {{"MILESTONE BP EXP", "+" .. numberText(mission.BPExp), RED}}
@@ -304,14 +306,14 @@ function MissionsScreen:CreatePoster(mission, index, category)
             Size = UDim2.new(1 / rewardCount, -4, 1, -6), BackgroundColor3 = PAPER, BorderSizePixel = 0,
         }, rewardPanel)
         corner(cell, 2)
-        label(cell, "RewardType", rewardData[1], 6, MUTED, fonts.Heading,
-            UDim2.fromOffset(3, 1), UDim2.new(1, -6, 0, 12))
-        local amount = label(cell, "RewardAmount", rewardData[2], 8, rewardData[3], fonts.Heading,
-            UDim2.fromOffset(3, 14), UDim2.new(1, -6, 0, 14))
+        label(cell, "RewardType", rewardData[1], 5, MUTED, fonts.Heading,
+            UDim2.fromOffset(2, 1), UDim2.new(1, -4, 0, 12))
+        local amount = label(cell, "RewardAmount", rewardData[2], 7, rewardData[3], fonts.Heading,
+            UDim2.fromOffset(2, 14), UDim2.new(1, -4, 0, 14))
         amount.TextXAlignment = Enum.TextXAlignment.Center
     end
     if category == "Board" and preview.DropSummary then
-        local poolLabel = label(poster, "DropPool", "DROP POOL  /  " .. preview.DropSummary, 6,
+        local poolLabel = label(poster, "DropPool", "RANDOM CATALOG  /  " .. preview.DropSummary, 6,
             MUTED, fonts.Heading, UDim2.fromOffset(12, 150), UDim2.new(1, -24, 0, 12))
         poolLabel.TextTruncate = Enum.TextTruncate.AtEnd
     end
