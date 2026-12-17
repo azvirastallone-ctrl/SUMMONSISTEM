@@ -1,465 +1,368 @@
 --========================================================
--- GACHA LEGENDS - MISSIONS SCREEN
--- ReplicatedStorage > GachaLegendsUI > Screens > MissionsScreen
---
--- Displays the server-owned mission state. Claims are sent to the
--- server; the client never submits progress or awards BP EXP.
+-- GACHA LEGENDS - GUILD QUEST BOARD
+-- Anime guild-style mission posters / separate milestones.
 --========================================================
-
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("GachaLegendsUI")
-local MissionConfig = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
-
 local MissionsScreen = {}
 MissionsScreen.__index = MissionsScreen
 
-local function create(className, properties, parent)
+local PAPER = Color3.fromRGB(224, 208, 174)
+local PAPER_DARK = Color3.fromRGB(190, 168, 128)
+local INK = Color3.fromRGB(45, 39, 31)
+local MUTED = Color3.fromRGB(103, 89, 68)
+local RED = Color3.fromRGB(145, 55, 47)
+local GOLD = Color3.fromRGB(194, 151, 77)
+
+local function create(className, props, parent)
     local object = Instance.new(className)
-    for key, value in pairs(properties or {}) do
-        object[key] = value
-    end
+    for key, value in pairs(props or {}) do object[key] = value end
     object.Parent = parent
     return object
 end
-
 local function corner(parent, radius)
     create("UICorner", {CornerRadius = UDim.new(0, radius)}, parent)
 end
-
 local function stroke(parent, color, transparency, thickness)
-    create("UIStroke", {
-        Color = color,
-        Transparency = transparency or 0.82,
-        Thickness = thickness or 1,
-    }, parent)
+    create("UIStroke", {Color = color, Transparency = transparency or 0.5, Thickness = thickness or 1}, parent)
 end
-
-local function label(parent, name, text, size, color, font, position, dimensions)
+local function label(parent, name, text, size, color, font, pos, dims)
     return create("TextLabel", {
-        Name = name,
-        Position = position,
-        Size = dimensions,
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        Text = text,
-        TextColor3 = color,
-        TextSize = size,
-        Font = font,
-        TextXAlignment = Enum.TextXAlignment.Left,
+        Name = name, Position = pos, Size = dims, BackgroundTransparency = 1,
+        BorderSizePixel = 0, Text = text, TextColor3 = color, TextSize = size,
+        Font = font, TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
     }, parent)
 end
-
-local function formatNumber(value)
-    local text = tostring(math.floor(tonumber(value) or 0))
-    local reversed = string.reverse(text)
-    local grouped = string.gsub(reversed, "(%d%d%d)", "%1,")
-    grouped = string.reverse(grouped)
-    if string.sub(grouped, 1, 1) == "," then
-        grouped = string.sub(grouped, 2)
-    end
+local function numberText(value)
+    local reversed = string.reverse(tostring(math.floor(tonumber(value) or 0)))
+    local grouped = string.reverse(string.gsub(reversed, "(%d%d%d)", "%1,"))
+    if string.sub(grouped, 1, 1) == "," then grouped = string.sub(grouped, 2) end
     return grouped
 end
-
-local function getRemotes()
-    local remotes = Shared:WaitForChild("Remotes", 10)
-    if not remotes then
-        return nil
-    end
-    local getState = remotes:WaitForChild("GetMissionState", 10)
-    local claim = remotes:WaitForChild("ClaimMission", 10)
-    local updated = remotes:WaitForChild("MissionStateUpdated", 10)
-    if not getState or not claim or not updated then
-        return nil
-    end
-    return getState, claim, updated
+local function remotes()
+    local folder = Shared:WaitForChild("Remotes", 10)
+    if not folder then return nil end
+    local get = folder:WaitForChild("GetMissionState", 10)
+    local claim = folder:WaitForChild("ClaimMission", 10)
+    local accept = folder:WaitForChild("AcceptMission", 10)
+    local updated = folder:WaitForChild("MissionStateUpdated", 10)
+    if not get or not claim or not accept or not updated then return nil end
+    return get, claim, accept, updated
+end
+local function difficultyColor(value)
+    if value == "EASY" then return Color3.fromRGB(63, 113, 76) end
+    if value == "NORMAL" then return Color3.fromRGB(70, 100, 139) end
+    if value == "HARD" then return Color3.fromRGB(160, 102, 44) end
+    if value == "ELITE" then return RED end
+    return GOLD
 end
 
 function MissionsScreen.new(context)
     return setmetatable({
-        Context = context,
-        Root = nil,
-        SelectedCategory = "Daily",
-        State = nil,
-        Remotes = nil,
-        StateConnection = nil,
+        Context = context, Root = nil, State = nil, Remotes = nil,
+        SelectedCategory = "Board", StateConnection = nil, TimerToken = 0,
+        ServerOffset = 0, RotationEndsAt = 0,
     }, MissionsScreen)
 end
 
 function MissionsScreen:Build()
-    if self.Root then
-        return
-    end
-
-    local colors = self.Context.Theme.Colors
-    local fonts = self.Context.Theme.Fonts
-
+    if self.Root then return end
+    local colors, fonts = self.Context.Theme.Colors, self.Context.Theme.Fonts
     local root = create("Frame", {
-        Name = "MissionsScreen",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundTransparency = 1,
-        Visible = false,
+        Name = "MissionsScreen", Size = UDim2.fromScale(1, 1),
+        BackgroundTransparency = 1, Visible = false,
     }, self.Context.Content)
     self.Root = root
-
-    local atmosphere = create("Frame", {
-        Name = "CinematicAtmosphere",
-        Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = colors.BackgroundDeep,
-        BackgroundTransparency = 0.12,
+    local bg = create("Frame", {
+        Name = "GuildBoardAtmosphere", Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = colors.BackgroundDeep, BackgroundTransparency = 0.08,
         BorderSizePixel = 0,
-        ZIndex = 0,
     }, root)
     create("UIGradient", {
-        Rotation = 24,
+        Rotation = 22,
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(12, 12, 13)),
-            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(9, 9, 10)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 6, 7)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 16, 14)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(10, 10, 11)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 7, 8)),
         }),
-    }, atmosphere)
+    }, bg)
+    label(root, "Title", "GUILD QUEST BOARD", 24, colors.Text, fonts.Display,
+        UDim2.fromOffset(2, 0), UDim2.new(0.62, 0, 0, 32))
+    label(root, "Subtitle", "REQUESTS FROM THE ADVENTURERS GUILD", 8, colors.TextMuted, fonts.Heading,
+        UDim2.fromOffset(3, 32), UDim2.new(0.62, 0, 0, 17))
 
-    label(root, "Title", "MISSIONS", 25, colors.Text, fonts.Display,
-        UDim2.fromOffset(2, 0), UDim2.new(0.7, 0, 0, 32))
-    label(root, "Subtitle", "OPERATIONS  /  OBJECTIVES  /  BATTLE PASS EXP", 9,
-        colors.TextMuted, fonts.Heading,
-        UDim2.fromOffset(3, 34), UDim2.new(0.9, 0, 0, 18))
+    self.MilestonesButton = create("TextButton", {
+        Name = "MilestonesButton", AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 0, 0, 5), Size = UDim2.fromOffset(142, 34),
+        BackgroundColor3 = colors.SurfaceRaised, BorderSizePixel = 0,
+        AutoButtonColor = true, Text = "MILESTONES  ↗",
+        TextColor3 = colors.AccentWarm, TextSize = 9, Font = fonts.Heading,
+    }, root)
+    corner(self.MilestonesButton, 6)
+    stroke(self.MilestonesButton, colors.AccentWarm, 0.45, 1)
+    self.MilestonesButton.Activated:Connect(function()
+        self:SelectCategory(self.SelectedCategory == "Milestones" and "Board" or "Milestones")
+    end)
 
     local overview = create("Frame", {
-        Name = "ProgressionOverview",
-        Position = UDim2.fromOffset(0, 61),
-        Size = UDim2.new(1, 0, 0, 82),
-        BackgroundColor3 = colors.Surface,
+        Name = "BattlePassOverview", Position = UDim2.fromOffset(0, 56),
+        Size = UDim2.new(1, 0, 0, 68), BackgroundColor3 = colors.Surface,
         BorderSizePixel = 0,
     }, root)
-    corner(overview, 8)
-    stroke(overview, colors.Border, 0.8)
-
-    label(overview, "BPLabel", "BATTLE PASS PROGRESSION", 9, colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(14, 7), UDim2.new(0.6, 0, 0, 16))
-    self.BPValue = label(overview, "BPValue", "LEVEL 1  /  0 BP EXP", 15, colors.Text, fonts.Display,
-        UDim2.fromOffset(14, 25), UDim2.new(0.65, 0, 0, 23))
-    self.BPNote = label(overview, "BPNote", "215,028 BP EXP REQUIRED FOR LEVEL 100", 8,
-        colors.TextMuted, fonts.Medium,
-        UDim2.fromOffset(14, 52), UDim2.new(0.72, 0, 0, 13))
-
-    self.SeasonStatus = create("TextLabel", {
-        Name = "SeasonStatus",
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -13, 0.5, 0),
-        Size = UDim2.fromOffset(154, 32),
-        BackgroundColor3 = colors.SurfaceRaised,
-        BorderSizePixel = 0,
-        Text = "CONNECTING...",
-        TextColor3 = colors.TextSecondary,
-        TextSize = 8,
-        Font = fonts.Heading,
+    corner(overview, 7)
+    stroke(overview, colors.Border, 0.78)
+    label(overview, "BPLabel", "BATTLE PASS EXPERIENCE", 8, colors.AccentWarm, fonts.Heading,
+        UDim2.fromOffset(13, 6), UDim2.new(0.6, 0, 0, 14))
+    self.BPValue = label(overview, "BPValue", "LEVEL 1  /  0 BP EXP", 14, colors.Text, fonts.Display,
+        UDim2.fromOffset(13, 22), UDim2.new(0.58, 0, 0, 20))
+    self.BPNote = label(overview, "BPNote", "0 XP TO NEXT LEVEL", 8, colors.TextMuted, fonts.Medium,
+        UDim2.fromOffset(13, 45), UDim2.new(0.62, 0, 0, 12))
+    self.SlotsLabel = create("TextLabel", {
+        Name = "QuestSlots", AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, -12, 0.5, 0), Size = UDim2.fromOffset(150, 25),
+        BackgroundColor3 = colors.SurfaceRaised, BorderSizePixel = 0,
+        Text = "ACTIVE CONTRACTS  0 / 2", TextColor3 = colors.TextSecondary,
+        TextSize = 8, Font = fonts.Heading,
     }, overview)
-    corner(self.SeasonStatus, 5)
+    corner(self.SlotsLabel, 5)
 
-    local categoryBar = create("Frame", {
-        Name = "CategoryBar",
-        Position = UDim2.fromOffset(0, 153),
-        Size = UDim2.new(1, 0, 0, 39),
-        BackgroundTransparency = 1,
+    local header = create("Frame", {
+        Name = "BoardHeader", Position = UDim2.fromOffset(0, 135),
+        Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1,
     }, root)
-
-    local categoryButtons = {}
-    local categories = {
-        {Key = "Daily", Text = "DAILY"},
-        {Key = "Weekly", Text = "WEEKLY"},
-        {Key = "Milestones", Text = "MILESTONES"},
-    }
-
-    for index, data in ipairs(categories) do
-        local button = create("TextButton", {
-            Name = data.Key .. "Button",
-            Position = UDim2.new((index - 1) / 3, 0, 0, 0),
-            Size = UDim2.new(1 / 3, -7, 1, 0),
-            BackgroundColor3 = colors.Surface,
-            BorderSizePixel = 0,
-            AutoButtonColor = false,
-            Text = data.Text,
-            TextColor3 = colors.TextSecondary,
-            TextSize = 9,
-            Font = fonts.Heading,
-        }, categoryBar)
-        corner(button, 6)
-        stroke(button, colors.Border, 0.82)
-        button.Activated:Connect(function()
-            self:SelectCategory(data.Key)
-        end)
-        categoryButtons[data.Key] = button
-    end
-
-    self.CategoryButtons = categoryButtons
+    self.BoardHeading = label(header, "BoardHeading", "AVAILABLE CONTRACTS  /  10", 10,
+        colors.Text, fonts.Heading, UDim2.fromOffset(2, 0), UDim2.new(0.68, 0, 1, 0))
+    self.RotationTimer = label(header, "RotationTimer", "REFRESH IN 02:00:00", 8,
+        colors.AccentWarm, fonts.Heading, UDim2.new(1, -190, 0, 0), UDim2.fromOffset(188, 38))
+    self.RotationTimer.TextXAlignment = Enum.TextXAlignment.Right
 
     self.MissionScroll = create("ScrollingFrame", {
-        Name = "MissionList",
-        Position = UDim2.fromOffset(0, 202),
-        Size = UDim2.new(1, 0, 1, -202),
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        ScrollBarImageColor3 = colors.Border,
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        Name = "MissionPosters", Position = UDim2.fromOffset(0, 174),
+        Size = UDim2.new(1, 0, 1, -174), BackgroundTransparency = 1,
+        BorderSizePixel = 0, ScrollBarThickness = 3,
+        ScrollBarImageColor3 = colors.Border, AutomaticCanvasSize = Enum.AutomaticSize.Y,
         CanvasSize = UDim2.new(),
     }, root)
-
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 144),
-        FillDirectionMaxCells = 2,
-        SortOrder = Enum.SortOrder.LayoutOrder,
+        CellSize = UDim2.new(0.5, -6, 0, 172),
+        FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.MissionScroll)
+end
 
-    self:SelectCategory("Daily")
+function MissionsScreen:RenderOverview()
+    if not self.State then return end
+    local bp = self.State.BattlePass or {}
+    self.BPValue.Text = "LEVEL " .. tostring(bp.Level or 1) .. "  /  " .. numberText(bp.XP or 0) .. " BP EXP"
+    if (bp.Level or 1) >= 100 then
+        self.BPNote.Text = "MAXIMUM BATTLE PASS LEVEL REACHED"
+    else
+        self.BPNote.Text = numberText(bp.XPIntoLevel or 0) .. " / "
+            .. numberText(bp.XPForNextLevel or 0) .. " XP TO NEXT LEVEL"
+    end
+    local board = self.State.Board or {}
+    self.SlotsLabel.Text = "ACTIVE CONTRACTS  " .. tostring(board.SlotsUsed or 0) .. " / " .. tostring(board.MaxAccepted or 2)
+    self.RotationEndsAt = tonumber(board.EndsAt) or 0
+    self.ServerOffset = (tonumber(self.State.ServerTime) or os.time()) - os.time()
 end
 
 function MissionsScreen:RefreshState()
-    local getState, _, updated = getRemotes()
-    if not getState then
-        self.SeasonStatus.Text = "SERVER NOT INSTALLED"
-        self.SeasonStatus.TextColor3 = self.Context.Theme.Colors.TextMuted
-        return
-    end
-
-    self.Remotes = {GetState = getState, Updated = updated}
+    local getState, claim, accept, updated = remotes()
+    if not getState then self.BoardHeading.Text = "QUEST SERVER NOT INSTALLED"; return end
+    self.Remotes = {Get = getState, Claim = claim, Accept = accept, Updated = updated}
     if not self.StateConnection then
         self.StateConnection = updated.OnClientEvent:Connect(function(state)
             if type(state) == "table" and state.Success then
                 self.State = state
                 self:RenderOverview()
-                self:SelectCategory(self.SelectedCategory)
+                self:RenderSelected()
             end
         end)
     end
-
-    local ok, state = pcall(function()
-        return getState:InvokeServer()
-    end)
+    local ok, state = pcall(function() return getState:InvokeServer() end)
     if ok and type(state) == "table" and state.Success then
         self.State = state
         self:RenderOverview()
-        self:SelectCategory(self.SelectedCategory)
+        self:RenderSelected()
     else
-        self.SeasonStatus.Text = "DATA UNAVAILABLE"
-        self.SeasonStatus.TextColor3 = self.Context.Theme.Colors.TextMuted
+        self.BoardHeading.Text = "QUEST DATA UNAVAILABLE"
     end
 end
 
-function MissionsScreen:RenderOverview()
-    if not self.State then
-        return
-    end
-
-    local colors = self.Context.Theme.Colors
-    local bp = self.State.BattlePass or {}
-    self.BPValue.Text = "LEVEL " .. tostring(bp.Level or 1) .. "  /  "
-        .. formatNumber(bp.XP or 0) .. " BP EXP"
-
-    if (bp.Level or 1) >= 100 then
-        self.BPNote.Text = "MAXIMUM BATTLE PASS LEVEL REACHED"
-    elseif (bp.XPForNextLevel or 0) > 0 then
-        self.BPNote.Text = formatNumber(bp.XPIntoLevel or 0) .. " / "
-            .. formatNumber(bp.XPForNextLevel) .. " XP TO NEXT LEVEL"
-    else
-        self.BPNote.Text = "215,028 BP EXP REQUIRED FOR LEVEL 100"
-    end
-
-    if not self.State.SeasonConfigured then
-        self.SeasonStatus.Text = "SEASON DATE PENDING"
-        self.SeasonStatus.TextColor3 = colors.TextMuted
-    elseif self.State.SeasonActive then
-        self.SeasonStatus.Text = "SEASON ACTIVE"
-        self.SeasonStatus.TextColor3 = colors.Success
-    else
-        self.SeasonStatus.Text = string.upper(tostring(self.State.SeasonStatus or "INACTIVE"))
-        self.SeasonStatus.TextColor3 = colors.TextMuted
-    end
-end
-
-function MissionsScreen:Claim(category, missionId, button)
-    local _, claim = getRemotes()
-    if not claim then
-        button.Text = "SERVER NOT INSTALLED"
-        return
-    end
-
-    button.Active = false
-    button.AutoButtonColor = false
-    button.Text = "CLAIMING..."
-
-    local ok, result = pcall(function()
-        return claim:InvokeServer(category, missionId)
-    end)
-
-    if ok and type(result) == "table" and result.Success then
-        self.State = result.State
-        self:RenderOverview()
-        self:SelectCategory(category)
-    else
-        local errorCode = ok and type(result) == "table" and result.Error or "REQUEST_FAILED"
-        button.Text = string.upper(tostring(errorCode))
-        task.delay(2, function()
-            if button and button.Parent then
-                self:SelectCategory(category)
+function MissionsScreen:StartTimer()
+    self.TimerToken += 1
+    local token = self.TimerToken
+    task.spawn(function()
+        while self.Root and self.Root.Visible and self.TimerToken == token do
+            local left = math.max(0, self.RotationEndsAt - (os.time() + self.ServerOffset))
+            self.RotationTimer.Text = string.format("REFRESH IN %02d:%02d:%02d",
+                math.floor(left / 3600), math.floor((left % 3600) / 60), math.floor(left % 60))
+            if left <= 0 then
+                task.wait(1)
+                self:RefreshState()
+            else
+                task.wait(1)
             end
-        end)
+        end
+    end)
+end
+
+function MissionsScreen:InvokeAction(actionName, ...)
+    if not self.Remotes then return end
+    local remote = self.Remotes[actionName]
+    local args = table.pack(...)
+    local ok, result = pcall(function() return remote:InvokeServer(table.unpack(args, 1, args.n)) end)
+    if ok and type(result) == "table" and result.Success then
+        self.State = result.State or self.State
+        self:RenderOverview()
+        self:RenderSelected()
+    else
+        warn("[QuestBoard] Action failed:", ok and result and result.Error or "REQUEST_FAILED")
+        self:RefreshState()
+    end
+end
+
+function MissionsScreen:CreatePoster(mission, index, category)
+    local board = self.State.Board or {}
+    local milestones = self.State.Milestones or {}
+    local progressData = category == "Board" and (board.Progress or {}) or (milestones.Progress or {})
+    local claimedData = category == "Board" and (board.Claimed or {}) or (milestones.Claimed or {})
+    local acceptedData = category == "Board" and (board.Accepted or {}) or {}
+    local accepted, claimed = acceptedData[mission.Id] == true, claimedData[mission.Id] == true
+    local current = math.max(0, math.floor(tonumber(progressData[mission.Id]) or 0))
+    local target = tonumber(mission.Target) or 1
+    local complete = current >= target
+    local fonts = self.Context.Theme.Fonts
+
+    local poster = create("Frame", {
+        Name = mission.Id, LayoutOrder = index, BackgroundColor3 = PAPER, BorderSizePixel = 0,
+    }, self.MissionScroll)
+    corner(poster, 3)
+    stroke(poster, PAPER_DARK, 0.12, 2)
+    create("UIGradient", {
+        Rotation = 90,
+        Color = ColorSequence.new(Color3.fromRGB(235, 222, 193), PAPER),
+    }, poster)
+    create("Frame", {
+        Name = "TopRule", Position = UDim2.fromOffset(10, 8),
+        Size = UDim2.new(1, -20, 0, 1), BackgroundColor3 = PAPER_DARK, BorderSizePixel = 0,
+    }, poster)
+    label(poster, "GuildSeal", "✦  ADVENTURERS GUILD", 7, MUTED, fonts.Heading,
+        UDim2.fromOffset(12, 11), UDim2.new(0.64, 0, 0, 14))
+    local tag = label(poster, "QuestNumber", "CONTRACT  /  " .. mission.Id, 7, RED, fonts.Heading,
+        UDim2.new(1, -100, 0, 11), UDim2.fromOffset(88, 14))
+    tag.TextXAlignment = Enum.TextXAlignment.Right
+    label(poster, "Difficulty", string.upper(tostring(mission.Difficulty or "QUEST")), 7,
+        difficultyColor(mission.Difficulty), fonts.Heading,
+        UDim2.fromOffset(12, 29), UDim2.new(1, -24, 0, 12))
+    local title = label(poster, "MissionTitle", mission.Title, 12, INK, fonts.Display,
+        UDim2.fromOffset(12, 43), UDim2.new(1, -24, 0, 22))
+    title.TextTruncate = Enum.TextTruncate.AtEnd
+    local description = label(poster, "Description", mission.Description, 8, MUTED, fonts.Body,
+        UDim2.fromOffset(12, 66), UDim2.new(1, -24, 0, 28))
+    description.TextWrapped = true
+    description.TextYAlignment = Enum.TextYAlignment.Top
+    label(poster, "Objective", "OBJECTIVE  /  " .. numberText(current) .. " OF " .. numberText(target),
+        7, INK, fonts.Heading, UDim2.fromOffset(12, 97), UDim2.new(0.65, -12, 0, 14))
+    local reward = label(poster, "Reward", "+" .. numberText(mission.BPExp) .. " BP EXP", 8,
+        RED, fonts.Heading, UDim2.new(0.65, 0, 0, 97), UDim2.new(0.35, -12, 0, 14))
+    reward.TextXAlignment = Enum.TextXAlignment.Right
+
+    local track = create("Frame", {
+        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 115),
+        Size = UDim2.new(1, -24, 0, 4), BackgroundColor3 = PAPER_DARK, BorderSizePixel = 0,
+    }, poster)
+    corner(track, 2)
+    local fill = create("Frame", {
+        Name = "ProgressFill", Size = UDim2.new(math.clamp(current / math.max(1, target), 0, 1), 0, 1, 0),
+        BackgroundColor3 = RED, BorderSizePixel = 0,
+    }, track)
+    corner(fill, 2)
+
+    local action = create("TextButton", {
+        Name = "QuestAction", Position = UDim2.fromOffset(10, 127),
+        Size = UDim2.new(1, -20, 0, 34), BackgroundColor3 = INK,
+        BorderSizePixel = 0, AutoButtonColor = true, TextColor3 = PAPER,
+        TextSize = 8, Font = fonts.Heading,
+    }, poster)
+    corner(action, 3)
+
+    local canAccept = category == "Board" and not accepted and not claimed
+        and (board.SlotsUsed or 0) < (board.MaxAccepted or 2)
+    local canClaim = accepted and complete and not claimed
+    if claimed then
+        action.Text = "REWARD COLLECTED"
+        action.BackgroundColor3 = Color3.fromRGB(74, 101, 73)
+        action.Active = false
+    elseif canClaim then
+        action.Text = "✦  CLAIM REWARD"
+        action.BackgroundColor3 = RED
+    elseif accepted then
+        action.Text = "CONTRACT ACCEPTED  /  IN PROGRESS"
+        action.BackgroundColor3 = Color3.fromRGB(91, 82, 64)
+        action.Active = false
+    elseif category == "Milestones" then
+        action.Text = complete and "CLAIM MILESTONE" or "MILESTONE IN PROGRESS"
+        action.BackgroundColor3 = complete and RED or INK
+        action.Active = complete
+    elseif canAccept then
+        action.Text = "ACCEPT CONTRACT"
+        action.BackgroundColor3 = RED
+    else
+        action.Text = "NO FREE CONTRACT SLOT"
+        action.BackgroundColor3 = Color3.fromRGB(91, 82, 64)
+        action.Active = false
+    end
+    action.Activated:Connect(function()
+        if canClaim then
+            self:InvokeAction("Claim", category, mission.Id)
+        elseif category == "Milestones" and complete and not claimed then
+            self:InvokeAction("Claim", "Milestones", mission.Id)
+        elseif canAccept then
+            self:InvokeAction("Accept", mission.Id)
+        end
+    end)
+end
+
+function MissionsScreen:RenderSelected()
+    if not self.State or not self.MissionScroll then return end
+    for _, child in ipairs(self.MissionScroll:GetChildren()) do
+        if child:IsA("Frame") then child:Destroy() end
+    end
+    local milestonesView = self.SelectedCategory == "Milestones"
+    self.BoardHeading.Text = milestonesView and "GUILD ACHIEVEMENTS  /  MILESTONES"
+        or "AVAILABLE CONTRACTS  /  10 POSTERS"
+    self.MilestonesButton.Text = milestonesView and "← QUEST BOARD" or "MILESTONES  ↗"
+    self.MilestonesButton.BackgroundColor3 = milestonesView
+        and self.Context.Theme.Colors.AccentWarm or self.Context.Theme.Colors.SurfaceRaised
+    self.MilestonesButton.TextColor3 = milestonesView
+        and self.Context.Theme.Colors.BackgroundDeep or self.Context.Theme.Colors.AccentWarm
+    if milestonesView then
+        for index, mission in ipairs(self.State.Milestones and self.State.Milestones.Definitions or {}) do
+            self:CreatePoster(mission, index, "Milestones")
+        end
+    else
+        for index, mission in ipairs(self.State.Board and self.State.Board.Offers or {}) do
+            self:CreatePoster(mission, index, "Board")
+        end
     end
 end
 
 function MissionsScreen:SelectCategory(category)
-    local missions = MissionConfig.Individual[category]
-    if not missions or not self.MissionScroll then
-        return
-    end
-
     self.SelectedCategory = category
-
-    local colors = self.Context.Theme.Colors
-    local fonts = self.Context.Theme.Fonts
-
-    for key, button in pairs(self.CategoryButtons) do
-        local selected = key == category
-        button.BackgroundColor3 = selected and colors.AccentWarm or colors.Surface
-        button.TextColor3 = selected and colors.BackgroundDeep or colors.TextSecondary
-    end
-
-    for _, child in ipairs(self.MissionScroll:GetChildren()) do
-        if child:IsA("Frame") then
-            child:Destroy()
-        end
-    end
-
-    local displayMissions = {}
-    for _, mission in ipairs(missions) do
-        table.insert(displayMissions, mission)
-    end
-    if category == "Daily" and MissionConfig.Individual.DailyCompletionBonus then
-        table.insert(displayMissions, MissionConfig.Individual.DailyCompletionBonus)
-    end
-
-    local state = self.State
-    local bucket = state and state.Missions and state.Missions[category] or nil
-    local progressData = bucket and bucket.Progress or {}
-    local claimedData = bucket and bucket.Claimed or {}
-    local seasonActive = state ~= nil and state.SeasonActive == true
-    local weeklyAvailable = category ~= "Weekly" or (state ~= nil and state.WeeklyAvailable == true)
-
-    for index, mission in ipairs(displayMissions) do
-        local card = create("Frame", {
-            Name = mission.Id,
-            LayoutOrder = index,
-            BackgroundColor3 = colors.Surface,
-            BorderSizePixel = 0,
-        }, self.MissionScroll)
-        corner(card, 7)
-        stroke(card, colors.Border, 0.84)
-
-        label(card, "MissionTitle", mission.Title, 11, colors.Text, fonts.Heading,
-            UDim2.fromOffset(12, 8), UDim2.new(1, -24, 0, 20))
-
-        local description = label(card, "Description", mission.Description, 9,
-            colors.TextSecondary, fonts.Body,
-            UDim2.fromOffset(12, 31), UDim2.new(1, -24, 0, 31))
-        description.TextWrapped = true
-        description.TextYAlignment = Enum.TextYAlignment.Top
-
-        local isBonus = mission.RequiresAllDailyClaims == true
-        local current = math.max(0, math.floor(tonumber(progressData[mission.Id]) or 0))
-        local target = tonumber(mission.Target) or 0
-        local isClaimed = claimedData[mission.Id] == true
-        local complete = isBonus and true or current >= target
-
-        if isBonus then
-            complete = true
-            for _, daily in ipairs(MissionConfig.Individual.Daily) do
-                if claimedData[daily.Id] ~= true then
-                    complete = false
-                    break
-                end
-            end
-        end
-
-        local objectiveText = isBonus and "UNLOCK  /  CLAIM ALL DAILY MISSIONS"
-            or ("PROGRESS  /  " .. formatNumber(current) .. " OF " .. formatNumber(target))
-        label(card, "Objective", objectiveText, 8,
-            colors.TextMuted, fonts.Medium,
-            UDim2.fromOffset(12, 67), UDim2.new(0.67, -12, 0, 15))
-
-        label(card, "Reward", "+" .. formatNumber(mission.BPExp) .. " BP EXP", 9,
-            colors.AccentWarm, fonts.Heading,
-            UDim2.new(0.67, 0, 0, 67), UDim2.new(0.33, -12, 0, 15))
-
-        local progressBar = create("Frame", {
-            Name = "ProgressBar",
-            Position = UDim2.fromOffset(12, 89),
-            Size = UDim2.new(1, -24, 0, 4),
-            BackgroundColor3 = colors.BackgroundDeep,
-            BorderSizePixel = 0,
-        }, card)
-        corner(progressBar, 3)
-        local ratio = isBonus and (complete and 1 or 0)
-            or (target > 0 and math.clamp(current / target, 0, 1) or 0)
-        local fill = create("Frame", {
-            Name = "Fill",
-            Size = UDim2.new(ratio, 0, 1, 0),
-            BackgroundColor3 = colors.AccentWarm,
-            BorderSizePixel = 0,
-        }, progressBar)
-        corner(fill, 3)
-
-        local claimButton = create("TextButton", {
-            Name = "ClaimButton",
-            Position = UDim2.fromOffset(12, 101),
-            Size = UDim2.new(1, -24, 0, 29),
-            BackgroundColor3 = colors.SurfaceRaised,
-            BorderSizePixel = 0,
-            AutoButtonColor = false,
-            TextColor3 = colors.TextSecondary,
-            TextSize = 8,
-            Font = fonts.Heading,
-        }, card)
-        corner(claimButton, 5)
-
-        local claimAllowed = seasonActive == true and weeklyAvailable == true and complete == true and not isClaimed
-        if isClaimed then
-            claimButton.Text = "CLAIMED"
-            claimButton.TextColor3 = colors.Success
-        elseif not state or not state.SeasonConfigured then
-            claimButton.Text = "WAITING FOR SEASON START DATE"
-        elseif not seasonActive then
-            claimButton.Text = "SEASON NOT ACTIVE"
-        elseif not weeklyAvailable then
-            claimButton.Text = "NO WEEKLY SET IN FINAL 3 DAYS"
-        elseif complete then
-            claimButton.Text = "CLAIM BP EXP"
-            claimButton.BackgroundColor3 = colors.AccentWarm
-            claimButton.TextColor3 = colors.BackgroundDeep
-        else
-            claimButton.Text = "MISSION IN PROGRESS"
-        end
-
-        claimButton.Active = claimAllowed
-        claimButton.Activated:Connect(function()
-            if claimAllowed then
-                self:Claim(category, mission.Id, claimButton)
-            end
-        end)
-    end
+    self:RenderSelected()
 end
 
 function MissionsScreen:Open()
     self:Build()
     self.Root.Visible = true
     self:RefreshState()
+    self:StartTimer()
 end
-
 function MissionsScreen:Close()
-    if self.Root then
-        self.Root.Visible = false
-    end
+    if self.Root then self.Root.Visible = false end
+    self.TimerToken += 1
 end
 
 return MissionsScreen
