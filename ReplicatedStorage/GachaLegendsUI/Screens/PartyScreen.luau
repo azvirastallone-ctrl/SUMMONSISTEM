@@ -417,11 +417,12 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
     end
 
     if member.IsLeader then
+        -- Keep the leader badge on the far right of the profile header.
         local leader = create("TextLabel", {
             Name = "LeaderBadge",
-            AnchorPoint = Vector2.new(0.5, 0),
-            Position = UDim2.new(0.5, 0, 0, 4),
-            Size = UDim2.fromOffset(76, 17),
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.new(1, -8, 0, 9),
+            Size = UDim2.fromOffset(82, 19),
             BackgroundColor3 = Color3.fromRGB(31, 105, 128),
             BorderSizePixel = 0,
             Text = "PARTY LEADER",
@@ -430,6 +431,8 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
             Font = fonts.Heading,
         }, card)
         corner(leader, 4)
+        name.Size = UDim2.new(1, -165, 0, 18)
+        username.Size = UDim2.new(1, -165, 0, 14)
     elseif self.PartyState and self.PartyState.IsLeader then
         local kick = create("TextButton", {
             Name = "RemoveMember",
