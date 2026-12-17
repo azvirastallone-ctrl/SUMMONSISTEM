@@ -9,6 +9,7 @@ local PlayerData = require(ServerFolder:WaitForChild("PlayerData"))
 local Shared = ReplicatedStorage:WaitForChild("GachaLegendsUI")
 local Config = require(Shared:WaitForChild("Config"):WaitForChild("MissionConfig"))
 local BattlePassConfig = require(Shared:WaitForChild("Config"):WaitForChild("BattlePassConfig"))
+local Assets = require(ReplicatedStorage:WaitForChild("StellarOdyssey"):WaitForChild("AssetCatalog"))
 
 local MissionService = {}
 local MAX_PROGRESS_PER_EVENT = 5000
@@ -162,6 +163,112 @@ local function addBattlePassXP(data, amount)
     return granted
 end
 
+local function addPlayerExperience(data, amount)
+    local granted = math.max(0, math.floor(tonumber(amount) or 0))
+    data.PlayerLevel = math.max(1, math.floor(tonumber(data.PlayerLevel) or 1))
+    data.PlayerExperience = math.max(0, math.floor(tonumber(data.PlayerExperience) or 0)) + granted
+    data.PlayerExperienceToNext = math.max(1, math.floor(tonumber(data.PlayerExperienceToNext) or 1000))
+    local levelUps = 0
+    while data.PlayerExperience >= data.PlayerExperienceToNext and levelUps < 100 do
+        data.PlayerExperience -= data.PlayerExperienceToNext
+        data.PlayerLevel += 1
+        levelUps += 1
+        data.PlayerExperienceToNext = math.max(1000, math.floor(data.PlayerExperienceToNext * 1.12 + 250))
+    end
+    return granted, levelUps
+end
+
+local function addRankExperience(data, amount)
+    local granted = math.max(0, math.floor(tonumber(amount) or 0))
+    data.RankExperience = math.max(0, math.floor(tonumber(data.RankExperience) or 0)) + granted
+    local selected = Config.Ranks[1]
+    local selectedIndex = 1
+    for index, rank in ipairs(Config.Ranks) do
+        if data.RankExperience >= rank.RequiredTotalXP then
+            selected, selectedIndex = rank, index
+        else
+            break
+        end
+    end
+    data.Rank = selected.Name
+    local nextRank = Config.Ranks[selectedIndex + 1]
+    return granted, selected.Name, nextRank and math.max(0, nextRank.RequiredTotalXP - data.RankExperience) or 0
+end
+
+local function getMissionDropPool(star)
+    local pool = {}
+    for itemId, definition in pairs(Assets.InventoryItems or {}) do
+        if type(definition) == "table"
+            and math.floor(tonumber(definition.MinMissionStar) or 1) <= star
+            and (tonumber(definition.Weight) or 0) > 0 then
+            table.insert(pool, {
+                Item = itemId,
+                Name = tostring(definition.Name or itemId),
+                Weight = math.max(0, tonumber(definition.Weight) or 0),
+            })
+        end
+    end
+    table.sort(pool, function(a, b) return a.Item < b.Item end)
+    return pool
+end
+
+local function buildRewardPreview(star)
+    local currency = Config.Rewards.Currency[star]
+    local pool = getMissionDropPool(star)
+    local names = {}
+    for index, item in ipairs(pool) do
+        if index <= 4 then table.insert(names, item.Name) end
+    end
+    if #pool > 4 then table.insert(names, "+" .. tostring(#pool - 4) .. " more") end
+    return {
+        PlayerExpMin = Config.Rewards.PlayerExperience[star].Min,
+        PlayerExpMax = Config.Rewards.PlayerExperience[star].Max,
+        RankExpMin = Config.Rewards.RankExperience[star].Min,
+        RankExpMax = Config.Rewards.RankExperience[star].Max,
+        OroMin = currency.Oro.Min,
+        OroMax = currency.Oro.Max,
+        AzurasMin = currency.Azuras.Min,
+        AzurasMax = currency.Azuras.Max,
+        ItemSlots = Config.Rewards.ItemSlots[star] or 1,
+        DropSummary = table.concat(names, " / "),
+    }
+end
+
+local function grantCatalogDrops(data, star)
+    local pool = getMissionDropPool(star)
+    local slots = math.max(1, math.floor(tonumber(Config.Rewards.ItemSlots[star]) or 1))
+    local amountRange = Config.Rewards.ItemAmounts[star] or {Min = 1, Max = 1}
+    local granted = {}
+    data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+    local totalWeight = 0
+    for _, item in ipairs(pool) do totalWeight += item.Weight end
+    if totalWeight <= 0 then return granted end
+
+    for _ = 1, slots do
+        local roll = math.random() * totalWeight
+        local running, selected = 0, pool[#pool]
+        for _, item in ipairs(pool) do
+            running += item.Weight
+            if roll <= running then selected = item; break end
+        end
+        local amount = math.random(
+            math.floor(tonumber(amountRange.Min) or 1),
+            math.floor(tonumber(amountRange.Max) or 1)
+        )
+        data.Inventory[selected.Item] = math.max(0, tonumber(data.Inventory[selected.Item]) or 0) + amount
+        local existing
+        for _, entry in ipairs(granted) do
+            if entry.Item == selected.Item then existing = entry; break end
+        end
+        if existing then
+            existing.Amount += amount
+        else
+            table.insert(granted, {Item = selected.Item, Name = selected.Name, Amount = amount})
+        end
+    end
+    return granted
+end
+
 local function countAccepted(board)
     local count = 0
     for id, accepted in pairs(board.Accepted) do
@@ -181,22 +288,31 @@ local function buildState(data, active, seasonStatus, periods)
         if definition then
             local offer = deepCopy(definition)
             local star = math.clamp(math.floor(tonumber(offer.Star) or 1), 1, 5)
-            local currency = Config.Rewards.Currency[star]
-            local dropPool = Config.Rewards.BonusDrops[star] or {}
-            local totalWeight = 0
-            for _, drop in ipairs(dropPool) do totalWeight += math.max(0, tonumber(drop.Weight) or 0) end
-            local dropSummary = {}
-            for _, drop in ipairs(dropPool) do
-                local chance = totalWeight > 0 and math.floor((drop.Weight / totalWeight) * 100 + 0.5) or 0
-                table.insert(dropSummary, tostring(drop.Name) .. " " .. tostring(chance) .. "%")
-            end
-            offer.RewardPreview = {OroMin = currency.Oro.Min, OroMax = currency.Oro.Max,
-                AzurasMin = currency.Azuras.Min, AzurasMax = currency.Azuras.Max,
-                BonusDropChance = Config.Rewards.BonusDropChance[star] or 0,
-                DropSummary = table.concat(dropSummary, "  /  ")}
+            offer.RewardPreview = buildRewardPreview(star)
             table.insert(offers, offer)
         end
     end
+    local activeContracts = {}
+    for id, accepted in pairs(board.Accepted) do
+        local definition = QUESTS_BY_ID[id]
+        if type(accepted) == "table" and definition and board.Claimed[id] ~= true then
+            local entry = deepCopy(definition)
+            local star = math.clamp(math.floor(tonumber(entry.Star) or 1), 1, 5)
+            entry.RewardPreview = buildRewardPreview(star)
+            entry.AcceptedAt, entry.ExpiresAt = accepted.AcceptedAt, accepted.ExpiresAt
+            table.insert(activeContracts, entry)
+        end
+    end
+    table.sort(activeContracts, function(a, b) return a.Id < b.Id end)
+    local rankIndex, nextRank = 1, Config.Ranks[2]
+    for index, rank in ipairs(Config.Ranks) do
+        if (tonumber(data.RankExperience) or 0) >= rank.RequiredTotalXP then
+            rankIndex, nextRank = index, Config.Ranks[index + 1]
+        else
+            break
+        end
+    end
+    local rankDefinition = Config.Ranks[rankIndex]
     return {
         Success = true,
         SeasonId = Config.Season.Id,
@@ -206,6 +322,17 @@ local function buildState(data, active, seasonStatus, periods)
         SeasonDay = periods and periods.SeasonDay or 0,
         SeasonEndsAt = periods and periods.EndUnix or 0,
         ServerTime = os.time(),
+        PlayerProgression = {
+            Level = math.max(1, tonumber(data.PlayerLevel) or 1),
+            Experience = math.max(0, tonumber(data.PlayerExperience) or 0),
+            ExperienceToNext = math.max(1, tonumber(data.PlayerExperienceToNext) or 1000),
+            Rank = rankDefinition.Name,
+            RankExperience = math.max(0, tonumber(data.RankExperience) or 0),
+            RankIndex = rankIndex,
+            RankCount = #Config.Ranks,
+            RankExperienceToNext = nextRank and math.max(0, nextRank.RequiredTotalXP - (tonumber(data.RankExperience) or 0)) or 0,
+            NextRank = nextRank and nextRank.Name or nil,
+        },
         Board = {
             PeriodKey = board.PeriodKey,
             Offers = offers,
@@ -217,32 +344,7 @@ local function buildState(data, active, seasonStatus, periods)
             EndsAt = periods and periods.BoardEndsAt or 0,
             RotationSeconds = ROTATION_SECONDS,
             ContractDurationSeconds = CONTRACT_SECONDS,
-            ActiveContracts = (function()
-                local activeContracts = {}
-                for id, accepted in pairs(board.Accepted) do
-                    local definition = QUESTS_BY_ID[id]
-                    if type(accepted) == "table" and definition and board.Claimed[id] ~= true then
-                        local entry = deepCopy(definition)
-                        local star = math.clamp(math.floor(tonumber(entry.Star) or 1), 1, 5)
-                        local currency = Config.Rewards.Currency[star]
-                        local dropPool = Config.Rewards.BonusDrops[star] or {}
-                        local totalWeight = 0
-                        for _, drop in ipairs(dropPool) do totalWeight += math.max(0, tonumber(drop.Weight) or 0) end
-                        local dropSummary = {}
-                        for _, drop in ipairs(dropPool) do
-                            local chance = totalWeight > 0 and math.floor((drop.Weight / totalWeight) * 100 + 0.5) or 0
-                            table.insert(dropSummary, tostring(drop.Name) .. " " .. tostring(chance) .. "%")
-                        end
-                        entry.RewardPreview = {OroMin = currency.Oro.Min, OroMax = currency.Oro.Max,
-                            AzurasMin = currency.Azuras.Min, AzurasMax = currency.Azuras.Max,
-                            BonusDropChance = Config.Rewards.BonusDropChance[star] or 0,
-                            DropSummary = table.concat(dropSummary, "  /  ")}
-                        entry.AcceptedAt, entry.ExpiresAt = accepted.AcceptedAt, accepted.ExpiresAt
-                        table.insert(activeContracts, entry)
-                    end
-                end
-                return activeContracts
-            end)(),
+            ActiveContracts = activeContracts,
         },
         Milestones = {
             Progress = deepCopy(data.MissionState.Milestones.Progress),
@@ -432,31 +534,57 @@ function MissionService.ClaimMission(player, category, missionId)
 
     local oldMissionState = deepCopy(data.MissionState)
     local oldBattlePass = deepCopy(data.BattlePass)
+    local oldProgression = {
+        PlayerLevel = data.PlayerLevel,
+        PlayerExperience = data.PlayerExperience,
+        PlayerExperienceToNext = data.PlayerExperienceToNext,
+        Rank = data.Rank,
+        RankExperience = data.RankExperience,
+        Oro = data.Oro,
+        Azuras = data.Azuras,
+        Inventory = deepCopy(data.Inventory or {}),
+    }
     bucket.Claimed[missionId] = true
     if category == "Board" then bucket.Accepted[missionId] = nil end
     local xpGranted, rewardResult = 0, nil
     if category == "Board" then
         local star = math.clamp(math.floor(tonumber(definition.Star) or 1), 1, 5)
-        local currency, drops = Config.Rewards.Currency[star], Config.Rewards.BonusDrops[star] or {}
-        local function rollRange(range) return math.random(math.floor(range.Min), math.floor(range.Max)) end
-        local oro, azuras = rollRange(currency.Oro), rollRange(currency.Azuras)
-        local totalWeight = 0
-        for _, drop in ipairs(drops) do totalWeight += math.max(0, tonumber(drop.Weight) or 0) end
-        local roll, selected, running = math.random() * math.max(1, totalWeight), nil, 0
-        for _, drop in ipairs(drops) do
-            running += math.max(0, tonumber(drop.Weight) or 0)
-            if roll <= running then selected = drop; break end
+        local rewards = Config.Rewards
+        local currency = rewards.Currency[star]
+        local function rollRange(range)
+            return math.random(math.floor(range.Min), math.floor(range.Max))
         end
-        if math.random(1, 100) > (Config.Rewards.BonusDropChance[star] or 0) then selected = nil end
-        local itemAmount = selected and rollRange(selected) or 0
-        local oldOro, oldAzuras, oldInventory = tonumber(data.Oro) or 0, tonumber(data.Azuras) or 0, deepCopy(data.Inventory or {})
-        data.Oro, data.Azuras = oldOro + oro, oldAzuras + azuras
-        data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
-        if selected then data.Inventory[selected.Item] = (tonumber(data.Inventory[selected.Item]) or 0) + itemAmount end
-        xpGranted = addBattlePassXP(data, definition.BPExp)
-        rewardResult = {BPExp = definition.BPExp, Oro = oro, Azuras = azuras, BonusItem = selected and selected.Name or nil, BonusAmount = itemAmount, Star = star}
+        local oro, azuras = rollRange(currency.Oro), rollRange(currency.Azuras)
+        local playerExp = rollRange(rewards.PlayerExperience[star])
+        local rankExp = rollRange(rewards.RankExperience[star])
+        local bpExp = addBattlePassXP(data, definition.BPExp)
+        local _, levelUps = addPlayerExperience(data, playerExp)
+        local _, newRank, rankExpToNext = addRankExperience(data, rankExp)
+        data.Oro = (tonumber(data.Oro) or 0) + oro
+        data.Azuras = (tonumber(data.Azuras) or 0) + azuras
+        local drops = grantCatalogDrops(data, star)
+        rewardResult = {
+            PlayerExp = playerExp,
+            PlayerLevel = data.PlayerLevel,
+            PlayerLevelUps = levelUps,
+            BPExp = bpExp,
+            RankExp = rankExp,
+            Rank = newRank,
+            RankExpToNext = rankExpToNext,
+            Oro = oro,
+            Azuras = azuras,
+            Drops = drops,
+            ItemSlots = rewards.ItemSlots[star] or 1,
+            Star = star,
+        }
         if not PlayerData.Save(player) then
-            data.Oro, data.Azuras, data.Inventory = oldOro, oldAzuras, oldInventory
+            data.PlayerLevel = oldProgression.PlayerLevel
+            data.PlayerExperience = oldProgression.PlayerExperience
+            data.PlayerExperienceToNext = oldProgression.PlayerExperienceToNext
+            data.Rank = oldProgression.Rank
+            data.RankExperience = oldProgression.RankExperience
+            data.Oro, data.Azuras = oldProgression.Oro, oldProgression.Azuras
+            data.Inventory = oldProgression.Inventory
             data.MissionState, data.BattlePass = oldMissionState, oldBattlePass
             return {Success = false, Error = "SaveFailed"}
         end
