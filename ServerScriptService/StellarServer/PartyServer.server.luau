@@ -51,27 +51,25 @@ end
 
 local function getEquippedUnits(member)
     local data = PlayerData.Get(member)
-    if not data or not data.Loaded then return {} end
+    if not data or data.Loaded ~= true then return {} end
 
-    -- EquippedTeam is the committed gameplay lineup. It changes only when
-    -- the player presses EQUIP TEAM, never when they browse/edit another preset.
+    -- Only the committed lineup is exposed to Party. Preset browsing/editing
+    -- never changes this field; EQUIP TEAM is the only action that commits it.
     local equippedTeam = type(data.EquippedTeam) == "table" and data.EquippedTeam or {}
-
     local units = {}
+
     for slot = 1, 6 do
         local characterKey = equippedTeam[tostring(slot)] or equippedTeam[slot]
-        if type(characterKey) == "string" then
-            local info = Assets.GetCharacterInfo(characterKey)
+        if type(characterKey) == "string" and characterKey ~= "" then
+            local info = Assets.GetCharacterInfo(characterKey) or {}
             local image = Assets.GetCharacterArt(characterKey, "Portrait")
-            if info then
-                table.insert(units, {
-                    Slot = slot,
-                    Key = characterKey,
-                    Name = info.Name or characterKey,
-                    Rarity = tonumber(info.Rarity) or 0,
-                    Image = type(image) == "string" and image or "",
-                })
-            end
+            table.insert(units, {
+                Slot = slot,
+                Key = characterKey,
+                Name = info.Name or characterKey,
+                Rarity = tonumber(info.Rarity) or 0,
+                Image = type(image) == "string" and image or "",
+            })
         end
     end
     return units
@@ -260,6 +258,16 @@ PartyAction.OnServerInvoke = function(player, action, payload)
 
     return {Success = false, Error = "UnknownAction"}
 end
+
+-- Push fresh loadout snapshots to all party members after EQUIP TEAM.
+task.spawn(function()
+    while true do
+        task.wait(2)
+        for _, activeParty in pairs(parties) do
+            broadcast(activeParty)
+        end
+    end
+end)
 
 Players.PlayerRemoving:Connect(function(player)
     removeFromParty(player)
