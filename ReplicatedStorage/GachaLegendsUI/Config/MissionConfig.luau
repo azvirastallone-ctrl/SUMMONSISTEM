@@ -108,12 +108,12 @@ Config.Rewards = {
         [5] = {Min = 250, Max = 350},
     },
     Currency = {
-        -- Azuras rewards increased x10; Oro rewards remain unchanged.
+        -- Azuras: 1-2★ stay the same, 3-4★ are doubled, and 5★ is tripled.
         [1] = {Oro = {Min = 350, Max = 600}, Azuras = {Min = 20, Max = 50}},
         [2] = {Oro = {Min = 650, Max = 1000}, Azuras = {Min = 50, Max = 90}},
-        [3] = {Oro = {Min = 1100, Max = 1700}, Azuras = {Min = 90, Max = 140}},
-        [4] = {Oro = {Min = 1800, Max = 2600}, Azuras = {Min = 140, Max = 220}},
-        [5] = {Oro = {Min = 2800, Max = 4000}, Azuras = {Min = 220, Max = 350}},
+        [3] = {Oro = {Min = 1100, Max = 1700}, Azuras = {Min = 180, Max = 280}},
+        [4] = {Oro = {Min = 1800, Max = 2600}, Azuras = {Min = 280, Max = 440}},
+        [5] = {Oro = {Min = 2800, Max = 4000}, Azuras = {Min = 660, Max = 1050}},
     },
     -- One guaranteed catalog drop slot for easy/normal, two for hard/elite,
     -- and three for legend contracts.
