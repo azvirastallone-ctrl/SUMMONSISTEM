@@ -28,18 +28,20 @@ Do not create duplicate remotes manually.
 ## Quest board rules
 
 - The guild posts exactly **10 available contracts** per rotation.
-- The board rotates every **7,200 seconds (2 hours)** using a server-time period.
+- The board rotates every **3,600 seconds (1 hour)** using a server-time period.
 - Players may have at most **2 accepted, unclaimed contracts** at once.
 - A completed contract remains in an active slot until its reward is claimed.
 - Claiming the reward frees that slot.
 - Unaccepted contracts disappear at the next board rotation.
-- Accepted contracts, their progress and their unclaimed rewards also expire at rotation.
+- Accepted contracts survive board rerolls, but each expires exactly 7,200 seconds (2 hours) after acceptance. Expired contracts lose their progress and free a slot.
 - There are **no weekly missions**.
 - Milestones are a separate permanent seasonal list and do not use the two contract slots.
 
 The catalog is in `ReplicatedStorage/GachaLegendsUI/Config/MissionConfig.luau`.
 It currently contains 15 board contracts; the server deterministically selects
-10 unique offers for each two-hour period.
+10 unique offers for each one-hour period. Contracts are ranked from 1 to 4 stars
+in the current catalog. Rewards include BP EXP, guaranteed Oro and Azuras ranges,
+plus one weighted bonus drop. Higher-star contracts have better reward ranges.
 
 ## Server gameplay integration
 
@@ -93,3 +95,8 @@ milestones. The client cannot submit progress or grant rewards.
 Gameplay controllers must call the server API above after validating the
 corresponding event. If a gameplay hook is not connected, that objective will
 not progress. Do not simulate or fabricate mission events.
+
+
+## Reward economy
+
+Board contract rewards are rolled by the server when the completed contract is claimed. Oro and Azuras are granted directly to the existing PlayerData fields; bonus materials are added to `data.Inventory`. Star-based reward ranges and weighted bonus drops are configured in `MissionConfig.Rewards`. The client never determines reward amounts or drop outcomes.
