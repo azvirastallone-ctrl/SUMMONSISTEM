@@ -508,13 +508,14 @@ function HomeScreen:Build()
     }, body)
     label(appsHeading, "AppsLabel", "APPLICATIONS", 8, gold, fonts.Heading,
         UDim2.fromOffset(2, 0), UDim2.new(0.7, 0, 1, 0), 45)
-    local appCount = label(appsHeading, "AppCount", "15 INSTALLED", 7, muted, fonts.Heading,
+    local appCount = label(appsHeading, "AppCount", "16 INSTALLED", 7, muted, fonts.Heading,
         UDim2.new(1, -94, 0, 0), UDim2.fromOffset(90, 34), 45)
     appCount.TextXAlignment = Enum.TextXAlignment.Right
 
     local apps = {
         {Key="Characters", Name="Characters", Mark="CH"},
         {Key="Team", Name="Team", Mark="TM"},
+        {Key="Party", Name="Party", Mark="PT"},
         {Key="Summon", Name="Summon", Mark="SU"},
         {Key="Shop", Name="Shop", Mark="SH"},
         {Key="Missions", Name="Missions", Mark="MI"},
