@@ -39,7 +39,7 @@ Do not create duplicate remotes manually.
 
 The catalog is in `ReplicatedStorage/GachaLegendsUI/Config/MissionConfig.luau`.
 It currently contains 15 board contracts; the server deterministically selects
-10 unique offers for each one-hour period. Contracts are ranked from 1 to 4 stars
+10 unique offers for each one-hour period. Contracts are ranked from 1 to 5 stars
 in the current catalog. Rewards include BP EXP, guaranteed Oro and Azuras ranges,
 plus one weighted bonus drop. Higher-star contracts have better reward ranges.
 
