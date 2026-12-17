@@ -40,8 +40,12 @@ Do not create duplicate remotes manually.
 The catalog is in `ReplicatedStorage/GachaLegendsUI/Config/MissionConfig.luau`.
 It currently contains 15 board contracts; the server deterministically selects
 10 unique offers for each one-hour period. Contracts are ranked from 1 to 5 stars
-in the current catalog. Rewards include BP EXP, guaranteed Oro and Azuras ranges,
-plus one weighted bonus drop. Higher-star contracts have better reward ranges.
+in the current catalog. Board contract rewards include individual Player EXP,
+Battle Pass EXP, Rank EXP, Oro, Azuras, and 1–3 guaranteed random item slots.
+The item slots are selected from the live `Assets.InventoryItems` catalog in
+`ReplicatedStorage/StellarOdyssey/AssetCatalog.luau`; the selected keys are
+existing `data.Inventory` item IDs, not quest-specific hardcoded entries.
+Higher-star contracts grant larger EXP/currency ranges and more item slots.
 
 ## Server gameplay integration
 
@@ -83,7 +87,15 @@ milestones. The client cannot submit progress or grant rewards.
 - Acceptance is checked on the server, including offer membership and the
   two-contract limit.
 - Claims are checked on the server against the configured target.
-- Mission rewards grant Battle Pass EXP and are saved immediately.
+- Board contract rewards grant Player EXP, Battle Pass EXP, Rank EXP, Oro,
+  Azuras and catalog inventory items; all are saved together when claimed.
+- Player EXP advances the player's existing PlayerLevel fields. Rank EXP is
+  lifetime progression and automatically updates the Rank field consumed by
+  PartyServer.
+- The 15 ranks, in order, are Copper, Iron, Silver, Gold, Platinum, Obsidian,
+  Ruby, Sapphire, Hero, Mithril, Dragon Lord, Monarch, Orichalcum, Adamantite
+  and Transcendent. Cumulative Rank EXP thresholds are configured in
+  MissionConfig.Ranks.
 - Match completion awards 200 BP EXP for at most four server-confirmed matches
   per UTC day, independently of the quest board.
 - The Battle Pass remains capped at 215,028 BP EXP / level 100.
@@ -99,4 +111,4 @@ not progress. Do not simulate or fabricate mission events.
 
 ## Reward economy
 
-Board contract rewards are rolled by the server when the completed contract is claimed. Oro and Azuras are granted directly to the existing PlayerData fields; bonus materials are added to `data.Inventory`. Star-based reward ranges and weighted bonus drops are configured in `MissionConfig.Rewards`. The client never determines reward amounts or drop outcomes.
+Board contract rewards are rolled by the server when the completed contract is claimed. Player EXP, BP EXP, Rank EXP, Oro and Azuras use star-based ranges in `MissionConfig.Rewards`. One, two or three inventory items are selected independently from the current `Assets.InventoryItems` catalog according to mission star level, then credited using their actual catalog keys in `data.Inventory`. The client never determines reward amounts, item selection or drop outcomes.
