@@ -58,8 +58,7 @@ local function GetOwnedCharacterData(player)
 	data.EquippedTeam = type(data.EquippedTeam) == "table" and data.EquippedTeam or {}
 	data.TeamPresets = type(data.TeamPresets) == "table" and data.TeamPresets or {}
 	data.ActiveTeamPreset = math.clamp(math.floor(tonumber(data.ActiveTeamPreset) or 1), 1, 6)
-	if type(data.TeamPresets[tostring(data.ActiveTeamPreset)]) ~= "table"
-		or (next(data.TeamPresets[tostring(data.ActiveTeamPreset)]) == nil and next(data.EquippedTeam) ~= nil) then
+	if type(data.TeamPresets[tostring(data.ActiveTeamPreset)]) ~= "table" then
 		local legacy = {}
 		for slot, characterKey in pairs(data.EquippedTeam) do legacy[tostring(slot)] = characterKey end
 		data.TeamPresets[tostring(data.ActiveTeamPreset)] = legacy
