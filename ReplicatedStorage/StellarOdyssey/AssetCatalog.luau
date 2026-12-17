@@ -49,13 +49,13 @@ Assets.ForteMaterials = {
 --========================================================
 
 Assets.InventoryItems = {
-    Iron = {Name = "Iron", Rarity = 1, MinMissionStar = 1, Weight = 30},
-    WeaponExpSmall = {Name = "Small Weapon EXP", Rarity = 1, MinMissionStar = 1, Weight = 25},
-    WeaponCore = {Name = "Weapon Core", Rarity = 2, MinMissionStar = 2, Weight = 16},
-    WeaponExpMedium = {Name = "Medium Weapon EXP", Rarity = 2, MinMissionStar = 2, Weight = 14},
-    WeaponExpLarge = {Name = "Large Weapon EXP", Rarity = 3, MinMissionStar = 3, Weight = 8},
-    ForteMaterial_Lightning = {Name = "Lightning Forte Core", Rarity = 4, MinMissionStar = 4, Weight = 4},
-    ForteMaterial_Ice = {Name = "Ice Forte Core", Rarity = 4, MinMissionStar = 4, Weight = 3},
+    Iron = {Name = "Iron", Classification = "Common", Rarity = 1, MinMissionStar = 1, Weight = 30},
+    WeaponExpSmall = {Name = "Small Weapon EXP", Classification = "Common", Rarity = 1, MinMissionStar = 1, Weight = 25},
+    WeaponCore = {Name = "Weapon Core", Classification = "Uncommon", Rarity = 2, MinMissionStar = 2, Weight = 16},
+    WeaponExpMedium = {Name = "Medium Weapon EXP", Classification = "Uncommon", Rarity = 2, MinMissionStar = 2, Weight = 14},
+    WeaponExpLarge = {Name = "Large Weapon EXP", Classification = "Rare", Rarity = 3, MinMissionStar = 3, Weight = 8},
+    ForteMaterial_Lightning = {Name = "Lightning Forte Core", Classification = "Epic", Rarity = 4, MinMissionStar = 4, Weight = 4},
+    ForteMaterial_Ice = {Name = "Ice Forte Core", Classification = "Epic", Rarity = 4, MinMissionStar = 4, Weight = 3},
 }
 
 --========================================================
