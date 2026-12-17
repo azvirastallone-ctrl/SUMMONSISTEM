@@ -19,11 +19,14 @@ TeamScreen.__index = TeamScreen
 
 local SLOT_COUNT = 6
 local PRESET_COUNT = 6
--- Staggered stage positions create a layered, off-center formation.
-local X_POSITIONS = {-8.4, -5.35, -2.15, 1.25, 4.75, 8.35}
-local Z_POSITIONS = {-2.8, 1.9, -1.7, 2.5, -2.25, 1.35}
-local SLOT_SCREEN_X = {0.085, 0.255, 0.425, 0.595, 0.765, 0.935}
-local SLOT_SCREEN_Y = {0.59, 0.46, 0.63, 0.45, 0.60, 0.48}
+-- Slot 1 is the featured foreground character; the other five form
+-- an asymmetrical second plane around and behind it.
+local X_POSITIONS = {0, -9.2, -5.1, 5.1, 9.2, 0}
+local Z_POSITIONS = {-6.2, 2.2, 4.0, 4.0, 2.2, 7.0}
+local SLOT_SCREEN_X = {0.50, 0.13, 0.31, 0.69, 0.87, 0.50}
+local SLOT_SCREEN_Y = {0.68, 0.56, 0.43, 0.43, 0.56, 0.22}
+local SLOT_SCREEN_WIDTH = 0.155
+local SLOT_SCREEN_HEIGHT = 0.48
 
 local function create(className, properties, parent)
     local object = Instance.new(className)
@@ -283,12 +286,11 @@ function TeamScreen:Build()
         ZIndex = 12,
     }, root)
     for slot = 1, SLOT_COUNT do
-        local x = (slot - 0.5) / SLOT_COUNT
         local hit = create("TextButton", {
             Name = "FormationSlot" .. slot,
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.new(SLOT_SCREEN_X[slot], 0, SLOT_SCREEN_Y[slot], 0),
-            Size = UDim2.new(1 / SLOT_COUNT, 0, 0.76, 0),
+            Size = UDim2.new(SLOT_SCREEN_WIDTH, 0, SLOT_SCREEN_HEIGHT, 0),
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             AutoButtonColor = false,
@@ -436,6 +438,10 @@ function TeamScreen:RenderFormation()
                         end
                     end
                     clone.Parent = self.StageWorld
+                    -- A little extra scale on the foreground lead reinforces
+                    -- the camera perspective without turning the rear cast into cards.
+                    local scale = slot == 1 and 1.10 or 0.88
+                    clone:ScaleTo(clone:GetScale() * scale)
                     clone:PivotTo(CFrame.new(X_POSITIONS[slot], 0, Z_POSITIONS[slot]))
                     local poseTrack = playSlotPose(clone, slot)
                     if poseTrack then
@@ -453,7 +459,7 @@ function TeamScreen:RenderFormation()
 
     local viewport = self.StageViewport.AbsoluteSize
     local aspect = math.max(1, viewport.X / math.max(1, viewport.Y))
-    local distance = math.max(21, 21 / math.max(0.75, aspect / 1.75))
+    local distance = math.max(25, 25 / math.max(0.75, aspect / 1.75))
     self.StageCamera.FieldOfView = 43
     self.StageCamera.CFrame = CFrame.lookAt(
         Vector3.new(0, maxHeight * 0.52, distance),
@@ -632,9 +638,8 @@ function TeamScreen:updateResponsiveLayout()
     self.StageViewport.Position = UDim2.new(0, mobile and 70 or 94, 0, 0)
     self.StageViewport.Size = UDim2.new(1, -(mobile and 82 or 112), 1, 0)
     for slot, entry in pairs(self.SlotButtons) do
-        local x = (slot - 0.5) / SLOT_COUNT
         entry.Button.Position = UDim2.new(SLOT_SCREEN_X[slot], 0, SLOT_SCREEN_Y[slot], 0)
-        entry.Button.Size = UDim2.new(1 / SLOT_COUNT, 0, 0.76, 0)
+        entry.Button.Size = UDim2.new(SLOT_SCREEN_WIDTH, 0, SLOT_SCREEN_HEIGHT, 0)
         entry.Name.TextSize = mobile and 7 or (compact and 9 or 11)
         entry.Plus.TextSize = mobile and 30 or 42
     end
