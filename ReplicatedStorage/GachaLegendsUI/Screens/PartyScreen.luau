@@ -314,6 +314,68 @@ function PartyScreen:CreateMemberCard(member, index, isEmpty)
     username.TextXAlignment = Enum.TextXAlignment.Center
     username.TextTruncate = Enum.TextTruncate.AtEnd
 
+    -- Show the six formation slots beneath the player's profile.
+    local equippedTitle = label(card, "EquippedTitle", "EQUIPPED UNITS", 6,
+        Color3.fromRGB(142, 169, 184), fonts.Heading,
+        UDim2.new(0, 8, 0, 115), UDim2.new(1, -16, 0, 11))
+
+    local units = type(member.EquippedUnits) == "table" and member.EquippedUnits or {}
+    local unitsBySlot = {}
+    for _, unit in ipairs(units) do
+        unitsBySlot[tonumber(unit.Slot) or 0] = unit
+    end
+
+    local unitRow = create("Frame", {
+        Name = "EquippedUnits",
+        Position = UDim2.new(0, 7, 0, 130),
+        Size = UDim2.new(1, -14, 0, 34),
+        BackgroundTransparency = 1,
+    }, card)
+    create("UIListLayout", {
+        FillDirection = Enum.FillDirection.Horizontal,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        Padding = UDim.new(0, 3),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    }, unitRow)
+
+    for slot = 1, 6 do
+        local unit = unitsBySlot[slot]
+        local unitTile = create("Frame", {
+            Name = "UnitSlot_" .. slot,
+            LayoutOrder = slot,
+            Size = UDim2.new(1/6, -3, 1, 0),
+            BackgroundColor3 = Color3.fromRGB(17, 25, 33),
+            BorderSizePixel = 0,
+        }, unitRow)
+        corner(unitTile, 4)
+        stroke(unitTile, unit and (unit.Rarity >= 5 and Color3.fromRGB(232, 184, 91)
+            or unit.Rarity == 4 and Color3.fromRGB(164, 124, 222)
+            or Color3.fromRGB(91, 151, 174)) or Color3.fromRGB(72, 91, 104), 0.35, 1)
+
+        if unit and type(unit.Image) == "string" and unit.Image ~= "" then
+            local unitImage = create("ImageLabel", {
+                Name = "UnitPortrait",
+                Size = UDim2.fromScale(1, 1),
+                BackgroundTransparency = 1,
+                Image = unit.Image,
+                ScaleType = Enum.ScaleType.Crop,
+            }, unitTile)
+            corner(unitImage, 4)
+            unitImage:SetAttribute("UnitName", unit.Name or unit.Key or "")
+        elseif unit then
+            local initials = label(unitTile, "UnitInitial", string.sub(unit.Name or unit.Key or "?", 1, 1),
+                11, Color3.fromRGB(219, 235, 244), fonts.Heading,
+                UDim2.fromScale(0, 0), UDim2.fromScale(1, 1))
+            initials.TextXAlignment = Enum.TextXAlignment.Center
+        else
+            local emptySlot = label(unitTile, "EmptyUnit", tostring(slot), 8,
+                Color3.fromRGB(93, 113, 126), fonts.Heading,
+                UDim2.fromScale(0, 0), UDim2.fromScale(1, 1))
+            emptySlot.TextXAlignment = Enum.TextXAlignment.Center
+        end
+    end
+
     if member.IsLeader then
         local leader = create("TextLabel", {
             Name = "LeaderBadge",
