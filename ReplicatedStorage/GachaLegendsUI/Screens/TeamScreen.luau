@@ -146,7 +146,7 @@ function TeamScreen.new(context)
         Root = nil,
         Data = nil,
         SelectedSlot = nil,
-        SelectedPreset = 1,
+        SelectedPreset = nil,
         StageWorld = nil,
         StageCamera = nil,
         StageViewport = nil,
@@ -536,7 +536,7 @@ function TeamScreen:RenderFormation()
 end
 
 function TeamScreen:RenderPresets()
-    self.SelectedPreset = math.clamp(tonumber(self.SelectedPreset) or 1, 1, PRESET_COUNT)
+    self.SelectedPreset = math.clamp(tonumber(self.SelectedPreset) or tonumber(self.Data and self.Data.ActiveTeamPreset) or 1, 1, PRESET_COUNT)
     for preset, entry in pairs(self.PresetButtons) do
         local selected = preset == self.SelectedPreset
         entry.Button.TextColor3 = selected and Color3.fromRGB(255, 226, 155)
@@ -581,16 +581,17 @@ function TeamScreen:RunAction(action, payload)
 end
 
 function TeamScreen:SelectPreset(preset)
+    preset = math.clamp(math.floor(tonumber(preset) or 1), 1, PRESET_COUNT)
     if preset == self.SelectedPreset or not self.Data then return end
-    self.SelectedPreset = math.clamp(math.floor(tonumber(preset) or 1), 1, PRESET_COUNT)
+    self.SelectedPreset = preset
     local presets = self.Data.TeamPresets or {}
-    if type(presets[tostring(self.SelectedPreset)]) ~= "table" then
-        presets[tostring(self.SelectedPreset)] = {}
+    if type(presets[tostring(preset)]) ~= "table" then
+        presets[tostring(preset)] = {}
         self.Data.TeamPresets = presets
     end
-    self:RenderPresets()
-    self:RenderFormation()
-    self.StatusLabel.Text = "TEAM " .. string.format("%02d", self.SelectedPreset) .. " SELECTED"
+    if self:RunAction("SetActiveTeamPreset", {Preset = preset}) then
+        self.StatusLabel.Text = "TEAM " .. string.format("%02d", preset) .. " SELECTED"
+    end
 end
 
 function TeamScreen:EquipSelectedTeam()
