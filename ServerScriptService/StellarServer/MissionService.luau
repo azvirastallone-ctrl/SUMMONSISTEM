@@ -182,9 +182,18 @@ local function buildState(data, active, seasonStatus, periods)
             local offer = deepCopy(definition)
             local star = math.clamp(math.floor(tonumber(offer.Star) or 1), 1, 5)
             local currency = Config.Rewards.Currency[star]
+            local dropPool = Config.Rewards.BonusDrops[star] or {}
+            local totalWeight = 0
+            for _, drop in ipairs(dropPool) do totalWeight += math.max(0, tonumber(drop.Weight) or 0) end
+            local dropSummary = {}
+            for _, drop in ipairs(dropPool) do
+                local chance = totalWeight > 0 and math.floor((drop.Weight / totalWeight) * 100 + 0.5) or 0
+                table.insert(dropSummary, tostring(drop.Name) .. " " .. tostring(chance) .. "%")
+            end
             offer.RewardPreview = {OroMin = currency.Oro.Min, OroMax = currency.Oro.Max,
                 AzurasMin = currency.Azuras.Min, AzurasMax = currency.Azuras.Max,
-                BonusDropChance = Config.Rewards.BonusDropChance[star] or 0}
+                BonusDropChance = Config.Rewards.BonusDropChance[star] or 0,
+                DropSummary = table.concat(dropSummary, "  /  ")}
             table.insert(offers, offer)
         end
     end
@@ -216,9 +225,18 @@ local function buildState(data, active, seasonStatus, periods)
                         local entry = deepCopy(definition)
                         local star = math.clamp(math.floor(tonumber(entry.Star) or 1), 1, 5)
                         local currency = Config.Rewards.Currency[star]
+                        local dropPool = Config.Rewards.BonusDrops[star] or {}
+                        local totalWeight = 0
+                        for _, drop in ipairs(dropPool) do totalWeight += math.max(0, tonumber(drop.Weight) or 0) end
+                        local dropSummary = {}
+                        for _, drop in ipairs(dropPool) do
+                            local chance = totalWeight > 0 and math.floor((drop.Weight / totalWeight) * 100 + 0.5) or 0
+                            table.insert(dropSummary, tostring(drop.Name) .. " " .. tostring(chance) .. "%")
+                        end
                         entry.RewardPreview = {OroMin = currency.Oro.Min, OroMax = currency.Oro.Max,
                             AzurasMin = currency.Azuras.Min, AzurasMax = currency.Azuras.Max,
-                            BonusDropChance = Config.Rewards.BonusDropChance[star] or 0}
+                            BonusDropChance = Config.Rewards.BonusDropChance[star] or 0,
+                            DropSummary = table.concat(dropSummary, "  /  ")}
                         entry.AcceptedAt, entry.ExpiresAt = accepted.AcceptedAt, accepted.ExpiresAt
                         table.insert(activeContracts, entry)
                     end
@@ -367,7 +385,7 @@ function MissionService.AcceptMission(player, missionId)
     for _, id in ipairs(board.Offers) do if id == missionId then isOffer = true; break end end
     if not isOffer or not QUESTS_BY_ID[missionId] then return {Success = false, Error = "QuestNotOnBoard"} end
     if board.Claimed[missionId] == true then return {Success = false, Error = "AlreadyClaimed"} end
-    if board.Accepted[missionId] == true then return {Success = false, Error = "AlreadyAccepted"} end
+    if type(board.Accepted[missionId]) == "table" then return {Success = false, Error = "AlreadyAccepted"} end
     if countAccepted(board) >= Config.Board.MaxAccepted then return {Success = false, Error = "QuestSlotsFull"} end
 
     local old = deepCopy(board)
