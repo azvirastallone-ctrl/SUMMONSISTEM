@@ -558,6 +558,7 @@ function MissionService.ClaimMission(player, category, missionId)
         local playerExp = rollRange(rewards.PlayerExperience[star])
         local rankExp = rollRange(rewards.RankExperience[star])
         local bpExp = addBattlePassXP(data, definition.BPExp)
+        xpGranted = bpExp
         local _, levelUps = addPlayerExperience(data, playerExp)
         local _, newRank, rankExpToNext = addRankExperience(data, rankExp)
         data.Oro = (tonumber(data.Oro) or 0) + oro
