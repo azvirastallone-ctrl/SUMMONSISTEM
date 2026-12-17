@@ -1,6 +1,7 @@
 --========================================================
 -- GACHA LEGENDS - PARTY SCREEN
--- Party management UI. The server owns membership and invite validation.
+-- Six-player squad UI inspired by Fortnite's party lobby.
+-- Server owns membership, invitations and capacity validation.
 --========================================================
 
 local Players = game:GetService("Players")
@@ -14,6 +15,8 @@ local PartyAction = Stellar:WaitForChild("PartyAction")
 local PartyInvite = Stellar:WaitForChild("PartyInvite")
 local PartyUpdated = Stellar:WaitForChild("PartyUpdated")
 
+local MAX_PARTY_SIZE = 6
+
 local PartyScreen = {}
 PartyScreen.__index = PartyScreen
 
@@ -26,6 +29,14 @@ end
 
 local function corner(parent, radius)
     create("UICorner", {CornerRadius = UDim.new(0, radius)}, parent)
+end
+
+local function stroke(parent, color, transparency, thickness)
+    create("UIStroke", {
+        Color = color,
+        Transparency = transparency or 0,
+        Thickness = thickness or 1,
+    }, parent)
 end
 
 local function label(parent, name, text, size, color, font, position, dimensions)
@@ -44,14 +55,21 @@ local function label(parent, name, text, size, color, font, position, dimensions
     }, parent)
 end
 
+local function getHeadshot(userId)
+    local ok, image = pcall(function()
+        return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+    end)
+    return ok and image or ""
+end
+
 function PartyScreen.new(context)
     return setmetatable({
         Context = context,
         Root = nil,
         PartyState = nil,
         Invitations = {},
+        MemberGrid = nil,
         PlayerList = nil,
-        MemberList = nil,
         InviteList = nil,
         Status = nil,
         Connections = {},
@@ -60,136 +78,174 @@ end
 
 function PartyScreen:Build()
     if self.Root then return end
+
     local colors = self.Context.Theme.Colors
     local fonts = self.Context.Theme.Fonts
+    local cyan = Color3.fromRGB(68, 205, 232)
+    local cyanDark = Color3.fromRGB(27, 91, 111)
+    local panelColor = Color3.fromRGB(20, 27, 34)
+    local cardColor = Color3.fromRGB(29, 39, 49)
+    local muted = Color3.fromRGB(151, 169, 181)
+    local white = Color3.fromRGB(239, 246, 250)
 
     local root = create("Frame", {
         Name = "PartyScreen",
         Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = colors.Background,
+        BackgroundColor3 = Color3.fromRGB(11, 16, 22),
         BorderSizePixel = 0,
         Visible = false,
     }, self.Context.Content)
     self.Root = root
 
-    local heading = label(root, "Title", "PARTY", 25, colors.Text, fonts.Display,
-        UDim2.fromOffset(28, 20), UDim2.fromOffset(300, 34))
-    label(root, "Subtitle", "SOCIAL  /  SQUAD MANAGEMENT", 8, colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(30, 53), UDim2.fromOffset(300, 16))
-
-    local left = create("Frame", {
-        Name = "PartyMembersPanel",
-        Position = UDim2.new(0, 28, 0, 92),
-        Size = UDim2.new(0.48, -34, 1, -145),
-        BackgroundColor3 = colors.Surface,
-        BackgroundTransparency = 0.08,
-        BorderSizePixel = 0,
+    create("UIGradient", {
+        Rotation = 25,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(17, 31, 42)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(11, 18, 25)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 26, 34)),
+        }),
     }, root)
-    corner(left, 10)
-    create("UIStroke", {Color = colors.Border, Transparency = 0.78}, left)
-    label(left, "MembersHeading", "YOUR PARTY", 12, colors.Text, fonts.Heading,
-        UDim2.fromOffset(17, 13), UDim2.new(1, -34, 0, 22))
 
-    self.MemberList = create("ScrollingFrame", {
-        Name = "Members",
-        Position = UDim2.fromOffset(14, 48),
-        Size = UDim2.new(1, -28, 1, -110),
+    label(root, "Eyebrow", "SOCIAL  /  MULTIPLAYER", 9, cyan, fonts.Heading,
+        UDim2.fromOffset(30, 20), UDim2.fromOffset(300, 16))
+    label(root, "Title", "PARTY", 31, white, fonts.Display,
+        UDim2.fromOffset(28, 37), UDim2.fromOffset(320, 42))
+    label(root, "Subtitle", "TEAM UP WITH YOUR FRIENDS AND ENTER THE BATTLE TOGETHER.", 9, muted, fonts.Medium,
+        UDim2.fromOffset(31, 78), UDim2.new(1, -62, 0, 18))
+
+    local main = create("Frame", {
+        Name = "PartyMain",
+        Position = UDim2.fromOffset(28, 112),
+        Size = UDim2.new(1, -56, 1, -165),
         BackgroundTransparency = 1,
+    }, root)
+
+    local squad = create("Frame", {
+        Name = "SquadPanel",
+        Size = UDim2.new(0.68, -10, 1, 0),
+        BackgroundColor3 = panelColor,
+        BackgroundTransparency = 0.04,
         BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        CanvasSize = UDim2.new(),
-        AutomaticCanvasSize = Enum.AutomaticSize.Y,
-    }, left)
-    create("UIListLayout", {Padding = UDim.new(0, 7), SortOrder = Enum.SortOrder.LayoutOrder}, self.MemberList)
+    }, main)
+    corner(squad, 12)
+    stroke(squad, Color3.fromRGB(73, 112, 132), 0.66, 1)
+
+    label(squad, "SquadTitle", "YOUR SQUAD", 13, white, fonts.Heading,
+        UDim2.fromOffset(18, 13), UDim2.new(0.6, 0, 0, 23))
+    self.MemberCount = label(squad, "MemberCount", "1 / 6 PLAYERS", 9, cyan, fonts.Heading,
+        UDim2.new(1, -135, 0, 13), UDim2.fromOffset(115, 23))
+    self.MemberCount.TextXAlignment = Enum.TextXAlignment.Right
+    label(squad, "SquadHint", "THE PARTY LEADER CAN INVITE OR REMOVE MEMBERS.", 8, muted, fonts.Medium,
+        UDim2.fromOffset(19, 38), UDim2.new(1, -38, 0, 17))
+
+    self.MemberGrid = create("Frame", {
+        Name = "MemberGrid",
+        Position = UDim2.fromOffset(16, 67),
+        Size = UDim2.new(1, -32, 1, -126),
+        BackgroundTransparency = 1,
+    }, squad)
+    local grid = create("UIGridLayout", {
+        Name = "SlotsLayout",
+        CellPadding = UDim2.fromOffset(9, 9),
+        CellSize = UDim2.new(1/3, -7, 0.5, -5),
+        FillDirectionMaxCells = 3,
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+    }, self.MemberGrid)
+    self.MemberGridLayout = grid
 
     self.LeaveButton = create("TextButton", {
         Name = "LeaveParty",
         AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.new(0, 14, 1, -13),
-        Size = UDim2.new(1, -28, 0, 38),
-        BackgroundColor3 = Color3.fromRGB(56, 35, 35),
+        Position = UDim2.new(0, 16, 1, -13),
+        Size = UDim2.fromOffset(142, 34),
+        BackgroundColor3 = Color3.fromRGB(67, 43, 47),
         BorderSizePixel = 0,
         Text = "LEAVE PARTY",
-        TextColor3 = Color3.fromRGB(240, 190, 183),
-        TextSize = 10,
+        TextColor3 = Color3.fromRGB(255, 205, 205),
+        TextSize = 9,
         Font = fonts.Heading,
         Visible = false,
-    }, left)
-    corner(self.LeaveButton, 7)
+        AutoButtonColor = true,
+    }, squad)
+    corner(self.LeaveButton, 6)
     self.LeaveButton.Activated:Connect(function()
         self:RunAction("Leave", {})
     end)
 
-    local right = create("Frame", {
+    local invitePanel = create("Frame", {
         Name = "InvitePanel",
-        Position = UDim2.new(0.52, 6, 0, 92),
-        Size = UDim2.new(0.48, -34, 1, -145),
-        BackgroundColor3 = colors.Surface,
-        BackgroundTransparency = 0.08,
+        Position = UDim2.new(0.68, 10, 0, 0),
+        Size = UDim2.new(0.32, -10, 1, 0),
+        BackgroundColor3 = panelColor,
+        BackgroundTransparency = 0.04,
         BorderSizePixel = 0,
-    }, root)
-    corner(right, 10)
-    create("UIStroke", {Color = colors.Border, Transparency = 0.78}, right)
-    label(right, "InviteHeading", "INVITE PLAYERS", 12, colors.Text, fonts.Heading,
-        UDim2.fromOffset(17, 13), UDim2.new(1, -150, 0, 22))
+    }, main)
+    corner(invitePanel, 12)
+    stroke(invitePanel, Color3.fromRGB(73, 112, 132), 0.66, 1)
+
+    label(invitePanel, "InviteTitle", "ADD FRIENDS", 12, white, fonts.Heading,
+        UDim2.fromOffset(15, 14), UDim2.new(1, -30, 0, 22))
+    label(invitePanel, "InviteSubtitle", "INVITE PLAYERS FROM THIS SERVER", 8, muted, fonts.Medium,
+        UDim2.fromOffset(16, 38), UDim2.new(1, -32, 0, 16))
+
     local friendsInvite = create("TextButton", {
         Name = "InviteFriendsToGame",
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -12, 0, 10),
-        Size = UDim2.fromOffset(124, 29),
-        BackgroundColor3 = colors.SurfaceHover,
+        Position = UDim2.fromOffset(14, 63),
+        Size = UDim2.new(1, -28, 0, 38),
+        BackgroundColor3 = cyanDark,
         BorderSizePixel = 0,
-        Text = "INVITE FRIENDS",
-        TextColor3 = colors.AccentWarm,
-        TextSize = 8,
+        Text = "＋   INVITE ROBLOX FRIENDS",
+        TextColor3 = white,
+        TextSize = 9,
         Font = fonts.Heading,
-    }, right)
-    corner(friendsInvite, 6)
+    }, invitePanel)
+    corner(friendsInvite, 7)
     friendsInvite.Activated:Connect(function()
         local ok, err = pcall(function()
             SocialService:PromptGameInvite(player)
         end)
-        if not ok then
-            self.Status.Text = "GAME INVITE UNAVAILABLE  /  " .. tostring(err)
-        else
-            self.Status.Text = "ROBLOX FRIEND INVITE OPENED"
-        end
+        self.Status.Text = ok and "ROBLOX FRIEND INVITE OPENED" or ("INVITE UNAVAILABLE  /  " .. tostring(err))
     end)
-    label(right, "InviteHint", "PLAYERS CURRENTLY IN THIS SERVER", 8, colors.TextMuted, fonts.Medium,
-        UDim2.fromOffset(18, 37), UDim2.new(1, -36, 0, 15))
 
     self.PlayerList = create("ScrollingFrame", {
         Name = "ServerPlayers",
-        Position = UDim2.fromOffset(14, 61),
-        Size = UDim2.new(1, -28, 1, -75),
+        Position = UDim2.fromOffset(13, 112),
+        Size = UDim2.new(1, -26, 1, -126),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 3,
+        ScrollBarImageColor3 = cyan,
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
-    }, right)
-    create("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.Name}, self.PlayerList)
+    }, invitePanel)
+    create("UIListLayout", {
+        Padding = UDim.new(0, 6),
+        SortOrder = Enum.SortOrder.Name,
+    }, self.PlayerList)
 
-    local invitations = create("Frame", {
+    self.InviteList = create("Frame", {
         Name = "PendingInvitations",
         AnchorPoint = Vector2.new(0.5, 1),
-        Position = UDim2.new(0.5, 0, 1, -17),
-        Size = UDim2.new(1, -56, 0, 54),
-        BackgroundColor3 = Color3.fromRGB(29, 27, 23),
-        BackgroundTransparency = 0.05,
+        Position = UDim2.new(0.5, 0, 1, -13),
+        Size = UDim2.new(1, -56, 0, 48),
+        BackgroundColor3 = Color3.fromRGB(27, 48, 57),
         BorderSizePixel = 0,
         Visible = false,
     }, root)
-    corner(invitations, 8)
-    create("UIStroke", {Color = colors.AccentWarm, Transparency = 0.55}, invitations)
-    self.InviteList = invitations
-    self.Status = label(root, "Status", "PARTY READY", 8, colors.TextMuted, fonts.Heading,
-        UDim2.new(0, 30, 1, -32), UDim2.new(1, -60, 0, 16))
+    corner(self.InviteList, 7)
+    stroke(self.InviteList, cyan, 0.35, 1)
+
+    self.Status = label(root, "Status", "PARTY READY  /  MAXIMUM 6 PLAYERS", 8, muted, fonts.Heading,
+        UDim2.new(0, 30, 1, -30), UDim2.new(1, -60, 0, 15))
 end
 
 function PartyScreen:Clear(container)
     for _, child in ipairs(container:GetChildren()) do
-        if child:IsA("GuiObject") and not child:IsA("UIListLayout") then child:Destroy() end
+        if child:IsA("GuiObject") and not child:IsA("UIGridLayout") and not child:IsA("UIListLayout") then
+            child:Destroy()
+        end
     end
 end
 
@@ -208,104 +264,186 @@ function PartyScreen:RunAction(action, payload)
     return true
 end
 
-function PartyScreen:RenderMembers()
-    self:Clear(self.MemberList)
-    local state = self.PartyState
-    local members = state and state.Members or {}
-    if #members == 0 then
-        label(self.MemberList, "NoParty", "YOU ARE NOT IN A PARTY YET", 10,
-            self.Context.Theme.Colors.TextMuted, self.Context.Theme.Fonts.Heading,
-            UDim2.fromOffset(8, 14), UDim2.new(1, -16, 0, 28))
-        self.LeaveButton.Visible = false
+function PartyScreen:CreateMemberCard(member, index, isEmpty)
+    local colors = self.Context.Theme.Colors
+    local fonts = self.Context.Theme.Fonts
+    local cyan = Color3.fromRGB(68, 205, 232)
+    local card = create("Frame", {
+        Name = isEmpty and ("EmptySlot_" .. index) or ("Member_" .. tostring(member.UserId)),
+        LayoutOrder = index,
+        BackgroundColor3 = isEmpty and Color3.fromRGB(22, 32, 41) or Color3.fromRGB(34, 48, 59),
+        BackgroundTransparency = isEmpty and 0.12 or 0,
+        BorderSizePixel = 0,
+    }, self.MemberGrid)
+    corner(card, 9)
+    stroke(card, isEmpty and Color3.fromRGB(82, 111, 127) or cyan, isEmpty and 0.72 or 0.5, 1)
+
+    if isEmpty then
+        local plus = label(card, "Plus", "+", 30, Color3.fromRGB(105, 151, 171), fonts.Display,
+            UDim2.new(0.5, -20, 0.5, -30), UDim2.fromOffset(40, 38))
+        plus.TextXAlignment = Enum.TextXAlignment.Center
+        local empty = label(card, "EmptyLabel", "OPEN SLOT", 8, Color3.fromRGB(135, 158, 171), fonts.Heading,
+            UDim2.new(0, 6, 1, -29), UDim2.new(1, -12, 0, 16))
+        empty.TextXAlignment = Enum.TextXAlignment.Center
         return
     end
 
-    self.LeaveButton.Visible = true
-    for index, member in ipairs(members) do
-        local row = create("Frame", {
-            Name = "Member_" .. tostring(member.UserId),
-            LayoutOrder = index,
-            Size = UDim2.new(1, -4, 0, 54),
-            BackgroundColor3 = self.Context.Theme.Colors.SurfaceRaised,
-            BackgroundTransparency = 0.12,
+    local avatar = create("ImageLabel", {
+        Name = "Avatar",
+        AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.new(0.5, 0, 0, 10),
+        Size = UDim2.fromOffset(62, 62),
+        BackgroundColor3 = Color3.fromRGB(16, 24, 31),
+        BorderSizePixel = 0,
+        Image = "",
+        ScaleType = Enum.ScaleType.Crop,
+    }, card)
+    corner(avatar, 31)
+    task.spawn(function()
+        local image = getHeadshot(member.UserId)
+        if avatar.Parent then avatar.Image = image end
+    end)
+
+    local name = label(card, "DisplayName", member.DisplayName or member.Name, 10, colors.Text, fonts.Heading,
+        UDim2.new(0, 7, 0, 78), UDim2.new(1, -14, 0, 18))
+    name.TextXAlignment = Enum.TextXAlignment.Center
+    name.TextTruncate = Enum.TextTruncate.AtEnd
+
+    local username = label(card, "Username", "@" .. tostring(member.Name), 8, colors.TextMuted, fonts.Medium,
+        UDim2.new(0, 7, 0, 96), UDim2.new(1, -14, 0, 15))
+    username.TextXAlignment = Enum.TextXAlignment.Center
+    username.TextTruncate = Enum.TextTruncate.AtEnd
+
+    if member.IsLeader then
+        local leader = create("TextLabel", {
+            Name = "LeaderBadge",
+            AnchorPoint = Vector2.new(0.5, 0),
+            Position = UDim2.new(0.5, 0, 0, 4),
+            Size = UDim2.fromOffset(76, 17),
+            BackgroundColor3 = Color3.fromRGB(31, 105, 128),
             BorderSizePixel = 0,
-        }, self.MemberList)
-        corner(row, 7)
-        label(row, "DisplayName", member.DisplayName or member.Name, 11,
-            self.Context.Theme.Colors.Text, self.Context.Theme.Fonts.Heading,
-            UDim2.fromOffset(12, 5), UDim2.new(0.66, -12, 0, 20))
-        label(row, "Username", "@" .. tostring(member.Name), 8,
-            self.Context.Theme.Colors.TextMuted, self.Context.Theme.Fonts.Medium,
-            UDim2.fromOffset(12, 27), UDim2.new(0.66, -12, 0, 15))
-        if member.IsLeader then
-            local leader = label(row, "Leader", "LEADER", 8,
-                self.Context.Theme.Colors.AccentWarm, self.Context.Theme.Fonts.Heading,
-                UDim2.new(1, -76, 0, 0), UDim2.fromOffset(64, 54))
-            leader.TextXAlignment = Enum.TextXAlignment.Center
-        elseif state.IsLeader then
-            local kick = create("TextButton", {
-                Name = "Kick",
-                AnchorPoint = Vector2.new(1, 0.5),
-                Position = UDim2.new(1, -7, 0.5, 0),
-                Size = UDim2.fromOffset(58, 28),
-                BackgroundColor3 = Color3.fromRGB(58, 35, 35),
-                BorderSizePixel = 0,
-                Text = "REMOVE",
-                TextColor3 = Color3.fromRGB(241, 190, 182),
-                TextSize = 8,
-                Font = self.Context.Theme.Fonts.Heading,
-            }, row)
-            corner(kick, 5)
-            kick.Activated:Connect(function()
-                self:RunAction("Kick", {TargetUserId = member.UserId})
-            end)
-        end
+            Text = "PARTY LEADER",
+            TextColor3 = Color3.fromRGB(224, 249, 255),
+            TextSize = 7,
+            Font = fonts.Heading,
+        }, card)
+        corner(leader, 4)
+    elseif self.PartyState and self.PartyState.IsLeader then
+        local kick = create("TextButton", {
+            Name = "RemoveMember",
+            AnchorPoint = Vector2.new(1, 1),
+            Position = UDim2.new(1, -7, 1, -7),
+            Size = UDim2.fromOffset(58, 22),
+            BackgroundColor3 = Color3.fromRGB(83, 48, 52),
+            BorderSizePixel = 0,
+            Text = "REMOVE",
+            TextColor3 = Color3.fromRGB(255, 218, 218),
+            TextSize = 7,
+            Font = fonts.Heading,
+        }, card)
+        corner(kick, 4)
+        kick.Activated:Connect(function()
+            self:RunAction("Kick", {TargetUserId = member.UserId})
+        end)
     end
+end
+
+function PartyScreen:RenderMembers()
+    self:Clear(self.MemberGrid)
+
+    local members = self.PartyState and self.PartyState.Members or {}
+    if #members == 0 then
+        members = {{
+            UserId = player.UserId,
+            Name = player.Name,
+            DisplayName = player.DisplayName,
+            IsLeader = true,
+        }}
+    end
+
+    self.MemberCount.Text = tostring(#members) .. " / " .. tostring(MAX_PARTY_SIZE) .. " PLAYERS"
+    self.LeaveButton.Visible = self.PartyState ~= nil
+
+    for index = 1, MAX_PARTY_SIZE do
+        local member = members[index]
+        self:CreateMemberCard(member, index, member == nil)
+    end
+
+    local width = self.MemberGrid.AbsoluteSize.X
+    local height = self.MemberGrid.AbsoluteSize.Y
+    local cellWidth = math.max(100, math.floor((width - 18) / 3))
+    local cellHeight = math.max(110, math.floor((height - 9) / 2))
+    self.MemberGridLayout.CellSize = UDim2.fromOffset(cellWidth, cellHeight)
 end
 
 function PartyScreen:RenderPlayers()
     self:Clear(self.PlayerList)
     local inParty = self.PartyState ~= nil
     local isLeader = self.PartyState and self.PartyState.IsLeader
+    local count = self.PartyState and #(self.PartyState.Members or {}) or 1
+    local full = count >= MAX_PARTY_SIZE
+    local any = false
+
     for _, target in ipairs(Players:GetPlayers()) do
         if target ~= player then
+            any = true
+            local alreadyInParty = false
+            for _, member in ipairs((self.PartyState and self.PartyState.Members) or {}) do
+                if member.UserId == target.UserId then alreadyInParty = true break end
+            end
+
             local row = create("Frame", {
                 Name = "Player_" .. tostring(target.UserId),
                 Size = UDim2.new(1, -4, 0, 48),
-                BackgroundColor3 = self.Context.Theme.Colors.SurfaceRaised,
-                BackgroundTransparency = 0.12,
+                BackgroundColor3 = Color3.fromRGB(31, 43, 53),
                 BorderSizePixel = 0,
             }, self.PlayerList)
-            corner(row, 7)
-            label(row, "Name", target.DisplayName, 10,
-                self.Context.Theme.Colors.Text, self.Context.Theme.Fonts.Heading,
-                UDim2.fromOffset(10, 0), UDim2.new(0.60, -10, 1, 0))
+            corner(row, 6)
+
+            local avatar = create("ImageLabel", {
+                Name = "Avatar",
+                Position = UDim2.fromOffset(7, 6),
+                Size = UDim2.fromOffset(35, 35),
+                BackgroundColor3 = Color3.fromRGB(16, 24, 31),
+                BorderSizePixel = 0,
+                Image = "",
+            }, row)
+            corner(avatar, 18)
+            task.spawn(function()
+                local image = getHeadshot(target.UserId)
+                if avatar.Parent then avatar.Image = image end
+            end)
+
+            label(row, "Name", target.DisplayName, 9, self.Context.Theme.Colors.Text,
+                self.Context.Theme.Fonts.Heading, UDim2.fromOffset(49, 0), UDim2.new(1, -135, 1, 0))
+
+            local canInvite = (not inParty or isLeader == true) and not alreadyInParty and not full
+            local buttonText = alreadyInParty and "IN PARTY" or (full and "FULL" or (canInvite and "＋ ADD" or "LOCKED"))
             local invite = create("TextButton", {
                 Name = "Invite",
                 AnchorPoint = Vector2.new(1, 0.5),
-                Position = UDim2.new(1, -7, 0.5, 0),
-                Size = UDim2.fromOffset(76, 29),
-                BackgroundColor3 = self.Context.Theme.Colors.SurfaceHover,
+                Position = UDim2.new(1, -6, 0.5, 0),
+                Size = UDim2.fromOffset(69, 28),
+                BackgroundColor3 = canInvite and Color3.fromRGB(30, 103, 124) or Color3.fromRGB(48, 58, 66),
                 BorderSizePixel = 0,
-                Text = inParty and (isLeader and "INVITE" or "LEADER ONLY") or "INVITE",
-                TextColor3 = self.Context.Theme.Colors.AccentWarm,
+                Text = buttonText,
+                TextColor3 = canInvite and Color3.fromRGB(226, 249, 255) or Color3.fromRGB(151, 166, 175),
                 TextSize = 8,
                 Font = self.Context.Theme.Fonts.Heading,
-                Active = not inParty or isLeader == true,
-                AutoButtonColor = not inParty or isLeader == true,
+                Active = canInvite,
+                AutoButtonColor = canInvite,
             }, row)
             corner(invite, 5)
             invite.Activated:Connect(function()
-                if not inParty or isLeader then
-                    self:RunAction("Invite", {TargetUserId = target.UserId})
-                end
+                if canInvite then self:RunAction("Invite", {TargetUserId = target.UserId}) end
             end)
         end
     end
-    if #Players:GetPlayers() <= 1 then
-        label(self.PlayerList, "NoPlayers", "NO OTHER PLAYERS IN THIS SERVER", 9,
+
+    if not any then
+        label(self.PlayerList, "NoPlayers", "NO OTHER PLAYERS IN THIS SERVER", 8,
             self.Context.Theme.Colors.TextMuted, self.Context.Theme.Fonts.Heading,
-            UDim2.fromOffset(8, 12), UDim2.new(1, -16, 0, 28))
+            UDim2.fromOffset(5, 12), UDim2.new(1, -10, 0, 28))
     end
 end
 
@@ -314,18 +452,19 @@ function PartyScreen:RenderInvitations()
     local invitations = self.Invitations or {}
     self.InviteList.Visible = #invitations > 0
     for index, invite in ipairs(invitations) do
-        local text = label(self.InviteList, "InviteText", "INVITED BY  " .. tostring(invite.Name), 9,
+        local text = label(self.InviteList, "InviteText", "INVITED BY  " .. tostring(invite.Name), 8,
             self.Context.Theme.Colors.Text, self.Context.Theme.Fonts.Heading,
-            UDim2.fromOffset(12, 0), UDim2.new(0.50, -12, 1, 0))
+            UDim2.fromOffset(10, 0), UDim2.new(0.46, -10, 1, 0))
         text.LayoutOrder = index
+
         local accept = create("TextButton", {
             Name = "Accept",
-            Position = UDim2.new(0.55, 0, 0.16, 0),
-            Size = UDim2.new(0.20, 0, 0.68, 0),
-            BackgroundColor3 = Color3.fromRGB(57, 83, 67),
+            Position = UDim2.new(0.49, 0, 0.14, 0),
+            Size = UDim2.new(0.24, 0, 0.72, 0),
+            BackgroundColor3 = Color3.fromRGB(35, 116, 91),
             BorderSizePixel = 0,
             Text = "ACCEPT",
-            TextColor3 = Color3.fromRGB(222, 245, 224),
+            TextColor3 = Color3.fromRGB(231, 255, 242),
             TextSize = 8,
             Font = self.Context.Theme.Fonts.Heading,
         }, self.InviteList)
@@ -333,14 +472,15 @@ function PartyScreen:RenderInvitations()
         accept.Activated:Connect(function()
             self:RunAction("Accept", {LeaderUserId = invite.LeaderUserId})
         end)
+
         local decline = create("TextButton", {
             Name = "Decline",
-            Position = UDim2.new(0.77, 0, 0.16, 0),
-            Size = UDim2.new(0.19, 0, 0.68, 0),
-            BackgroundColor3 = Color3.fromRGB(58, 37, 37),
+            Position = UDim2.new(0.75, 0, 0.14, 0),
+            Size = UDim2.new(0.23, 0, 0.72, 0),
+            BackgroundColor3 = Color3.fromRGB(91, 48, 52),
             BorderSizePixel = 0,
             Text = "DECLINE",
-            TextColor3 = Color3.fromRGB(245, 214, 208),
+            TextColor3 = Color3.fromRGB(255, 224, 224),
             TextSize = 8,
             Font = self.Context.Theme.Fonts.Heading,
         }, self.InviteList)
@@ -368,6 +508,7 @@ function PartyScreen:Open()
     self:Build()
     self.Root.Visible = true
     self:Refresh()
+
     if not self.Connections.Invite then
         self.Connections.Invite = PartyInvite.OnClientEvent:Connect(function(payload)
             self.Status.Text = "PARTY INVITATION FROM  " .. tostring(payload.LeaderName)
@@ -378,8 +519,12 @@ function PartyScreen:Open()
             self:RenderMembers()
             self:RenderPlayers()
         end)
-        self.Connections.PlayerAdded = Players.PlayerAdded:Connect(function() self:RenderPlayers() end)
-        self.Connections.PlayerRemoving = Players.PlayerRemoving:Connect(function() self:RenderPlayers() end)
+        self.Connections.PlayerAdded = Players.PlayerAdded:Connect(function()
+            if self.Root and self.Root.Visible then self:RenderPlayers() end
+        end)
+        self.Connections.PlayerRemoving = Players.PlayerRemoving:Connect(function()
+            if self.Root and self.Root.Visible then self:RenderPlayers() end
+        end)
     end
 end
 
