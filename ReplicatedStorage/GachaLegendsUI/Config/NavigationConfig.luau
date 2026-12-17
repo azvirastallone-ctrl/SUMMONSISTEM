@@ -12,6 +12,7 @@ NavigationConfig.Groups = {
             { Key = "Home", Label = "HOME", Short = "HM" },
             { Key = "Characters", Label = "CHARACTERS", Short = "CH" },
             { Key = "Team", Label = "TEAM", Short = "TM" },
+            { Key = "Party", Label = "PARTY", Short = "PT" },
             { Key = "Summon", Label = "SUMMON", Short = "SU" },
         },
     },
@@ -41,7 +42,6 @@ NavigationConfig.Groups = {
     {
         Name = "SOCIAL",
         Items = {
-            { Key = "Party", Label = "PARTY", Short = "PT" },
             { Key = "Guild", Label = "GUILD", Short = "GU" },
         },
     },
