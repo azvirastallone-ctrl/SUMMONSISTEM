@@ -53,13 +53,11 @@ local function getEquippedUnits(member)
     local data = PlayerData.Get(member)
     if not data or not data.Loaded then return {} end
 
+    -- EquippedTeam is the authoritative mirror of the currently selected
+    -- Team preset (01-06). Read it directly so Party always shows the
+    -- exact formation currently active in the Team screen.
     local equippedTeam = type(data.EquippedTeam) == "table" and data.EquippedTeam or {}
-    local presetIndex = math.clamp(math.floor(tonumber(data.ActiveTeamPreset) or 1), 1, 6)
-    local presets = type(data.TeamPresets) == "table" and data.TeamPresets or {}
-    local activePreset = presets[tostring(presetIndex)]
-    if type(activePreset) == "table" then
-        equippedTeam = activePreset
-    end
+    local activePreset = math.clamp(math.floor(tonumber(data.ActiveTeamPreset) or 1), 1, 6)
 
     local units = {}
     for slot = 1, 6 do
@@ -96,6 +94,7 @@ local function snapshot(party)
                 Wins = math.max(0, math.floor(tonumber((PlayerData.Get(member) or {}).Wins) or 0)),
                 Losses = math.max(0, math.floor(tonumber((PlayerData.Get(member) or {}).Losses) or 0)),
                 Rank = tostring((PlayerData.Get(member) or {}).Rank or "UNRANKED"),
+                ActiveTeamPreset = math.clamp(math.floor(tonumber((PlayerData.Get(member) or {}).ActiveTeamPreset) or 1), 1, 6),
                 EquippedUnits = getEquippedUnits(member),
             })
         end
