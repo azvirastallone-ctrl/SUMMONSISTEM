@@ -178,7 +178,15 @@ local function buildState(data, active, seasonStatus, periods)
     local offers = {}
     for _, id in ipairs(board.Offers or {}) do
         local definition = QUESTS_BY_ID[id]
-        if definition then table.insert(offers, deepCopy(definition)) end
+        if definition then
+            local offer = deepCopy(definition)
+            local star = math.clamp(math.floor(tonumber(offer.Star) or 1), 1, 5)
+            local currency = Config.Rewards.Currency[star]
+            offer.RewardPreview = {OroMin = currency.Oro.Min, OroMax = currency.Oro.Max,
+                AzurasMin = currency.Azuras.Min, AzurasMax = currency.Azuras.Max,
+                BonusDropChance = Config.Rewards.BonusDropChance[star] or 0}
+            table.insert(offers, offer)
+        end
     end
     return {
         Success = true,
@@ -206,6 +214,11 @@ local function buildState(data, active, seasonStatus, periods)
                     local definition = QUESTS_BY_ID[id]
                     if type(accepted) == "table" and definition and board.Claimed[id] ~= true then
                         local entry = deepCopy(definition)
+                        local star = math.clamp(math.floor(tonumber(entry.Star) or 1), 1, 5)
+                        local currency = Config.Rewards.Currency[star]
+                        entry.RewardPreview = {OroMin = currency.Oro.Min, OroMax = currency.Oro.Max,
+                            AzurasMin = currency.Azuras.Min, AzurasMax = currency.Azuras.Max,
+                            BonusDropChance = Config.Rewards.BonusDropChance[star] or 0}
                         entry.AcceptedAt, entry.ExpiresAt = accepted.AcceptedAt, accepted.ExpiresAt
                         table.insert(activeContracts, entry)
                     end
@@ -402,6 +415,7 @@ function MissionService.ClaimMission(player, category, missionId)
     local oldMissionState = deepCopy(data.MissionState)
     local oldBattlePass = deepCopy(data.BattlePass)
     bucket.Claimed[missionId] = true
+    if category == "Board" then bucket.Accepted[missionId] = nil end
     local xpGranted, rewardResult = 0, nil
     if category == "Board" then
         local star = math.clamp(math.floor(tonumber(definition.Star) or 1), 1, 5)
@@ -415,6 +429,7 @@ function MissionService.ClaimMission(player, category, missionId)
             running += math.max(0, tonumber(drop.Weight) or 0)
             if roll <= running then selected = drop; break end
         end
+        if math.random(1, 100) > (Config.Rewards.BonusDropChance[star] or 0) then selected = nil end
         local itemAmount = selected and rollRange(selected) or 0
         local oldOro, oldAzuras, oldInventory = tonumber(data.Oro) or 0, tonumber(data.Azuras) or 0, deepCopy(data.Inventory or {})
         data.Oro, data.Azuras = oldOro + oro, oldAzuras + azuras
