@@ -166,7 +166,18 @@ GetPartyState.OnServerInvoke = function(player)
             })
         end
     end
-    return {Success = true, Party = state, Invitations = pending}
+    local selfMember = {
+        UserId = player.UserId,
+        Name = player.Name,
+        DisplayName = player.DisplayName,
+        IsLeader = state == nil or (party and party.LeaderUserId == player.UserId) or false,
+        Level = math.max(1, math.floor(tonumber((PlayerData.Get(player) or {}).PlayerLevel) or 1)),
+        Wins = math.max(0, math.floor(tonumber((PlayerData.Get(player) or {}).Wins) or 0)),
+        Losses = math.max(0, math.floor(tonumber((PlayerData.Get(player) or {}).Losses) or 0)),
+        Rank = tostring((PlayerData.Get(player) or {}).Rank or "UNRANKED"),
+        EquippedUnits = getEquippedUnits(player),
+    }
+    return {Success = true, Party = state, SelfMember = selfMember, Invitations = pending}
 end
 
 PartyAction.OnServerInvoke = function(player, action, payload)
