@@ -1,7 +1,8 @@
 --========================================================
--- GACHA LEGENDS - TEAM SCREEN
--- Six-unit loadout with a live player avatar centerpiece.
--- Uses the existing CharactersServer RemoteFunctions and AssetCatalog.
+-- GACHA LEGENDS - TEAM FORMATION
+-- Wuthering Waves-inspired full 3D formation (no character cards).
+-- Six saved presets; the active preset remains mirrored to EquippedTeam.
+-- Character models are read from ReplicatedStorage/StellarOdyssey/CharacterModels.
 --========================================================
 
 local Players = game:GetService("Players")
@@ -17,13 +18,8 @@ local TeamScreen = {}
 TeamScreen.__index = TeamScreen
 
 local SLOT_COUNT = 6
-local CURRENCY_ORDER = {
-    {Key = "Azuras", Label = "AZURAS", Color = Color3.fromRGB(229, 192, 126)},
-    {Key = "Oro", Label = "ORO", Color = Color3.fromRGB(232, 201, 125)},
-    {Key = "Astralitas", Label = "ASTRALITAS", Color = Color3.fromRGB(211, 174, 101)},
-    {Key = "Stardust", Label = "STARDUST", Color = Color3.fromRGB(190, 184, 171)},
-    {Key = "PremiumStardust", Label = "PREMIUM STARDUST", Color = Color3.fromRGB(190, 157, 232)},
-}
+local PRESET_COUNT = 6
+local X_POSITIONS = {-8.2, -4.9, -1.65, 1.65, 4.9, 8.2}
 
 local function create(className, properties, parent)
     local object = Instance.new(className)
@@ -44,14 +40,7 @@ local function stroke(parent, color, transparency, thickness)
     }, parent)
 end
 
-local function gradient(parent, rotation, first, last)
-    create("UIGradient", {
-        Rotation = rotation or 0,
-        Color = ColorSequence.new(first, last),
-    }, parent)
-end
-
-local function label(parent, name, text, size, color, font, position, dimensions)
+local function label(parent, name, text, size, color, font, position, dimensions, zIndex)
     return create("TextLabel", {
         Name = name,
         Position = position,
@@ -64,25 +53,84 @@ local function label(parent, name, text, size, color, font, position, dimensions
         Font = font,
         TextXAlignment = Enum.TextXAlignment.Left,
         TextYAlignment = Enum.TextYAlignment.Center,
+        ZIndex = zIndex or 2,
     }, parent)
 end
 
-local function formatAmount(value)
-    local number = math.max(0, tonumber(value) or 0)
-    if number >= 1000000000 then
-        return string.format("%.1fB", number / 1000000000)
-    elseif number >= 1000000 then
-        return string.format("%.1fM", number / 1000000)
-    elseif number >= 10000 then
-        return string.format("%.1fK", number / 1000)
-    end
-    return tostring(math.floor(number))
-end
-
-local function imageForCharacter(characterKey)
-    local entry = Assets.Characters and Assets.Characters[characterKey]
+local function imageForCharacter(key)
+    local entry = Assets.Characters and Assets.Characters[key]
     if not entry then return "" end
     return Assets.Image(entry.Portrait or entry.Icon or "")
+end
+
+-- Expected inside each character Model:
+-- SlotPoses (Folder)
+--   PoseSlot1 (Animation)
+--   PoseSlot2 (Animation)
+--   ...
+--   PoseSlot6 (Animation)
+-- Each animation is selected by the character's equipped team position.
+local function playSlotPose(model, slot)
+    local poseFolder = model:FindFirstChild("SlotPoses", true)
+        or model:FindFirstChild("Poses", true)
+    if not poseFolder then return nil end
+
+    local pose = poseFolder:FindFirstChild("PoseSlot" .. tostring(slot))
+    if not pose or not pose:IsA("Animation") or pose.AnimationId == "" then
+        return nil
+    end
+
+    local humanoid = model:FindFirstChildOfClass("Humanoid")
+    local animator
+    if humanoid then
+        animator = humanoid:FindFirstChildOfClass("Animator")
+        if not animator then
+            animator = Instance.new("Animator")
+            animator.Parent = humanoid
+        end
+    else
+        local controller = model:FindFirstChildOfClass("AnimationController")
+        if not controller then
+            controller = Instance.new("AnimationController")
+            controller.Name = "ViewportAnimationController"
+            controller.Parent = model
+        end
+        animator = controller:FindFirstChildOfClass("Animator")
+        if not animator then
+            animator = Instance.new("Animator")
+            animator.Parent = controller
+        end
+    end
+
+    local ok, track = pcall(function()
+        return animator:LoadAnimation(pose)
+    end)
+    if not ok or not track then
+        warn("[TeamScreen] Could not load PoseSlot" .. tostring(slot) .. " for " .. model.Name)
+        return nil
+    end
+
+    track.Looped = true
+    track.Priority = Enum.AnimationPriority.Action
+    track:Play(0.2, 1, 1)
+    return track
+end
+
+local function cloneModel(source)
+    local changed = {}
+    local previous = source.Archivable
+    source.Archivable = true
+    for _, item in ipairs(source:GetDescendants()) do
+        table.insert(changed, {Object = item, Value = item.Archivable})
+        item.Archivable = true
+    end
+    local ok, result = pcall(function() return source:Clone() end)
+    source.Archivable = previous
+    for _, state in ipairs(changed) do
+        if state.Object.Parent then state.Object.Archivable = state.Value end
+    end
+    if not ok then return nil end
+    return result
 end
 
 function TeamScreen.new(context)
@@ -91,12 +139,16 @@ function TeamScreen.new(context)
         Root = nil,
         Data = nil,
         SelectedSlot = nil,
-        SlotCards = {},
-        CurrencyLabels = {},
-        AvatarWorld = nil,
-        AvatarCamera = nil,
+        SelectedPreset = 1,
+        StageWorld = nil,
+        StageCamera = nil,
+        StageViewport = nil,
         RosterPanel = nil,
+        RosterScroll = nil,
+        RosterSubtitle = nil,
         StatusLabel = nil,
+        PresetButtons = {},
+        SlotButtons = {},
         ViewportConnection = nil,
         CharacterConnection = nil,
     }, TeamScreen)
@@ -110,201 +162,233 @@ function TeamScreen:Build()
     local root = create("Frame", {
         Name = "TeamScreen",
         Size = UDim2.fromScale(1, 1),
-        BackgroundColor3 = colors.Background,
-        BackgroundTransparency = 0,
+        BackgroundColor3 = Color3.fromRGB(5, 9, 16),
         BorderSizePixel = 0,
         Visible = false,
         ClipsDescendants = true,
     }, self.Context.Content)
     self.Root = root
-    gradient(root, 28, Color3.fromRGB(12, 12, 13), Color3.fromRGB(2, 6, 13))
 
-    local glow = create("Frame", {
-        Name = "CenterAtmosphere",
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.48),
-        Size = UDim2.fromScale(0.48, 0.72),
-        BackgroundColor3 = colors.Accent,
-        BackgroundTransparency = 0.96,
+    local atmosphere = create("Frame", {
+        Name = "Atmosphere",
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.fromRGB(7, 15, 26),
         BorderSizePixel = 0,
         ZIndex = 0,
     }, root)
-    corner(glow, 400)
+    create("UIGradient", {
+        Rotation = 90,
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(7, 12, 23)),
+            ColorSequenceKeypoint.new(0.48, Color3.fromRGB(16, 34, 49)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 190, 193)),
+        }),
+    }, atmosphere)
 
-    label(root, "Title", "TEAM", 26, colors.Text, fonts.Display,
-        UDim2.fromOffset(26, 14), UDim2.new(0.4, 0, 0, 32))
-    label(root, "Subtitle", "SIX UNIT FORMATION  /  RESONATOR LOADOUT", 9,
-        colors.Accent, fonts.Heading,
-        UDim2.fromOffset(28, 47), UDim2.new(0.6, 0, 0, 16))
+    -- Soft horizon and floor glow, inspired by the reference composition.
+    local horizon = create("Frame", {
+        Name = "HorizonGlow",
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0.56, 0, 0.79, 0),
+        Size = UDim2.new(0.92, 0, 0, 150),
+        BackgroundColor3 = Color3.fromRGB(178, 221, 226),
+        BackgroundTransparency = 0.78,
+        BorderSizePixel = 0,
+        ZIndex = 1,
+    }, root)
+    corner(horizon, 100)
 
-    local formation = create("Frame", {
-        Name = "FormationArea",
-        Position = UDim2.new(0, 0, 0, 72),
-        Size = UDim2.new(1, 0, 1, -132),
+    local title = label(root, "TeamTitle", "TEAM", 25, colors.Text, fonts.Display,
+        UDim2.fromOffset(28, 15), UDim2.fromOffset(250, 34), 5)
+    title.TextStrokeTransparency = 0.8
+    label(root, "TeamSubtitle", "FORMATION  /  RESONATOR SQUAD", 8,
+        Color3.fromRGB(208, 190, 148), fonts.Heading,
+        UDim2.fromOffset(30, 48), UDim2.fromOffset(300, 16), 5)
+
+    -- One shared 3D scene: characters stand directly in the environment,
+    -- not inside individual cards or portrait tiles.
+    local stage = create("ViewportFrame", {
+        Name = "Formation3D",
+        Position = UDim2.new(0, 94, 0, 0),
+        Size = UDim2.new(1, -112, 1, 0),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
+        Ambient = Color3.fromRGB(185, 197, 205),
+        LightColor = Color3.fromRGB(255, 241, 218),
+        LightDirection = Vector3.new(-0.35, -1, -0.25),
+        ZIndex = 2,
     }, root)
+    self.StageViewport = stage
+    self.StageWorld = create("WorldModel", {Name = "FormationWorld"}, stage)
+    self.StageCamera = create("Camera", {Name = "FormationCamera", FieldOfView = 43}, stage)
+    stage.CurrentCamera = self.StageCamera
 
-    local function makeSlot(slotNumber, side, row)
-        local slot = create("TextButton", {
-            Name = "TeamSlot" .. slotNumber,
-            AnchorPoint = Vector2.new(side == "Left" and 0 or 1, 0.5),
-            Position = UDim2.new(side == "Left" and 0.055 or 0.945, 0, row, 0),
-            Size = UDim2.fromOffset(148, 164),
-            BackgroundColor3 = colors.Surface,
-            BackgroundTransparency = 0.06,
+    -- Preset selector on the far left, matching the numbered rail in the reference.
+    local presetRail = create("Frame", {
+        Name = "TeamPresetRail",
+        Position = UDim2.fromOffset(15, 105),
+        Size = UDim2.fromOffset(67, 390),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ZIndex = 8,
+    }, root)
+    create("UIListLayout", {
+        Padding = UDim.new(0, 7),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+    }, presetRail)
+
+    for preset = 1, PRESET_COUNT do
+        local button = create("TextButton", {
+            Name = "Preset" .. preset,
+            LayoutOrder = preset,
+            Size = UDim2.fromOffset(56, 53),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+            Text = string.format("%02d", preset),
+            TextColor3 = Color3.fromRGB(170, 183, 190),
+            TextSize = 25,
+            Font = fonts.Display,
+            ZIndex = 9,
+        }, presetRail)
+        local marker = create("Frame", {
+            Name = "SelectedMarker",
+            AnchorPoint = Vector2.new(0, 0.5),
+            Position = UDim2.new(0, -4, 0.5, 0),
+            Size = UDim2.fromOffset(3, 27),
+            BackgroundColor3 = Color3.fromRGB(242, 211, 139),
+            BorderSizePixel = 0,
+            Visible = false,
+            ZIndex = 10,
+        }, button)
+        self.PresetButtons[preset] = {Button = button, Marker = marker}
+        button.Activated:Connect(function()
+            self:SelectPreset(preset)
+        end)
+    end
+
+    -- Transparent hit targets float over the 3D characters. Empty positions
+    -- show only a plus sign; there are deliberately no slot frames.
+    local formationButtons = create("Frame", {
+        Name = "FormationHitTargets",
+        Position = UDim2.new(0, 94, 0, 75),
+        Size = UDim2.new(1, -112, 1, -155),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ZIndex = 12,
+    }, root)
+    for slot = 1, SLOT_COUNT do
+        local x = (slot - 0.5) / SLOT_COUNT
+        local hit = create("TextButton", {
+            Name = "FormationSlot" .. slot,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(x, 0, 0.61, 0),
+            Size = UDim2.new(1 / SLOT_COUNT, 0, 0.70, 0),
+            BackgroundTransparency = 1,
             BorderSizePixel = 0,
             AutoButtonColor = false,
             Text = "",
-            ZIndex = 4,
-        }, formation)
-        corner(slot, 10)
-        stroke(slot, colors.Border, 0.58, 1)
-
-        local viewport = create("ViewportFrame", {
-            Name = "UnitModelViewport",
-            Position = UDim2.fromOffset(5, 5),
-            Size = UDim2.new(1, -10, 1, -30),
-            BackgroundColor3 = colors.BackgroundDeep,
-            BackgroundTransparency = 0,
-            BorderSizePixel = 0,
-            Ambient = Color3.fromRGB(190, 184, 171),
-            LightColor = Color3.fromRGB(255, 235, 205),
-            LightDirection = Vector3.new(-0.4, -1, -0.3),
-            Visible = false,
-            ZIndex = 5,
-        }, slot)
-        corner(viewport, 7)
-        local world = create("WorldModel", {Name = "UnitWorld"}, viewport)
-        local camera = create("Camera", {Name = "UnitCamera", FieldOfView = 34}, viewport)
-        viewport.CurrentCamera = camera
-
-        local art = create("ImageLabel", {
-            Name = "UnitPortraitFallback",
-            Position = UDim2.fromOffset(5, 5),
-            Size = UDim2.new(1, -10, 1, -30),
-            BackgroundColor3 = colors.SurfaceRaised,
-            BackgroundTransparency = 0,
-            BorderSizePixel = 0,
-            Image = "",
-            ScaleType = Enum.ScaleType.Crop,
-            Visible = false,
-            ZIndex = 5,
-        }, slot)
-        corner(art, 7)
-
-        local empty = label(slot, "EmptyLabel", "＋\nEMPTY", 10, colors.TextMuted, fonts.Heading,
-            UDim2.fromOffset(4, 24), UDim2.new(1, -8, 0, 56))
-        empty.TextXAlignment = Enum.TextXAlignment.Center
-        empty.TextYAlignment = Enum.TextYAlignment.Center
-        empty.ZIndex = 6
-
-        local name = label(slot, "UnitName", "SLOT " .. slotNumber, 8, colors.Text, fonts.Heading,
-            UDim2.new(0, 7, 1, -23), UDim2.new(1, -14, 0, 16))
+            ZIndex = 12,
+        }, formationButtons)
+        local plus = label(hit, "AddCharacter", "+", 42, Color3.fromRGB(246, 226, 176),
+            fonts.Body, UDim2.new(0.5, -25, 0.34, -25), UDim2.fromOffset(50, 50), 14)
+        plus.TextXAlignment = Enum.TextXAlignment.Center
+        plus.TextStrokeTransparency = 0.35
+        plus.Visible = false
+        local name = label(hit, "CharacterName", "", 11, colors.Text,
+            fonts.Heading, UDim2.new(0, 0, 0.80, 0), UDim2.new(1, 0, 0, 22), 14)
         name.TextXAlignment = Enum.TextXAlignment.Center
-        name.TextTruncate = Enum.TextTruncate.AtEnd
-        name.ZIndex = 7
-
-        local clear = create("TextButton", {
-            Name = "ClearSlot",
-            AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -2, 0, 2),
-            Size = UDim2.fromOffset(22, 22),
-            BackgroundColor3 = Color3.fromRGB(11, 11, 12),
-            BackgroundTransparency = 0.08,
-            BorderSizePixel = 0,
-            Text = "×",
-            TextColor3 = colors.Text,
-            TextSize = 17,
-            Font = fonts.Heading,
-            Visible = false,
-            ZIndex = 8,
-        }, slot)
-        corner(clear, 7)
-        clear.Activated:Connect(function()
-            self:ClearSlot(slotNumber)
+        name.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+        name.TextStrokeTransparency = 0.2
+        self.SlotButtons[slot] = {Button = hit, Plus = plus, Name = name}
+        hit.Activated:Connect(function()
+            self:OpenRoster(slot)
         end)
-
-        slot.Activated:Connect(function()
-            self:OpenRoster(slotNumber)
-        end)
-
-        self.SlotCards[slotNumber] = {
-            Button = slot,
-            Art = art,
-            Viewport = viewport,
-            World = world,
-            Camera = camera,
-            Empty = empty,
-            Name = name,
-            Clear = clear,
-        }
     end
 
-    makeSlot(1, "Left", 0.22)
-    makeSlot(2, "Left", 0.50)
-    makeSlot(3, "Left", 0.78)
-    makeSlot(4, "Right", 0.22)
-    makeSlot(5, "Right", 0.50)
-    makeSlot(6, "Right", 0.78)
+    local teamName = label(root, "ActiveTeamName", "TEAM 01", 12, colors.Text,
+        fonts.Heading, UDim2.new(0, 28, 1, -72), UDim2.fromOffset(180, 24), 15)
+    teamName.TextStrokeTransparency = 0.5
+    self.ActiveTeamName = teamName
 
-    self.StatusLabel = label(root, "TeamStatus", "SELECT A SLOT TO ASSIGN A UNIT",
-        8, colors.TextMuted, fonts.Heading,
-        UDim2.new(0.5, -170, 1, -20), UDim2.fromOffset(340, 16))
+    self.StatusLabel = label(root, "TeamStatus", "SELECT A CHARACTER POSITION TO EDIT",
+        8, Color3.fromRGB(220, 224, 219), fonts.Heading,
+        UDim2.new(0.5, -190, 1, -29), UDim2.fromOffset(380, 16), 15)
     self.StatusLabel.TextXAlignment = Enum.TextXAlignment.Center
-    self.StatusLabel.ZIndex = 6
+    self.StatusLabel.TextStrokeTransparency = 0.45
 
-    self.RosterPanel = create("Frame", {
-        Name = "UnitSelectionPanel",
+    local roster = create("Frame", {
+        Name = "CharacterPicker",
         AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.new(0.78, 0, 0.56, 0),
-        BackgroundColor3 = colors.BackgroundDeep,
-        BackgroundTransparency = 0.02,
+        Position = UDim2.fromScale(0.54, 0.5),
+        Size = UDim2.new(0.76, 0, 0.66, 0),
+        BackgroundColor3 = Color3.fromRGB(10, 13, 18),
+        BackgroundTransparency = 0.035,
         BorderSizePixel = 0,
         Visible = false,
-        ZIndex = 20,
+        ZIndex = 30,
     }, root)
-    corner(self.RosterPanel, 14)
-    stroke(self.RosterPanel, colors.Accent, 0.35, 1.5)
+    corner(roster, 12)
+    stroke(roster, Color3.fromRGB(208, 177, 116), 0.35, 1)
+    self.RosterPanel = roster
 
-    label(self.RosterPanel, "RosterTitle", "SELECT UNIT", 18, colors.Text,
-        fonts.Display, UDim2.fromOffset(20, 14), UDim2.new(0.65, 0, 0, 28)).ZIndex = 22
-    self.RosterSubtitle = label(self.RosterPanel, "RosterSubtitle", "ASSIGNING SLOT 1",
-        8, colors.AccentWarm, fonts.Heading,
-        UDim2.fromOffset(21, 43), UDim2.new(0.7, 0, 0, 16))
-    self.RosterSubtitle.ZIndex = 22
+    label(roster, "PickerTitle", "SELECT CHARACTER", 18, colors.Text,
+        fonts.Display, UDim2.fromOffset(20, 13), UDim2.new(0.7, 0, 0, 28), 32)
+    self.RosterSubtitle = label(roster, "PickerSubtitle", "ASSIGNING POSITION 01", 8,
+        Color3.fromRGB(222, 190, 132), fonts.Heading,
+        UDim2.fromOffset(22, 43), UDim2.new(0.7, 0, 0, 16), 32)
 
-    local closeRoster = create("TextButton", {
-        Name = "CloseRoster",
+    local close = create("TextButton", {
+        Name = "ClosePicker",
         AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -14, 0, 12),
+        Position = UDim2.new(1, -13, 0, 10),
         Size = UDim2.fromOffset(34, 34),
-        BackgroundColor3 = colors.SurfaceRaised,
+        BackgroundColor3 = Color3.fromRGB(34, 36, 39),
         BorderSizePixel = 0,
         Text = "×",
         TextColor3 = colors.Text,
         TextSize = 22,
         Font = fonts.Heading,
-        ZIndex = 22,
-    }, self.RosterPanel)
-    corner(closeRoster, 8)
-    closeRoster.Activated:Connect(function()
-        self.RosterPanel.Visible = false
+        ZIndex = 33,
+    }, roster)
+    corner(close, 8)
+    close.Activated:Connect(function() roster.Visible = false end)
+
+    self.ClearSlotButton = create("TextButton", {
+        Name = "RemoveFromTeam",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -56, 0, 10),
+        Size = UDim2.fromOffset(82, 34),
+        BackgroundColor3 = Color3.fromRGB(58, 35, 35),
+        BorderSizePixel = 0,
+        Text = "REMOVE",
+        TextColor3 = Color3.fromRGB(242, 190, 181),
+        TextSize = 8,
+        Font = fonts.Heading,
+        Visible = false,
+        ZIndex = 33,
+    }, roster)
+    corner(self.ClearSlotButton, 7)
+    self.ClearSlotButton.Activated:Connect(function()
+        if self.SelectedSlot then
+            self:ClearSelectedSlot(self.SelectedSlot)
+            self.RosterPanel.Visible = false
+        end
     end)
 
     self.RosterScroll = create("ScrollingFrame", {
-        Name = "OwnedUnits",
-        Position = UDim2.fromOffset(16, 72),
-        Size = UDim2.new(1, -32, 1, -88),
+        Name = "OwnedCharacters",
+        Position = UDim2.fromOffset(16, 70),
+        Size = UDim2.new(1, -32, 1, -84),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ScrollBarThickness = 3,
-        ScrollBarImageColor3 = colors.Accent,
+        ScrollBarImageColor3 = Color3.fromRGB(213, 180, 117),
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        ZIndex = 22,
-    }, self.RosterPanel)
+        ZIndex = 32,
+    }, roster)
     create("UIGridLayout", {
         CellSize = UDim2.new(0, 112, 0, 142),
         CellPadding = UDim2.fromOffset(10, 10),
@@ -314,145 +398,90 @@ function TeamScreen:Build()
     self:updateResponsiveLayout()
 end
 
-function TeamScreen:RenderAvatar()
-    if not self.AvatarWorld or not self.AvatarCamera then return end
-    for _, child in ipairs(self.AvatarWorld:GetChildren()) do child:Destroy() end
-    local character = player.Character
-    if not character then return end
-
-    local previous = character.Archivable
-    character.Archivable = true
-    local ok, clone = pcall(function() return character:Clone() end)
-    character.Archivable = previous
-    if not ok or not clone then return end
-
-    for _, item in ipairs(clone:GetDescendants()) do
-        if item:IsA("Script") or item:IsA("LocalScript") or item:IsA("ModuleScript") then
-            item:Destroy()
-        elseif item:IsA("BasePart") then
-            item.Anchored = true
-            item.CanCollide = false
-            item.CanTouch = false
-            item.CanQuery = false
-        end
+function TeamScreen:RenderFormation()
+    if not self.StageWorld then return end
+    self.ActivePoseTracks = self.ActivePoseTracks or {}
+    for _, track in ipairs(self.ActivePoseTracks) do
+        pcall(function() track:Stop(0) end)
     end
-    clone.Parent = self.AvatarWorld
-    local pivot = clone:GetPivot()
-    local _, size = clone:GetBoundingBox()
-    local focus = pivot.Position + Vector3.new(0, size.Y * 0.12, 0)
-    local distance = math.max(5, size.Y * 1.9)
-    self.AvatarCamera.CFrame = CFrame.lookAt(
-        focus + Vector3.new(0, size.Y * 0.08, distance),
-        focus
-    )
-end
-
-function TeamScreen:RenderUnitViewport(slot, characterKey)
-    local card = self.SlotCards[slot]
-    if not card or not card.World or not card.Camera then return false end
-
-    for _, child in ipairs(card.World:GetChildren()) do child:Destroy() end
+    table.clear(self.ActivePoseTracks)
+    for _, child in ipairs(self.StageWorld:GetChildren()) do child:Destroy() end
 
     local modelFolder = Stellar:FindFirstChild("CharacterModels")
-    if not modelFolder then return false end
+    local equipped = self.Data and self.Data.EquippedTeam or {}
+    local maxHeight = 5.5
+    local rendered = {}
 
-    local source = modelFolder:FindFirstChild(characterKey)
-    if not source or not source:IsA("Model") then return false end
-
-    local ok, clone = pcall(function()
-        local wasArchivable = source.Archivable
-        source.Archivable = true
-        local result = source:Clone()
-        source.Archivable = wasArchivable
-        return result
-    end)
-    if not ok or not clone then
-        warn("[Gacha Legends] Could not clone 3D character model: " .. tostring(characterKey))
-        return false
-    end
-
-    clone.Name = characterKey .. "_TeamPreview"
-    for _, descendant in ipairs(clone:GetDescendants()) do
-        if descendant:IsA("Script") or descendant:IsA("LocalScript") or descendant:IsA("ModuleScript") then
-            descendant:Destroy()
-        elseif descendant:IsA("BasePart") then
-            descendant.Anchored = true
-            descendant.CanCollide = false
-            descendant.CanTouch = false
-            descendant.CanQuery = false
+    for slot = 1, SLOT_COUNT do
+        local key = equipped[tostring(slot)] or equipped[slot]
+        if key and modelFolder then
+            local source = modelFolder:FindFirstChild(key)
+            if source and source:IsA("Model") then
+                local clone = cloneModel(source)
+                if clone then
+                    clone.Name = key .. "_Formation"
+                    for _, item in ipairs(clone:GetDescendants()) do
+                        if item:IsA("Script") or item:IsA("LocalScript") or item:IsA("ModuleScript") then
+                            item:Destroy()
+                        elseif item:IsA("BasePart") then
+                            item.Anchored = true
+                            item.CanCollide = false
+                            item.CanTouch = false
+                            item.CanQuery = false
+                            item.LocalTransparencyModifier = 0
+                        end
+                    end
+                    clone.Parent = self.StageWorld
+                    clone:PivotTo(CFrame.new(X_POSITIONS[slot], 0, 0))
+                    local poseTrack = playSlotPose(clone, slot)
+                    if poseTrack then
+                        table.insert(self.ActivePoseTracks, poseTrack)
+                    end
+                    local bounds, size = clone:GetBoundingBox()
+                    maxHeight = math.max(maxHeight, size.Y)
+                    local bottom = bounds.Position.Y - size.Y / 2
+                    clone:PivotTo(clone:GetPivot() * CFrame.new(0, -bottom, 0))
+                    rendered[slot] = true
+                end
+            end
         end
     end
 
-    clone.Parent = card.World
-    local boundsCFrame, boundsSize = clone:GetBoundingBox()
-    local focus = boundsCFrame.Position + Vector3.new(0, boundsSize.Y * 0.08, 0)
-    local distance = math.max(boundsSize.Y * 1.75, boundsSize.X * 1.9, boundsSize.Z * 2.5, 4)
-    card.Camera.FieldOfView = 34
-    card.Camera.CFrame = CFrame.lookAt(
-        focus + Vector3.new(distance * 0.10, boundsSize.Y * 0.06, distance),
-        focus
+    local viewport = self.StageViewport.AbsoluteSize
+    local aspect = math.max(1, viewport.X / math.max(1, viewport.Y))
+    local distance = math.max(21, 21 / math.max(0.75, aspect / 1.75))
+    self.StageCamera.FieldOfView = 43
+    self.StageCamera.CFrame = CFrame.lookAt(
+        Vector3.new(0, maxHeight * 0.52, distance),
+        Vector3.new(0, maxHeight * 0.47, 0)
     )
-    return true
+
+    for slot = 1, SLOT_COUNT do
+        local button = self.SlotButtons[slot]
+        local key = equipped[tostring(slot)] or equipped[slot]
+        local info = key and Assets.CharacterInfo and Assets.CharacterInfo[key]
+        button.Plus.Visible = key == nil
+        button.Name.Text = info and (info.Name or key) or ""
+    end
 end
 
-function TeamScreen:updateResponsiveLayout()
-    if not self.Root then return end
-    local camera = workspace.CurrentCamera
-    if not camera then return end
-    local viewport = camera.ViewportSize
-    local mobile = viewport.X < 760
-    local compact = viewport.X < 1050
-
-    for index, card in pairs(self.SlotCards) do
-        local left = index <= 3
-        local row = (index - 1) % 3
-        local width = mobile and 82 or (compact and 116 or 148)
-        local height = mobile and 104 or (compact and 132 or 164)
-        card.Button.Size = UDim2.fromOffset(width, height)
-        card.Button.Position = UDim2.new(left and (mobile and 0.018 or 0.045) or (mobile and 0.982 or 0.955), 0,
-            row == 0 and 0.19 or (row == 1 and 0.5 or 0.81), 0)
-        card.Name.TextSize = mobile and 7 or 8
+function TeamScreen:RenderPresets()
+    local active = self.Data and tonumber(self.Data.ActiveTeamPreset) or self.SelectedPreset
+    self.SelectedPreset = math.clamp(active or 1, 1, PRESET_COUNT)
+    for preset, entry in pairs(self.PresetButtons) do
+        local selected = preset == self.SelectedPreset
+        entry.Button.TextColor3 = selected and Color3.fromRGB(255, 226, 155)
+            or Color3.fromRGB(151, 168, 178)
+        entry.Button.TextSize = selected and 29 or 24
+        entry.Marker.Visible = selected
     end
-
-    if self.RosterPanel then
-        self.RosterPanel.Size = UDim2.new(mobile and 0.94 or 0.78, 0, mobile and 0.68 or 0.56, 0)
-    end
+    self.ActiveTeamName.Text = string.format("TEAM %02d", self.SelectedPreset)
 end
 
 function TeamScreen:Render()
     if not self.Data then return end
-    local data = self.Data
-    local colors = self.Context.Theme.Colors
-
-    local equipped = data.EquippedTeam or {}
-    for slot = 1, SLOT_COUNT do
-        local card = self.SlotCards[slot]
-        local key = equipped[tostring(slot)] or equipped[slot]
-        local info = key and Assets.CharacterInfo and Assets.CharacterInfo[key]
-        if info then
-            local hasModel = self:RenderUnitViewport(slot, key)
-            card.Art.Image = imageForCharacter(key)
-            card.Art.Visible = not hasModel and card.Art.Image ~= ""
-            card.Viewport.Visible = hasModel
-            card.Empty.Visible = false
-            card.Name.Text = info.Name or key
-            card.Clear.Visible = true
-            local rarity = math.clamp(math.floor(tonumber(info.Rarity) or 4), 3, 5)
-            local rarityColor = rarity == 5 and Color3.fromRGB(232, 192, 119)
-                or (rarity == 4 and Color3.fromRGB(178, 143, 231) or colors.Accent)
-            local edge = card.Button:FindFirstChildOfClass("UIStroke")
-            if edge then edge.Color = rarityColor end
-        else
-            card.Art.Visible = false
-            card.Viewport.Visible = false
-            for _, child in ipairs(card.World:GetChildren()) do child:Destroy() end
-            card.Empty.Visible = true
-            card.Name.Text = "SLOT " .. slot
-            card.Clear.Visible = false
-            local edge = card.Button:FindFirstChildOfClass("UIStroke")
-            if edge then edge.Color = colors.Border end
-        end
-    end
+    self:RenderPresets()
+    self:RenderFormation()
 end
 
 function TeamScreen:Refresh()
@@ -460,7 +489,7 @@ function TeamScreen:Refresh()
         return GetCharacterData:InvokeServer()
     end)
     if not ok or type(result) ~= "table" or result.Success ~= true then
-        if self.StatusLabel then self.StatusLabel.Text = "COULD NOT LOAD YOUR UNIT DATA" end
+        if self.StatusLabel then self.StatusLabel.Text = "COULD NOT LOAD TEAM DATA" end
         return false
     end
     self.Data = result
@@ -468,15 +497,45 @@ function TeamScreen:Refresh()
     return true
 end
 
+function TeamScreen:RunAction(action, payload)
+    local ok, result = pcall(function()
+        return CharacterAction:InvokeServer(action, payload or {})
+    end)
+    if ok and type(result) == "table" and result.Success then
+        self.Data = result.Data
+        self:Render()
+        return true
+    end
+    local reason = type(result) == "table" and result.Error or "CONNECTION_ERROR"
+    if self.StatusLabel then self.StatusLabel.Text = "ACTION FAILED  /  " .. tostring(reason) end
+    return false
+end
+
+function TeamScreen:SelectPreset(preset)
+    if preset == self.SelectedPreset then return end
+    self.StatusLabel.Text = "LOADING TEAM " .. string.format("%02d", preset)
+    if self:RunAction("SetActiveTeamPreset", {Preset = preset}) then
+        self.StatusLabel.Text = "TEAM " .. string.format("%02d", preset) .. " LOADED"
+    end
+end
+
 function TeamScreen:OpenRoster(slot)
     self.SelectedSlot = slot
     self:Refresh()
-    self.RosterSubtitle.Text = "ASSIGNING SLOT " .. tostring(slot)
+    self.RosterSubtitle.Text = "ASSIGNING POSITION " .. string.format("%02d", slot)
+    local current = self.Data and self.Data.EquippedTeam
+    self.ClearSlotButton.Visible = current ~= nil and (current[tostring(slot)] ~= nil or current[slot] ~= nil)
     for _, child in ipairs(self.RosterScroll:GetChildren()) do
         if child:IsA("GuiObject") and not child:IsA("UIGridLayout") then child:Destroy() end
     end
 
     local owned = self.Data and self.Data.Characters or {}
+    local equipped = self.Data and self.Data.EquippedTeam or {}
+    local alreadyEquipped = {}
+    for otherSlot, characterKey in pairs(equipped) do
+        if tonumber(otherSlot) ~= slot then alreadyEquipped[characterKey] = true end
+    end
+
     local keys = {}
     for key, entry in pairs(owned) do
         if type(entry) == "table" or (tonumber(entry) or 0) > 0 then
@@ -492,101 +551,91 @@ function TeamScreen:OpenRoster(slot)
         return tostring(ai.Name or a) < tostring(bi.Name or b)
     end)
 
-    local equipped = self.Data and self.Data.EquippedTeam or {}
-    local alreadyEquipped = {}
-    for otherSlot, characterKey in pairs(equipped) do
-        if tonumber(otherSlot) ~= slot then alreadyEquipped[characterKey] = true end
-    end
-
     for index, key in ipairs(keys) do
         local info = Assets.CharacterInfo and Assets.CharacterInfo[key]
         if info then
             local card = create("TextButton", {
-                Name = "Unit_" .. key,
+                Name = "Character_" .. key,
                 LayoutOrder = index,
-                BackgroundColor3 = alreadyEquipped[key] and self.Context.Theme.Colors.BackgroundDeep
-                    or self.Context.Theme.Colors.SurfaceRaised,
-                BackgroundTransparency = 0.04,
+                BackgroundColor3 = Color3.fromRGB(25, 28, 33),
+                BackgroundTransparency = alreadyEquipped[key] and 0.45 or 0.05,
                 BorderSizePixel = 0,
                 AutoButtonColor = not alreadyEquipped[key],
                 Text = "",
-                ZIndex = 23,
+                ZIndex = 33,
             }, self.RosterScroll)
-            corner(card, 9)
+            corner(card, 8)
             local rarity = math.clamp(math.floor(tonumber(info.Rarity) or 4), 3, 5)
-            local rarityColor = rarity == 5 and Color3.fromRGB(232, 192, 119)
-                or (rarity == 4 and Color3.fromRGB(178, 143, 231) or self.Context.Theme.Colors.Accent)
-            stroke(card, rarityColor, alreadyEquipped[key] and 0.82 or 0.42, 1)
+            local rarityColor = rarity == 5 and Color3.fromRGB(235, 195, 120)
+                or (rarity == 4 and Color3.fromRGB(183, 146, 230) or Color3.fromRGB(115, 177, 222))
+            stroke(card, rarityColor, 0.45, 1)
 
             local portrait = create("ImageLabel", {
                 Name = "Portrait",
                 Position = UDim2.fromOffset(5, 5),
                 Size = UDim2.new(1, -10, 1, -34),
-                BackgroundColor3 = self.Context.Theme.Colors.Background,
+                BackgroundColor3 = Color3.fromRGB(12, 16, 22),
                 BorderSizePixel = 0,
                 Image = imageForCharacter(key),
                 ScaleType = Enum.ScaleType.Crop,
-                ZIndex = 24,
+                ZIndex = 34,
             }, card)
             corner(portrait, 6)
-
             local unitName = label(card, "UnitName", info.Name or key, 9,
                 self.Context.Theme.Colors.Text, self.Context.Theme.Fonts.Heading,
-                UDim2.new(0, 5, 1, -27), UDim2.new(1, -10, 0, 18))
+                UDim2.new(0, 5, 1, -27), UDim2.new(1, -10, 0, 18), 35)
             unitName.TextXAlignment = Enum.TextXAlignment.Center
             unitName.TextTruncate = Enum.TextTruncate.AtEnd
-            unitName.ZIndex = 25
 
             if alreadyEquipped[key] then
-                local used = label(card, "EquippedTag", "IN TEAM", 7,
-                    self.Context.Theme.Colors.AccentWarm, self.Context.Theme.Fonts.Heading,
-                    UDim2.new(0, 0, 0, 5), UDim2.new(1, 0, 0, 14))
-                used.TextXAlignment = Enum.TextXAlignment.Center
-                used.ZIndex = 26
+                local tag = label(card, "EquippedTag", "IN TEAM", 7,
+                    Color3.fromRGB(224, 190, 132), self.Context.Theme.Fonts.Heading,
+                    UDim2.new(0, 0, 0, 5), UDim2.new(1, 0, 0, 14), 36)
+                tag.TextXAlignment = Enum.TextXAlignment.Center
             else
                 card.Activated:Connect(function()
-                    self:Equip(slot, key)
+                    if self:RunAction("EquipTeamSlot", {Slot = slot, Character = key}) then
+                        self.RosterPanel.Visible = false
+                        self.StatusLabel.Text = "FORMATION SAVED AUTOMATICALLY"
+                    end
                 end)
             end
         end
     end
 
     if #keys == 0 then
-        label(self.RosterScroll, "EmptyRoster", "NO UNITS OWNED YET", 10,
-            self.Context.Theme.Colors.TextMuted, self.Context.Theme.Fonts.Heading,
-            UDim2.fromOffset(12, 12), UDim2.new(1, -24, 0, 28)).ZIndex = 24
+        local empty = label(self.RosterScroll, "EmptyRoster", "NO CHARACTERS OWNED",
+            10, self.Context.Theme.Colors.TextMuted, self.Context.Theme.Fonts.Heading,
+            UDim2.fromOffset(12, 12), UDim2.new(1, -24, 0, 28), 34)
+        empty.TextXAlignment = Enum.TextXAlignment.Center
     end
     self.RosterPanel.Visible = true
 end
 
-function TeamScreen:Equip(slot, characterKey)
-    local ok, result = pcall(function()
-        return CharacterAction:InvokeServer("EquipTeamSlot", {
-            Slot = slot,
-            Character = characterKey,
-        })
-    end)
-    if ok and type(result) == "table" and result.Success then
-        self.Data = result.Data
-        self:Render()
-        self.RosterPanel.Visible = false
-        self.StatusLabel.Text = "UNIT EQUIPPED  /  SLOT " .. tostring(slot)
-    else
-        local errorCode = type(result) == "table" and result.Error or "CONNECTION_ERROR"
-        self.StatusLabel.Text = "COULD NOT EQUIP UNIT  /  " .. tostring(errorCode)
+function TeamScreen:ClearSelectedSlot(slot)
+    if self:RunAction("ClearTeamSlot", {Slot = slot}) then
+        self.StatusLabel.Text = "POSITION CLEARED  /  FORMATION SAVED"
     end
 end
 
-function TeamScreen:ClearSlot(slot)
-    local ok, result = pcall(function()
-        return CharacterAction:InvokeServer("ClearTeamSlot", {Slot = slot})
-    end)
-    if ok and type(result) == "table" and result.Success then
-        self.Data = result.Data
-        self:Render()
-        self.StatusLabel.Text = "SLOT " .. tostring(slot) .. " CLEARED"
-    else
-        self.StatusLabel.Text = "COULD NOT CLEAR THIS SLOT"
+function TeamScreen:updateResponsiveLayout()
+    if not self.Root then return end
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local width = camera.ViewportSize.X
+    local mobile = width < 760
+    local compact = width < 1050
+    self.StageViewport.Position = UDim2.new(0, mobile and 70 or 94, 0, 0)
+    self.StageViewport.Size = UDim2.new(1, -(mobile and 82 or 112), 1, 0)
+    for slot, entry in pairs(self.SlotButtons) do
+        local x = (slot - 0.5) / SLOT_COUNT
+        entry.Button.Position = UDim2.new(x, 0, 0.61, 0)
+        entry.Button.Size = UDim2.new(1 / SLOT_COUNT, 0, 0.70, 0)
+        entry.Name.TextSize = mobile and 7 or (compact and 9 or 11)
+        entry.Plus.TextSize = mobile and 30 or 42
+    end
+    if self.RosterPanel then
+        self.RosterPanel.Size = UDim2.new(mobile and 0.94 or 0.76, 0, mobile and 0.78 or 0.66, 0)
     end
 end
 
@@ -599,6 +648,7 @@ function TeamScreen:Open()
     if camera then
         self.ViewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
             self:updateResponsiveLayout()
+            self:RenderFormation()
         end)
     end
 end
