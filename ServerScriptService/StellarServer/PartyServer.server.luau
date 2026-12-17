@@ -1,12 +1,13 @@
 --========================================================
 -- GACHA LEGENDS - PARTY SERVER
 -- Server-authoritative parties and invitations within the current server.
--- Party capacity is intentionally not hard-coded; the Roblox server limit applies.
+-- Maximum party size: 6 players, including the leader.
 --========================================================
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local MAX_PARTY_SIZE = 6
 local Stellar = ReplicatedStorage:WaitForChild("StellarOdyssey")
 
 local function ensureRemote(name, className)
@@ -37,6 +38,14 @@ local function getPartyFor(player)
     return leaderId and parties[leaderId] or nil
 end
 
+local function getMemberCount(party)
+    local count = 0
+    for userId in pairs(party.Members) do
+        if Players:GetPlayerByUserId(userId) then count += 1 end
+    end
+    return count
+end
+
 local function snapshot(party)
     if not party then return nil end
     local members = {}
@@ -59,6 +68,7 @@ local function snapshot(party)
         LeaderUserId = party.LeaderUserId,
         Members = members,
         IsLeader = false,
+        MaxMembers = MAX_PARTY_SIZE,
     }
 end
 
@@ -85,7 +95,9 @@ local function removeFromParty(player)
     if player.UserId == party.LeaderUserId then
         local nextLeaderId
         for userId in pairs(party.Members) do
-            if not nextLeaderId or userId < nextLeaderId then nextLeaderId = userId end
+            if Players:GetPlayerByUserId(userId) and (not nextLeaderId or userId < nextLeaderId) then
+                nextLeaderId = userId
+            end
         end
         if nextLeaderId then
             parties[nextLeaderId] = party
@@ -112,7 +124,11 @@ GetPartyState.OnServerInvoke = function(player)
     for leaderId, invite in pairs(invitations[player.UserId] or {}) do
         local leader = Players:GetPlayerByUserId(leaderId)
         if leader and invite.ExpiresAt > os.time() then
-            table.insert(pending, {LeaderUserId = leaderId, Name = leader.DisplayName, Username = leader.Name})
+            table.insert(pending, {
+                LeaderUserId = leaderId,
+                Name = leader.DisplayName,
+                Username = leader.Name,
+            })
         end
     end
     return {Success = true, Party = state, Invitations = pending}
@@ -124,19 +140,27 @@ PartyAction.OnServerInvoke = function(player, action, payload)
     if action == "Invite" then
         local targetId = tonumber(payload.TargetUserId)
         local target = targetId and Players:GetPlayerByUserId(targetId)
-        if not target or target == player then return {Success = false, Error = "PlayerNotInServer"} end
+        if not target or target == player then
+            return {Success = false, Error = "PlayerNotInServer"}
+        end
 
         local party = getPartyFor(player)
         if party and party.LeaderUserId ~= player.UserId then
             return {Success = false, Error = "OnlyLeaderCanInvite"}
         end
-        if playerParty[target.UserId] then return {Success = false, Error = "PlayerAlreadyInParty"} end
+        if playerParty[target.UserId] then
+            return {Success = false, Error = "PlayerAlreadyInParty"}
+        end
+        if party and getMemberCount(party) >= MAX_PARTY_SIZE then
+            return {Success = false, Error = "PartyFull"}
+        end
 
         if not party then
             party = {LeaderUserId = player.UserId, Members = {[player.UserId] = true}}
             parties[player.UserId] = party
             playerParty[player.UserId] = player.UserId
         end
+
         invitations[target.UserId] = invitations[target.UserId] or {}
         invitations[target.UserId][player.UserId] = {ExpiresAt = os.time() + 120}
         PartyInvite:FireClient(target, {
@@ -152,9 +176,18 @@ PartyAction.OnServerInvoke = function(player, action, payload)
         if not leader or not invite or invite.ExpiresAt < os.time() then
             return {Success = false, Error = "InvitationExpired"}
         end
-        if playerParty[player.UserId] then return {Success = false, Error = "AlreadyInParty"} end
+        if playerParty[player.UserId] then
+            return {Success = false, Error = "AlreadyInParty"}
+        end
         local party = parties[leaderId]
-        if not party then return {Success = false, Error = "PartyNoLongerExists"} end
+        if not party then
+            return {Success = false, Error = "PartyNoLongerExists"}
+        end
+        if getMemberCount(party) >= MAX_PARTY_SIZE then
+            invitations[player.UserId][leaderId] = nil
+            return {Success = false, Error = "PartyFull"}
+        end
+
         party.Members[player.UserId] = true
         playerParty[player.UserId] = leaderId
         invitations[player.UserId][leaderId] = nil
@@ -162,7 +195,9 @@ PartyAction.OnServerInvoke = function(player, action, payload)
         return {Success = true, Message = "JoinedParty"}
     elseif action == "Decline" then
         local leaderId = tonumber(payload.LeaderUserId)
-        if invitations[player.UserId] then invitations[player.UserId][leaderId] = nil end
+        if leaderId and invitations[player.UserId] then
+            invitations[player.UserId][leaderId] = nil
+        end
         return {Success = true}
     elseif action == "Leave" then
         removeFromParty(player)
@@ -173,11 +208,15 @@ PartyAction.OnServerInvoke = function(player, action, payload)
         if not party or party.LeaderUserId ~= player.UserId then
             return {Success = false, Error = "OnlyLeaderCanKick"}
         end
-        if not party.Members[targetId] or targetId == player.UserId then
+        if not targetId or not party.Members[targetId] or targetId == player.UserId then
             return {Success = false, Error = "InvalidPartyMember"}
         end
         local target = Players:GetPlayerByUserId(targetId)
-        if target then removeFromParty(target) else party.Members[targetId] = nil end
+        if target then
+            removeFromParty(target)
+        else
+            party.Members[targetId] = nil
+        end
         broadcast(party)
         return {Success = true}
     end
@@ -188,5 +227,7 @@ end
 Players.PlayerRemoving:Connect(function(player)
     removeFromParty(player)
     invitations[player.UserId] = nil
-    for _, pending in pairs(invitations) do pending[player.UserId] = nil end
+    for _, pending in pairs(invitations) do
+        pending[player.UserId] = nil
+    end
 end)
