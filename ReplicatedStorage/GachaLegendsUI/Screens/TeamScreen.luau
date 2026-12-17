@@ -19,14 +19,14 @@ TeamScreen.__index = TeamScreen
 
 local SLOT_COUNT = 6
 local PRESET_COUNT = 6
--- Slot 1 is the featured foreground character; the other five form
--- an asymmetrical second plane around and behind it.
-local X_POSITIONS = {0, -9.2, -5.1, 5.1, 9.2, 0}
-local Z_POSITIONS = {-6.2, 2.2, 4.0, 4.0, 2.2, 7.0}
-local SLOT_SCREEN_X = {0.50, 0.13, 0.31, 0.69, 0.87, 0.50}
-local SLOT_SCREEN_Y = {0.68, 0.56, 0.43, 0.43, 0.56, 0.22}
+-- Six characters stay in one side-by-side lineup, with alternating depth
+-- so the formation feels layered without putting anyone above the others.
+local X_POSITIONS = {-9.0, -5.4, -1.8, 1.8, 5.4, 9.0}
+local Z_POSITIONS = {-2.4, 2.0, -1.3, -1.3, 2.0, -2.4}
+local SLOT_SCREEN_X = {0.085, 0.255, 0.425, 0.595, 0.765, 0.935}
+local SLOT_SCREEN_Y = {0.58, 0.52, 0.59, 0.59, 0.52, 0.58}
 local SLOT_SCREEN_WIDTH = 0.155
-local SLOT_SCREEN_HEIGHT = 0.48
+local SLOT_SCREEN_HEIGHT = 0.58
 
 local function create(className, properties, parent)
     local object = Instance.new(className)
@@ -438,10 +438,8 @@ function TeamScreen:RenderFormation()
                         end
                     end
                     clone.Parent = self.StageWorld
-                    -- A little extra scale on the foreground lead reinforces
-                    -- the camera perspective without turning the rear cast into cards.
-                    local scale = slot == 1 and 1.10 or 0.88
-                    clone:ScaleTo(clone:GetScale() * scale)
+                    -- Keep the models at their authored scale: depth and camera
+                    -- perspective naturally make nearer characters look larger.
                     clone:PivotTo(CFrame.new(X_POSITIONS[slot], 0, Z_POSITIONS[slot]))
                     local poseTrack = playSlotPose(clone, slot)
                     if poseTrack then
@@ -459,7 +457,7 @@ function TeamScreen:RenderFormation()
 
     local viewport = self.StageViewport.AbsoluteSize
     local aspect = math.max(1, viewport.X / math.max(1, viewport.Y))
-    local distance = math.max(25, 25 / math.max(0.75, aspect / 1.75))
+    local distance = math.max(23, 23 / math.max(0.75, aspect / 1.75))
     self.StageCamera.FieldOfView = 43
     self.StageCamera.CFrame = CFrame.lookAt(
         Vector3.new(0, maxHeight * 0.52, distance),
