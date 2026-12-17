@@ -9,6 +9,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MAX_PARTY_SIZE = 6
 local Stellar = ReplicatedStorage:WaitForChild("StellarOdyssey")
+local ServerFolder = script.Parent
+local PlayerData = require(ServerFolder:WaitForChild("PlayerData"))
+local Assets = require(Stellar:WaitForChild("AssetCatalog"))
 
 local function ensureRemote(name, className)
     local remote = Stellar:FindFirstChild(name)
@@ -46,6 +49,38 @@ local function getMemberCount(party)
     return count
 end
 
+local function getEquippedUnits(member)
+    local data = PlayerData.Get(member)
+    if not data or not data.Loaded then return {} end
+
+    local equippedTeam = type(data.EquippedTeam) == "table" and data.EquippedTeam or {}
+    local presetIndex = math.clamp(math.floor(tonumber(data.ActiveTeamPreset) or 1), 1, 6)
+    local presets = type(data.TeamPresets) == "table" and data.TeamPresets or {}
+    local activePreset = presets[tostring(presetIndex)]
+    if type(activePreset) == "table" then
+        equippedTeam = activePreset
+    end
+
+    local units = {}
+    for slot = 1, 6 do
+        local characterKey = equippedTeam[tostring(slot)] or equippedTeam[slot]
+        if type(characterKey) == "string" then
+            local info = Assets.GetCharacterInfo(characterKey)
+            local image = Assets.GetCharacterArt(characterKey, "Portrait")
+            if info then
+                table.insert(units, {
+                    Slot = slot,
+                    Key = characterKey,
+                    Name = info.Name or characterKey,
+                    Rarity = tonumber(info.Rarity) or 0,
+                    Image = type(image) == "string" and image or "",
+                })
+            end
+        end
+    end
+    return units
+end
+
 local function snapshot(party)
     if not party then return nil end
     local members = {}
@@ -57,6 +92,7 @@ local function snapshot(party)
                 Name = member.Name,
                 DisplayName = member.DisplayName,
                 IsLeader = member.UserId == party.LeaderUserId,
+                EquippedUnits = getEquippedUnits(member),
             })
         end
     end
