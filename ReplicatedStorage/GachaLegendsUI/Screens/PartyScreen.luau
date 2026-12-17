@@ -73,6 +73,7 @@ function PartyScreen.new(context)
         InviteList = nil,
         Status = nil,
         Connections = {},
+        RefreshLoopActive = false,
     }, PartyScreen)
 end
 
@@ -567,6 +568,20 @@ function PartyScreen:Open()
     self:Build()
     self.Root.Visible = true
     self:Refresh()
+
+    -- Keep party loadout previews current when a member changes formation.
+    if not self.RefreshLoopActive then
+        self.RefreshLoopActive = true
+        task.spawn(function()
+            while self.Root and self.Root.Visible do
+                task.wait(8)
+                if self.Root and self.Root.Visible then
+                    self:Refresh()
+                end
+            end
+            self.RefreshLoopActive = false
+        end)
+    end
 
     if not self.Connections.Invite then
         self.Connections.Invite = PartyInvite.OnClientEvent:Connect(function(payload)
