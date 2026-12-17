@@ -132,7 +132,7 @@ function MissionsScreen:Build()
         Name = "BoardHeader", Position = UDim2.fromOffset(0, 135),
         Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1,
     }, root)
-    self.BoardHeading = label(header, "BoardHeading", "AVAILABLE CONTRACTS  /  10", 10,
+    self.BoardHeading = label(header, "BoardHeading", "AVAILABLE CONTRACTS  /  6", 10,
         colors.Text, fonts.Heading, UDim2.fromOffset(2, 0), UDim2.new(0.68, 0, 1, 0))
     self.RotationTimer = label(header, "RotationTimer", "REFRESH IN 01:00:00", 8,
         colors.AccentWarm, fonts.Heading, UDim2.new(1, -190, 0, 0), UDim2.fromOffset(188, 38))
@@ -147,7 +147,7 @@ function MissionsScreen:Build()
     }, root)
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 218),
+        CellSize = UDim2.new(0.5, -6, 0, 256),
         FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.MissionScroll)
 end
@@ -294,7 +294,6 @@ function MissionsScreen:CreatePoster(mission, index, category)
             {"RANK EXP", numberText(preview.RankExpMin or 0) .. "-" .. numberText(preview.RankExpMax or 0), Color3.fromRGB(116, 77, 137)},
             {"ORO", numberText(preview.OroMin or 0) .. "-" .. numberText(preview.OroMax or 0), Color3.fromRGB(119, 91, 43)},
             {"AZURAS", numberText(preview.AzurasMin or 0) .. "-" .. numberText(preview.AzurasMax or 0), Color3.fromRGB(54, 105, 139)},
-            {"ITEM SLOTS", tostring(preview.ItemSlots or 1) .. " RANDOM", INK},
         }
     else
         rewards = {{"MILESTONE BP EXP", "+" .. numberText(mission.BPExp), RED}}
@@ -312,13 +311,33 @@ function MissionsScreen:CreatePoster(mission, index, category)
             UDim2.fromOffset(2, 14), UDim2.new(1, -4, 0, 14))
         amount.TextXAlignment = Enum.TextXAlignment.Center
     end
-    if category == "Board" and preview.DropSummary then
-        local poolLabel = label(poster, "DropPool", "RANDOM CATALOG  /  " .. preview.DropSummary, 6,
-            MUTED, fonts.Heading, UDim2.fromOffset(12, 150), UDim2.new(1, -24, 0, 12))
-        poolLabel.TextTruncate = Enum.TextTruncate.AtEnd
+    if category == "Board" then
+        local slotCount = math.clamp(math.floor(tonumber(preview.ItemSlots) or 1), 1, 3)
+        label(poster, "ItemSlotsHeading", "GUARANTEED RANDOM ITEMS", 6, MUTED, fonts.Heading,
+            UDim2.fromOffset(12, 149), UDim2.new(0.58, 0, 0, 10))
+        for slotIndex = 1, slotCount do
+            local slot = create("Frame", {
+                Name = "ItemRewardSlot" .. slotIndex,
+                Position = UDim2.fromOffset(12 + (slotIndex - 1) * 39, 161),
+                Size = UDim2.fromOffset(34, 34),
+                BackgroundColor3 = Color3.fromRGB(224, 211, 184), BorderSizePixel = 0,
+            }, poster)
+            corner(slot, 3)
+            stroke(slot, PAPER_DARK, 0.18, 1)
+            local question = label(slot, "UnknownItem", "?", 17, INK, fonts.Display,
+                UDim2.fromOffset(0, 0), UDim2.fromScale(1, 0.72))
+            question.TextXAlignment = Enum.TextXAlignment.Center
+            local slotNumber = label(slot, "SlotNumber", string.format("%02d", slotIndex), 6, MUTED, fonts.Heading,
+                UDim2.new(0, 0, 0.70, 0), UDim2.new(1, 0, 0.25, 0))
+            slotNumber.TextXAlignment = Enum.TextXAlignment.Center
+        end
+        local poolLabel = label(poster, "DropPool", preview.DropSummary or "ITEM CLASSIFICATION POOL", 5,
+            MUTED, fonts.Heading, UDim2.new(0, 132, 0, 163), UDim2.new(1, -144, 0, 30))
+        poolLabel.TextWrapped = true
+        poolLabel.TextYAlignment = Enum.TextYAlignment.Center
     end
     local track = create("Frame", {
-        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 165),
+        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 202),
         Size = UDim2.new(1, -24, 0, 4), BackgroundColor3 = PAPER_DARK, BorderSizePixel = 0,
     }, poster)
     corner(track, 2)
@@ -332,11 +351,11 @@ function MissionsScreen:CreatePoster(mission, index, category)
         local remaining = math.max(0, acceptedRecord.ExpiresAt - (os.time() + (self.ServerOffset or 0)))
         local timerLabel = label(poster, "ContractDeadline", string.format("TIME LEFT  %02d:%02d:%02d",
             math.floor(remaining / 3600), math.floor((remaining % 3600) / 60), math.floor(remaining % 60)),
-            7, RED, fonts.Heading, UDim2.fromOffset(12, 171), UDim2.new(1, -24, 0, 12))
+            7, RED, fonts.Heading, UDim2.fromOffset(12, 208), UDim2.new(1, -24, 0, 12))
         timerLabel:SetAttribute("ExpiresAt", acceptedRecord.ExpiresAt)
     end
     local action = create("TextButton", {
-        Name = "QuestAction", Position = UDim2.fromOffset(10, 185),
+        Name = "QuestAction", Position = UDim2.fromOffset(10, 224),
         Size = UDim2.new(1, -20, 0, 25), BackgroundColor3 = INK,
         BorderSizePixel = 0, AutoButtonColor = true, TextColor3 = PAPER,
         TextSize = 8, Font = fonts.Heading,
@@ -387,7 +406,7 @@ function MissionsScreen:RenderSelected()
     end
     local milestonesView = self.SelectedCategory == "Milestones"
     self.BoardHeading.Text = milestonesView and "GUILD ACHIEVEMENTS  /  MILESTONES"
-        or "AVAILABLE CONTRACTS  /  10 POSTERS"
+        or "AVAILABLE CONTRACTS  /  6 POSTERS"
     self.MilestonesButton.Text = milestonesView and "← QUEST BOARD" or "MILESTONES  ↗"
     self.MilestonesButton.BackgroundColor3 = milestonesView
         and self.Context.Theme.Colors.AccentWarm or self.Context.Theme.Colors.SurfaceRaised
