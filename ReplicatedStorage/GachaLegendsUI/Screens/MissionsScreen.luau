@@ -283,16 +283,22 @@ function MissionsScreen:CreatePoster(mission, index, category)
         Size = UDim2.new(1, -24, 0, 35), BackgroundColor3 = Color3.fromRGB(211, 193, 158), BorderSizePixel = 0,
     }, poster)
     corner(rewardPanel, 3)
-    local rewards = {
-        {"BP EXP", "+" .. numberText(mission.BPExp), RED},
-        {"ORO", numberText(preview.OroMin or 0) .. "-" .. numberText(preview.OroMax or 0), Color3.fromRGB(119, 91, 43)},
-        {"AZURAS", numberText(preview.AzurasMin or 0) .. "-" .. numberText(preview.AzurasMax or 0), Color3.fromRGB(54, 105, 139)},
-        {"BONUS DROP", tostring(preview.BonusDropChance or 0) .. "%", INK},
-    }
+    local rewards
+    if category == "Board" then
+        rewards = {
+            {"BP EXP", "+" .. numberText(mission.BPExp), RED},
+            {"ORO", numberText(preview.OroMin or 0) .. "-" .. numberText(preview.OroMax or 0), Color3.fromRGB(119, 91, 43)},
+            {"AZURAS", numberText(preview.AzurasMin or 0) .. "-" .. numberText(preview.AzurasMax or 0), Color3.fromRGB(54, 105, 139)},
+            {"BONUS DROP", tostring(preview.BonusDropChance or 0) .. "%", INK},
+        }
+    else
+        rewards = {{"MILESTONE BP EXP", "+" .. numberText(mission.BPExp), RED}}
+    end
+    local rewardCount = #rewards
     for rewardIndex, rewardData in ipairs(rewards) do
         local cell = create("Frame", {
-            Name = "Reward" .. rewardIndex, Position = UDim2.new((rewardIndex - 1) / 4, 2, 0, 3),
-            Size = UDim2.new(0.25, -4, 1, -6), BackgroundColor3 = PAPER, BorderSizePixel = 0,
+            Name = "Reward" .. rewardIndex, Position = UDim2.new((rewardIndex - 1) / rewardCount, 2, 0, 3),
+            Size = UDim2.new(1 / rewardCount, -4, 1, -6), BackgroundColor3 = PAPER, BorderSizePixel = 0,
         }, rewardPanel)
         corner(cell, 2)
         label(cell, "RewardType", rewardData[1], 6, MUTED, fonts.Heading,
