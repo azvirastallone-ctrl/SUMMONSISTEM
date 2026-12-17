@@ -147,7 +147,7 @@ function MissionsScreen:Build()
     }, root)
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 207),
+        CellSize = UDim2.new(0.5, -6, 0, 218),
         FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.MissionScroll)
 end
@@ -199,14 +199,17 @@ function MissionsScreen:StartTimer()
             local left = math.max(0, self.RotationEndsAt - (os.time() + self.ServerOffset))
             self.RotationTimer.Text = string.format("REFRESH IN %02d:%02d:%02d",
                 math.floor(left / 3600), math.floor((left % 3600) / 60), math.floor(left % 60))
+            local contractExpired = false
             if self.MissionScroll then
                 for _, timerLabel in ipairs(self.MissionScroll:GetDescendants()) do
                     if timerLabel.Name == "ContractDeadline" then
                         local seconds = math.max(0, (tonumber(timerLabel:GetAttribute("ExpiresAt")) or 0) - (os.time() + self.ServerOffset))
                         timerLabel.Text = string.format("TIME LEFT  %02d:%02d:%02d", math.floor(seconds / 3600), math.floor((seconds % 3600) / 60), math.floor(seconds % 60))
+                        if seconds <= 0 then contractExpired = true end
                     end
                 end
             end
+            if contractExpired then self:RefreshState() end
             if left <= 0 then
                 task.wait(1)
                 self:RefreshState()
@@ -307,8 +310,13 @@ function MissionsScreen:CreatePoster(mission, index, category)
             UDim2.fromOffset(3, 14), UDim2.new(1, -6, 0, 14))
         amount.TextXAlignment = Enum.TextXAlignment.Center
     end
+    if category == "Board" and preview.DropSummary then
+        local poolLabel = label(poster, "DropPool", "DROP POOL  /  " .. preview.DropSummary, 6,
+            MUTED, fonts.Heading, UDim2.fromOffset(12, 150), UDim2.new(1, -24, 0, 12))
+        poolLabel.TextTruncate = Enum.TextTruncate.AtEnd
+    end
     local track = create("Frame", {
-        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 153),
+        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 165),
         Size = UDim2.new(1, -24, 0, 4), BackgroundColor3 = PAPER_DARK, BorderSizePixel = 0,
     }, poster)
     corner(track, 2)
@@ -322,11 +330,11 @@ function MissionsScreen:CreatePoster(mission, index, category)
         local remaining = math.max(0, acceptedRecord.ExpiresAt - (os.time() + (self.ServerOffset or 0)))
         local timerLabel = label(poster, "ContractDeadline", string.format("TIME LEFT  %02d:%02d:%02d",
             math.floor(remaining / 3600), math.floor((remaining % 3600) / 60), math.floor(remaining % 60)),
-            7, RED, fonts.Heading, UDim2.fromOffset(12, 159), UDim2.new(1, -24, 0, 12))
+            7, RED, fonts.Heading, UDim2.fromOffset(12, 171), UDim2.new(1, -24, 0, 12))
         timerLabel:SetAttribute("ExpiresAt", acceptedRecord.ExpiresAt)
     end
     local action = create("TextButton", {
-        Name = "QuestAction", Position = UDim2.fromOffset(10, 173),
+        Name = "QuestAction", Position = UDim2.fromOffset(10, 185),
         Size = UDim2.new(1, -20, 0, 25), BackgroundColor3 = INK,
         BorderSizePixel = 0, AutoButtonColor = true, TextColor3 = PAPER,
         TextSize = 8, Font = fonts.Heading,
