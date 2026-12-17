@@ -369,43 +369,6 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		return {Success = true, Data = BuildClientData(player)}
 	end
 
-	local characterKey = payload.Character
-    		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
-    			return {Success = false, Error = "InvalidTeamSlot"}
-    		end
-    		if not IsValidCharacter(characterKey) then
-    			return {Success = false, Error = "InvalidCharacter"}
-    		end
-    		if (tonumber(data.Characters[characterKey]) or 0) < 1 then
-    			return {Success = false, Error = "CharacterNotOwned"}
-    		end
-    		for equippedSlot, equippedCharacter in pairs(data.EquippedTeam) do
-    			if tonumber(equippedSlot) ~= slot and equippedCharacter == characterKey then
-    				return {Success = false, Error = "CharacterAlreadyEquipped"}
-    			end
-    		end
-    		local previous = data.EquippedTeam[tostring(slot)]
-    		data.EquippedTeam[tostring(slot)] = characterKey
-    		if not PlayerData.Save(player) then
-    			data.EquippedTeam[tostring(slot)] = previous
-    			return {Success = false, Error = "SaveFailed"}
-    		end
-    		return {Success = true, Data = BuildClientData(player)}
-    	elseif action == "ClearTeamSlot" then
-    		local slot = tonumber(payload.Slot)
-    		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
-    			return {Success = false, Error = "InvalidTeamSlot"}
-    		end
-    		local slotKey = tostring(slot)
-    		local previous = data.EquippedTeam[slotKey]
-    		data.EquippedTeam[slotKey] = nil
-    		if not PlayerData.Save(player) then
-    			data.EquippedTeam[slotKey] = previous
-    			return {Success = false, Error = "SaveFailed"}
-    		end
-    		return {Success = true, Data = BuildClientData(player)}
-    	end
-    
     	local characterKey = payload.Character
     	if not IsValidCharacter(characterKey) then
     		return {Success = false, Error = "InvalidCharacter"}
