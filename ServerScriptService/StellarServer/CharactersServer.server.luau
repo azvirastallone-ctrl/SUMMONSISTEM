@@ -307,20 +307,41 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
             Echoes = copyTable(data.Echoes),
         }
     
-    	-- Six independent saved formations. EquippedTeam always mirrors the active preset
-	-- so existing gameplay systems continue reading the same field.
+    	-- Saved presets are editable drafts. EquippedTeam changes only on EquipTeam.
 	if action == "SetActiveTeamPreset" then
 		local preset = tonumber(payload.Preset)
 		if not preset or preset ~= math.floor(preset) or preset < 1 or preset > 6 then
 			return {Success = false, Error = "InvalidTeamPreset"}
 		end
 		local previousPreset = data.ActiveTeamPreset
-		local previousTeam = copyTable(data.EquippedTeam)
 		data.ActiveTeamPreset = preset
 		data.TeamPresets[tostring(preset)] = type(data.TeamPresets[tostring(preset)]) == "table" and data.TeamPresets[tostring(preset)] or {}
-		data.EquippedTeam = copyTable(data.TeamPresets[tostring(preset)])
 		if not PlayerData.Save(player) then
 			data.ActiveTeamPreset = previousPreset
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+	elseif action == "EquipTeam" then
+		local preset = tonumber(payload.Preset) or data.ActiveTeamPreset
+		if preset ~= math.floor(preset) or preset < 1 or preset > 6 then
+			return {Success = false, Error = "InvalidTeamPreset"}
+		end
+		local draft = data.TeamPresets[tostring(preset)]
+		if type(draft) ~= "table" then return {Success = false, Error = "TeamPresetEmpty"} end
+		local seen = {}
+		for slot = 1, 6 do
+			local key = draft[tostring(slot)] or draft[slot]
+			if key ~= nil then
+				if not IsValidCharacter(key) or (tonumber(data.Characters[key]) or 0) < 1 then
+					return {Success = false, Error = "InvalidTeamCharacter"}
+				end
+				if seen[key] then return {Success = false, Error = "DuplicateTeamCharacter"} end
+				seen[key] = true
+			end
+		end
+		local previousTeam = copyTable(data.EquippedTeam)
+		data.EquippedTeam = copyTable(draft)
+		if not PlayerData.Save(player) then
 			data.EquippedTeam = previousTeam
 			return {Success = false, Error = "SaveFailed"}
 		end
@@ -331,24 +352,21 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
 			return {Success = false, Error = "InvalidTeamSlot"}
 		end
-		if not IsValidCharacter(characterKey) then
-			return {Success = false, Error = "InvalidCharacter"}
-		end
-		if (tonumber(data.Characters[characterKey]) or 0) < 1 then
-			return {Success = false, Error = "CharacterNotOwned"}
-		end
-		for equippedSlot, equippedCharacter in pairs(data.EquippedTeam) do
+		if not IsValidCharacter(characterKey) then return {Success = false, Error = "InvalidCharacter"} end
+		if (tonumber(data.Characters[characterKey]) or 0) < 1 then return {Success = false, Error = "CharacterNotOwned"} end
+		local presetKey = tostring(data.ActiveTeamPreset)
+		local draft = data.TeamPresets[presetKey]
+		if type(draft) ~= "table" then draft = {}; data.TeamPresets[presetKey] = draft end
+		for equippedSlot, equippedCharacter in pairs(draft) do
 			if tonumber(equippedSlot) ~= slot and equippedCharacter == characterKey then
 				return {Success = false, Error = "CharacterAlreadyEquipped"}
 			end
 		end
 		local slotKey = tostring(slot)
-		local previous = data.EquippedTeam[slotKey]
-		data.EquippedTeam[slotKey] = characterKey
-		data.TeamPresets[tostring(data.ActiveTeamPreset)] = copyTable(data.EquippedTeam)
+		local previous = draft[slotKey]
+		draft[slotKey] = characterKey
 		if not PlayerData.Save(player) then
-			data.EquippedTeam[slotKey] = previous
-			data.TeamPresets[tostring(data.ActiveTeamPreset)] = copyTable(data.EquippedTeam)
+			draft[slotKey] = previous
 			return {Success = false, Error = "SaveFailed"}
 		end
 		return {Success = true, Data = BuildClientData(player)}
@@ -357,18 +375,18 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		if not slot or slot ~= math.floor(slot) or slot < 1 or slot > 6 then
 			return {Success = false, Error = "InvalidTeamSlot"}
 		end
+		local presetKey = tostring(data.ActiveTeamPreset)
+		local draft = data.TeamPresets[presetKey]
+		if type(draft) ~= "table" then draft = {}; data.TeamPresets[presetKey] = draft end
 		local slotKey = tostring(slot)
-		local previous = data.EquippedTeam[slotKey]
-		data.EquippedTeam[slotKey] = nil
-		data.TeamPresets[tostring(data.ActiveTeamPreset)] = copyTable(data.EquippedTeam)
+		local previous = draft[slotKey]
+		draft[slotKey] = nil
 		if not PlayerData.Save(player) then
-			data.EquippedTeam[slotKey] = previous
-			data.TeamPresets[tostring(data.ActiveTeamPreset)] = copyTable(data.EquippedTeam)
+			draft[slotKey] = previous
 			return {Success = false, Error = "SaveFailed"}
 		end
 		return {Success = true, Data = BuildClientData(player)}
 	end
-
     	local characterKey = payload.Character
     	if not IsValidCharacter(characterKey) then
     		return {Success = false, Error = "InvalidCharacter"}
