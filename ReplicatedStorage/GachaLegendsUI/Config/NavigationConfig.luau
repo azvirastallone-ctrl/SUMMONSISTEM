@@ -41,6 +41,7 @@ NavigationConfig.Groups = {
     {
         Name = "SOCIAL",
         Items = {
+            { Key = "Party", Label = "PARTY", Short = "PT" },
             { Key = "Guild", Label = "GUILD", Short = "GU" },
         },
     },
