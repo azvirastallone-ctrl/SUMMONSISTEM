@@ -369,11 +369,8 @@ function PartyScreen:RenderMembers()
         self:CreateMemberCard(member, index, member == nil)
     end
 
-    local width = self.MemberGrid.AbsoluteSize.X
-    local height = self.MemberGrid.AbsoluteSize.Y
-    local cellWidth = math.max(100, math.floor((width - 18) / 3))
-    local cellHeight = math.max(110, math.floor((height - 9) / 2))
-    self.MemberGridLayout.CellSize = UDim2.fromOffset(cellWidth, cellHeight)
+    -- Scale-based cells keep the six-slot grid responsive while the phone UI resizes.
+    self.MemberGridLayout.CellSize = UDim2.new(1/3, -7, 0.5, -5)
 end
 
 function PartyScreen:RenderPlayers()
