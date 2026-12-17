@@ -1,6 +1,6 @@
 --========================================================
 -- GACHA LEGENDS - GUILD QUEST BOARD
--- Ten rotating quest posters, refreshed every hour.
+-- Six rotating quest posters, refreshed every hour.
 --========================================================
 
 local Config = {}
@@ -24,9 +24,9 @@ Config.Progression = {
 Config.Board = {
     RotationSeconds = 3600,
     ContractDurationSeconds = 7200,
-    OfferCount = 10,
+    OfferCount = 6,
     MaxAccepted = 2,
-    ResetPolicy = "TEN QUEST POSTERS ROTATE EVERY HOUR; ACCEPTED CONTRACTS KEEP THEIR OWN TWO-HOUR DEADLINE",
+    ResetPolicy = "SIX QUEST POSTERS ROTATE EVERY HOUR; ACCEPTED CONTRACTS KEEP THEIR OWN TWO-HOUR DEADLINE",
 }
 
 local function quest(id, title, description, objectiveType, target, bpExp, difficulty)
@@ -117,6 +117,13 @@ Config.Rewards = {
     -- One guaranteed catalog drop slot for easy/normal, two for hard/elite,
     -- and three for legend contracts.
     ItemSlots = {[1] = 1, [2] = 1, [3] = 2, [4] = 2, [5] = 3},
+    ItemClassificationChances = {
+        [1] = {Common = 100, Uncommon = 0, Rare = 0, Epic = 0},
+        [2] = {Common = 75, Uncommon = 25, Rare = 0, Epic = 0},
+        [3] = {Common = 55, Uncommon = 30, Rare = 15, Epic = 0},
+        [4] = {Common = 40, Uncommon = 28, Rare = 22, Epic = 10},
+        [5] = {Common = 25, Uncommon = 25, Rare = 30, Epic = 20},
+    },
     ItemAmounts = {
         [1] = {Min = 1, Max = 2},
         [2] = {Min = 1, Max = 2},
@@ -137,7 +144,7 @@ Config.MatchCompletion = {
 
 Config.Rules = {
     MaxAcceptedQuests = 2,
-    BoardOfferCount = 10,
+    BoardOfferCount = 6,
     BoardRotationSeconds = 3600,
     ContractDurationSeconds = 7200,
     WeeklyMissionsEnabled = false,
