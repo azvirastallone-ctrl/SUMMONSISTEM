@@ -133,7 +133,7 @@ function MissionsScreen:Build()
     }, root)
     self.BoardHeading = label(header, "BoardHeading", "AVAILABLE CONTRACTS  /  10", 10,
         colors.Text, fonts.Heading, UDim2.fromOffset(2, 0), UDim2.new(0.68, 0, 1, 0))
-    self.RotationTimer = label(header, "RotationTimer", "REFRESH IN 02:00:00", 8,
+    self.RotationTimer = label(header, "RotationTimer", "REFRESH IN 01:00:00", 8,
         colors.AccentWarm, fonts.Heading, UDim2.new(1, -190, 0, 0), UDim2.fromOffset(188, 38))
     self.RotationTimer.TextXAlignment = Enum.TextXAlignment.Right
 
@@ -146,7 +146,7 @@ function MissionsScreen:Build()
     }, root)
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 172),
+        CellSize = UDim2.new(0.5, -6, 0, 190),
         FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.MissionScroll)
 end
@@ -229,7 +229,8 @@ function MissionsScreen:CreatePoster(mission, index, category)
     local progressData = category == "Board" and (board.Progress or {}) or (milestones.Progress or {})
     local claimedData = category == "Board" and (board.Claimed or {}) or (milestones.Claimed or {})
     local acceptedData = category == "Board" and (board.Accepted or {}) or {}
-    local accepted, claimed = acceptedData[mission.Id] == true, claimedData[mission.Id] == true
+    local acceptedRecord = acceptedData[mission.Id]
+    local accepted, claimed = type(acceptedRecord) == "table", claimedData[mission.Id] == true
     local current = math.max(0, math.floor(tonumber(progressData[mission.Id]) or 0))
     local target = tonumber(mission.Target) or 1
     local complete = current >= target
@@ -253,7 +254,9 @@ function MissionsScreen:CreatePoster(mission, index, category)
     local tag = label(poster, "QuestNumber", "CONTRACT  /  " .. mission.Id, 7, RED, fonts.Heading,
         UDim2.new(1, -100, 0, 11), UDim2.fromOffset(88, 14))
     tag.TextXAlignment = Enum.TextXAlignment.Right
-    label(poster, "Difficulty", string.upper(tostring(mission.Difficulty or "QUEST")), 7,
+    local starCount = math.clamp(math.floor(tonumber(mission.Star) or 1), 1, 5)
+    local stars = string.rep("★", starCount) .. string.rep("☆", 5 - starCount)
+    label(poster, "StarRank", stars .. "   " .. string.upper(tostring(mission.Difficulty or "QUEST")), 9,
         difficultyColor(mission.Difficulty), fonts.Heading,
         UDim2.fromOffset(12, 29), UDim2.new(1, -24, 0, 12))
     local title = label(poster, "MissionTitle", mission.Title, 12, INK, fonts.Display,
@@ -265,12 +268,31 @@ function MissionsScreen:CreatePoster(mission, index, category)
     description.TextYAlignment = Enum.TextYAlignment.Top
     label(poster, "Objective", "OBJECTIVE  /  " .. numberText(current) .. " OF " .. numberText(target),
         7, INK, fonts.Heading, UDim2.fromOffset(12, 97), UDim2.new(0.65, -12, 0, 14))
-    local reward = label(poster, "Reward", "+" .. numberText(mission.BPExp) .. " BP EXP", 8,
-        RED, fonts.Heading, UDim2.new(0.65, 0, 0, 97), UDim2.new(0.35, -12, 0, 14))
-    reward.TextXAlignment = Enum.TextXAlignment.Right
-
+    local rewardPanel = create("Frame", {
+        Name = "RewardBoxes", Position = UDim2.fromOffset(12, 96),
+        Size = UDim2.new(1, -24, 0, 35), BackgroundColor3 = Color3.fromRGB(211, 193, 158), BorderSizePixel = 0,
+    }, poster)
+    corner(rewardPanel, 3)
+    local rewards = {
+        {"BP EXP", "+" .. numberText(mission.BPExp), RED},
+        {"ORO", "RANDOM", Color3.fromRGB(119, 91, 43)},
+        {"AZURAS", "RANDOM", Color3.fromRGB(54, 105, 139)},
+        {"BONUS DROP", "CHANCE", INK},
+    }
+    for rewardIndex, rewardData in ipairs(rewards) do
+        local cell = create("Frame", {
+            Name = "Reward" .. rewardIndex, Position = UDim2.new((rewardIndex - 1) / 4, 2, 0, 3),
+            Size = UDim2.new(0.25, -4, 1, -6), BackgroundColor3 = PAPER, BorderSizePixel = 0,
+        }, rewardPanel)
+        corner(cell, 2)
+        label(cell, "RewardType", rewardData[1], 6, MUTED, fonts.Heading,
+            UDim2.fromOffset(3, 1), UDim2.new(1, -6, 0, 12))
+        local amount = label(cell, "RewardAmount", rewardData[2], 8, rewardData[3], fonts.Heading,
+            UDim2.fromOffset(3, 14), UDim2.new(1, -6, 0, 14))
+        amount.TextXAlignment = Enum.TextXAlignment.Center
+    end
     local track = create("Frame", {
-        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 115),
+        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 137),
         Size = UDim2.new(1, -24, 0, 4), BackgroundColor3 = PAPER_DARK, BorderSizePixel = 0,
     }, poster)
     corner(track, 2)
@@ -280,9 +302,15 @@ function MissionsScreen:CreatePoster(mission, index, category)
     }, track)
     corner(fill, 2)
 
+    if accepted and tonumber(acceptedRecord.ExpiresAt) then
+        local remaining = math.max(0, acceptedRecord.ExpiresAt - (os.time() + (self.ServerOffset or 0)))
+        label(poster, "ContractDeadline", string.format("TIME LEFT  %02d:%02d:%02d",
+            math.floor(remaining / 3600), math.floor((remaining % 3600) / 60), math.floor(remaining % 60)),
+            7, RED, fonts.Heading, UDim2.fromOffset(12, 143), UDim2.new(1, -24, 0, 12))
+    end
     local action = create("TextButton", {
-        Name = "QuestAction", Position = UDim2.fromOffset(10, 127),
-        Size = UDim2.new(1, -20, 0, 34), BackgroundColor3 = INK,
+        Name = "QuestAction", Position = UDim2.fromOffset(10, 157),
+        Size = UDim2.new(1, -20, 0, 25), BackgroundColor3 = INK,
         BorderSizePixel = 0, AutoButtonColor = true, TextColor3 = PAPER,
         TextSize = 8, Font = fonts.Heading,
     }, poster)
@@ -343,8 +371,13 @@ function MissionsScreen:RenderSelected()
             self:CreatePoster(mission, index, "Milestones")
         end
     else
+        local shown = {}
         for index, mission in ipairs(self.State.Board and self.State.Board.Offers or {}) do
+            shown[mission.Id] = true
             self:CreatePoster(mission, index, "Board")
+        end
+        for _, mission in ipairs(self.State.Board and self.State.Board.ActiveContracts or {}) do
+            if not shown[mission.Id] then self:CreatePoster(mission, 11, "Board") end
         end
     end
 end
