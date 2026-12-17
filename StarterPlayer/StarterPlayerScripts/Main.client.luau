@@ -28,6 +28,7 @@ local FeaturePageScreenModule = require(shared:WaitForChild("Screens"):WaitForCh
 local BattlePassScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("BattlePassScreen"))
 local MissionsScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("MissionsScreen"))
 local TeamScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("TeamScreen"))
+local PartyScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("PartyScreen"))
 local SettingsScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("SettingsScreen"))
 local ProfileScreenModule = require(shared:WaitForChild("Screens"):WaitForChild("ProfileScreen"))
 
@@ -591,6 +592,7 @@ Registry.Register("Enchantment", EnchantmentScreenModule.new(homeContext))
 Registry.Register("BattlePass", BattlePassScreenModule.new(homeContext))
 Registry.Register("Missions", MissionsScreenModule.new(homeContext))
 Registry.Register("Team", TeamScreenModule.new(homeContext))
+Registry.Register("Party", PartyScreenModule.new(homeContext))
 
 for _, pageKey in ipairs({
     "Guild",
