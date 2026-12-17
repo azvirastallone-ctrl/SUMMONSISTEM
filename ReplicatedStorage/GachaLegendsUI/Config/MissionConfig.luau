@@ -1,6 +1,6 @@
 --========================================================
 -- GACHA LEGENDS - GUILD QUEST BOARD
--- Ten rotating quest posters, refreshed every two hours.
+-- Ten rotating quest posters, refreshed every hour.
 --========================================================
 
 local Config = {}
@@ -22,10 +22,11 @@ Config.Progression = {
 }
 
 Config.Board = {
-    RotationSeconds = 7200,
+    RotationSeconds = 3600,
+    ContractDurationSeconds = 7200,
     OfferCount = 10,
     MaxAccepted = 2,
-    ResetPolicy = "TEN QUEST POSTERS ROTATE EVERY TWO HOURS",
+    ResetPolicy = "TEN QUEST POSTERS ROTATE EVERY HOUR; ACCEPTED CONTRACTS KEEP THEIR OWN TWO-HOUR DEADLINE",
 }
 
 local function quest(id, title, description, objectiveType, target, bpExp, difficulty)
@@ -37,6 +38,7 @@ local function quest(id, title, description, objectiveType, target, bpExp, diffi
         Target = target,
         BPExp = bpExp,
         Difficulty = difficulty,
+        Star = ({EASY = 1, NORMAL = 2, HARD = 3, ELITE = 4})[difficulty] or 1,
         Category = "Board",
         Track = "Individual",
     }
@@ -71,6 +73,44 @@ Config.Individual = {
     },
 }
 
+Config.Rewards = {
+    Currency = {
+        [1] = {Oro = {Min = 350, Max = 600}, Azuras = {Min = 2, Max = 5}},
+        [2] = {Oro = {Min = 650, Max = 1000}, Azuras = {Min = 5, Max = 9}},
+        [3] = {Oro = {Min = 1100, Max = 1700}, Azuras = {Min = 9, Max = 14}},
+        [4] = {Oro = {Min = 1800, Max = 2600}, Azuras = {Min = 14, Max = 22}},
+        [5] = {Oro = {Min = 2800, Max = 4000}, Azuras = {Min = 22, Max = 35}},
+    },
+    BonusDrops = {
+        [1] = {
+            {Item = "Iron", Min = 1, Max = 2, Weight = 65, Name = "Iron"},
+            {Item = "WeaponExpSmall", Min = 1, Max = 1, Weight = 35, Name = "Small Weapon EXP"},
+        },
+        [2] = {
+            {Item = "Iron", Min = 2, Max = 4, Weight = 45, Name = "Iron"},
+            {Item = "WeaponExpSmall", Min = 1, Max = 2, Weight = 40, Name = "Small Weapon EXP"},
+            {Item = "WeaponCore", Min = 1, Max = 1, Weight = 15, Name = "Weapon Core"},
+        },
+        [3] = {
+            {Item = "Iron", Min = 3, Max = 5, Weight = 25, Name = "Iron"},
+            {Item = "WeaponExpSmall", Min = 2, Max = 3, Weight = 35, Name = "Small Weapon EXP"},
+            {Item = "WeaponExpMedium", Min = 1, Max = 2, Weight = 25, Name = "Medium Weapon EXP"},
+            {Item = "WeaponCore", Min = 1, Max = 2, Weight = 15, Name = "Weapon Core"},
+        },
+        [4] = {
+            {Item = "WeaponExpSmall", Min = 2, Max = 4, Weight = 20, Name = "Small Weapon EXP"},
+            {Item = "WeaponExpMedium", Min = 2, Max = 3, Weight = 35, Name = "Medium Weapon EXP"},
+            {Item = "WeaponExpLarge", Min = 1, Max = 2, Weight = 25, Name = "Large Weapon EXP"},
+            {Item = "WeaponCore", Min = 2, Max = 3, Weight = 20, Name = "Weapon Core"},
+        },
+        [5] = {
+            {Item = "WeaponExpMedium", Min = 2, Max = 4, Weight = 20, Name = "Medium Weapon EXP"},
+            {Item = "WeaponExpLarge", Min = 2, Max = 4, Weight = 35, Name = "Large Weapon EXP"},
+            {Item = "WeaponCore", Min = 3, Max = 5, Weight = 30, Name = "Weapon Core"},
+            {Item = "ForteMaterial_Lightning", Min = 1, Max = 2, Weight = 15, Name = "Forte Material"},
+        },
+    },
+},
 Config.MatchCompletion = {
     ObjectiveType = "MatchesCompleted",
     BPExpPerMatch = 200,
@@ -83,7 +123,8 @@ Config.MatchCompletion = {
 Config.Rules = {
     MaxAcceptedQuests = 2,
     BoardOfferCount = 10,
-    BoardRotationSeconds = 7200,
+    BoardRotationSeconds = 3600,
+    ContractDurationSeconds = 7200,
     WeeklyMissionsEnabled = false,
     ClientMaySetProgress = false,
     ClientMayGrantRewards = false,
