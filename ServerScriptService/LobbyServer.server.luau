@@ -16,15 +16,25 @@ local Config = require(
     ReplicatedStorage:WaitForChild("LobbySystem"):WaitForChild("LobbyConfig")
 )
 
-local lobby = workspace:WaitForChild("Lobby")
-local interactions = lobby:WaitForChild(Config.InteractionsFolder)
-local destinations = lobby:WaitForChild(Config.DestinationsFolder)
-
+-- Create remotes before checking the optional physical Lobby model.
+-- LobbyClient can initialize even when the physical Lobby map is absent.
 local remoteFolder = ReplicatedStorage:FindFirstChild(Config.RemoteFolder)
 if not remoteFolder then
     remoteFolder = Instance.new("Folder")
     remoteFolder.Name = Config.RemoteFolder
     remoteFolder.Parent = ReplicatedStorage
+end
+
+local lobby = workspace:FindFirstChild("Lobby")
+local interactions = lobby and lobby:FindFirstChild(Config.InteractionsFolder)
+local destinations = lobby and lobby:FindFirstChild(Config.DestinationsFolder)
+
+if not lobby then
+    warn("[Lobby] Workspace.Lobby no existe; se omiten transferencias fisicas, pero las interfaces siguen disponibles.")
+elseif not interactions then
+    warn("[Lobby] Falta la carpeta de interacciones: " .. Config.InteractionsFolder)
+elseif not destinations then
+    warn("[Lobby] Falta la carpeta de destinos: " .. Config.DestinationsFolder)
 end
 
 local function getOrCreateRemote(name, className)
@@ -50,7 +60,7 @@ local lastModeRequestAt = {}
 local modeElevatorAccess = {}
 
 local function findDestination(destinationName)
-    local destination = destinations:FindFirstChild(destinationName)
+    local destination = destinations and destinations:FindFirstChild(destinationName)
     if destination and destination:IsA("BasePart") then
         return destination
     end
@@ -133,7 +143,7 @@ end
 
 -- Existing physical lobby-to-zone transfers.
 for zoneKey, zoneInfo in pairs(Config.Zones) do
-    local interactionPart = interactions:FindFirstChild(zoneKey)
+    local interactionPart = interactions and interactions:FindFirstChild(zoneKey)
     if interactionPart then
         if findDestination(zoneInfo.Destination) then
             createPrompt(interactionPart, zoneInfo.DisplayName, Config.Prompt.ActionText, function(player)
