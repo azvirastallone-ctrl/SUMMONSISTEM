@@ -131,7 +131,30 @@ function PartyScreen:Build()
     corner(right, 10)
     create("UIStroke", {Color = colors.Border, Transparency = 0.78}, right)
     label(right, "InviteHeading", "INVITE PLAYERS", 12, colors.Text, fonts.Heading,
-        UDim2.fromOffset(17, 13), UDim2.new(1, -34, 0, 22))
+        UDim2.fromOffset(17, 13), UDim2.new(1, -150, 0, 22))
+    local friendsInvite = create("TextButton", {
+        Name = "InviteFriendsToGame",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -12, 0, 10),
+        Size = UDim2.fromOffset(124, 29),
+        BackgroundColor3 = colors.SurfaceHover,
+        BorderSizePixel = 0,
+        Text = "INVITE FRIENDS",
+        TextColor3 = colors.AccentWarm,
+        TextSize = 8,
+        Font = fonts.Heading,
+    }, right)
+    corner(friendsInvite, 6)
+    friendsInvite.Activated:Connect(function()
+        local ok, err = pcall(function()
+            SocialService:PromptGameInvite(player)
+        end)
+        if not ok then
+            self.Status.Text = "GAME INVITE UNAVAILABLE  /  " .. tostring(err)
+        else
+            self.Status.Text = "ROBLOX FRIEND INVITE OPENED"
+        end
+    end)
     label(right, "InviteHint", "PLAYERS CURRENTLY IN THIS SERVER", 8, colors.TextMuted, fonts.Medium,
         UDim2.fromOffset(18, 37), UDim2.new(1, -36, 0, 15))
 
