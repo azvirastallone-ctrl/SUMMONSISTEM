@@ -302,6 +302,28 @@ function TeamScreen:Build()
     corner(close, 8)
     close.Activated:Connect(function() roster.Visible = false end)
 
+    self.ClearSlotButton = create("TextButton", {
+        Name = "RemoveFromTeam",
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -56, 0, 10),
+        Size = UDim2.fromOffset(82, 34),
+        BackgroundColor3 = Color3.fromRGB(58, 35, 35),
+        BorderSizePixel = 0,
+        Text = "REMOVE",
+        TextColor3 = Color3.fromRGB(242, 190, 181),
+        TextSize = 8,
+        Font = fonts.Heading,
+        Visible = false,
+        ZIndex = 33,
+    }, roster)
+    corner(self.ClearSlotButton, 7)
+    self.ClearSlotButton.Activated:Connect(function()
+        if self.SelectedSlot then
+            self:ClearSelectedSlot(self.SelectedSlot)
+            self.RosterPanel.Visible = false
+        end
+    end)
+
     self.RosterScroll = create("ScrollingFrame", {
         Name = "OwnedCharacters",
         Position = UDim2.fromOffset(16, 70),
@@ -439,6 +461,8 @@ function TeamScreen:OpenRoster(slot)
     self.SelectedSlot = slot
     self:Refresh()
     self.RosterSubtitle.Text = "ASSIGNING POSITION " .. string.format("%02d", slot)
+    local current = self.Data and self.Data.EquippedTeam
+    self.ClearSlotButton.Visible = current ~= nil and (current[tostring(slot)] ~= nil or current[slot] ~= nil)
     for _, child in ipairs(self.RosterScroll:GetChildren()) do
         if child:IsA("GuiObject") and not child:IsA("UIGridLayout") then child:Destroy() end
     end
