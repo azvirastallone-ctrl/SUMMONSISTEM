@@ -14,6 +14,7 @@ local MissionService = {}
 local MAX_PROGRESS_PER_EVENT = 5000
 local SECONDS_PER_DAY = 86400
 local ROTATION_SECONDS = Config.Board.RotationSeconds
+local CONTRACT_SECONDS = Config.Board.ContractDurationSeconds or 7200
 local QUESTS_BY_ID = {}
 
 for _, listName in ipairs({"Board", "Milestones"}) do
@@ -114,17 +115,26 @@ local function ensureSeasonAndPeriods(data, now)
         resetSeasonData(data)
     end
 
-    local periodKey = math.floor(now / ROTATION_SECONDS)
     local board = data.MissionState.Board
+    for id, accepted in pairs(board.Accepted) do
+        if type(accepted) == "table" and tonumber(accepted.ExpiresAt) and now >= accepted.ExpiresAt then
+            board.Accepted[id], board.Progress[id], board.Claimed[id] = nil, nil, nil
+        elseif accepted == true then
+            board.Accepted[id] = {AcceptedAt = now, ExpiresAt = now + CONTRACT_SECONDS}
+        end
+    end
+    local periodKey = math.floor(now / ROTATION_SECONDS)
     if board.PeriodKey ~= periodKey then
-        data.MissionState.Board = {
-            PeriodKey = periodKey,
-            Offers = generateOffers(periodKey),
-            Accepted = {},
-            Progress = {},
-            Claimed = {},
-        }
-        board = data.MissionState.Board
+        board.PeriodKey = periodKey
+        board.Offers = generateOffers(periodKey)
+        local activeProgress, activeClaimed = {}, {}
+        for id, accepted in pairs(board.Accepted) do
+            if type(accepted) == "table" then
+                activeProgress[id] = board.Progress[id] or 0
+                if board.Claimed[id] == true then activeClaimed[id] = true end
+            end
+        end
+        board.Progress, board.Claimed = activeProgress, activeClaimed
     elseif type(board.Offers) ~= "table" or #board.Offers ~= Config.Board.OfferCount then
         board.Offers = generateOffers(periodKey)
     end
@@ -155,7 +165,8 @@ end
 local function countAccepted(board)
     local count = 0
     for id, accepted in pairs(board.Accepted) do
-        if accepted == true and board.Claimed[id] ~= true then count += 1 end
+        if type(accepted) == "table" and board.Claimed[id] ~= true
+            and (tonumber(accepted.ExpiresAt) or 0) > os.time() then count += 1 end
     end
     return count
 end
@@ -188,6 +199,19 @@ local function buildState(data, active, seasonStatus, periods)
             MaxAccepted = Config.Board.MaxAccepted,
             EndsAt = periods and periods.BoardEndsAt or 0,
             RotationSeconds = ROTATION_SECONDS,
+            ContractDurationSeconds = CONTRACT_SECONDS,
+            ActiveContracts = (function()
+                local activeContracts = {}
+                for id, accepted in pairs(board.Accepted) do
+                    local definition = QUESTS_BY_ID[id]
+                    if type(accepted) == "table" and definition and board.Claimed[id] ~= true then
+                        local entry = deepCopy(definition)
+                        entry.AcceptedAt, entry.ExpiresAt = accepted.AcceptedAt, accepted.ExpiresAt
+                        table.insert(activeContracts, entry)
+                    end
+                end
+                return activeContracts
+            end)(),
         },
         Milestones = {
             Progress = deepCopy(data.MissionState.Milestones.Progress),
@@ -254,7 +278,8 @@ local function applyObjective(data, objectiveType, amount)
     local board = data.MissionState.Board
     for id, accepted in pairs(board.Accepted) do
         local definition = QUESTS_BY_ID[id]
-        if accepted == true and board.Claimed[id] ~= true and definition
+        if type(accepted) == "table" and (tonumber(accepted.ExpiresAt) or 0) > os.time()
+            and board.Claimed[id] ~= true and definition
             and definition.Category == "Board" and definition.ObjectiveType == objectiveType then
             local current = math.max(0, math.floor(tonumber(board.Progress[id]) or 0))
             board.Progress[id] = math.min(definition.Target, current + amount)
@@ -333,7 +358,8 @@ function MissionService.AcceptMission(player, missionId)
     if countAccepted(board) >= Config.Board.MaxAccepted then return {Success = false, Error = "QuestSlotsFull"} end
 
     local old = deepCopy(board)
-    board.Accepted[missionId] = true
+    local acceptedAt = os.time()
+    board.Accepted[missionId] = {AcceptedAt = acceptedAt, ExpiresAt = acceptedAt + CONTRACT_SECONDS}
     board.Progress[missionId] = 0
     if not PlayerData.Save(player) then
         data.MissionState.Board = old
@@ -356,7 +382,14 @@ function MissionService.ClaimMission(player, category, missionId)
     local bucket
     if category == "Board" then
         bucket = data.MissionState.Board
-        if bucket.Accepted[missionId] ~= true then return {Success = false, Error = "QuestNotAccepted"} end
+        local accepted = bucket.Accepted[missionId]
+        if type(accepted) ~= "table" then return {Success = false, Error = "QuestNotAccepted"} end
+        if (tonumber(accepted.ExpiresAt) or 0) <= os.time() then
+            bucket.Accepted[missionId], bucket.Progress[missionId] = nil, nil
+            PlayerData.Save(player)
+            pushState(player, true)
+            return {Success = false, Error = "ContractExpired"}
+        end
     elseif category == "Milestones" then
         bucket = data.MissionState.Milestones
     else
@@ -369,15 +402,44 @@ function MissionService.ClaimMission(player, category, missionId)
     local oldMissionState = deepCopy(data.MissionState)
     local oldBattlePass = deepCopy(data.BattlePass)
     bucket.Claimed[missionId] = true
-    local xpGranted = addBattlePassXP(data, definition.BPExp)
-    if not PlayerData.Save(player) then
-        data.MissionState = oldMissionState
-        data.BattlePass = oldBattlePass
-        return {Success = false, Error = "SaveFailed"}
+    local xpGranted, rewardResult = 0, nil
+    if category == "Board" then
+        local star = math.clamp(math.floor(tonumber(definition.Star) or 1), 1, 5)
+        local currency, drops = Config.Rewards.Currency[star], Config.Rewards.BonusDrops[star] or {}
+        local function rollRange(range) return math.random(math.floor(range.Min), math.floor(range.Max)) end
+        local oro, azuras = rollRange(currency.Oro), rollRange(currency.Azuras)
+        local totalWeight = 0
+        for _, drop in ipairs(drops) do totalWeight += math.max(0, tonumber(drop.Weight) or 0) end
+        local roll, selected, running = math.random() * math.max(1, totalWeight), nil, 0
+        for _, drop in ipairs(drops) do
+            running += math.max(0, tonumber(drop.Weight) or 0)
+            if roll <= running then selected = drop; break end
+        end
+        local itemAmount = selected and rollRange(selected) or 0
+        local oldOro, oldAzuras, oldInventory = tonumber(data.Oro) or 0, tonumber(data.Azuras) or 0, deepCopy(data.Inventory or {})
+        data.Oro, data.Azuras = oldOro + oro, oldAzuras + azuras
+        data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+        if selected then data.Inventory[selected.Item] = (tonumber(data.Inventory[selected.Item]) or 0) + itemAmount end
+        xpGranted = addBattlePassXP(data, definition.BPExp)
+        rewardResult = {BPExp = definition.BPExp, Oro = oro, Azuras = azuras, BonusItem = selected and selected.Name or nil, BonusAmount = itemAmount, Star = star}
+        if not PlayerData.Save(player) then
+            data.Oro, data.Azuras, data.Inventory = oldOro, oldAzuras, oldInventory
+            data.MissionState, data.BattlePass = oldMissionState, oldBattlePass
+            return {Success = false, Error = "SaveFailed"}
+        end
+        local leaderstats = player:FindFirstChild("leaderstats")
+        local azurasValue = leaderstats and leaderstats:FindFirstChild("Azuras")
+        if azurasValue then azurasValue.Value = data.Azuras end
+    else
+        xpGranted = addBattlePassXP(data, definition.BPExp)
+        if not PlayerData.Save(player) then
+            data.MissionState, data.BattlePass = oldMissionState, oldBattlePass
+            return {Success = false, Error = "SaveFailed"}
+        end
     end
     local state = MissionService.GetState(player)
     pushState(player, true)
-    return {Success = true, BPExpGranted = xpGranted, State = state}
+    return {Success = true, BPExpGranted = xpGranted, Rewards = rewardResult, State = state}
 end
 
 function MissionService.SetPremiumOwnership(player, ownsPremium)
