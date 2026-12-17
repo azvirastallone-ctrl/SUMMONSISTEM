@@ -535,6 +535,21 @@ function TeamScreen:RenderFormation()
     self:RenderEquippedTeam()
 end
 
+function TeamScreen:IsSelectedTeamEquipped()
+    local selected = self:GetSelectedTeam()
+    local equipped = self.Data and self.Data.EquippedTeam or {}
+    if type(selected) ~= "table" or type(equipped) ~= "table" then return false end
+
+    local hasCharacter = false
+    for slot = 1, SLOT_COUNT do
+        local key = selected[tostring(slot)] or selected[slot]
+        local equippedKey = equipped[tostring(slot)] or equipped[slot]
+        if key ~= equippedKey then return false end
+        if key ~= nil then hasCharacter = true end
+    end
+    return hasCharacter
+end
+
 function TeamScreen:RenderPresets()
     self.SelectedPreset = math.clamp(tonumber(self.SelectedPreset) or tonumber(self.Data and self.Data.ActiveTeamPreset) or 1, 1, PRESET_COUNT)
     for preset, entry in pairs(self.PresetButtons) do
@@ -545,6 +560,19 @@ function TeamScreen:RenderPresets()
         entry.Marker.Visible = selected
     end
     self.ActiveTeamName.Text = string.format("TEAM %02d", self.SelectedPreset)
+
+    local isEquipped = self:IsSelectedTeamEquipped()
+    if self.EquippedTeamButton then
+        self.EquippedTeamButton.Text = isEquipped and "EQUIPPED" or "EQUIP TEAM"
+        self.EquippedTeamButton.Active = not isEquipped
+        self.EquippedTeamButton.AutoButtonColor = not isEquipped
+        self.EquippedTeamButton.BackgroundColor3 = isEquipped
+            and Color3.fromRGB(38, 75, 76)
+            or Color3.fromRGB(25, 91, 111)
+        self.EquippedTeamButton.TextColor3 = isEquipped
+            and Color3.fromRGB(183, 226, 207)
+            or Color3.fromRGB(239, 248, 247)
+    end
 end
 
 function TeamScreen:Render()
