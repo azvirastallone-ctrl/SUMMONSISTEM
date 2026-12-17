@@ -50,6 +50,8 @@ local DEFAULT_DATA = {
 	PlayerLevel = 1,
 	PlayerExperience = 0,
 	PlayerExperienceToNext = 1000,
+	Rank = "Copper",
+	RankExperience = 0,
 
 	Tickets = {
 		Golden = 0,
@@ -505,6 +507,10 @@ local function MergeDefaults(data)
 	data.PlayerLevel = math.max(1, math.floor(SafeNumber(data.PlayerLevel, 1)))
 	data.PlayerExperience = math.max(0, SafeNumber(data.PlayerExperience, 0))
 	data.PlayerExperienceToNext = math.max(1, SafeNumber(data.PlayerExperienceToNext, 1000))
+	data.RankExperience = math.max(0, SafeNumber(data.RankExperience, 0))
+	if type(data.Rank) ~= "string" or data.Rank == "" then
+		data.Rank = "Copper"
+	end
 
 	return data
 
