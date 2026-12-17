@@ -92,6 +92,10 @@ local function snapshot(party)
                 Name = member.Name,
                 DisplayName = member.DisplayName,
                 IsLeader = member.UserId == party.LeaderUserId,
+                Level = math.max(1, math.floor(tonumber((PlayerData.Get(member) or {}).PlayerLevel) or 1)),
+                Wins = math.max(0, math.floor(tonumber((PlayerData.Get(member) or {}).Wins) or 0)),
+                Losses = math.max(0, math.floor(tonumber((PlayerData.Get(member) or {}).Losses) or 0)),
+                Rank = tostring((PlayerData.Get(member) or {}).Rank or "UNRANKED"),
                 EquippedUnits = getEquippedUnits(member),
             })
         end
