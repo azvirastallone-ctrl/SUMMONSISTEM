@@ -55,6 +55,7 @@ local function difficultyColor(value)
     if value == "NORMAL" then return Color3.fromRGB(70, 100, 139) end
     if value == "HARD" then return Color3.fromRGB(160, 102, 44) end
     if value == "ELITE" then return RED end
+    if value == "LEGEND" then return Color3.fromRGB(111, 76, 137) end
     return GOLD
 end
 
@@ -146,7 +147,7 @@ function MissionsScreen:Build()
     }, root)
     create("UIGridLayout", {
         CellPadding = UDim2.fromOffset(10, 10),
-        CellSize = UDim2.new(0.5, -6, 0, 190),
+        CellSize = UDim2.new(0.5, -6, 0, 207),
         FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder,
     }, self.MissionScroll)
 end
@@ -198,6 +199,14 @@ function MissionsScreen:StartTimer()
             local left = math.max(0, self.RotationEndsAt - (os.time() + self.ServerOffset))
             self.RotationTimer.Text = string.format("REFRESH IN %02d:%02d:%02d",
                 math.floor(left / 3600), math.floor((left % 3600) / 60), math.floor(left % 60))
+            if self.MissionScroll then
+                for _, timerLabel in ipairs(self.MissionScroll:GetDescendants()) do
+                    if timerLabel.Name == "ContractDeadline" then
+                        local seconds = math.max(0, (tonumber(timerLabel:GetAttribute("ExpiresAt")) or 0) - (os.time() + self.ServerOffset))
+                        timerLabel.Text = string.format("TIME LEFT  %02d:%02d:%02d", math.floor(seconds / 3600), math.floor((seconds % 3600) / 60), math.floor(seconds % 60))
+                    end
+                end
+            end
             if left <= 0 then
                 task.wait(1)
                 self:RefreshState()
@@ -268,16 +277,17 @@ function MissionsScreen:CreatePoster(mission, index, category)
     description.TextYAlignment = Enum.TextYAlignment.Top
     label(poster, "Objective", "OBJECTIVE  /  " .. numberText(current) .. " OF " .. numberText(target),
         7, INK, fonts.Heading, UDim2.fromOffset(12, 97), UDim2.new(0.65, -12, 0, 14))
+    local preview = mission.RewardPreview or {}
     local rewardPanel = create("Frame", {
-        Name = "RewardBoxes", Position = UDim2.fromOffset(12, 96),
+        Name = "RewardBoxes", Position = UDim2.fromOffset(12, 113),
         Size = UDim2.new(1, -24, 0, 35), BackgroundColor3 = Color3.fromRGB(211, 193, 158), BorderSizePixel = 0,
     }, poster)
     corner(rewardPanel, 3)
     local rewards = {
         {"BP EXP", "+" .. numberText(mission.BPExp), RED},
-        {"ORO", "RANDOM", Color3.fromRGB(119, 91, 43)},
-        {"AZURAS", "RANDOM", Color3.fromRGB(54, 105, 139)},
-        {"BONUS DROP", "CHANCE", INK},
+        {"ORO", numberText(preview.OroMin or 0) .. "-" .. numberText(preview.OroMax or 0), Color3.fromRGB(119, 91, 43)},
+        {"AZURAS", numberText(preview.AzurasMin or 0) .. "-" .. numberText(preview.AzurasMax or 0), Color3.fromRGB(54, 105, 139)},
+        {"BONUS DROP", tostring(preview.BonusDropChance or 0) .. "%", INK},
     }
     for rewardIndex, rewardData in ipairs(rewards) do
         local cell = create("Frame", {
@@ -292,7 +302,7 @@ function MissionsScreen:CreatePoster(mission, index, category)
         amount.TextXAlignment = Enum.TextXAlignment.Center
     end
     local track = create("Frame", {
-        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 137),
+        Name = "ProgressTrack", Position = UDim2.fromOffset(12, 153),
         Size = UDim2.new(1, -24, 0, 4), BackgroundColor3 = PAPER_DARK, BorderSizePixel = 0,
     }, poster)
     corner(track, 2)
@@ -304,12 +314,13 @@ function MissionsScreen:CreatePoster(mission, index, category)
 
     if accepted and tonumber(acceptedRecord.ExpiresAt) then
         local remaining = math.max(0, acceptedRecord.ExpiresAt - (os.time() + (self.ServerOffset or 0)))
-        label(poster, "ContractDeadline", string.format("TIME LEFT  %02d:%02d:%02d",
+        local timerLabel = label(poster, "ContractDeadline", string.format("TIME LEFT  %02d:%02d:%02d",
             math.floor(remaining / 3600), math.floor((remaining % 3600) / 60), math.floor(remaining % 60)),
-            7, RED, fonts.Heading, UDim2.fromOffset(12, 143), UDim2.new(1, -24, 0, 12))
+            7, RED, fonts.Heading, UDim2.fromOffset(12, 159), UDim2.new(1, -24, 0, 12))
+        timerLabel:SetAttribute("ExpiresAt", acceptedRecord.ExpiresAt)
     end
     local action = create("TextButton", {
-        Name = "QuestAction", Position = UDim2.fromOffset(10, 157),
+        Name = "QuestAction", Position = UDim2.fromOffset(10, 173),
         Size = UDim2.new(1, -20, 0, 25), BackgroundColor3 = INK,
         BorderSizePixel = 0, AutoButtonColor = true, TextColor3 = PAPER,
         TextSize = 8, Font = fonts.Heading,
