@@ -73,7 +73,40 @@ Config.Individual = {
     },
 }
 
+Config.Ranks = {
+    -- RequiredTotalXP is cumulative lifetime Rank EXP, not EXP within a tier.
+    {Name = "Copper", RequiredTotalXP = 0},
+    {Name = "Iron", RequiredTotalXP = 250},
+    {Name = "Silver", RequiredTotalXP = 750},
+    {Name = "Gold", RequiredTotalXP = 1600},
+    {Name = "Platinum", RequiredTotalXP = 2900},
+    {Name = "Obsidian", RequiredTotalXP = 4600},
+    {Name = "Ruby", RequiredTotalXP = 6800},
+    {Name = "Sapphire", RequiredTotalXP = 9500},
+    {Name = "Hero", RequiredTotalXP = 12800},
+    {Name = "Mithril", RequiredTotalXP = 16800},
+    {Name = "Dragon Lord", RequiredTotalXP = 21500},
+    {Name = "Monarch", RequiredTotalXP = 27000},
+    {Name = "Orichalcum", RequiredTotalXP = 33500},
+    {Name = "Adamantite", RequiredTotalXP = 41500},
+    {Name = "Transcendent", RequiredTotalXP = 51000},
+}
+
 Config.Rewards = {
+    PlayerExperience = {
+        [1] = {Min = 180, Max = 260},
+        [2] = {Min = 280, Max = 400},
+        [3] = {Min = 450, Max = 650},
+        [4] = {Min = 700, Max = 950},
+        [5] = {Min = 1050, Max = 1450},
+    },
+    RankExperience = {
+        [1] = {Min = 35, Max = 55},
+        [2] = {Min = 60, Max = 90},
+        [3] = {Min = 100, Max = 145},
+        [4] = {Min = 160, Max = 220},
+        [5] = {Min = 250, Max = 350},
+    },
     Currency = {
         [1] = {Oro = {Min = 350, Max = 600}, Azuras = {Min = 2, Max = 5}},
         [2] = {Oro = {Min = 650, Max = 1000}, Azuras = {Min = 5, Max = 9}},
@@ -81,35 +114,15 @@ Config.Rewards = {
         [4] = {Oro = {Min = 1800, Max = 2600}, Azuras = {Min = 14, Max = 22}},
         [5] = {Oro = {Min = 2800, Max = 4000}, Azuras = {Min = 22, Max = 35}},
     },
-    BonusDropChance = {[1] = 35, [2] = 50, [3] = 65, [4] = 80, [5] = 95},
-    BonusDrops = {
-        [1] = {
-            {Item = "Iron", Min = 1, Max = 2, Weight = 65, Name = "Iron"},
-            {Item = "WeaponExpSmall", Min = 1, Max = 1, Weight = 35, Name = "Small Weapon EXP"},
-        },
-        [2] = {
-            {Item = "Iron", Min = 2, Max = 4, Weight = 45, Name = "Iron"},
-            {Item = "WeaponExpSmall", Min = 1, Max = 2, Weight = 40, Name = "Small Weapon EXP"},
-            {Item = "WeaponCore", Min = 1, Max = 1, Weight = 15, Name = "Weapon Core"},
-        },
-        [3] = {
-            {Item = "Iron", Min = 3, Max = 5, Weight = 25, Name = "Iron"},
-            {Item = "WeaponExpSmall", Min = 2, Max = 3, Weight = 35, Name = "Small Weapon EXP"},
-            {Item = "WeaponExpMedium", Min = 1, Max = 2, Weight = 25, Name = "Medium Weapon EXP"},
-            {Item = "WeaponCore", Min = 1, Max = 2, Weight = 15, Name = "Weapon Core"},
-        },
-        [4] = {
-            {Item = "WeaponExpSmall", Min = 2, Max = 4, Weight = 20, Name = "Small Weapon EXP"},
-            {Item = "WeaponExpMedium", Min = 2, Max = 3, Weight = 35, Name = "Medium Weapon EXP"},
-            {Item = "WeaponExpLarge", Min = 1, Max = 2, Weight = 25, Name = "Large Weapon EXP"},
-            {Item = "WeaponCore", Min = 2, Max = 3, Weight = 20, Name = "Weapon Core"},
-        },
-        [5] = {
-            {Item = "WeaponExpMedium", Min = 2, Max = 4, Weight = 20, Name = "Medium Weapon EXP"},
-            {Item = "WeaponExpLarge", Min = 2, Max = 4, Weight = 35, Name = "Large Weapon EXP"},
-            {Item = "WeaponCore", Min = 3, Max = 5, Weight = 30, Name = "Weapon Core"},
-            {Item = "ForteMaterial_Lightning", Min = 1, Max = 2, Weight = 15, Name = "Forte Material"},
-        },
+    -- One guaranteed catalog drop slot for easy/normal, two for hard/elite,
+    -- and three for legend contracts.
+    ItemSlots = {[1] = 1, [2] = 1, [3] = 2, [4] = 2, [5] = 3},
+    ItemAmounts = {
+        [1] = {Min = 1, Max = 2},
+        [2] = {Min = 1, Max = 2},
+        [3] = {Min = 1, Max = 3},
+        [4] = {Min = 2, Max = 3},
+        [5] = {Min = 2, Max = 4},
     },
 }
 
