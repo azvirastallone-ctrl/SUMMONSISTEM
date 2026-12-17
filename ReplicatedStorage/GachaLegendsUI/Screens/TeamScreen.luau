@@ -321,90 +321,27 @@ function TeamScreen:Build()
     teamName.TextStrokeTransparency = 0.5
     self.ActiveTeamName = teamName
 
-    -- Simple toggle button for a readable summary of the currently equipped team.
-    local equippedButton = create("TextButton", {
-        Name = "EquippedTeamToggle",
+    -- Equip the currently selected saved preset; switching presets alone never changes gameplay.
+    local equipButton = create("TextButton", {
+        Name = "EquipTeamButton",
         AnchorPoint = Vector2.new(1, 0),
         Position = UDim2.new(1, -24, 0, 22),
-        Size = UDim2.fromOffset(190, 34),
-        BackgroundColor3 = Color3.fromRGB(17, 25, 34),
-        BackgroundTransparency = 0.08,
+        Size = UDim2.fromOffset(150, 36),
+        BackgroundColor3 = Color3.fromRGB(25, 91, 111),
+        BackgroundTransparency = 0.04,
         BorderSizePixel = 0,
         AutoButtonColor = true,
-        Text = "EQUIPPED TEAM  ▼",
-        TextColor3 = Color3.fromRGB(244, 220, 174),
+        Text = "EQUIP TEAM",
+        TextColor3 = Color3.fromRGB(239, 248, 247),
         TextSize = 10,
         Font = fonts.Heading,
         ZIndex = 20,
     }, root)
-    corner(equippedButton, 7)
-    stroke(equippedButton, Color3.fromRGB(208, 177, 116), 0.38, 1)
-    self.EquippedTeamButton = equippedButton
-
-    local equippedPanel = create("Frame", {
-        Name = "EquippedTeamDropdown",
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, -24, 0, 63),
-        Size = UDim2.fromOffset(230, 258),
-        BackgroundColor3 = Color3.fromRGB(10, 15, 22),
-        BackgroundTransparency = 0.035,
-        BorderSizePixel = 0,
-        Visible = false,
-        ZIndex = 21,
-    }, root)
-    corner(equippedPanel, 9)
-    stroke(equippedPanel, Color3.fromRGB(208, 177, 116), 0.42, 1)
-    self.EquippedTeamPanel = equippedPanel
-
-    label(equippedPanel, "DropdownTitle", "CURRENT FORMATION", 9,
-        Color3.fromRGB(224, 190, 132), fonts.Heading,
-        UDim2.fromOffset(12, 7), UDim2.new(1, -24, 0, 20), 23)
-
-    for slot = 1, SLOT_COUNT do
-        local row = create("Frame", {
-            Name = "EquippedSlot" .. slot,
-            Position = UDim2.fromOffset(9, 31 + (slot - 1) * 36),
-            Size = UDim2.new(1, -18, 0, 32),
-            BackgroundColor3 = Color3.fromRGB(25, 31, 39),
-            BackgroundTransparency = 0.18,
-            BorderSizePixel = 0,
-            ZIndex = 22,
-        }, equippedPanel)
-        corner(row, 5)
-
-        label(row, "SlotNumber", string.format("%02d", slot), 8,
-            Color3.fromRGB(190, 178, 151), fonts.Heading,
-            UDim2.fromOffset(7, 0), UDim2.fromOffset(22, 32), 24)
-
-        local portrait = create("ImageLabel", {
-            Name = "Portrait",
-            Position = UDim2.fromOffset(31, 3),
-            Size = UDim2.fromOffset(26, 26),
-            BackgroundColor3 = Color3.fromRGB(12, 17, 24),
-            BorderSizePixel = 0,
-            Image = "",
-            ScaleType = Enum.ScaleType.Crop,
-            ZIndex = 24,
-        }, row)
-        corner(portrait, 4)
-
-        local characterName = label(row, "CharacterName", "EMPTY", 9,
-            Color3.fromRGB(190, 199, 205), fonts.Heading,
-            UDim2.fromOffset(65, 0), UDim2.new(1, -72, 1, 0), 24)
-        characterName.TextTruncate = Enum.TextTruncate.AtEnd
-
-        self.EquippedTeamRows[slot] = {
-            Portrait = portrait,
-            Name = characterName,
-        }
-    end
-
-    equippedButton.Activated:Connect(function()
-        equippedPanel.Visible = not equippedPanel.Visible
-        equippedButton.Text = equippedPanel.Visible and "EQUIPPED TEAM  ▲" or "EQUIPPED TEAM  ▼"
-        if equippedPanel.Visible then
-            self:RenderEquippedTeam()
-        end
+    corner(equipButton, 7)
+    stroke(equipButton, Color3.fromRGB(105, 204, 218), 0.35, 1)
+    self.EquippedTeamButton = equipButton
+    equipButton.Activated:Connect(function()
+        self:EquipSelectedTeam()
     end)
 
     self.StatusLabel = label(root, "TeamStatus", "SELECT A CHARACTER POSITION TO EDIT",
@@ -520,6 +457,13 @@ function TeamScreen:RenderEquippedTeam()
     end
 end
 
+function TeamScreen:GetSelectedTeam()
+    local presets = self.Data and self.Data.TeamPresets or {}
+    local preset = self.SelectedPreset or 1
+    local selected = presets[tostring(preset)] or presets[preset]
+    return type(selected) == "table" and selected or {}
+end
+
 function TeamScreen:RenderFormation()
     if not self.StageWorld then return end
     self.ActivePoseTracks = self.ActivePoseTracks or {}
@@ -530,7 +474,7 @@ function TeamScreen:RenderFormation()
     for _, child in ipairs(self.StageWorld:GetChildren()) do child:Destroy() end
 
     local modelFolder = Stellar:FindFirstChild("CharacterModels")
-    local equipped = self.Data and self.Data.EquippedTeam or {}
+    local equipped = self:GetSelectedTeam()
     local maxHeight = 5.5
     local rendered = {}
 
@@ -592,8 +536,7 @@ function TeamScreen:RenderFormation()
 end
 
 function TeamScreen:RenderPresets()
-    local active = self.Data and tonumber(self.Data.ActiveTeamPreset) or self.SelectedPreset
-    self.SelectedPreset = math.clamp(active or 1, 1, PRESET_COUNT)
+    self.SelectedPreset = math.clamp(tonumber(self.SelectedPreset) or 1, 1, PRESET_COUNT)
     for preset, entry in pairs(self.PresetButtons) do
         local selected = preset == self.SelectedPreset
         entry.Button.TextColor3 = selected and Color3.fromRGB(255, 226, 155)
@@ -638,10 +581,21 @@ function TeamScreen:RunAction(action, payload)
 end
 
 function TeamScreen:SelectPreset(preset)
-    if preset == self.SelectedPreset then return end
-    self.StatusLabel.Text = "LOADING TEAM " .. string.format("%02d", preset)
-    if self:RunAction("SetActiveTeamPreset", {Preset = preset}) then
-        self.StatusLabel.Text = "TEAM " .. string.format("%02d", preset) .. " LOADED"
+    if preset == self.SelectedPreset or not self.Data then return end
+    self.SelectedPreset = math.clamp(math.floor(tonumber(preset) or 1), 1, PRESET_COUNT)
+    local presets = self.Data.TeamPresets or {}
+    if type(presets[tostring(self.SelectedPreset)]) ~= "table" then
+        presets[tostring(self.SelectedPreset)] = {}
+        self.Data.TeamPresets = presets
+    end
+    self:RenderPresets()
+    self:RenderFormation()
+    self.StatusLabel.Text = "TEAM " .. string.format("%02d", self.SelectedPreset) .. " SELECTED"
+end
+
+function TeamScreen:EquipSelectedTeam()
+    if self:RunAction("EquipTeam", {Preset = self.SelectedPreset}) then
+        self.StatusLabel.Text = "TEAM " .. string.format("%02d", self.SelectedPreset) .. " EQUIPPED"
     end
 end
 
@@ -649,14 +603,14 @@ function TeamScreen:OpenRoster(slot)
     self.SelectedSlot = slot
     self:Refresh()
     self.RosterSubtitle.Text = "ASSIGNING POSITION " .. string.format("%02d", slot)
-    local current = self.Data and self.Data.EquippedTeam
+    local current = self:GetSelectedTeam()
     self.ClearSlotButton.Visible = current ~= nil and (current[tostring(slot)] ~= nil or current[slot] ~= nil)
     for _, child in ipairs(self.RosterScroll:GetChildren()) do
         if child:IsA("GuiObject") and not child:IsA("UIGridLayout") then child:Destroy() end
     end
 
     local owned = self.Data and self.Data.Characters or {}
-    local equipped = self.Data and self.Data.EquippedTeam or {}
+    local equipped = self:GetSelectedTeam()
     local alreadyEquipped = {}
     for otherSlot, characterKey in pairs(equipped) do
         if tonumber(otherSlot) ~= slot then alreadyEquipped[characterKey] = true end
@@ -722,7 +676,7 @@ function TeamScreen:OpenRoster(slot)
                 card.Activated:Connect(function()
                     if self:RunAction("EquipTeamSlot", {Slot = slot, Character = key}) then
                         self.RosterPanel.Visible = false
-                        self.StatusLabel.Text = "FORMATION SAVED AUTOMATICALLY"
+                        self.StatusLabel.Text = "PRESET SAVED"
                     end
                 end)
             end
@@ -740,7 +694,7 @@ end
 
 function TeamScreen:ClearSelectedSlot(slot)
     if self:RunAction("ClearTeamSlot", {Slot = slot}) then
-        self.StatusLabel.Text = "POSITION CLEARED  /  FORMATION SAVED"
+        self.StatusLabel.Text = "POSITION CLEARED  /  PRESET SAVED"
     end
 end
 
