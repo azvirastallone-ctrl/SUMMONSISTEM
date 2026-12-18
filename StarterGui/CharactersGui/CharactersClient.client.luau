@@ -1914,6 +1914,17 @@ local function renderForte(key, owned)
 	-- and every other Characters section remain untouched.
 	modelUnavailable.Visible = false
 	characterViewport.Visible = false
+	-- Forte reference places the Resonator artwork behind the skill tree.
+	-- Reuse the existing per-character catalog art; never alter the shared archive background.
+	local forteArtwork = Assets.GetCharacterArt(key, "Summon")
+	if forteArtwork == nil or forteArtwork == "" then
+		forteArtwork = Assets.GetCharacterArt(key, "Portrait")
+	end
+	stageArtwork.Image = forteArtwork or ""
+	stageArtwork.ImageTransparency = 0.04
+	stageArtwork.Position = UDim2.new(0.47, 0, 0.53, 0)
+	stageArtwork.Size = UDim2.new(0.68, 0, 0.9, 0)
+	stageArtwork.Visible = stageArtwork.Image ~= ""
 	sectionContent.Visible = true
 	sectionContent.Position = UDim2.new(0.735, 0, 0.105, 0)
 	sectionContent.Size = UDim2.new(0.205, 0, 0.81, 0)
