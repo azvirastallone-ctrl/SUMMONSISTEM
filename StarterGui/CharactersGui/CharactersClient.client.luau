@@ -1920,7 +1920,6 @@ local function renderForte(key, owned)
 	ownership.Visible = true
 	statHeader.Visible = false
 	statContent.Visible = false
-	content = contextContent
 	clearContext()
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 
@@ -2029,12 +2028,28 @@ local function renderForte(key, owned)
 			renderSection(key)
 		end)
 		nodeButtons[index] = node
+		local nodeName = label(wheel, string.upper((FORTE_INFO[entry.Key] or {entry.Key})[1]), 7, isSelected and gold or muted, Enum.Font.GothamBold)
+		nodeName.Name = "ForteNodeLabel_" .. entry.Key
+		nodeName.AnchorPoint = Vector2.new(0.5, 0)
+		nodeName.Position = UDim2.new(0.5 + math.cos(((index - 1) * (2 * math.pi / count)) + baseAngle - spin) * 0.43, 0, 0.5 + math.sin(((index - 1) * (2 * math.pi / count)) + baseAngle - spin) * 0.39, 25)
+		nodeName.Size = UDim2.fromOffset(82, 14)
+		nodeName.TextTruncate = Enum.TextTruncate.AtEnd
+		nodeName.ZIndex = 35
+		nodeName:SetAttribute("ForteNodeIndex", index)
 	end
 
 	for index, node in ipairs(nodeButtons) do
+		local target = nodePosition(index, baseAngle)
 		TweenService:Create(node, TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = nodePosition(index, baseAngle),
+			Position = target,
 		}):Play()
+		local nodeName = wheel:FindFirstChild("ForteNodeLabel_" .. validSkills[index].Key)
+		if nodeName then
+			local angle = ((index - 1) * (2 * math.pi / count)) + baseAngle
+			TweenService:Create(nodeName, TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+				Position = UDim2.new(0.5 + math.cos(angle) * 0.43, 0, 0.5 + math.sin(angle) * 0.39, 25),
+			}):Play()
+		end
 	end
 
 	local centerMark = create("Frame", {
