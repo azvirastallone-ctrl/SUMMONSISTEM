@@ -43,7 +43,7 @@ Este documento distingue entre archivos presentes en GitHub, integración en Rob
 | Guild / Raids / Events / Index | Páginas base/diseño | Backend, datos y acciones reales |
 | Profile | Resumen real de PlayerData | Estadísticas de combate, nametags y personalización |
 | Settings | Preferencias persistentes | Aplicar volumen/efectos a sistemas de audio y gameplay |
-| Tower Defense | Backend server-authoritative con hordas continuas de 3 min, selección aleatoria ponderada, minijefes, jefe por horda y jefe final; modo deshabilitado | Definir cantidad de hordas, clasificar roster, asignar pesos, modelos/mapas/unidades, balance y pruebas de Studio |
+| Tower Defense | Backend server-authoritative; primer blockout Normal y modelos placeholder generables en Studio; catálogo provisional Kafka/March7th y 3 hordas | Sustituir placeholders por arte final, revisar mapa, balancear y probar; modo sigue deshabilitado |
 | Arte / audio | Parcial / assets no completos | Modelos, iconos, banners, VFX y SFX |
 | QA / lanzamiento | No validado | Multiplayer, exploits, rendimiento y balance |
 
@@ -95,3 +95,13 @@ Solo después de aprobar la prueba se deben crear/publicar `Phone_Open`, `Phone_
 - No se afirma que el loop Tower Defense esté completo.
 - No se afirma que existan mapas/PlaceIds, modelos, animaciones o audio finales.
 - Los commits de GitHub no sincronizan automáticamente la experiencia local de Roblox Studio.
+
+
+## Primer avance de Tower Defense (2026-12-17)
+
+- Se preparó MatchConfig con un prototipo provisional: mapa Normal, 3 hordas, Kafka/March7th como unidades de prueba y cinco categorías de enemigos.
+- Se añadió GrayboxBuilder.server.luau, limitado a Roblox Studio y controlado por GenerateGrayboxInStudio.
+- El generador crea el mapa base, spawn, waypoints, base, área de construcción y modelos geométricos temporales en ServerStorage.
+- Config.Enabled y Maps.Normal.Enabled permanecen false. Ninguna partida se activa automáticamente.
+- Las estadísticas y recompensas del blockout son valores temporales para comenzar el balance, no cifras finales aprobadas.
+- No se ha ejecutado Roblox Studio ni se ha validado el resultado visual/funcional.
