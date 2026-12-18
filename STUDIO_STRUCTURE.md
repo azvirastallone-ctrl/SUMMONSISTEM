@@ -75,6 +75,7 @@ ServerScriptService
 │   ├── UnitCombatService (ModuleScript)
 │   ├── UnitUpgradeService (ModuleScript)
 │   ├── MatchRewards (ModuleScript)
+│   ├── GrayboxBuilder (Script; Studio-only, optional)
 │   └── MatchServer (Script)
 └── LobbyServer (Script)
 ```
@@ -170,3 +171,8 @@ La base de partida vive en `ReplicatedStorage/GachaLegendsGame`, `ServerScriptSe
 - `LobbySystem` de ReplicatedStorage también se mantiene porque el servidor y el cliente lo esperan por nombre.
 - No crear una segunda persistencia ni duplicar RemoteEvents/RemoteFunctions.
 - La existencia de un archivo en GitHub no significa que esté instalado o probado en Roblox Studio.
+
+
+### Tower Defense graybox builder
+
+`GrayboxBuilder.server.luau` runs only in Roblox Studio and only when `MatchConfig.GenerateGrayboxInStudio = true`. It creates a temporary Normal map and primitive placeholder Models under `ServerStorage/GachaLegendsAssets`. After one successful Studio session, set the flag back to false to prevent rebuilding. The builder does not enable the match; `Config.Enabled` and `Maps.Normal.Enabled` remain false until the map, placeholder models, and prototype balance are reviewed.
