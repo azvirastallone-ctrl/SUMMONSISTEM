@@ -1910,16 +1910,18 @@ local function renderForte(key, owned)
 	local inventory = archiveData.Inventory or {}
 	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
 
-	-- Forte uses the existing shared archive background. Only its content is rebuilt.
+	-- Forte is a dedicated skill-tree workspace. The shared archive background
+	-- and every other Characters section remain untouched.
 	modelUnavailable.Visible = false
+	characterViewport.Visible = false
 	sectionContent.Visible = true
-	sectionContent.Position = UDim2.new(0.735, 0, 0.12, 0)
-	sectionContent.Size = UDim2.new(0.175, 0, 0.78, 0)
-	sectionContent.BackgroundTransparency = 0.16
+	sectionContent.Position = UDim2.new(0.735, 0, 0.105, 0)
+	sectionContent.Size = UDim2.new(0.205, 0, 0.81, 0)
+	sectionContent.BackgroundTransparency = 0.12
 	sectionContent.ScrollBarThickness = 2
 	stage.Position = UDim2.new(0.285, 0, 0, 0)
 	stage.Size = UDim2.new(0.625, 0, 1, 0)
-	stage.ClipsDescendants = true
+	stage.ClipsDescendants = false
 	left.Visible = true
 	left.BackgroundTransparency = 1
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
@@ -1932,17 +1934,24 @@ local function renderForte(key, owned)
 	clearContext()
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 
-	local validSkills = {}
+	-- Keep the canonical eleven Forte nodes and their established ordering.
+	local skillOrder = {
+		"Attack1", "Attack2", "Attack3", "Attack4", "Attack5",
+		"CounterAttack", "Ability1", "Ability2", "Ability3", "Ultimate", "Passive",
+	}
+	local groupForSkill = {}
 	for _, group in ipairs(FORTE_GROUPS) do
-		for _, skillKey in ipairs(group.Skills) do
-			if table.find(Config.Progression.SkillKeys or {}, skillKey) then
-				table.insert(validSkills, {Key = skillKey, Group = group.Name})
-			end
+		for _, skillKey in ipairs(group.Skills) do groupForSkill[skillKey] = group.Name end
+	end
+	local validSkills = {}
+	for _, skillKey in ipairs(skillOrder) do
+		if table.find(Config.Progression.SkillKeys or {}, skillKey) then
+			table.insert(validSkills, {Key = skillKey, Group = groupForSkill[skillKey] or "FORTE"})
 		end
 	end
 	if #validSkills == 0 then
 		contextHeading("FORTE")
-		contextNote("No Forte talents are configured for this character.")
+		contextNote("The 11 Forte skill keys are missing from CharacterSystemConfig.Progression.SkillKeys.")
 		return
 	end
 
@@ -1955,124 +1964,134 @@ local function renderForte(key, owned)
 	local gold = Color3.fromRGB(238, 207, 151)
 	local pale = Color3.fromRGB(230, 237, 244)
 	local muted = Color3.fromRGB(150, 169, 188)
-	local dim = Color3.fromRGB(69, 86, 105)
-	local wheel = create("Frame", {
-		Name = "ForteSkillWheel",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.49, 0.52),
-		Size = UDim2.new(0.91, 0, 0.62, 0),
-		BackgroundTransparency = 1,
-		ZIndex = 30,
-	}, resonanceLayer)
-
-	local caption = label(resonanceLayer, "FORTE  /  TALENT TREE", 11, pale, Enum.Font.GothamBold)
-	caption.Position = UDim2.new(0.035, 0, 0.045, 0)
-	caption.Size = UDim2.new(0.65, 0, 0, 20)
-	caption.ZIndex = 35
-	local subcaption = label(resonanceLayer, "SELECT A NODE TO VIEW ITS DETAILS", 8, muted, Enum.Font.GothamMedium)
-	subcaption.Position = UDim2.new(0.035, 0, 0.078, 0)
-	subcaption.Size = UDim2.new(0.65, 0, 0, 16)
-	subcaption.ZIndex = 35
-
-	-- The oval track and radial spokes form the interactive skill wheel.
-	local orbit = create("Frame", {
-		Name = "ForteOrbit",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.49, 0.54),
-		Size = UDim2.new(0.83, 0, 0.58, 0),
-		BackgroundTransparency = 1,
-		ZIndex = 30,
-	}, resonanceLayer)
-	local orbitStroke = create("UIStroke", {Color = Color3.fromRGB(166, 190, 211), Transparency = 0.55, Thickness = 1}, create("Frame", {
-		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-	}, orbit))
-	create("UICorner", {CornerRadius = UDim.new(1, 0)}, orbit:FindFirstChildWhichIsA("Frame"))
-
-	local nodeButtons = {}
+	local dim = Color3.fromRGB(86, 108, 129)
 	local count = #validSkills
-	local oldIndex = selectedIndex
+	local step = (2 * math.pi) / count
 	local priorIndex = forteLastSelectedIndex or selectedIndex
-	local baseAngle = math.pi / 2 - ((selectedIndex - 1) * (2 * math.pi / count))
-	local direction = selectedIndex >= priorIndex and 1 or -1
-	if selectedIndex ~= priorIndex then
-		-- Left-side choices spin counterclockwise; right-side choices spin clockwise.
-		direction = selectedIndex <= math.ceil(count / 2) and -1 or 1
-	end
-	local spin = selectedIndex == priorIndex and 0 or direction * (2 * math.pi / count)
+	local spinDirection = selectedIndex == priorIndex and 0
+		or (selectedIndex <= math.ceil(count / 2) and -1 or 1)
+	local spinOffset = spinDirection * step
+	local baseAngle = math.pi / 2 - ((selectedIndex - 1) * step)
 	forteLastSelectedIndex = selectedIndex
 
-	local function nodePosition(index, offset)
-		local angle = ((index - 1) * (2 * math.pi / count)) + offset
-		return UDim2.new(0.5 + math.cos(angle) * 0.43, -25, 0.5 + math.sin(angle) * 0.39, -25)
-	end
+	local heading = label(resonanceLayer, "FORTE  /  TALENT TREE", 12, pale, Enum.Font.GothamBold)
+	heading.Position = UDim2.new(0.035, 0, 0.035, 0)
+	heading.Size = UDim2.new(0.7, 0, 0, 22)
+	heading.ZIndex = 40
+	local hint = label(resonanceLayer, "SELECT A NODE  •  UNLOCKED TALENTS GLOW", 8, muted, Enum.Font.GothamMedium)
+	hint.Position = UDim2.new(0.035, 0, 0.072, 0)
+	hint.Size = UDim2.new(0.7, 0, 0, 16)
+	hint.ZIndex = 40
 
-	-- Start the nodes one sector behind their destination, then animate into alignment.
+	-- Ring and connector spokes are deliberately siblings of the nodes.
+	-- This avoids the previous nested-ZIndex issue that made all 11 buttons
+	-- disappear behind the orbit layer in Roblox's Sibling ZIndex mode.
+	local ring = create("Frame", {
+		Name = "ForteSkillTreeRing",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.54),
+		Size = UDim2.new(0.82, 0, 0.58, 0),
+		BackgroundTransparency = 1,
+		ZIndex = 20,
+	}, resonanceLayer)
+	corner(ring, 999)
+	stroke(ring, Color3.fromRGB(153, 178, 199), 0.48)
+
+	local function pointFor(index, angleOffset)
+		local angle = ((index - 1) * step) + angleOffset
+		return Vector2.new(0.5 + math.cos(angle) * 0.405, 0.54 + math.sin(angle) * 0.315)
+	end
+	local function addConnector(a, b, index)
+		local size = resonanceLayer.AbsoluteSize
+		local p1, p2 = pointFor(a, baseAngle - spinOffset), pointFor(b, baseAngle - spinOffset)
+		local x1, y1 = p1.X * size.X, p1.Y * size.Y
+		local x2, y2 = p2.X * size.X, p2.Y * size.Y
+		local dx, dy = x2 - x1, y2 - y1
+		local line = create("Frame", {
+			Name = "ForteConnector_" .. tostring(index),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset((x1 + x2) / 2, (y1 + y2) / 2),
+			Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy), 2),
+			Rotation = math.deg(math.atan2(dy, dx)),
+			BackgroundColor3 = Color3.fromRGB(157, 180, 198),
+			BackgroundTransparency = 0.42,
+			BorderSizePixel = 0,
+			ZIndex = 21,
+		}, resonanceLayer)
+		return line
+	end
+	for index = 1, count do addConnector(index, (index % count) + 1, index) end
+
+	local nodes = {}
+	local nodeLabels = {}
 	for index, entry in ipairs(validSkills) do
 		local level = math.clamp(math.floor(tonumber(skills[entry.Key]) or 1), 1, maxLevel)
 		local isSelected = index == selectedIndex
+		local isUnlocked = level > 1
+		local startPoint = pointFor(index, baseAngle - spinOffset)
+		local targetPoint = pointFor(index, baseAngle)
 		local node = create("TextButton", {
 			Name = "ForteNode_" .. entry.Key,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = nodePosition(index, baseAngle - spin),
+			Position = UDim2.fromScale(startPoint.X, startPoint.Y),
 			Size = UDim2.fromOffset(isSelected and 58 or 48, isSelected and 58 or 48),
-			BackgroundColor3 = isSelected and Color3.fromRGB(75, 75, 61) or (level > 1 and Color3.fromRGB(37, 59, 66) or Color3.fromRGB(18, 30, 45)),
-			BackgroundTransparency = 0.04,
+			BackgroundColor3 = isSelected and Color3.fromRGB(67, 65, 52)
+				or (isUnlocked and Color3.fromRGB(30, 55, 52) or Color3.fromRGB(17, 29, 43)),
+			BackgroundTransparency = 0.02,
 			BorderSizePixel = 0,
 			Text = "",
 			AutoButtonColor = false,
 			ZIndex = isSelected and 34 or 32,
-		}, wheel)
-		corner(node, 9)
-		local nodeStroke = stroke(node, isSelected and gold or (level > 1 and Color3.fromRGB(139, 203, 183) or Color3.fromRGB(127, 151, 175)), isSelected and 0.04 or (level > 1 and 0.18 or 0.58))
-		nodeStroke.Thickness = isSelected and 2 or 1
-		local diamond = label(node, isSelected and "✦" or "◇", isSelected and 25 or 20, isSelected and gold or (level > 1 and Color3.fromRGB(176, 226, 205) or pale), Enum.Font.GothamMedium)
-		diamond.Size = UDim2.fromScale(1, 0.72)
-		diamond.Position = UDim2.fromScale(0, 0.02)
-		local rank = label(node, tostring(level) .. "/" .. tostring(maxLevel), 7, isSelected and pale or muted, Enum.Font.GothamBold)
+		}, resonanceLayer)
+		corner(node, 7)
+		local outline = stroke(node, isSelected and gold or (isUnlocked and Color3.fromRGB(146, 211, 184) or dim), isSelected and 0.02 or (isUnlocked and 0.08 or 0.34))
+		outline.Thickness = isSelected and 2 or 1
+		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 25 or 20,
+			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 232, 206) or pale), Enum.Font.GothamMedium)
+		glyph.Size = UDim2.fromScale(1, 0.72)
+		glyph.Position = UDim2.fromScale(0, 0.02)
+		glyph.ZIndex = node.ZIndex + 1
+		local rank = label(node, tostring(level) .. "/" .. tostring(maxLevel), 7, pale, Enum.Font.GothamBold)
 		rank.AnchorPoint = Vector2.new(0.5, 1)
 		rank.Position = UDim2.new(0.5, 0, 1, -3)
 		rank.Size = UDim2.new(1, -4, 0, 12)
+		rank.ZIndex = node.ZIndex + 1
 		node.Activated:Connect(function()
 			selectedSkillKey = entry.Key
 			renderSection(key)
 		end)
-		nodeButtons[index] = node
-		local nodeName = label(wheel, string.upper((FORTE_INFO[entry.Key] or {entry.Key})[1]), 7, isSelected and gold or muted, Enum.Font.GothamBold)
+		nodes[index] = node
+
+		local info = FORTE_INFO[entry.Key] or {entry.Key, ""}
+		local nodeName = label(resonanceLayer, string.upper(info[1]), 7, isSelected and gold or muted, Enum.Font.GothamBold)
 		nodeName.Name = "ForteNodeLabel_" .. entry.Key
 		nodeName.AnchorPoint = Vector2.new(0.5, 0)
-		nodeName.Position = UDim2.new(0.5 + math.cos(((index - 1) * (2 * math.pi / count)) + baseAngle - spin) * 0.43, 0, 0.5 + math.sin(((index - 1) * (2 * math.pi / count)) + baseAngle - spin) * 0.39, 25)
-		nodeName.Size = UDim2.fromOffset(82, 14)
+		nodeName.Position = UDim2.new(startPoint.X, 0, startPoint.Y, 28)
+		nodeName.Size = UDim2.fromOffset(88, 14)
+		nodeName.TextXAlignment = Enum.TextXAlignment.Center
 		nodeName.TextTruncate = Enum.TextTruncate.AtEnd
-		nodeName.ZIndex = 36
-		nodeName:SetAttribute("ForteNodeIndex", index)
-	end
-
-	for index, node in ipairs(nodeButtons) do
-		local target = nodePosition(index, baseAngle)
-		TweenService:Create(node, TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = target,
+		nodeName.ZIndex = 38
+		nodeLabels[index] = nodeName
+		TweenService:Create(node, TweenInfo.new(0.42, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.fromScale(targetPoint.X, targetPoint.Y),
 		}):Play()
-		local nodeName = wheel:FindFirstChild("ForteNodeLabel_" .. validSkills[index].Key)
-		if nodeName then
-			local angle = ((index - 1) * (2 * math.pi / count)) + baseAngle
-			TweenService:Create(nodeName, TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0.5 + math.cos(angle) * 0.43, 0, 0.5 + math.sin(angle) * 0.39, 25),
-			}):Play()
-		end
+		TweenService:Create(nodeName, TweenInfo.new(0.42, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.new(targetPoint.X, 0, targetPoint.Y, 28),
+		}):Play()
 	end
 
-	local centerMark = create("Frame", {
-		Name = "ForteWheelCenter",
+	-- Highlight the selected node with a subtle halo.
+	local selectedHalo = create("Frame", {
+		Name = "ForteSelectedHalo",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(8, 8),
-		BackgroundColor3 = gold,
-		BorderSizePixel = 0,
-		ZIndex = 31,
-	}, wheel)
-	corner(centerMark, 4)
-	local centerGlow = stroke(centerMark, gold, 0.28)
-	centerGlow.Thickness = 2
+		Position = UDim2.fromScale(0.5, 0.855),
+		Size = UDim2.fromOffset(72, 72),
+		BackgroundTransparency = 1,
+		ZIndex = 30,
+	}, resonanceLayer)
+	corner(selectedHalo, 36)
+	local haloStroke = stroke(selectedHalo, gold, 0.38)
+	haloStroke.Thickness = 2
 
 	local info = FORTE_INFO[selectedSkillKey] or {selectedSkillKey, ""}
 	local currentLevel = math.clamp(math.floor(tonumber(skills[selectedSkillKey]) or 1), 1, maxLevel)
@@ -2083,36 +2102,36 @@ local function renderForte(key, owned)
 	local canAffordGold = oro >= goldCost
 	local canAffordMaterial = materialKey ~= nil and materialOwned >= materialCost
 	local effectLines = getForteEffectLines(key, selectedSkillKey, currentLevel)
+	local selectedGroup = groupForSkill[selectedSkillKey] or "FORTE"
 
 	contextHeading("SELECTED TALENT")
 	contextRow("ABILITY", info[1])
-	contextRow("GROUP", (function()
-		for _, entry in ipairs(validSkills) do if entry.Key == selectedSkillKey then return entry.Group end end
-		return "FORTE"
-	end)())
+	contextRow("TREE BRANCH", selectedGroup)
 	contextRow("CURRENT RANK", string.format("%d / %d", currentLevel, maxLevel))
 
 	local detailsToggle = create("TextButton", {
 		Name = "ForteDetailsToggle",
-		Size = UDim2.new(1, -8, 0, 30),
+		Size = UDim2.new(1, -6, 0, 32),
 		BackgroundColor3 = Color3.fromRGB(22, 35, 49),
-		BackgroundTransparency = 0.08,
+		BackgroundTransparency = 0.04,
 		BorderSizePixel = 0,
-		Text = "＋  SHOW SKILL DESCRIPTION",
+		Text = "＋  SHOW SECONDARY INFORMATION",
 		TextColor3 = pale,
 		TextSize = 9,
 		Font = Enum.Font.GothamBold,
 		AutoButtonColor = true,
+		LayoutOrder = 10,
 	}, contextContent)
 	corner(detailsToggle, 4)
 	local detailBody = create("Frame", {
 		Name = "ForteSecondaryDetails",
-		Size = UDim2.new(1, -8, 0, 0),
+		Size = UDim2.new(1, -6, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = Color3.fromRGB(12, 23, 36),
-		BackgroundTransparency = 0.2,
+		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
 		Visible = false,
+		LayoutOrder = 11,
 	}, contextContent)
 	corner(detailBody, 4)
 	local detailText = label(detailBody, info[2], 9, muted, Enum.Font.Gotham)
@@ -2125,16 +2144,16 @@ local function renderForte(key, owned)
 	create("UIPadding", {PaddingBottom = UDim.new(0, 8)}, detailBody)
 	detailsToggle.Activated:Connect(function()
 		detailBody.Visible = not detailBody.Visible
-		detailsToggle.Text = detailBody.Visible and "－  HIDE SKILL DESCRIPTION" or "＋  SHOW SKILL DESCRIPTION"
+		detailsToggle.Text = detailBody.Visible and "－  HIDE SECONDARY INFORMATION" or "＋  SHOW SECONDARY INFORMATION"
 	end)
 
-	contextHeading("EFFECT PREVIEW")
+	contextHeading("UPGRADE PREVIEW")
 	if #effectLines > 0 then
 		for _, effectLine in ipairs(effectLines) do
 			contextRow(effectLine.Name, effectLine.Current .. "  →  " .. effectLine.Next)
 		end
 	else
-		contextNote("No character-specific effect values have been configured for this talent.")
+		contextNote("Skill effect values will appear here when character-specific combat data is registered.")
 	end
 
 	contextHeading("UPGRADE COST")
@@ -2167,7 +2186,7 @@ local function renderForte(key, owned)
 			end
 		end, enabled)
 	end
-	contextNote("Forte talents level independently from character level and ascension. Characters of the same element share the same material.")
+	contextNote("Each Forte talent levels independently. Characters of the same element share their upgrade material.")
 end
 
 local function renderResonance(key, owned)
