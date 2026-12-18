@@ -1968,9 +1968,11 @@ local function renderForte(key, owned)
 	local count = #validSkills
 	local step = (2 * math.pi) / count
 	local priorIndex = forteLastSelectedIndex or selectedIndex
-	local spinDirection = selectedIndex == priorIndex and 0
-		or (selectedIndex <= math.ceil(count / 2) and -1 or 1)
-	local spinOffset = spinDirection * step
+	local selectionDelta = selectedIndex - priorIndex
+	-- In screen coordinates, increasing the node index moves around the
+	-- left side of the wheel; rotate counterclockwise to center it.
+	-- Decreasing the index approaches from the right; rotate clockwise.
+	local spinOffset = -selectionDelta * step
 	local baseAngle = math.pi / 2 - ((selectedIndex - 1) * step)
 	forteLastSelectedIndex = selectedIndex
 
@@ -1989,8 +1991,8 @@ local function renderForte(key, owned)
 	local ring = create("Frame", {
 		Name = "ForteSkillTreeRing",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.54),
-		Size = UDim2.new(0.82, 0, 0.58, 0),
+		Position = UDim2.fromScale(0.37, 0.54),
+		Size = UDim2.new(0.62, 0, 0.58, 0),
 		BackgroundTransparency = 1,
 		ZIndex = 20,
 	}, resonanceLayer)
@@ -1999,7 +2001,7 @@ local function renderForte(key, owned)
 
 	local function pointFor(index, angleOffset)
 		local angle = ((index - 1) * step) + angleOffset
-		return Vector2.new(0.5 + math.cos(angle) * 0.405, 0.54 + math.sin(angle) * 0.315)
+		return Vector2.new(0.37 + math.cos(angle) * 0.29, 0.54 + math.sin(angle) * 0.30)
 	end
 	local function addConnector(a, b, index)
 		local size = resonanceLayer.AbsoluteSize
@@ -2084,7 +2086,7 @@ local function renderForte(key, owned)
 	local selectedHalo = create("Frame", {
 		Name = "ForteSelectedHalo",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.855),
+		Position = UDim2.fromScale(0.37, 0.84),
 		Size = UDim2.fromOffset(72, 72),
 		BackgroundTransparency = 1,
 		ZIndex = 30,
@@ -2120,7 +2122,6 @@ local function renderForte(key, owned)
 		TextSize = 9,
 		Font = Enum.Font.GothamBold,
 		AutoButtonColor = true,
-		LayoutOrder = 10,
 	}, contextContent)
 	corner(detailsToggle, 4)
 	local detailBody = create("Frame", {
@@ -2131,7 +2132,6 @@ local function renderForte(key, owned)
 		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0,
 		Visible = false,
-		LayoutOrder = 11,
 	}, contextContent)
 	corner(detailBody, 4)
 	local detailText = label(detailBody, info[2], 9, muted, Enum.Font.Gotham)
