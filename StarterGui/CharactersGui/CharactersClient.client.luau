@@ -389,6 +389,14 @@ corner(sectionContent, 5)
 stroke(sectionContent, Color3.fromRGB(150, 170, 188), 0.82)
 local content = statContent
 local contextContent = sectionContent
+create("UIPadding", {
+	PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
+	PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8),
+}, contextContent)
+create("UIListLayout", {
+	Padding = UDim.new(0, 5),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, contextContent)
 local overviewPage = "Summary"
 local selectedKey = nil
 
@@ -1903,6 +1911,7 @@ local function renderForte(key, owned)
 	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
 
 	-- Forte uses the existing shared archive background. Only its content is rebuilt.
+	modelUnavailable.Visible = false
 	sectionContent.Visible = true
 	sectionContent.Position = UDim2.new(0.735, 0, 0.12, 0)
 	sectionContent.Size = UDim2.new(0.175, 0, 0.78, 0)
@@ -2034,7 +2043,7 @@ local function renderForte(key, owned)
 		nodeName.Position = UDim2.new(0.5 + math.cos(((index - 1) * (2 * math.pi / count)) + baseAngle - spin) * 0.43, 0, 0.5 + math.sin(((index - 1) * (2 * math.pi / count)) + baseAngle - spin) * 0.39, 25)
 		nodeName.Size = UDim2.fromOffset(82, 14)
 		nodeName.TextTruncate = Enum.TextTruncate.AtEnd
-		nodeName.ZIndex = 35
+		nodeName.ZIndex = 36
 		nodeName:SetAttribute("ForteNodeIndex", index)
 	end
 
