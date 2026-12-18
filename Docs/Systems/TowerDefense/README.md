@@ -115,3 +115,45 @@ Workspace
 - MatchClient ya permite seleccionar unidades configuradas/equipadas, tocar o hacer click dentro del mapa para desplegar, seleccionar una unidad aliada y solicitar upgrade/venta. Falta prueba de input y UX en Studio.
 - No hay habilidades activas/pasivas, matchmaking de grupo ni reconexión a partidas.
 - No se ha probado en Roblox Studio; el modo permanece deshabilitado.
+
+
+
+## Primer prototipo graybox
+
+Ya existe una primera base de contenido provisional en GitHub:
+
+- Mapa Normal generado por GrayboxBuilder.server.luau.
+- Camino con spawn, waypoints y base.
+- Área de construcción.
+- Unidades placeholder vinculadas a las claves de personaje existentes Kafka y March7th.
+- Enemigos placeholder Common, Elite, MiniBoss, HordeBoss y FinalBoss.
+- Configuración inicial de 3 hordas de 180 segundos.
+- Economía, estadísticas, costes, daño y pesos provisionales para empezar el balance.
+
+Esto no es arte final ni balance aprobado. Los modelos son figuras geométricas de prueba. Config.Enabled y Maps.Normal.Enabled permanecen en false, por lo que el modo no se activa accidentalmente.
+
+### Cómo generar el blockout en Studio
+
+1. Sincroniza los cambios de GitHub con Rojo.
+2. Comprueba que ServerScriptService/GachaLegendsGame/GrayboxBuilder.server.luau esté instalado.
+3. Inicia una sesión de prueba en Roblox Studio. El builder solo funciona dentro de Studio y si GenerateGrayboxInStudio = true.
+4. Comprueba Workspace/GachaLegendsGame/Maps/Normal y ServerStorage/GachaLegendsAssets.
+5. Cuando el blockout esté creado, cambia GenerateGrayboxInStudio a false para evitar regenerar los modelos placeholder en cada sesión.
+6. No habilites Config.Enabled hasta revisar el mapa, los modelos y el balance.
+
+El builder no publica assets ni crea modelos finales. Todo lo que genera es editable en Studio.
+
+### Estado y pendientes
+
+- [x] Backend server-authoritative de partida, spawn, movimiento, daño, despliegue, combate y upgrades.
+- [x] Primer blockout de mapa y modelos placeholder generado desde Studio.
+- [x] Catálogo provisional conectado a las claves Kafka y March7th existentes.
+- [ ] Reemplazar modelos placeholder por modelos 3D finales y rigs funcionales.
+- [ ] Revisar la ruta visual y el área de construcción en Studio.
+- [ ] Balancear vida, velocidad, daño, cadencia, costes, recompensas y pesos.
+- [ ] Probar el flujo completo de partida, victoria, derrota y guardado.
+- [ ] Añadir habilidades activas/pasivas y efectos.
+- [ ] Implementar salida/reconexión y pruebas multiplayer.
+- [ ] Habilitar el modo únicamente después de validar el contenido y las pruebas.
+
+El modo sigue deshabilitado y no se ha probado en Roblox Studio.
