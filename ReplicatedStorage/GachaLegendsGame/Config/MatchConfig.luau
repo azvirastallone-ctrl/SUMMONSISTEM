@@ -1,12 +1,11 @@
 -- GACHA LEGENDS - TOWER DEFENSE MATCH CONFIG
--- ReplicatedStorage > GachaLegendsGame > Config > MatchConfig
---
--- Safe-by-default: the mode remains disabled until maps, units, enemy pools,
--- spawn weights, boss keys, rewards and Studio validation are complete.
+-- Prototype values are temporary graybox balance, not final character balance.
+-- Keep Config.Enabled=false until the generated map/assets are reviewed in Studio.
 
 local Config = {}
 
 Config.Enabled = false
+Config.GenerateGrayboxInStudio = true
 Config.DefaultMapKey = "Normal"
 Config.WorldFolder = "GachaLegendsGame"
 Config.MatchStartPart = "MatchStart"
@@ -15,18 +14,16 @@ Config.ServerStorageAssetsFolder = "GachaLegendsAssets"
 Config.ActiveUnitsFolder = "ActiveUnits"
 Config.ActiveEnemiesFolder = "ActiveEnemies"
 Config.MaxUnitsPerPlayer = 6
-Config.StartingCoins = 0
-Config.MinimumUnitSpacing = 5
-Config.SellRefundPercent = 0 -- Set only after economy balancing.
-Config.UnitPlacementDistance = 160
+Config.StartingCoins = 1200
+Config.MinimumUnitSpacing = 7
+Config.SellRefundPercent = 0.5
+Config.UnitPlacementDistance = 220
 Config.UnitPlacementCooldown = 0.25
 Config.StartCooldown = 5
 
--- Hordes are continuous spawn windows, not authored enemy waves.
-Config.HordeDurationSeconds = 180 -- Exactly 3 minutes per horde.
-Config.HordeSpawnIntervalSeconds = 1 -- Provisional pacing; tune after playtests.
+Config.HordeDurationSeconds = 180
+Config.HordeSpawnIntervalSeconds = 4
 
--- Map objects are authored in Workspace/GachaLegendsGame/Maps/<WorkspaceFolder>.
 Config.Maps = {
     Normal = {
         Enabled = false,
@@ -35,80 +32,78 @@ Config.Maps = {
         EnemyPathFolder = "EnemyPath",
         BasePart = "BaseCore",
         BuildAreaPart = "BuildArea",
-        BaseHealth = 0,
-        HordeCount = 0, -- Set after the total match length is decided.
-        HordeBossKey = nil, -- Required at the end of every non-final horde.
-        FinalBossKey = nil, -- Required at the end of the final horde.
+        BaseHealth = 100,
+        HordeCount = 3,
+        HordeBossKey = "HordeBrute",
+        FinalBossKey = "AbyssOverlord",
     },
 }
 
--- Register actual character keys, model names and balanced combat values here.
+-- Graybox units use existing character ownership keys.
+-- Stats/costs below are temporary prototype values and must be balanced.
 Config.Units = {
-    -- Kafka = {
-    --     Enabled = true,
-    --     CharacterKey = "Kafka",
-    --     ModelName = "KafkaTower",
-    --     Cost = 250,
-    --     Damage = 30,
-    --     Range = 24,
-    --     Cooldown = 1.5,
-    -- },
+    Kafka = {
+        Enabled = true,
+        CharacterKey = "Kafka",
+        DisplayName = "Kafka",
+        ModelName = "KafkaTower_Graybox",
+        Cost = 350,
+        Damage = 90,
+        Range = 42,
+        Cooldown = 1.4,
+        Upgrades = {
+            [2] = {Cost = 450, Damage = 145, Range = 45, Cooldown = 1.25},
+            [3] = {Cost = 800, Damage = 230, Range = 49, Cooldown = 1.1},
+        },
+    },
+    March7th = {
+        Enabled = true,
+        CharacterKey = "March7th",
+        DisplayName = "March 7th",
+        ModelName = "March7thTower_Graybox",
+        Cost = 250,
+        Damage = 45,
+        Range = 34,
+        Cooldown = 0.9,
+        Upgrades = {
+            [2] = {Cost = 350, Damage = 75, Range = 37, Cooldown = 0.8},
+            [3] = {Cost = 650, Damage = 120, Range = 40, Cooldown = 0.7},
+        },
+    },
 }
 
--- Enemy categories:
--- Common, Elite and MiniBoss can be selected randomly during the 3-minute
--- continuous spawn window. SpawnWeight is a relative weight, not a percentage:
--- chance = enemy weight / total weight of the eligible random pool.
--- HordeBoss is forced at the end of each non-final horde.
--- FinalBoss is forced at the end of the final horde only.
--- Keep weights at 0 until the enemy roster and probabilities are approved.
+-- All values and weights are graybox placeholders, not final balance.
 Config.Enemies = {
-    -- Example schema only; do not enable until the real model and balance exist:
-    -- BasicEnemy = {
-    --     Enabled = true,
-    --     Category = "Common",
-    --     SpawnWeight = 0,
-    --     ModelName = "BasicEnemy",
-    --     Health = 100,
-    --     Speed = 8,
-    --     BaseDamage = 1,
-    --     RewardCoins = 25,
-    -- },
-    -- MiniBossExample = {
-    --     Enabled = true,
-    --     Category = "MiniBoss",
-    --     SpawnWeight = 0,
-    --     ModelName = "MiniBossExample",
-    --     Health = 1000,
-    --     Speed = 5,
-    --     BaseDamage = 5,
-    --     RewardCoins = 100,
-    -- },
-    -- HordeBossExample = {
-    --     Enabled = true,
-    --     Category = "HordeBoss",
-    --     SpawnWeight = 0,
-    --     ModelName = "HordeBossExample",
-    --     Health = 5000,
-    --     Speed = 4,
-    --     BaseDamage = 10,
-    --     RewardCoins = 500,
-    -- },
-    -- FinalBossExample = {
-    --     Enabled = true,
-    --     Category = "FinalBoss",
-    --     SpawnWeight = 0,
-    --     ModelName = "FinalBossExample",
-    --     Health = 15000,
-    --     Speed = 3,
-    --     BaseDamage = 25,
-    --     RewardCoins = 1500,
-    -- },
+    Riftling = {
+        Enabled = true, Category = "Common", SpawnWeight = 65,
+        ModelName = "Riftling_Graybox", Health = 650, Speed = 7,
+        BaseDamage = 3, RewardCoins = 35,
+    },
+    RiftStalker = {
+        Enabled = true, Category = "Elite", SpawnWeight = 25,
+        ModelName = "RiftStalker_Graybox", Health = 2200, Speed = 5.5,
+        BaseDamage = 8, RewardCoins = 90,
+    },
+    RiftWarden = {
+        Enabled = true, Category = "MiniBoss", SpawnWeight = 10,
+        ModelName = "RiftWarden_Graybox", Health = 7500, Speed = 3.8,
+        BaseDamage = 18, RewardCoins = 220,
+    },
+    HordeBrute = {
+        Enabled = true, Category = "HordeBoss", SpawnWeight = 0,
+        ModelName = "HordeBrute_Graybox", Health = 18000, Speed = 3.2,
+        BaseDamage = 28, RewardCoins = 500,
+    },
+    AbyssOverlord = {
+        Enabled = true, Category = "FinalBoss", SpawnWeight = 0,
+        ModelName = "AbyssOverlord_Graybox", Health = 42000, Speed = 2.6,
+        BaseDamage = 50, RewardCoins = 1500,
+    },
 }
 
 Config.Rewards = {
-    Victory = {Oro = 0},
-    Defeat = {Oro = 0},
+    Victory = {Oro = 1200},
+    Defeat = {Oro = 250},
 }
 
 return Config
