@@ -117,6 +117,10 @@ local function EnsureProgress(data, characterKey)
 		data.CharacterProgress[characterKey] = progress
 	end
 	progress.Skills = type(progress.Skills) == "table" and progress.Skills or {}
+	progress.Subskills = type(progress.Subskills) == "table" and progress.Subskills or {}
+	for _, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
+		progress.Subskills[skillKey] = type(progress.Subskills[skillKey]) == "table" and progress.Subskills[skillKey] or {}
+	end
 	local maxSkillLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 10), 1, 10)
 	for _, skillKey in ipairs(Config.Progression.SkillKeys) do
 		progress.Skills[skillKey] = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
@@ -228,6 +232,7 @@ local function BuildClientData(player)
 				Experience = progress.Experience,
 				Ascension = progress.Ascension,
 				Skills = progress.Skills,
+				Subskills = progress.Subskills,
 				EquippedWeapon = data.EquippedWeapons[key],
 				EquippedSkin = data.EquippedSkins[key],
 				ResonanceNodes = (function()
@@ -446,6 +451,42 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     		if not PlayerData.Save(player) then
     			data.ResonanceWavebands[characterKey] = wavebands
     			nodeStates[nodeKey] = nil
+    			return {Success = false, Error = "SaveFailed"}
+    		end
+    		return {Success = true, Data = BuildClientData(player)}
+    
+    	elseif action == "UnlockSubskill" then
+    		local progress = EnsureProgress(data, characterKey)
+    		local skillKey = payload.Skill
+    		local subskillIndex = tonumber(payload.Subskill)
+    		if type(skillKey) ~= "string" or not subskillIndex or subskillIndex ~= math.floor(subskillIndex) or subskillIndex < 1 or subskillIndex > 2 then
+    			return {Success = false, Error = "InvalidSubskill"}
+    		end
+    		local validSkill = false
+    		for _, configuredSkill in ipairs(Config.Progression.SkillKeys or {}) do
+    			if configuredSkill == skillKey then validSkill = true break end
+    		end
+    		if not validSkill then return {Success = false, Error = "InvalidSkill"} end
+    		local unlockConfig = ((Config.ForteProgression or {}).SubskillUnlocks or {})[subskillIndex]
+    		if type(unlockConfig) ~= "table" then return {Success = false, Error = "SubskillNotConfigured"} end
+    		local currentSkillLevel = math.floor(tonumber(progress.Skills[skillKey]) or 1)
+    		local requiredLevel = math.max(1, math.floor(tonumber(unlockConfig.RequiredSkillLevel) or (subskillIndex == 1 and 5 or 10)))
+    		if currentSkillLevel < requiredLevel then return {Success = false, Error = "SubskillLevelRequired"} end
+    		local unlockedForSkill = progress.Subskills[skillKey]
+    		local subskillKey = tostring(subskillIndex)
+    		if unlockedForSkill[subskillKey] == true then return {Success = false, Error = "SubskillAlreadyUnlocked"} end
+    		local characterInfo = Assets.CharacterInfo[characterKey]
+    		local element = characterInfo and characterInfo.Element
+    		local materialKey = ((Config.ForteProgression or {}).ElementMaterials or {})[element]
+    		if type(materialKey) ~= "string" or materialKey == "" then return {Success = false, Error = "ForteMaterialNotConfigured"} end
+    		local materialCost = math.max(1, math.floor(tonumber(unlockConfig.MaterialCount) or subskillIndex))
+    		local ownedMaterials = math.max(0, tonumber(data.Inventory[materialKey]) or 0)
+    		if ownedMaterials < materialCost then return {Success = false, Error = "MissingMaterial:" .. materialKey} end
+    		data.Inventory[materialKey] = ownedMaterials - materialCost
+    		unlockedForSkill[subskillKey] = true
+    		if not PlayerData.Save(player) then
+    			data.Inventory[materialKey] = ownedMaterials
+    			unlockedForSkill[subskillKey] = nil
     			return {Success = false, Error = "SaveFailed"}
     		end
     		return {Success = true, Data = BuildClientData(player)}
