@@ -2873,6 +2873,10 @@ local function makeTab(sectionKey)
 		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = isSelected and 0.04 or 0.34}):Play()
 	end)
 	button.MouseButton1Click:Connect(function()
+		if sectionKey == "Forte" and activeSection ~= "Forte" then
+			selectedSkillKey = nil
+			forteCurrentRotation = 0
+		end
 		activeSection = sectionKey
 		title.Text = SECTION_TITLES[sectionKey] or sectionKey
 		for _, tabButton in ipairs(tabs:GetChildren()) do
