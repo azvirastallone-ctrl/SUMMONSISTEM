@@ -2000,8 +2000,7 @@ local function renderForte(key, owned)
 	stroke(wheelOutline, Color3.fromRGB(151, 177, 198), 0.68)
 
 	local nodeRadius = 0.445
-	local selectedAngle = -90
-	local targetRotation = selectedAngle - ((targetIndex - 1) * (360 / count))
+	local targetRotation = -((targetIndex - 1) * (360 / count))
 	local previousRotation = forteCurrentRotation or targetRotation
 	wheel.Rotation = previousRotation
 	forteCurrentRotation = targetRotation
