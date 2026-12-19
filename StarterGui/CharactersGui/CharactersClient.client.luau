@@ -2093,7 +2093,7 @@ local function renderForte(key, owned)
 			Thickness = isSelected and 2 or 1,
 		}, node)
 
-		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 30 or 24,
+		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 60 or 48,
 			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale), Enum.Font.GothamMedium)
 		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.TextXAlignment = Enum.TextXAlignment.Center
