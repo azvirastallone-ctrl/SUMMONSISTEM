@@ -1345,6 +1345,7 @@ end
 
 local selectedWeaponKey = nil
 local selectedSkillKey = nil
+local selectedSubskillIndex = nil
 local forteLastSelectedIndex = 1
 local forteCurrentRotation = nil
 local selectedEchoSlot = "Cost4"
@@ -2107,9 +2108,25 @@ local function renderForte(key, owned)
 
 		node.Activated:Connect(function()
 			selectedSkillKey = entry.Key
+			selectedSubskillIndex = nil
 			renderSection(key)
 		end)
 
+		if not isSelected then
+			local saved = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
+			for subIndex = 1, 2 do
+				local pip = create("Frame", {
+					Name = "SubskillState_" .. tostring(subIndex),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.new(0.5, subIndex == 1 and -5 or 5, 1, -3),
+					Size = UDim2.fromOffset(4, 4),
+					BackgroundColor3 = saved[tostring(subIndex)] == true and gold or dim,
+					BorderSizePixel = 0,
+					ZIndex = 38,
+				}, node)
+				corner(pip, 99)
+			end
+		end
 		table.insert(nodeButtons, {Button = node, Name = nameTag, Index = index})
 	end
 
@@ -2136,6 +2153,7 @@ local function renderForte(key, owned)
 		local current = selectedIndex or (direction > 0 and 0 or 1)
 		local nextIndex = ((current - 1 + direction) % count) + 1
 		selectedSkillKey = entries[nextIndex].Key
+		selectedSubskillIndex = nil
 		renderSection(key)
 	end
 
@@ -2202,22 +2220,87 @@ local function renderForte(key, owned)
 		contextHeading("DESCRIPTION")
 		contextNote(info.Description ~= "" and info.Description or "Description pending.")
 
+		local subskillStates = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
+		local subskillUnlocks = forteConfig.SubskillUnlocks or {}
+		local subskillNodes = {}
+		for subIndex = 1, 2 do
+			local definition = info.Subskills[subIndex] or {}
+			local unlock = subskillUnlocks[subIndex] or {}
+			local requiredLevel = math.floor(tonumber(unlock.RequiredSkillLevel) or (subIndex == 1 and 5 or 10))
+			local materialCount = math.max(1, math.floor(tonumber(unlock.MaterialCount) or subIndex))
+			table.insert(subskillNodes, {
+				Index = subIndex, Definition = definition, RequiredLevel = requiredLevel,
+				MaterialCount = materialCount, Unlocked = subskillStates[tostring(subIndex)] == true,
+				MaterialOwned = materialKey and (tonumber(inventory[materialKey]) or 0) or 0,
+			})
+		end
+
+		-- Two subskill nodes unfold vertically above the selected Forte node.
+		local focusedPosition = nodePosition(selectedIndex, targetRotation)
+		local branchX, branchY = focusedPosition.X.Scale, focusedPosition.Y.Scale
+		local branchLine = create("Frame", {
+			Name = "ForteSubskillBranch", AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(branchX, 0, branchY, -34), Size = UDim2.fromOffset(2, 88),
+			BackgroundColor3 = Color3.fromRGB(183, 198, 211), BackgroundTransparency = 0.5,
+			BorderSizePixel = 0, ZIndex = 27,
+		}, nodeLayer)
+		for subIndex, subData in ipairs(subskillNodes) do
+			local isActive = selectedSubskillIndex == subIndex
+			local subNode = create("TextButton", {
+				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 48)),
+				Size = UDim2.fromOffset(isActive and 38 or 31, isActive and 38 or 31),
+				BackgroundColor3 = subData.Unlocked and Color3.fromRGB(49, 65, 57) or Color3.fromRGB(15, 28, 42),
+				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
+				TextColor3 = isActive and gold or (subData.Unlocked and Color3.fromRGB(190, 226, 193) or muted),
+				TextSize = isActive and 18 or 15, Font = Enum.Font.GothamBold, ZIndex = 39,
+			}, nodeLayer)
+			corner(subNode, 999)
+			stroke(subNode, isActive and gold or dim, isActive and 0.05 or 0.28)
+			subNode.Activated:Connect(function()
+				selectedSubskillIndex = subIndex
+				renderSection(key)
+			end)
+		end
+
 		contextHeading("SUBSKILLS  /  STAT BOOSTERS")
-		if #info.Subskills > 0 then
-			for _, subskill in ipairs(info.Subskills) do
-				local subName = tostring(subskill.Name or subskill.Stat or "Stat Booster")
-				local statName = tostring(subskill.Stat or "STAT")
-				local currentValue = tostring(subskill.Value or "—")
-				local nextValue = tostring(subskill.NextValue or currentValue)
-				contextRow(subName, statName .. "  " .. currentValue,
-					subskill.Description and tostring(subskill.Description) or ("Next level: " .. nextValue))
+		for _, subData in ipairs(subskillNodes) do
+			local definition = subData.Definition
+			contextRow(tostring(definition.Name or ("SUBSKILL " .. tostring(subData.Index))),
+				subData.Unlocked and "UNLOCKED" or ("REQUIRES SKILL LV." .. tostring(subData.RequiredLevel)),
+				tostring(definition.Description or "Select the node above the skill to view its details and unlock requirements."))
+		end
+
+		if selectedSubskillIndex then
+			local subData = subskillNodes[selectedSubskillIndex]
+			local definition = subData.Definition
+			contextHeading("SUBSKILL DETAILS  /  " .. tostring(selectedSubskillIndex))
+			contextHeading(tostring(definition.Name or ("SUBSKILL " .. tostring(selectedSubskillIndex))))
+			contextNote(tostring(definition.Description or "Character-specific stat booster description not configured yet."))
+			contextRow("STAT BOOSTER", tostring(definition.Stat or "Not configured"),
+				"Current: " .. tostring(definition.Value or "—") .. "  |  Next: " .. tostring(definition.NextValue or "—"))
+			if subData.Unlocked then
+				contextRow("STATUS", "UNLOCKED", "This stat booster is active.")
+			else
+				contextHeading("UNLOCK REQUIREMENTS")
+				contextRow("SKILL LEVEL", string.format("%d / %d", currentLevel, subData.RequiredLevel),
+					currentLevel >= subData.RequiredLevel and "Requirement met" or "Upgrade the main skill first")
+				contextRow(materialName, string.format("%d / %d", subData.MaterialOwned, subData.MaterialCount),
+					subData.MaterialOwned >= subData.MaterialCount and "Material available" or "Missing material")
+				local canUnlock = currentLevel >= subData.RequiredLevel and materialKey ~= nil and subData.MaterialOwned >= subData.MaterialCount
+				contextButton("UNLOCK SUBSKILL", function()
+					local success, reason = requestAction("UnlockSubskill", {
+						Character = key, Skill = entry.Key, Subskill = subData.Index,
+					})
+					if success then
+						selectedSubskillIndex = subData.Index
+						renderSection(key)
+					else
+						warn("[Characters] Subskill unlock failed:", reason)
+						contextNote("Unlock failed: " .. tostring(reason or "Unknown error"))
+					end
+				end, canUnlock)
 			end
-		elseif #effects > 0 then
-			for _, effect in ipairs(effects) do
-				contextRow(effect.Name, effect.Current, "Next level: " .. effect.Next)
-			end
-		else
-			contextNote("No stat boosters have been configured for this skill yet. Its subskills will appear here once their character data is registered.")
 		end
 
 		contextHeading("NEXT LEVEL REQUIREMENTS")
