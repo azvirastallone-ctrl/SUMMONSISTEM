@@ -52,6 +52,14 @@ for _, nodes in pairs(Config.ResonanceChains) do
 	end
 end
 
+-- Character-specific Forte presentation data.
+-- The interface is shared; populate each character's node metadata here.
+-- Each entry may define Name, Description, Category and Icon.
+Config.ForteSkills = {
+	Kafka = {},
+	March7th = {},
+}
+
 -- Independent Forte progression. Materials are shared by Element, while
 -- every character and every skill keeps its own level (1-10).
 Config.ForteProgression = {
