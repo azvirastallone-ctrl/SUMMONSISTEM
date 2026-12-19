@@ -1932,17 +1932,19 @@ local function renderForte(key, owned)
 	end
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 
+	-- These are the original eleven Forte nodes. Keep the complete set visible
+	-- even if a character's progression save/config has only some keys populated.
 	local skillOrder = {
 		"Attack1", "Attack2", "Attack3", "Attack4", "Attack5",
 		"CounterAttack", "Ability1", "Ability2", "Ability3", "Ultimate", "Passive",
 	}
 	local validSkills = {}
 	for _, skillKey in ipairs(skillOrder) do
-		if table.find(Config.Progression.SkillKeys or {}, skillKey) then
-			table.insert(validSkills, {Key = skillKey, Group = groupForSkill[skillKey] or "FORTE"})
-		end
+		table.insert(validSkills, {
+			Key = skillKey,
+			Group = groupForSkill[skillKey] or "FORTE",
+		})
 	end
-	if #validSkills == 0 then return end
 
 	local selectedIndex = nil
 	for index, entry in ipairs(validSkills) do
