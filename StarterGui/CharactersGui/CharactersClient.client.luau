@@ -1346,6 +1346,7 @@ end
 local selectedWeaponKey = nil
 local selectedSkillKey = "CounterAttack"
 local forteLastSelectedIndex = 1
+local forteCurrentRotation = nil
 local selectedEchoSlot = "Cost4"
 local selectedResonanceNode = 1
 local selectedSkinKey = nil
@@ -1972,78 +1973,96 @@ local function renderForte(key, owned)
 	hint.Size = UDim2.new(0.75, 0, 0, 16)
 	hint.ZIndex = 40
 
-	-- Thin orbital guide only: no polygon spokes or oversized dark backdrop.
-	local orbit = create("Frame", {
-		Name = "ForteCarouselOrbit",
+	-- A true circular carousel: all eleven nodes live on one square wheel.
+	-- Rotating the wheel (rather than moving each node independently) keeps
+	-- equal spacing and produces the horizontal carousel spin.
+	local diameter = math.max(320, math.floor(math.min(stage.AbsoluteSize.X * 0.78, stage.AbsoluteSize.Y * 0.78)))
+	local wheel = create("Frame", {
+		Name = "ForteCircularCarousel",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.46, 0.53),
-		Size = UDim2.new(0.73, 0, 0.70, 0),
+		Position = UDim2.fromScale(0.48, 0.54),
+		Size = UDim2.fromOffset(diameter, diameter),
 		BackgroundTransparency = 1,
-		ZIndex = 10,
+		BorderSizePixel = 0,
+		Active = true,
+		ZIndex = 20,
 	}, resonanceLayer)
-	corner(orbit, 999)
-	stroke(orbit, Color3.fromRGB(151, 177, 198), 0.76)
+	local wheelOutline = create("Frame", {
+		Name = "CircularTrack",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.94, 0.94),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 20,
+	}, wheel)
+	corner(wheelOutline, 999)
+	stroke(wheelOutline, Color3.fromRGB(151, 177, 198), 0.68)
 
-	local function pointFor(index, angleOffset)
-		local angle = ((index - 1) * step) + angleOffset
-		return Vector2.new(0.46 + math.cos(angle) * 0.345, 0.53 + math.sin(angle) * 0.325)
-	end
-	local nodes = {}
+	local nodeRadius = 0.445
+	local selectedAngle = -90
+	local targetRotation = selectedAngle - ((targetIndex - 1) * (360 / count))
+	local previousRotation = forteCurrentRotation or targetRotation
+	wheel.Rotation = previousRotation
+	forteCurrentRotation = targetRotation
+
 	for index, entry in ipairs(validSkills) do
 		local level = math.clamp(math.floor(tonumber(skills[entry.Key]) or 1), 1, maxLevel)
 		local isSelected = index == selectedIndex
 		local isUnlocked = level > 1
-		local startPoint = pointFor(index, baseAngle - spinOffset)
-		local targetPoint = pointFor(index, baseAngle)
+		local angle = math.rad((index - 1) * (360 / count) - 90)
 		local node = create("TextButton", {
 			Name = "ForteCarouselNode_" .. entry.Key,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(startPoint.X, startPoint.Y),
-			Size = UDim2.fromOffset(isSelected and 58 or 46, isSelected and 58 or 46),
+			Position = UDim2.new(0.5 + math.cos(angle) * nodeRadius, 0, 0.5 + math.sin(angle) * nodeRadius, 0),
+			Size = UDim2.fromOffset(isSelected and 68 or 54, isSelected and 68 or 54),
 			BackgroundColor3 = isSelected and Color3.fromRGB(63, 59, 43)
 				or (isUnlocked and Color3.fromRGB(24, 48, 43) or Color3.fromRGB(16, 27, 39)),
-			BackgroundTransparency = 0.06,
+			BackgroundTransparency = 0.02,
 			BorderSizePixel = 0,
 			Text = "",
-			AutoButtonColor = false,
-			ZIndex = isSelected and 34 or 30,
-		}, resonanceLayer)
+			AutoButtonColor = true,
+			Active = true,
+			Selectable = true,
+			ZIndex = isSelected and 35 or 32,
+		}, wheel)
 		corner(node, 999)
-		local outline = stroke(node, isSelected and gold or (isUnlocked and Color3.fromRGB(143, 207, 179) or dim), isSelected and 0.02 or 0.28)
+		local outline = stroke(node, isSelected and gold or (isUnlocked and Color3.fromRGB(143, 207, 179) or dim), isSelected and 0.01 or 0.18)
 		outline.Thickness = isSelected and 2 or 1
-		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 24 or 19,
-			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 232, 206) or pale), Enum.Font.GothamMedium)
-		glyph.Size = UDim2.fromScale(1, 0.72)
-		glyph.Position = UDim2.fromScale(0, 0.01)
-		glyph.ZIndex = node.ZIndex + 1
-		local rank = label(node, tostring(level), 7, pale, Enum.Font.GothamBold)
-		rank.AnchorPoint = Vector2.new(0.5, 1)
-		rank.Position = UDim2.new(0.5, 0, 1, -4)
-		rank.Size = UDim2.new(1, -4, 0, 11)
-		rank.ZIndex = node.ZIndex + 1
-
 		local info = FORTE_INFO[entry.Key] or {entry.Key, "No description has been registered for this talent yet."}
-		local nodeName = label(resonanceLayer, string.upper(info[1]), 7, isSelected and gold or muted, Enum.Font.GothamBold)
-		nodeName.Name = "ForteCarouselLabel_" .. entry.Key
-		nodeName.AnchorPoint = Vector2.new(0.5, 0)
-		nodeName.Position = UDim2.new(startPoint.X, 0, startPoint.Y, 27)
-		nodeName.Size = UDim2.fromOffset(92, 14)
-		nodeName.TextXAlignment = Enum.TextXAlignment.Center
-		nodeName.TextTruncate = Enum.TextTruncate.AtEnd
-		nodeName.ZIndex = 38
+		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 25 or 20,
+			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 232, 206) or pale), Enum.Font.GothamMedium)
+		glyph.Position = UDim2.new(0, 0, 0, 1)
+		glyph.Size = UDim2.new(1, 0, 0.65, 0)
+		glyph.TextXAlignment = Enum.TextXAlignment.Center
+		glyph.ZIndex = node.ZIndex + 1
+		local rank = label(node, tostring(level), 9, pale, Enum.Font.GothamBold)
+		rank.Position = UDim2.new(0, 0, 0.61, 0)
+		rank.Size = UDim2.new(1, 0, 0.28, 0)
+		rank.TextXAlignment = Enum.TextXAlignment.Center
+		rank.ZIndex = node.ZIndex + 1
+		local nameTag = label(node, string.upper(info[1]), 8, isSelected and gold or muted, Enum.Font.GothamBold)
+		nameTag.AnchorPoint = Vector2.new(0.5, 0)
+		nameTag.Position = UDim2.new(0.5, 0, 1, 3)
+		nameTag.Size = UDim2.fromOffset(112, 15)
+		nameTag.TextXAlignment = Enum.TextXAlignment.Center
+		nameTag.TextTruncate = Enum.TextTruncate.AtEnd
+		nameTag.ZIndex = node.ZIndex + 2
 
 		node.Activated:Connect(function()
-			selectedSkillKey = entry.Key
+			if selectedSkillKey == entry.Key then
+				-- Selecting the current node toggles its detail panel closed.
+				selectedSkillKey = nil
+			else
+				selectedSkillKey = entry.Key
+			end
 			renderSection(key)
 		end)
-		TweenService:Create(node, TweenInfo.new(0.48, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = UDim2.fromScale(targetPoint.X, targetPoint.Y),
-		}):Play()
-		TweenService:Create(nodeName, TweenInfo.new(0.48, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = UDim2.new(targetPoint.X, 0, targetPoint.Y, 27),
-		}):Play()
-		nodes[index] = node
 	end
+
+	TweenService:Create(wheel, TweenInfo.new(0.62, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+		Rotation = targetRotation,
+	}):Play()
 
 	-- The description panel exists only after a player selects a carousel node.
 	-- It is transparent and compact, not the old empty black rectangle.
