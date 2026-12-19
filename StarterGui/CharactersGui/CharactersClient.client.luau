@@ -1994,12 +1994,19 @@ local function renderForte(key, owned)
 	-- Each node is its own GUI object. We tween its position around a wide
 	-- ellipse, never rotating a parent frame; text and symbols stay upright.
 	local previousRotation = forteCurrentRotation or 0
-	local targetRotation = selectedIndex and ((math.pi / 2) - (-math.pi / 2 + (selectedIndex - 1) * step)) or 0
-	local rotationDelta = targetRotation - previousRotation
-	while rotationDelta > math.pi do rotationDelta -= 2 * math.pi end
-	while rotationDelta < -math.pi do rotationDelta += 2 * math.pi end
-	targetRotation = previousRotation + rotationDelta
-	forteCurrentRotation = targetRotation
+	local targetRotation = previousRotation
+	if selectedIndex then
+		local selectedAngle = -math.pi / 2 + (selectedIndex - 1) * step + previousRotation
+		local rawDelta = (math.pi / 2) - selectedAngle
+		if math.cos(selectedAngle) < -0.0001 then
+			while rawDelta > 0 do rawDelta -= 2 * math.pi end
+			while rawDelta <= -2 * math.pi do rawDelta += 2 * math.pi end
+		else
+			while rawDelta < 0 do rawDelta += 2 * math.pi end
+			while rawDelta >= 2 * math.pi do rawDelta -= 2 * math.pi end
+		end
+		targetRotation = previousRotation + rawDelta
+	end
 
 	local heading = label(resonanceLayer, "FORTE", 14, pale, Enum.Font.GothamBold)
 	heading.Position = UDim2.new(0.035, 0, 0.035, 0)
@@ -2104,12 +2111,24 @@ local function renderForte(key, owned)
 		end)
 
 		table.insert(nodeButtons, {Button = node, Name = nameTag, Index = index})
-		TweenService:Create(node, tweenInfo, {Position = finalPosition}):Play()
-		local nameTargetY = finalPosition.Y.Scale
-		TweenService:Create(nameTag, tweenInfo, {
-			Position = UDim2.new(finalPosition.X.Scale, 0, nameTargetY, isSelected and 37 or 27),
-		}):Play()
 	end
+
+	local orbitValue = Instance.new("NumberValue")
+	orbitValue.Value = previousRotation
+	local orbitConnection = orbitValue.Changed:Connect(function(angle)
+		for _, item in ipairs(nodeButtons) do
+			local position = nodePosition(item.Index, angle)
+			item.Button.Position = position
+			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, item.Index == selectedIndex and 37 or 27)
+		end
+	end)
+	local orbitTween = TweenService:Create(orbitValue, tweenInfo, {Value = targetRotation})
+	orbitTween:Play()
+	orbitTween.Completed:Connect(function()
+		forteCurrentRotation = targetRotation
+		orbitConnection:Disconnect()
+		orbitValue:Destroy()
+	end)
 
 	-- Direction controls let players step through the skill tree without
 	-- needing to hit a small node. They remain available in either state.
