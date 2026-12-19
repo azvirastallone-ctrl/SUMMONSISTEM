@@ -2075,7 +2075,7 @@ local function renderForte(key, owned)
 			Name = "ForteNode_" .. entry.Key,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = startPosition,
-			Size = UDim2.fromOffset(isSelected and 82 or 58, isSelected and 82 or 58),
+			Size = UDim2.fromOffset(isSelected and 164 or 116, isSelected and 164 or 116),
 			BackgroundColor3 = isSelected and Color3.fromRGB(61, 53, 37)
 				or (isUnlocked and Color3.fromRGB(23, 48, 43) or Color3.fromRGB(13, 27, 42)),
 			BackgroundTransparency = 0.04,
@@ -2134,7 +2134,7 @@ local function renderForte(key, owned)
 		local initialAngle = -math.pi / 2 + (index - 1) * step + previousRotation
 		local initialDepth = math.sin(initialAngle)
 		local initialVisibility = isSelected and 1 or math.clamp((initialDepth + 0.10) / 0.20, 0, 1)
-		local initialSize = isSelected and 82 or (38 + math.floor(math.max(0, initialDepth) * 20))
+		local initialSize = isSelected and 164 or (76 + math.floor(math.max(0, initialDepth) * 40))
 		node.Size = UDim2.fromOffset(initialSize, initialSize)
 		node.BackgroundTransparency = 0.04 + (1 - initialVisibility) * 0.96
 		node.Active = initialVisibility > 0.12
@@ -2156,7 +2156,7 @@ local function renderForte(key, owned)
 			local isFocused = item.Index == selectedIndex
 			-- The rear half fades behind the character; front nodes grow as they approach the viewer.
 			local visibility = isFocused and 1 or math.clamp((depthY + 0.10) / 0.20, 0, 1)
-			local nodeSize = isFocused and 82 or (38 + math.floor(math.max(0, depthY) * 20))
+			local nodeSize = isFocused and 164 or (76 + math.floor(math.max(0, depthY) * 40))
 			item.Button.Position = position
 			item.Button.Size = UDim2.fromOffset(nodeSize, nodeSize)
 			item.Button.BackgroundTransparency = 0.04 + (1 - visibility) * 0.96
@@ -2278,7 +2278,7 @@ local function renderForte(key, owned)
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
 				-- Start hidden directly behind the main skill, then rise into view.
 				Position = UDim2.new(branchX, 0, branchY, -8),
-				Size = UDim2.fromOffset(isActive and 48 or 42, isActive and 48 or 42),
+				Size = UDim2.fromOffset(isActive and 96 or 84, isActive and 96 or 84),
 				BackgroundColor3 = subData.Unlocked and Color3.fromRGB(49, 65, 57) or Color3.fromRGB(15, 28, 42),
 				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
 				TextColor3 = isActive and gold or (subData.Unlocked and Color3.fromRGB(190, 226, 193) or muted),
