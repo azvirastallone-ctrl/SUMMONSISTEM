@@ -2117,17 +2117,13 @@ local function renderForte(key, owned)
 
 		if not isSelected then
 			local saved = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
-			local markerAngle = -math.pi / 2 + (index - 1) * step + previousRotation
 			for subIndex = 1, 2 do
 				local isSubskillActive = saved[tostring(subIndex)] == true
 				-- Each status marker is one concentric double-ring circle.
 				local marker = create("Frame", {
 					Name = "SubskillState_" .. tostring(subIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(
-						0.5 + math.cos(markerAngle) * 0.60, -math.sin(markerAngle) * (subIndex == 1 and 11 or -11),
-						0.5 + math.sin(markerAngle) * 0.60, math.cos(markerAngle) * (subIndex == 1 and 11 or -11)
-					),
+					Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
 					Size = UDim2.fromOffset(18, 18),
 					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 					BackgroundTransparency = isSubskillActive and 0 or 1,
@@ -2202,11 +2198,6 @@ local function renderForte(key, owned)
 			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, isFocused and 46 or 34)
 			item.Name.TextTransparency = 1 - visibility
 			for _, pip in ipairs(item.Pips) do
-				local tangentOffset = pip.Index == 1 and -11 or 11
-				pip.Marker.Position = UDim2.new(
-					0.5 + math.cos(nodeAngle) * 0.60, -math.sin(nodeAngle) * tangentOffset,
-					0.5 + math.sin(nodeAngle) * 0.60, math.cos(nodeAngle) * tangentOffset
-				)
 				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.OuterRing.Transparency = 1 - visibility
@@ -2317,7 +2308,7 @@ local function renderForte(key, owned)
 		local branchX, branchY = focusedPosition.X.Scale, focusedPosition.Y.Scale
 		for subIndex, subData in ipairs(subskillNodes) do
 			local isActive = selectedSubskillIndex == subIndex
-			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 48))
+			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 112))
 			local subNode = create("TextButton", {
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
 				-- Start hidden directly behind the main skill, then rise into view.
