@@ -1953,8 +1953,8 @@ local function renderForte(key, owned)
 	sectionContent.BackgroundTransparency = 0.12
 	sectionContent.BackgroundColor3 = Color3.fromRGB(8, 17, 28)
 	sectionContent.BorderSizePixel = 0
-	sectionContent.Position = UDim2.new(0.755, 0, 0.235, 0)
-	sectionContent.Size = UDim2.new(0.205, 0, 0.55, 0)
+	sectionContent.Position = UDim2.new(0.065, 0, 0.225, 0)
+	sectionContent.Size = UDim2.new(0.195, 0, 0.56, 0)
 	sectionContent.ScrollBarThickness = 0
 	local panelStroke = sectionContent:FindFirstChildOfClass("UIStroke")
 	if panelStroke then
