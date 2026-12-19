@@ -1917,9 +1917,10 @@ local function renderForte(key, owned)
 				Description = tostring(custom.Description or fallback[2]),
 				Category = tostring(custom.Category or ""),
 				Icon = tostring(custom.Icon or ""),
+				Subskills = type(custom.Subskills) == "table" and custom.Subskills or {},
 			}
 		end
-		return {Name = fallback[1], Description = fallback[2], Category = "", Icon = ""}
+		return {Name = fallback[1], Description = fallback[2], Category = "", Icon = "", Subskills = {}}
 	end
 	local maxLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 10), 1, 10)
 	local groupForSkill = {}
@@ -1945,7 +1946,7 @@ local function renderForte(key, owned)
 	left.BackgroundTransparency = 1
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
 	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
-		item.Visible = true
+		item.Visible = false
 	end
 	ownership.Visible = false
 	upgradeCharacterButton.Visible = false
@@ -2158,12 +2159,70 @@ local function renderForte(key, owned)
 	if selectedIndex then
 		local entry = entries[selectedIndex]
 		local info = getSkillInfo(entry.Key)
+		local currentLevel = math.clamp(math.floor(tonumber(skills[entry.Key]) or 1), 1, maxLevel)
+		local nextLevel = math.min(maxLevel, currentLevel + 1)
+		local forteConfig = Config.ForteProgression or {}
+		local element = (Assets.CharacterInfo[key] or {}).Element
+		local materialKey = (forteConfig.ElementMaterials or {})[element]
+		local materialInfo = materialKey and ((Assets.ForteMaterials or {})[materialKey] or (Assets.InventoryItems or {})[materialKey]) or nil
+		local materialName = materialInfo and materialInfo.Name or tostring(materialKey or "Forte material not configured")
+		local inventory = archiveData.Inventory or {}
+		local materialOwned = materialKey and (tonumber(inventory[materialKey]) or 0) or 0
+		local goldCost = currentLevel < maxLevel and math.max(0, math.floor(
+			(tonumber(forteConfig.BaseGoldCost) or 0) + nextLevel * (tonumber(forteConfig.GoldCostPerLevel) or 0))) or 0
+		local materialCost = currentLevel < maxLevel and math.max(1, math.floor(
+			(tonumber(forteConfig.BaseMaterialCost) or 1) + (nextLevel - 1) * (tonumber(forteConfig.MaterialCostPerLevel) or 0))) or 0
+		local goldOwned = tonumber((archiveData.Currencies or {}).Oro) or 0
+		local effects = getForteEffectLines(key, entry.Key, currentLevel)
+
 		sectionContent.Visible = true
-		contextHeading("FORTE  /  SELECTED TALENT")
+		contextHeading("FORTE  /  SKILL DETAILS")
 		contextHeading(info.Name)
 		contextRow("CATEGORY", info.Category ~= "" and info.Category or entry.Group)
+		contextRow("SKILL LEVEL", string.format("%d / %d", currentLevel, maxLevel))
 		contextHeading("DESCRIPTION")
 		contextNote(info.Description ~= "" and info.Description or "Description pending.")
+
+		contextHeading("SUBSKILLS  /  STAT BOOSTERS")
+		if #info.Subskills > 0 then
+			for _, subskill in ipairs(info.Subskills) do
+				local subName = tostring(subskill.Name or subskill.Stat or "Stat Booster")
+				local statName = tostring(subskill.Stat or "STAT")
+				local currentValue = tostring(subskill.Value or "—")
+				local nextValue = tostring(subskill.NextValue or currentValue)
+				contextRow(subName, statName .. "  " .. currentValue,
+					subskill.Description and tostring(subskill.Description) or ("Next level: " .. nextValue))
+			end
+		elseif #effects > 0 then
+			for _, effect in ipairs(effects) do
+				contextRow(effect.Name, effect.Current, "Next level: " .. effect.Next)
+			end
+		else
+			contextNote("No stat boosters have been configured for this skill yet. Its subskills will appear here once their character data is registered.")
+		end
+
+		contextHeading("NEXT LEVEL REQUIREMENTS")
+		if currentLevel >= maxLevel then
+			contextRow("STATUS", "MAX LEVEL", "This skill has reached its maximum level.")
+		else
+			contextRow("ORO", string.format("%s / %s", formatNumber(goldOwned), formatNumber(goldCost)),
+				goldOwned >= goldCost and "Sufficient Oro" or "Not enough Oro")
+			contextRow(materialName, string.format("%d / %d", materialOwned, materialCost),
+				materialOwned >= materialCost and "Material available" or "Missing material")
+			local canUpgrade = materialKey ~= nil and goldOwned >= goldCost and materialOwned >= materialCost
+			contextButton("UPGRADE  →  LV." .. tostring(nextLevel), function()
+				local success, reason = requestAction("UpgradeSkill", {
+					Character = key,
+					Skill = entry.Key,
+				})
+				if success then
+					renderSection(key)
+				else
+					warn("[Characters] Forte upgrade failed:", reason)
+					contextNote("Upgrade failed: " .. tostring(reason or "Unknown error"))
+				end
+			end, canUpgrade)
+		end
 	else
 		sectionContent.Visible = false
 	end
