@@ -2098,6 +2098,7 @@ local function renderForte(key, owned)
 		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.TextXAlignment = Enum.TextXAlignment.Center
 		glyph.ZIndex = 36
+		local nodePips = {}
 
 		local nameTag = label(nodeLayer, string.upper(info.Name), isSelected and 9 or 7,
 			isSelected and gold or muted, Enum.Font.GothamBold)
@@ -2120,7 +2121,6 @@ local function renderForte(key, owned)
 				local pip = create("Frame", {
 					Name = "SubskillState_" .. tostring(subIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					-- Place each status pip beyond the lower rim of the skill node.
 					Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
 					Size = UDim2.fromOffset(7, 7),
 					BackgroundColor3 = saved[tostring(subIndex)] == true and Color3.fromRGB(255, 205, 104) or Color3.fromRGB(245, 248, 252),
@@ -2128,9 +2128,10 @@ local function renderForte(key, owned)
 					ZIndex = 38,
 				}, node)
 				corner(pip, 99)
+				table.insert(nodePips, pip)
 			end
 		end
-		table.insert(nodeButtons, {Button = node, Name = nameTag, Index = index})
+		table.insert(nodeButtons, {Button = node, Name = nameTag, Glyph = glyph, Outline = outline, Pips = nodePips, Index = index})
 	end
 
 	local orbitValue = Instance.new("NumberValue")
@@ -2139,8 +2140,23 @@ local function renderForte(key, owned)
 		forteCurrentRotation = angle
 		for _, item in ipairs(nodeButtons) do
 			local position = nodePosition(item.Index, angle)
+			local nodeAngle = -math.pi / 2 + (item.Index - 1) * step + angle
+			local depthY = math.sin(nodeAngle)
+			local isFocused = item.Index == selectedIndex
+			-- The rear half fades behind the character; front nodes grow as they approach the viewer.
+			local visibility = isFocused and 1 or math.clamp((depthY + 0.10) / 0.20, 0, 1)
+			local nodeSize = isFocused and 82 or (38 + math.floor(math.max(0, depthY) * 20))
 			item.Button.Position = position
-			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, item.Index == selectedIndex and 46 or 34)
+			item.Button.Size = UDim2.fromOffset(nodeSize, nodeSize)
+			item.Button.BackgroundTransparency = 0.04 + (1 - visibility) * 0.96
+			item.Button.Active = visibility > 0.12
+			item.Outline.Transparency = isFocused and 0.02 or (0.24 + (1 - visibility) * 0.76)
+			item.Glyph.TextTransparency = 1 - visibility
+			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, isFocused and 46 or 34)
+			item.Name.TextTransparency = 1 - visibility
+			for _, pip in ipairs(item.Pips) do
+				pip.BackgroundTransparency = 1 - visibility
+			end
 		end
 	end)
 	local orbitFinished = false
@@ -2265,26 +2281,32 @@ local function renderForte(key, owned)
 			}, subNode)
 			subNode.TextTransparency = 1
 			subNode.BackgroundTransparency = 1
-			-- Slower staggered reveal: each subskill rises into place with a
-			-- gentle overshoot, leaving enough time to read the unfolding motion.
-			local revealIndex = subIndex
-			task.spawn(function()
-				-- Wait until the main skill has fully reached the carousel focus.
-				while not orbitFinished do task.wait() end
-				if not subNode.Parent then return end
-				task.wait((revealIndex - 1) * 0.2)
-				if not subNode.Parent then return end
-				TweenService:Create(subNode, TweenInfo.new(0.86, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-					Position = targetPosition,
-					BackgroundTransparency = 0.04,
-				}):Play()
-				TweenService:Create(subNode, TweenInfo.new(0.68, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-					TextTransparency = 0,
-				}):Play()
-				TweenService:Create(subStroke, TweenInfo.new(0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-					Transparency = isActive and 0.05 or 0.28,
-				}):Play()
-			end)
+			-- Play the entrance only when the main Forte skill is opened.
+			-- Re-rendering to inspect a subskill must not replay its reveal.
+			if selectedSubskillIndex then
+				subNode.Position = targetPosition
+				subNode.BackgroundTransparency = 0.04
+				subNode.TextTransparency = 0
+				subStroke.Transparency = isActive and 0.05 or 0.28
+			else
+				local revealIndex = subIndex
+				task.spawn(function()
+					while not orbitFinished do task.wait() end
+					if not subNode.Parent then return end
+					task.wait((revealIndex - 1) * 0.2)
+					if not subNode.Parent then return end
+					TweenService:Create(subNode, TweenInfo.new(0.86, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+						Position = targetPosition,
+						BackgroundTransparency = 0.04,
+					}):Play()
+					TweenService:Create(subNode, TweenInfo.new(0.68, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						TextTransparency = 0,
+					}):Play()
+					TweenService:Create(subStroke, TweenInfo.new(0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						Transparency = isActive and 0.05 or 0.28,
+					}):Play()
+				end)
+			end
 			subNode.Activated:Connect(function()
 				selectedSubskillIndex = subIndex
 				renderSection(key)
