@@ -2131,6 +2131,17 @@ local function renderForte(key, owned)
 				table.insert(nodePips, pip)
 			end
 		end
+		local initialAngle = -math.pi / 2 + (index - 1) * step + previousRotation
+		local initialDepth = math.sin(initialAngle)
+		local initialVisibility = isSelected and 1 or math.clamp((initialDepth + 0.10) / 0.20, 0, 1)
+		local initialSize = isSelected and 82 or (38 + math.floor(math.max(0, initialDepth) * 20))
+		node.Size = UDim2.fromOffset(initialSize, initialSize)
+		node.BackgroundTransparency = 0.04 + (1 - initialVisibility) * 0.96
+		node.Active = initialVisibility > 0.12
+		outline.Transparency = isSelected and 0.02 or (0.24 + (1 - initialVisibility) * 0.76)
+		glyph.TextTransparency = 1 - initialVisibility
+		nameTag.TextTransparency = 1 - initialVisibility
+		for _, pip in ipairs(nodePips) do pip.BackgroundTransparency = 1 - initialVisibility end
 		table.insert(nodeButtons, {Button = node, Name = nameTag, Glyph = glyph, Outline = outline, Pips = nodePips, Index = index})
 	end
 
