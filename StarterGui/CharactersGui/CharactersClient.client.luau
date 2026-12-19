@@ -1907,6 +1907,20 @@ local function renderForte(key, owned)
 		"CounterAttack", "Ability1", "Ability2", "Ability3", "Ultimate", "Passive",
 	}
 	local skills = owned and owned.Skills or {}
+	local characterForte = ((Config.ForteSkills or {})[key]) or {}
+	local function getSkillInfo(skillKey)
+		local custom = characterForte[skillKey]
+		local fallback = FORTE_INFO[skillKey] or {skillKey, "Description pending."}
+		if type(custom) == "table" then
+			return {
+				Name = tostring(custom.Name or fallback[1]),
+				Description = tostring(custom.Description or fallback[2]),
+				Category = tostring(custom.Category or ""),
+				Icon = tostring(custom.Icon or ""),
+			}
+		end
+		return {Name = fallback[1], Description = fallback[2], Category = "", Icon = ""}
+	end
 	local maxLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 10), 1, 10)
 	local groupForSkill = {}
 	for _, group in ipairs(FORTE_GROUPS) do
@@ -2039,7 +2053,7 @@ local function renderForte(key, owned)
 		local level = math.clamp(math.floor(tonumber(skills[entry.Key]) or 1), 1, maxLevel)
 		local isSelected = index == selectedIndex
 		local isUnlocked = level > 1
-		local info = FORTE_INFO[entry.Key] or {entry.Key, "Description pending."}
+		local info = getSkillInfo(entry.Key)
 		local startPosition = nodePosition(index, previousRotation)
 		local finalPosition = nodePosition(index, targetRotation)
 
@@ -2068,7 +2082,7 @@ local function renderForte(key, owned)
 		glyph.TextXAlignment = Enum.TextXAlignment.Center
 		glyph.ZIndex = 36
 
-		local nameTag = label(nodeLayer, string.upper(info[1]), isSelected and 9 or 7,
+		local nameTag = label(nodeLayer, string.upper(info.Name), isSelected and 9 or 7,
 			isSelected and gold or muted, Enum.Font.GothamBold)
 		nameTag.AnchorPoint = Vector2.new(0.5, 0)
 		nameTag.Position = UDim2.new(startPosition.X.Scale, 0, startPosition.Y.Scale, isSelected and 37 or 27)
@@ -2137,13 +2151,13 @@ local function renderForte(key, owned)
 
 	if selectedIndex then
 		local entry = entries[selectedIndex]
-		local info = FORTE_INFO[entry.Key] or {entry.Key, "Description pending."}
+		local info = getSkillInfo(entry.Key)
 		sectionContent.Visible = true
 		contextHeading("FORTE  /  SELECTED TALENT")
-		contextHeading(info[1])
-		contextRow("CATEGORY", entry.Group)
+		contextHeading(info.Name)
+		contextRow("CATEGORY", info.Category ~= "" and info.Category or entry.Group)
 		contextHeading("DESCRIPTION")
-		contextNote(info[2] ~= "" and info[2] or "Description pending.")
+		contextNote(info.Description ~= "" and info.Description or "Description pending.")
 	else
 		sectionContent.Visible = false
 	end
