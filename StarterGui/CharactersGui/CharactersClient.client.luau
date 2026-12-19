@@ -2118,9 +2118,9 @@ local function renderForte(key, owned)
 				local pip = create("Frame", {
 					Name = "SubskillState_" .. tostring(subIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(0.5, subIndex == 1 and -5 or 5, 1, -3),
-					Size = UDim2.fromOffset(4, 4),
-					BackgroundColor3 = saved[tostring(subIndex)] == true and gold or dim,
+					Position = UDim2.new(0.5, subIndex == 1 and -8 or 8, 1, -3),
+					Size = UDim2.fromOffset(5, 5),
+					BackgroundColor3 = saved[tostring(subIndex)] == true and Color3.fromRGB(255, 205, 104) or Color3.fromRGB(245, 248, 252),
 					BorderSizePixel = 0,
 					ZIndex = 38,
 				}, node)
@@ -2241,15 +2241,19 @@ local function renderForte(key, owned)
 		local branchX, branchY = focusedPosition.X.Scale, focusedPosition.Y.Scale
 		local branchLine = create("Frame", {
 			Name = "ForteSubskillBranch", AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(branchX, 0, branchY, -34), Size = UDim2.fromOffset(2, 88),
+			Position = UDim2.new(branchX, 0, branchY, -34), Size = UDim2.fromOffset(2, 0),
 			BackgroundColor3 = Color3.fromRGB(183, 198, 211), BackgroundTransparency = 0.5,
 			BorderSizePixel = 0, ZIndex = 27,
 		}, nodeLayer)
+		TweenService:Create(branchLine, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.fromOffset(2, 88),
+		}):Play()
 		for subIndex, subData in ipairs(subskillNodes) do
 			local isActive = selectedSubskillIndex == subIndex
+			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 48))
 			local subNode = create("TextButton", {
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 48)),
+				Position = UDim2.new(branchX, 0, branchY, -28),
 				Size = UDim2.fromOffset(isActive and 38 or 31, isActive and 38 or 31),
 				BackgroundColor3 = subData.Unlocked and Color3.fromRGB(49, 65, 57) or Color3.fromRGB(15, 28, 42),
 				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
@@ -2258,6 +2262,19 @@ local function renderForte(key, owned)
 			}, nodeLayer)
 			corner(subNode, 999)
 			stroke(subNode, isActive and gold or dim, isActive and 0.05 or 0.28)
+			subNode.TextTransparency = 1
+			subNode.BackgroundTransparency = 0.18
+			local delayTime = (subIndex - 1) * 0.075
+			task.delay(delayTime, function()
+				if not subNode.Parent then return end
+				TweenService:Create(subNode, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+					Position = targetPosition,
+					BackgroundTransparency = 0,
+				}):Play()
+				TweenService:Create(subNode, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					TextTransparency = 0,
+				}):Play()
+			end)
 			subNode.Activated:Connect(function()
 				selectedSubskillIndex = subIndex
 				renderSection(key)
