@@ -79,6 +79,12 @@ Config.ForteProgression = {
 		Kafka = {},
 		March7th = {},
 	},
+	-- Two optional stat-booster nodes attached to every Forte skill.
+	-- Counts are centralized so the economy can be tuned without editing UI code.
+	SubskillUnlocks = {
+		[1] = {RequiredSkillLevel = 5, MaterialCount = 1},
+		[2] = {RequiredSkillLevel = 10, MaterialCount = 2},
+	},
 }
 
 -- Character leveling and ascension economy.
