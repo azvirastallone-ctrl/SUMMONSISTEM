@@ -1344,7 +1344,7 @@ local function renderOverview(key, info, owned)
 end
 
 local selectedWeaponKey = nil
-local selectedSkillKey = "CounterAttack"
+local selectedSkillKey = nil
 local forteLastSelectedIndex = 1
 local forteCurrentRotation = nil
 local selectedEchoSlot = "Cost4"
@@ -1900,186 +1900,252 @@ local function getForteEffectLines(characterKey, skillKey, skillLevel)
 end
 
 local function renderForte(key, owned)
-	local skills = owned.Skills or {}
+	-- Forte is a reusable character-independent UI. Character-specific names,
+	-- descriptions and icons can be supplied later through the character data.
+	local skillOrder = {
+		"Attack1", "Attack2", "Attack3", "Attack4", "Attack5",
+		"CounterAttack", "Ability1", "Ability2", "Ability3", "Ultimate", "Passive",
+	}
+	local skills = owned and owned.Skills or {}
 	local maxLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 10), 1, 10)
 	local groupForSkill = {}
 	for _, group in ipairs(FORTE_GROUPS) do
 		for _, skillKey in ipairs(group.Skills) do groupForSkill[skillKey] = group.Name end
 	end
 
-	-- Forte is a character-centered carousel. The shared archive background
-	-- stays untouched; the 3D viewport remains the only character presentation.
 	activeSection = "Forte"
 	stageArtwork.Image = ""
 	stageArtwork.Visible = false
+	stageBackground.Image = ""
+	stageBackground.Visible = false
 	renderViewport(key)
+
+	-- Keep the archive background and the existing character stage untouched.
 	stage.Position = UDim2.new(0.245, 0, 0, 0)
 	stage.Size = UDim2.new(0.69, 0, 1, 0)
 	stage.ClipsDescendants = false
 	left.Visible = true
 	left.BackgroundTransparency = 1
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
-	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine, upgradeCharacterButton}) do item.Visible = true end
-	ownership.Visible = true
+	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
+		item.Visible = true
+	end
+	ownership.Visible = false
+	upgradeCharacterButton.Visible = false
 	statHeader.Visible = false
 	statContent.Visible = false
+
 	sectionContent.Visible = false
-	sectionContent.BackgroundTransparency = 1
+	sectionContent.BackgroundTransparency = 0.12
+	sectionContent.BackgroundColor3 = Color3.fromRGB(8, 17, 28)
 	sectionContent.BorderSizePixel = 0
+	sectionContent.Position = UDim2.new(0.755, 0, 0.235, 0)
+	sectionContent.Size = UDim2.new(0.205, 0, 0.55, 0)
+	sectionContent.ScrollBarThickness = 0
 	local panelStroke = sectionContent:FindFirstChildOfClass("UIStroke")
-	if panelStroke then panelStroke.Transparency = 1 end
+	if panelStroke then
+		panelStroke.Color = Color3.fromRGB(164, 190, 210)
+		panelStroke.Transparency = 0.72
+	end
 	for _, child in ipairs(sectionContent:GetChildren()) do
-		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
+		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+			child:Destroy()
+		end
 	end
 	for _, child in ipairs(resonanceLayer:GetChildren()) do child:Destroy() end
 
-	-- These are the original eleven Forte nodes. Keep the complete set visible
-	-- even if a character's progression save/config has only some keys populated.
-	local skillOrder = {
-		"Attack1", "Attack2", "Attack3", "Attack4", "Attack5",
-		"CounterAttack", "Ability1", "Ability2", "Ability3", "Ultimate", "Passive",
-	}
-	local validSkills = {}
+	local entries = {}
 	for _, skillKey in ipairs(skillOrder) do
-		table.insert(validSkills, {
-			Key = skillKey,
-			Group = groupForSkill[skillKey] or "FORTE",
-		})
+		table.insert(entries, {Key = skillKey, Group = groupForSkill[skillKey] or "FORTE"})
 	end
-
 	local selectedIndex = nil
-	for index, entry in ipairs(validSkills) do
-		if entry.Key == selectedSkillKey then selectedIndex = index break end
+	for index, entry in ipairs(entries) do
+		if entry.Key == selectedSkillKey then
+			selectedIndex = index
+			break
+		end
 	end
+
 	local gold = Color3.fromRGB(238, 207, 151)
-	local pale = Color3.fromRGB(230, 237, 244)
-	local muted = Color3.fromRGB(150, 169, 188)
-	local dim = Color3.fromRGB(105, 126, 145)
-	local count = #validSkills
+	local pale = Color3.fromRGB(232, 239, 246)
+	local muted = Color3.fromRGB(153, 174, 192)
+	local dim = Color3.fromRGB(93, 119, 140)
+	local count = #entries
 	local step = (2 * math.pi) / count
-	local priorIndex = forteLastSelectedIndex or selectedIndex or 1
-	local targetIndex = selectedIndex or 1
-	local delta = targetIndex - priorIndex
-	local spinOffset = -delta * step
-	local baseAngle = math.pi / 2 - ((targetIndex - 1) * step)
-	forteLastSelectedIndex = targetIndex
 
-	local heading = label(resonanceLayer, "FORTE  /  TALENT CAROUSEL", 12, pale, Enum.Font.GothamBold)
-	heading.Position = UDim2.new(0.02, 0, 0.035, 0)
-	heading.Size = UDim2.new(0.75, 0, 0, 22)
-	heading.ZIndex = 40
-	local hint = label(resonanceLayer, "SELECT ANY NODE TO OPEN ITS DESCRIPTION", 8, muted, Enum.Font.GothamMedium)
-	hint.Position = UDim2.new(0.02, 0, 0.072, 0)
-	hint.Size = UDim2.new(0.75, 0, 0, 16)
-	hint.ZIndex = 40
-
-	-- A true circular carousel: all eleven nodes live on one square wheel.
-	-- Rotating the wheel (rather than moving each node independently) keeps
-	-- equal spacing and produces the horizontal carousel spin.
-	local diameter = math.max(320, math.floor(math.min(stage.AbsoluteSize.X * 0.78, stage.AbsoluteSize.Y * 0.78)))
-	local wheel = create("Frame", {
-		Name = "ForteCircularCarousel",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.48, 0.54),
-		Size = UDim2.fromOffset(diameter, diameter),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		Active = true,
-		ZIndex = 20,
-	}, resonanceLayer)
-	local wheelOutline = create("Frame", {
-		Name = "CircularTrack",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.94, 0.94),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 20,
-	}, wheel)
-	corner(wheelOutline, 999)
-	stroke(wheelOutline, Color3.fromRGB(151, 177, 198), 0.68)
-
-	local nodeRadius = 0.445
-	local targetRotation = -((targetIndex - 1) * (360 / count))
-	local previousRotation = forteCurrentRotation or targetRotation
-	wheel.Rotation = previousRotation
+	-- Each node is its own GUI object. We tween its position around a wide
+	-- ellipse, never rotating a parent frame; text and symbols stay upright.
+	local previousRotation = forteCurrentRotation or 0
+	local targetRotation = selectedIndex and ((math.pi / 2) - (-math.pi / 2 + (selectedIndex - 1) * step)) or 0
+	local rotationDelta = targetRotation - previousRotation
+	while rotationDelta > math.pi do rotationDelta -= 2 * math.pi end
+	while rotationDelta < -math.pi do rotationDelta += 2 * math.pi end
+	targetRotation = previousRotation + rotationDelta
 	forteCurrentRotation = targetRotation
 
-	for index, entry in ipairs(validSkills) do
+	local heading = label(resonanceLayer, "FORTE", 14, pale, Enum.Font.GothamBold)
+	heading.Position = UDim2.new(0.035, 0, 0.035, 0)
+	heading.Size = UDim2.new(0.5, 0, 0, 24)
+	heading.ZIndex = 40
+
+	local subtitle = label(resonanceLayer, "SKILL TREE  /  RESONANCE TALENTS", 8, muted, Enum.Font.GothamMedium)
+	subtitle.Position = UDim2.new(0.037, 0, 0.073, 0)
+	subtitle.Size = UDim2.new(0.58, 0, 0, 16)
+	subtitle.ZIndex = 40
+
+	local instruction = label(resonanceLayer, selectedIndex and "SELECT ANOTHER NODE TO CHANGE THE FOCUS" or "SELECT A NODE TO VIEW ITS DESCRIPTION", 8, muted, Enum.Font.GothamMedium)
+	instruction.AnchorPoint = Vector2.new(0.5, 0)
+	instruction.Position = UDim2.new(0.49, 0, 0.105, 0)
+	instruction.Size = UDim2.new(0.62, 0, 0, 18)
+	instruction.TextXAlignment = Enum.TextXAlignment.Center
+	instruction.ZIndex = 40
+
+	-- Fine curved guide lines echo the branching Forte diagram in the reference.
+	local guide = create("Frame", {
+		Name = "ForteGuide",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.49, 0, 0.64, 0),
+		Size = UDim2.new(0.77, 0, 0.46, 0),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 12,
+	}, resonanceLayer)
+	local guideStroke = create("UIStroke", {
+		Color = Color3.fromRGB(151, 181, 205),
+		Transparency = 0.86,
+		Thickness = 1,
+	}, guide)
+	corner(guide, 999)
+
+	local nodeLayer = create("Frame", {
+		Name = "ForteNodeLayer",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 20,
+	}, resonanceLayer)
+
+	local nodeButtons = {}
+	local ellipseX, ellipseY = 0.365, 0.245
+	local centerX, centerY = 0.49, 0.625
+	local tweenInfo = TweenInfo.new(0.68, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+	local function nodePosition(index, rotation)
+		local angle = -math.pi / 2 + (index - 1) * step + rotation
+		return UDim2.fromScale(centerX + math.cos(angle) * ellipseX, centerY + math.sin(angle) * ellipseY)
+	end
+
+	for index, entry in ipairs(entries) do
 		local level = math.clamp(math.floor(tonumber(skills[entry.Key]) or 1), 1, maxLevel)
 		local isSelected = index == selectedIndex
 		local isUnlocked = level > 1
-		local angle = math.rad((index - 1) * (360 / count) - 90)
+		local info = FORTE_INFO[entry.Key] or {entry.Key, "Description pending."}
+		local startPosition = nodePosition(index, previousRotation)
+		local finalPosition = nodePosition(index, targetRotation)
+
 		local node = create("TextButton", {
-			Name = "ForteCarouselNode_" .. entry.Key,
+			Name = "ForteNode_" .. entry.Key,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5 + math.cos(angle) * nodeRadius, 0, 0.5 + math.sin(angle) * nodeRadius, 0),
-			Size = UDim2.fromOffset(isSelected and 68 or 54, isSelected and 68 or 54),
-			BackgroundColor3 = isSelected and Color3.fromRGB(63, 59, 43)
-				or (isUnlocked and Color3.fromRGB(24, 48, 43) or Color3.fromRGB(16, 27, 39)),
-			BackgroundTransparency = 0.02,
+			Position = startPosition,
+			Size = UDim2.fromOffset(isSelected and 66 or 48, isSelected and 66 or 48),
+			BackgroundColor3 = isSelected and Color3.fromRGB(61, 53, 37)
+				or (isUnlocked and Color3.fromRGB(23, 48, 43) or Color3.fromRGB(13, 27, 42)),
+			BackgroundTransparency = 0.04,
 			BorderSizePixel = 0,
 			Text = "",
-			AutoButtonColor = true,
+			AutoButtonColor = false,
 			Active = true,
 			Selectable = true,
-			ZIndex = isSelected and 35 or 32,
-		}, wheel)
+			ZIndex = isSelected and 35 or 30,
+		}, nodeLayer)
 		corner(node, 999)
-		local outline = stroke(node, isSelected and gold or (isUnlocked and Color3.fromRGB(143, 207, 179) or dim), isSelected and 0.01 or 0.18)
+		local outline = stroke(node, isSelected and gold or (isUnlocked and Color3.fromRGB(142, 204, 177) or dim), isSelected and 0.02 or 0.24)
 		outline.Thickness = isSelected and 2 or 1
-		local info = FORTE_INFO[entry.Key] or {entry.Key, "No description has been registered for this talent yet."}
+
 		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 25 or 20,
-			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 232, 206) or pale), Enum.Font.GothamMedium)
-		glyph.Position = UDim2.new(0, 0, 0, 1)
-		glyph.Size = UDim2.new(1, 0, 0.65, 0)
+			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale), Enum.Font.GothamMedium)
+		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.TextXAlignment = Enum.TextXAlignment.Center
-		glyph.ZIndex = node.ZIndex + 1
-		local rank = label(node, tostring(level), 9, pale, Enum.Font.GothamBold)
-		rank.Position = UDim2.new(0, 0, 0.61, 0)
-		rank.Size = UDim2.new(1, 0, 0.28, 0)
-		rank.TextXAlignment = Enum.TextXAlignment.Center
-		rank.ZIndex = node.ZIndex + 1
-		local nameTag = label(node, string.upper(info[1]), 8, isSelected and gold or muted, Enum.Font.GothamBold)
+		glyph.ZIndex = 36
+
+		local nameTag = label(nodeLayer, string.upper(info[1]), isSelected and 9 or 7,
+			isSelected and gold or muted, Enum.Font.GothamBold)
 		nameTag.AnchorPoint = Vector2.new(0.5, 0)
-		nameTag.Position = UDim2.new(0.5, 0, 1, 3)
-		nameTag.Size = UDim2.fromOffset(112, 15)
+		nameTag.Position = UDim2.new(startPosition.X.Scale, 0, startPosition.Y.Scale, isSelected and 37 or 27)
+		nameTag.Size = UDim2.fromOffset(104, 16)
 		nameTag.TextXAlignment = Enum.TextXAlignment.Center
 		nameTag.TextTruncate = Enum.TextTruncate.AtEnd
-		nameTag.ZIndex = node.ZIndex + 2
+		nameTag.ZIndex = 37
 
 		node.Activated:Connect(function()
-			if selectedSkillKey == entry.Key then
-				-- Selecting the current node toggles its detail panel closed.
-				selectedSkillKey = nil
-			else
-				selectedSkillKey = entry.Key
-			end
+			selectedSkillKey = entry.Key
 			renderSection(key)
 		end)
+
+		table.insert(nodeButtons, {Button = node, Name = nameTag, Index = index})
+		TweenService:Create(node, tweenInfo, {Position = finalPosition}):Play()
+		local nameTargetY = finalPosition.Y.Scale
+		TweenService:Create(nameTag, tweenInfo, {
+			Position = UDim2.new(finalPosition.X.Scale, 0, nameTargetY, isSelected and 37 or 27),
+		}):Play()
 	end
 
-	TweenService:Create(wheel, TweenInfo.new(0.62, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-		Rotation = targetRotation,
-	}):Play()
+	-- Direction controls let players step through the skill tree without
+	-- needing to hit a small node. They remain available in either state.
+	local function moveSelection(direction)
+		local current = selectedIndex or (direction > 0 and 0 or 1)
+		local nextIndex = ((current - 1 + direction) % count) + 1
+		selectedSkillKey = entries[nextIndex].Key
+		renderSection(key)
+	end
 
-	-- The description panel exists only after a player selects a carousel node.
-	-- It is transparent and compact, not the old empty black rectangle.
+	local previous = create("TextButton", {
+		Name = "FortePreviousNode",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.075, 0, 0.64, 0),
+		Size = UDim2.fromOffset(34, 34),
+		BackgroundColor3 = Color3.fromRGB(13, 27, 40),
+		BackgroundTransparency = 0.16,
+		BorderSizePixel = 0,
+		Text = "‹",
+		TextColor3 = pale,
+		TextSize = 25,
+		Font = Enum.Font.Gotham,
+		ZIndex = 42,
+	}, resonanceLayer)
+	corner(previous, 17)
+	stroke(previous, Color3.fromRGB(154, 181, 202), 0.72)
+	previous.Activated:Connect(function() moveSelection(-1) end)
+
+	local nextButton = create("TextButton", {
+		Name = "ForteNextNode",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.905, 0, 0.64, 0),
+		Size = UDim2.fromOffset(34, 34),
+		BackgroundColor3 = Color3.fromRGB(13, 27, 40),
+		BackgroundTransparency = 0.16,
+		BorderSizePixel = 0,
+		Text = "›",
+		TextColor3 = pale,
+		TextSize = 25,
+		Font = Enum.Font.Gotham,
+		ZIndex = 42,
+	}, resonanceLayer)
+	corner(nextButton, 17)
+	stroke(nextButton, Color3.fromRGB(154, 181, 202), 0.72)
+	nextButton.Activated:Connect(function() moveSelection(1) end)
+
 	if selectedIndex then
-		local entry = validSkills[selectedIndex]
-		local info = FORTE_INFO[entry.Key] or {entry.Key, "No description has been registered for this talent yet."}
-		local level = math.clamp(math.floor(tonumber(skills[entry.Key]) or 1), 1, maxLevel)
+		local entry = entries[selectedIndex]
+		local info = FORTE_INFO[entry.Key] or {entry.Key, "Description pending."}
 		sectionContent.Visible = true
-		sectionContent.Position = UDim2.new(0.755, 0, 0.19, 0)
-		sectionContent.Size = UDim2.new(0.19, 0, 0.57, 0)
-		sectionContent.BackgroundTransparency = 1
-		sectionContent.ScrollBarThickness = 0
-		contextHeading("FORTE  /  SELECTED NODE")
-		contextRow("ABILITY", info[1])
-		contextRow("BRANCH", groupForSkill[entry.Key] or "FORTE")
-		contextRow("CURRENT LEVEL", tostring(level) .. " / " .. tostring(maxLevel))
+		contextHeading("FORTE  /  SELECTED TALENT")
+		contextHeading(info[1])
+		contextRow("CATEGORY", entry.Group)
 		contextHeading("DESCRIPTION")
 		contextNote(info[2] ~= "" and info[2] or "Description pending.")
+	else
+		sectionContent.Visible = false
 	end
 end
 
@@ -2481,7 +2547,7 @@ local function showCharacter(key)
 	overviewPage = "Summary"
 	selectedWeaponKey = nil
 	weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
-	selectedSkillKey = "CounterAttack"
+	selectedSkillKey = nil
 	selectedEchoSlot = "Cost4"
 	selectedResonanceNode = 1
 	selectedSkinKey = nil
