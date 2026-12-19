@@ -162,7 +162,7 @@ Config.Skins = {
 -- It remains disabled until CharacterModels rigs and idle animations are
 -- installed under ReplicatedStorage.StellarOdyssey and checked in Studio.
 Config.CharacterPresentation = {
-	Enabled = false,
+	Enabled = true,
 	ShowArtwork = false, -- Keep all 2D character artwork disabled until 3D rigs are ready.
 	ModelFolder = "CharacterModels",
 	IdleAnimations = {
