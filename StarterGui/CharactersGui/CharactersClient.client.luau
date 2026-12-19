@@ -2239,15 +2239,6 @@ local function renderForte(key, owned)
 		-- Two subskill nodes unfold vertically above the selected Forte node.
 		local focusedPosition = nodePosition(selectedIndex, targetRotation)
 		local branchX, branchY = focusedPosition.X.Scale, focusedPosition.Y.Scale
-		local branchLine = create("Frame", {
-			Name = "ForteSubskillBranch", AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(branchX, 0, branchY, -34), Size = UDim2.fromOffset(2, 0),
-			BackgroundColor3 = Color3.fromRGB(183, 198, 211), BackgroundTransparency = 0.5,
-			BorderSizePixel = 0, ZIndex = 27,
-		}, nodeLayer)
-		TweenService:Create(branchLine, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Size = UDim2.fromOffset(2, 88),
-		}):Play()
 		for subIndex, subData in ipairs(subskillNodes) do
 			local isActive = selectedSubskillIndex == subIndex
 			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 48))
@@ -2264,14 +2255,16 @@ local function renderForte(key, owned)
 			stroke(subNode, isActive and gold or dim, isActive and 0.05 or 0.28)
 			subNode.TextTransparency = 1
 			subNode.BackgroundTransparency = 0.18
-			local delayTime = (subIndex - 1) * 0.075
+			-- Slower staggered reveal: each subskill rises into place with a
+			-- gentle overshoot, leaving enough time to read the unfolding motion.
+			local delayTime = (subIndex - 1) * 0.18
 			task.delay(delayTime, function()
 				if not subNode.Parent then return end
-				TweenService:Create(subNode, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+				TweenService:Create(subNode, TweenInfo.new(0.62, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 					Position = targetPosition,
 					BackgroundTransparency = 0,
 				}):Play()
-				TweenService:Create(subNode, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				TweenService:Create(subNode, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					TextTransparency = 0,
 				}):Play()
 			end)
