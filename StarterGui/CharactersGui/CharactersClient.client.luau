@@ -2118,8 +2118,9 @@ local function renderForte(key, owned)
 				local pip = create("Frame", {
 					Name = "SubskillState_" .. tostring(subIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(0.5, subIndex == 1 and -8 or 8, 1, -3),
-					Size = UDim2.fromOffset(5, 5),
+					-- Place each status pip beyond the lower rim of the skill node.
+					Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
+					Size = UDim2.fromOffset(7, 7),
 					BackgroundColor3 = saved[tostring(subIndex)] == true and Color3.fromRGB(255, 205, 104) or Color3.fromRGB(245, 248, 252),
 					BorderSizePixel = 0,
 					ZIndex = 38,
@@ -2246,17 +2247,22 @@ local function renderForte(key, owned)
 			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 48))
 			local subNode = create("TextButton", {
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(branchX, 0, branchY, -28),
+				-- Start hidden directly behind the main skill, then rise into view.
+				Position = UDim2.new(branchX, 0, branchY, -8),
 				Size = UDim2.fromOffset(isActive and 48 or 42, isActive and 48 or 42),
 				BackgroundColor3 = subData.Unlocked and Color3.fromRGB(49, 65, 57) or Color3.fromRGB(15, 28, 42),
 				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
 				TextColor3 = isActive and gold or (subData.Unlocked and Color3.fromRGB(190, 226, 193) or muted),
-				TextSize = isActive and 22 or 19, Font = Enum.Font.GothamBold, ZIndex = 39,
+				TextSize = isActive and 22 or 19, Font = Enum.Font.GothamBold, ZIndex = 28,
 			}, nodeLayer)
 			corner(subNode, 999)
-			stroke(subNode, isActive and gold or dim, isActive and 0.05 or 0.28)
+			local subStroke = create("UIStroke", {
+				Color = isActive and gold or dim,
+				Transparency = 1,
+				Thickness = isActive and 1.8 or 1.2,
+			}, subNode)
 			subNode.TextTransparency = 1
-			subNode.BackgroundTransparency = 0.18
+			subNode.BackgroundTransparency = 1
 			-- Slower staggered reveal: each subskill rises into place with a
 			-- gentle overshoot, leaving enough time to read the unfolding motion.
 			local revealIndex = subIndex
@@ -2266,12 +2272,15 @@ local function renderForte(key, owned)
 				if not subNode.Parent then return end
 				task.wait((revealIndex - 1) * 0.2)
 				if not subNode.Parent then return end
-				TweenService:Create(subNode, TweenInfo.new(0.78, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+				TweenService:Create(subNode, TweenInfo.new(0.86, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 					Position = targetPosition,
-					BackgroundTransparency = 0,
+					BackgroundTransparency = 0.04,
 				}):Play()
-				TweenService:Create(subNode, TweenInfo.new(0.52, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				TweenService:Create(subNode, TweenInfo.new(0.68, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					TextTransparency = 0,
+				}):Play()
+				TweenService:Create(subStroke, TweenInfo.new(0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Transparency = isActive and 0.05 or 0.28,
 				}):Play()
 			end)
 			subNode.Activated:Connect(function()
