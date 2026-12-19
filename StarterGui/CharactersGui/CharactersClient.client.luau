@@ -2073,7 +2073,7 @@ local function renderForte(key, owned)
 			Name = "ForteNode_" .. entry.Key,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = startPosition,
-			Size = UDim2.fromOffset(isSelected and 66 or 48, isSelected and 66 or 48),
+			Size = UDim2.fromOffset(isSelected and 82 or 58, isSelected and 82 or 58),
 			BackgroundColor3 = isSelected and Color3.fromRGB(61, 53, 37)
 				or (isUnlocked and Color3.fromRGB(23, 48, 43) or Color3.fromRGB(13, 27, 42)),
 			BackgroundTransparency = 0.04,
@@ -2091,7 +2091,7 @@ local function renderForte(key, owned)
 			Thickness = isSelected and 2 or 1,
 		}, node)
 
-		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 25 or 20,
+		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 30 or 24,
 			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale), Enum.Font.GothamMedium)
 		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.TextXAlignment = Enum.TextXAlignment.Center
@@ -2100,7 +2100,7 @@ local function renderForte(key, owned)
 		local nameTag = label(nodeLayer, string.upper(info.Name), isSelected and 9 or 7,
 			isSelected and gold or muted, Enum.Font.GothamBold)
 		nameTag.AnchorPoint = Vector2.new(0.5, 0)
-		nameTag.Position = UDim2.new(startPosition.X.Scale, 0, startPosition.Y.Scale, isSelected and 37 or 27)
+		nameTag.Position = UDim2.new(startPosition.X.Scale, 0, startPosition.Y.Scale, isSelected and 46 or 34)
 		nameTag.Size = UDim2.fromOffset(104, 16)
 		nameTag.TextXAlignment = Enum.TextXAlignment.Center
 		nameTag.TextTruncate = Enum.TextTruncate.AtEnd
@@ -2137,12 +2137,14 @@ local function renderForte(key, owned)
 		for _, item in ipairs(nodeButtons) do
 			local position = nodePosition(item.Index, angle)
 			item.Button.Position = position
-			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, item.Index == selectedIndex and 37 or 27)
+			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, item.Index == selectedIndex and 46 or 34)
 		end
 	end)
+	local orbitFinished = false
 	local orbitTween = TweenService:Create(orbitValue, tweenInfo, {Value = targetRotation})
 	orbitTween:Play()
 	orbitTween.Completed:Connect(function()
+		orbitFinished = true
 		forteCurrentRotation = targetRotation
 		orbitConnection:Disconnect()
 		orbitValue:Destroy()
@@ -2245,11 +2247,11 @@ local function renderForte(key, owned)
 			local subNode = create("TextButton", {
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(branchX, 0, branchY, -28),
-				Size = UDim2.fromOffset(isActive and 38 or 31, isActive and 38 or 31),
+				Size = UDim2.fromOffset(isActive and 48 or 42, isActive and 48 or 42),
 				BackgroundColor3 = subData.Unlocked and Color3.fromRGB(49, 65, 57) or Color3.fromRGB(15, 28, 42),
 				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
 				TextColor3 = isActive and gold or (subData.Unlocked and Color3.fromRGB(190, 226, 193) or muted),
-				TextSize = isActive and 18 or 15, Font = Enum.Font.GothamBold, ZIndex = 39,
+				TextSize = isActive and 22 or 19, Font = Enum.Font.GothamBold, ZIndex = 39,
 			}, nodeLayer)
 			corner(subNode, 999)
 			stroke(subNode, isActive and gold or dim, isActive and 0.05 or 0.28)
@@ -2257,14 +2259,18 @@ local function renderForte(key, owned)
 			subNode.BackgroundTransparency = 0.18
 			-- Slower staggered reveal: each subskill rises into place with a
 			-- gentle overshoot, leaving enough time to read the unfolding motion.
-			local delayTime = (subIndex - 1) * 0.18
-			task.delay(delayTime, function()
+			local revealIndex = subIndex
+			task.spawn(function()
+				-- Wait until the main skill has fully reached the carousel focus.
+				while not orbitFinished do task.wait() end
 				if not subNode.Parent then return end
-				TweenService:Create(subNode, TweenInfo.new(0.62, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+				task.wait((revealIndex - 1) * 0.2)
+				if not subNode.Parent then return end
+				TweenService:Create(subNode, TweenInfo.new(0.78, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 					Position = targetPosition,
 					BackgroundTransparency = 0,
 				}):Play()
-				TweenService:Create(subNode, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				TweenService:Create(subNode, TweenInfo.new(0.52, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					TextTransparency = 0,
 				}):Play()
 			end)
