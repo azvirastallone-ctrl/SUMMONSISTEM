@@ -1925,6 +1925,8 @@ local function renderForte(key, owned)
 	sectionContent.Visible = false
 	sectionContent.BackgroundTransparency = 1
 	sectionContent.BorderSizePixel = 0
+	local panelStroke = sectionContent:FindFirstChildOfClass("UIStroke")
+	if panelStroke then panelStroke.Transparency = 1 end
 	for _, child in ipairs(sectionContent:GetChildren()) do
 		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
 	end
