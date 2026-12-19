@@ -2133,6 +2133,7 @@ local function renderForte(key, owned)
 	local orbitValue = Instance.new("NumberValue")
 	orbitValue.Value = previousRotation
 	local orbitConnection = orbitValue.Changed:Connect(function(angle)
+		forteCurrentRotation = angle
 		for _, item in ipairs(nodeButtons) do
 			local position = nodePosition(item.Index, angle)
 			item.Button.Position = position
@@ -3042,6 +3043,7 @@ local function makeTab(sectionKey)
 	button.MouseButton1Click:Connect(function()
 		if sectionKey == "Forte" and activeSection ~= "Forte" then
 			selectedSkillKey = nil
+			selectedSubskillIndex = nil
 			forteCurrentRotation = 0
 		end
 		activeSection = sectionKey
