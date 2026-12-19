@@ -2158,7 +2158,7 @@ local function renderForte(key, owned)
 				}, inner)
 				table.insert(nodePips, {
 					Marker = marker, Inner = inner, OuterRing = outerRing, InnerRing = innerRing,
-					Index = subIndex,
+					Index = subIndex, Active = isSubskillActive,
 				})
 			end
 		end
@@ -2207,9 +2207,8 @@ local function renderForte(key, owned)
 					0.5 + math.cos(nodeAngle) * 0.60, -math.sin(nodeAngle) * tangentOffset,
 					0.5 + math.sin(nodeAngle) * 0.60, math.cos(nodeAngle) * tangentOffset
 				)
-				local activeFill = pip.Marker.BackgroundTransparency < 0.5
-				pip.Marker.BackgroundTransparency = activeFill and (1 - visibility) or 1
-				pip.Inner.BackgroundTransparency = activeFill and (1 - visibility) or 1
+				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
+				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.OuterRing.Transparency = 1 - visibility
 				pip.InnerRing.Transparency = 1 - visibility
 			end
