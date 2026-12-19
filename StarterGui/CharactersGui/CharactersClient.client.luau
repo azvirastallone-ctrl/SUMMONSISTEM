@@ -2308,7 +2308,8 @@ local function renderForte(key, owned)
 		local branchX, branchY = focusedPosition.X.Scale, focusedPosition.Y.Scale
 		for subIndex, subData in ipairs(subskillNodes) do
 			local isActive = selectedSubskillIndex == subIndex
-			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - ((3 - subIndex) * 112))
+			-- Subskill 1 (level 5) sits below; subskill 2 (level 10) sits above.
+			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - (subIndex * 112))
 			local subNode = create("TextButton", {
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
 				-- Start hidden directly behind the main skill, then rise into view.
@@ -2339,16 +2340,16 @@ local function renderForte(key, owned)
 				task.spawn(function()
 					while not orbitFinished do task.wait() end
 					if not subNode.Parent then return end
-					task.wait((revealIndex - 1) * 0.2)
+					task.wait((revealIndex - 1) * 0.28)
 					if not subNode.Parent then return end
-					TweenService:Create(subNode, TweenInfo.new(0.86, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+					TweenService:Create(subNode, TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 						Position = targetPosition,
 						BackgroundTransparency = 0.04,
 					}):Play()
-					TweenService:Create(subNode, TweenInfo.new(0.68, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					TweenService:Create(subNode, TweenInfo.new(0.92, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 						TextTransparency = 0,
 					}):Play()
-					TweenService:Create(subStroke, TweenInfo.new(0.72, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					TweenService:Create(subStroke, TweenInfo.new(0.98, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 						Transparency = isActive and 0.05 or 0.28,
 					}):Play()
 				end)
