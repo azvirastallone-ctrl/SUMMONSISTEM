@@ -1912,22 +1912,12 @@ local function renderForte(key, owned)
 
 	-- Forte is a dedicated skill-tree workspace. The shared archive background
 	-- and every other Characters section remain untouched.
-	modelUnavailable.Visible = false
-	characterViewport.Visible = false
-	-- Forte uses an isolated character render, never the wide Summon banner.
-	-- SideForeground/Portrait are the cutout-style catalog slots intended for
-	-- character presentation. Summon is a landscape banner and must not be used here.
-	local forteArtwork = Assets.GetCharacterArt(key, "SideForeground")
-	if forteArtwork == nil or forteArtwork == "" then
-		forteArtwork = Assets.GetCharacterArt(key, "Portrait")
-	end
-	stageArtwork.Image = forteArtwork or ""
-	stageArtwork.ImageTransparency = 0
-	stageArtwork.Position = UDim2.new(0.37, 0, 0.53, 0)
-	stageArtwork.Size = UDim2.new(0.43, 0, 0.84, 0)
-	stageArtwork.Visible = stageArtwork.Image ~= ""
-	stageArtwork.ScaleType = Enum.ScaleType.Fit
+	-- Forte must use the real 3D Resonator rig, never a 2D catalog image.
+	stageArtwork.Image = ""
+	stageArtwork.Visible = false
 	stageArtwork.ZIndex = 2
+	activeSection = "Forte"
+	renderViewport(key)
 	sectionContent.Visible = true
 	sectionContent.Position = UDim2.new(0.735, 0, 0.105, 0)
 	sectionContent.Size = UDim2.new(0.205, 0, 0.81, 0)
