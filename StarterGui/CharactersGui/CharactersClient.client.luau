@@ -2056,9 +2056,17 @@ local function renderForte(key, owned)
 	local centerX, centerY = 0.49, 0.625
 	local tweenInfo = TweenInfo.new(0.68, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 
+	local ellipseTilt = math.rad(20)
+
 	local function nodePosition(index, rotation)
 		local angle = -math.pi / 2 + (index - 1) * step + rotation
-		return UDim2.fromScale(centerX + math.cos(angle) * ellipseX, centerY + math.sin(angle) * ellipseY)
+		local localX = math.cos(angle) * ellipseX
+		local localY = math.sin(angle) * ellipseY
+		local tiltCos = math.cos(ellipseTilt)
+		local tiltSin = math.sin(ellipseTilt)
+		local tiltedX = localX * tiltCos - localY * tiltSin
+		local tiltedY = localX * tiltSin + localY * tiltCos
+		return UDim2.fromScale(centerX + tiltedX, centerY + tiltedY)
 	end
 
 	for index, entry in ipairs(entries) do
