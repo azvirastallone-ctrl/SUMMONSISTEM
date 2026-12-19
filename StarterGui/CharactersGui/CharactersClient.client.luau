@@ -2052,21 +2052,15 @@ local function renderForte(key, owned)
 	}, resonanceLayer)
 
 	local nodeButtons = {}
-	local ellipseX, ellipseY = 0.365, 0.245
+	local ellipseX, ellipseY = 0.365, 0.18
 	local centerX, centerY = 0.49, 0.625
 	local tweenInfo = TweenInfo.new(0.68, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-
-	local ellipseTilt = math.rad(20)
 
 	local function nodePosition(index, rotation)
 		local angle = -math.pi / 2 + (index - 1) * step + rotation
 		local localX = math.cos(angle) * ellipseX
 		local localY = math.sin(angle) * ellipseY
-		local tiltCos = math.cos(ellipseTilt)
-		local tiltSin = math.sin(ellipseTilt)
-		local tiltedX = localX * tiltCos - localY * tiltSin
-		local tiltedY = localX * tiltSin + localY * tiltCos
-		return UDim2.fromScale(centerX + tiltedX, centerY + tiltedY)
+		return UDim2.fromScale(centerX + localX, centerY + localY)
 	end
 
 	for index, entry in ipairs(entries) do
