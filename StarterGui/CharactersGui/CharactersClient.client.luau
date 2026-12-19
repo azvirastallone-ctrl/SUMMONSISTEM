@@ -1933,6 +1933,9 @@ local function renderForte(key, owned)
 	stageBackground.Image = ""
 	stageBackground.Visible = false
 	renderViewport(key)
+	-- Until a character rig is registered, keep the center stage clean rather
+	-- than showing a missing-model diagnostic over the skill-tree composition.
+	modelUnavailable.Visible = false
 
 	-- Keep the archive background and the existing character stage untouched.
 	stage.Position = UDim2.new(0.245, 0, 0, 0)
@@ -2073,8 +2076,11 @@ local function renderForte(key, owned)
 			ZIndex = isSelected and 35 or 30,
 		}, nodeLayer)
 		corner(node, 999)
-		local outline = stroke(node, isSelected and gold or (isUnlocked and Color3.fromRGB(142, 204, 177) or dim), isSelected and 0.02 or 0.24)
-		outline.Thickness = isSelected and 2 or 1
+		local outline = create("UIStroke", {
+			Color = isSelected and gold or (isUnlocked and Color3.fromRGB(142, 204, 177) or dim),
+			Transparency = isSelected and 0.02 or 0.24,
+			Thickness = isSelected and 2 or 1,
+		}, node)
 
 		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 25 or 20,
 			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale), Enum.Font.GothamMedium)
