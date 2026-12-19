@@ -2117,18 +2117,49 @@ local function renderForte(key, owned)
 
 		if not isSelected then
 			local saved = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
+			local markerAngle = -math.pi / 2 + (index - 1) * step + previousRotation
 			for subIndex = 1, 2 do
-				local pip = create("Frame", {
+				local isSubskillActive = saved[tostring(subIndex)] == true
+				-- Each status marker is one concentric double-ring circle.
+				local marker = create("Frame", {
 					Name = "SubskillState_" .. tostring(subIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
-					Size = UDim2.fromOffset(7, 7),
-					BackgroundColor3 = saved[tostring(subIndex)] == true and Color3.fromRGB(255, 205, 104) or Color3.fromRGB(245, 248, 252),
+					Position = UDim2.new(
+						0.5 + math.cos(markerAngle) * 0.60, -math.sin(markerAngle) * (subIndex == 1 and 11 or -11),
+						0.5 + math.sin(markerAngle) * 0.60, math.cos(markerAngle) * (subIndex == 1 and 11 or -11)
+					),
+					Size = UDim2.fromOffset(18, 18),
+					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+					BackgroundTransparency = isSubskillActive and 0 or 1,
 					BorderSizePixel = 0,
 					ZIndex = 38,
 				}, node)
-				corner(pip, 99)
-				table.insert(nodePips, pip)
+				corner(marker, 99)
+				local outerRing = create("UIStroke", {
+					Color = Color3.fromRGB(255, 255, 255),
+					Transparency = 0.08,
+					Thickness = 1.35,
+				}, marker)
+				local inner = create("Frame", {
+					Name = "InnerRing",
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(9, 9),
+					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+					BackgroundTransparency = isSubskillActive and 0 or 1,
+					BorderSizePixel = 0,
+					ZIndex = 39,
+				}, marker)
+				corner(inner, 99)
+				local innerRing = create("UIStroke", {
+					Color = Color3.fromRGB(255, 255, 255),
+					Transparency = 0.08,
+					Thickness = 1.1,
+				}, inner)
+				table.insert(nodePips, {
+					Marker = marker, Inner = inner, OuterRing = outerRing, InnerRing = innerRing,
+					Index = subIndex,
+				})
 			end
 		end
 		local initialAngle = -math.pi / 2 + (index - 1) * step + previousRotation
@@ -2141,7 +2172,12 @@ local function renderForte(key, owned)
 		outline.Transparency = isSelected and 0.02 or (0.24 + (1 - initialVisibility) * 0.76)
 		glyph.TextTransparency = 1 - initialVisibility
 		nameTag.TextTransparency = 1 - initialVisibility
-		for _, pip in ipairs(nodePips) do pip.BackgroundTransparency = 1 - initialVisibility end
+		for _, pip in ipairs(nodePips) do
+			pip.Marker.BackgroundTransparency = pip.Marker.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
+			pip.Inner.BackgroundTransparency = pip.Inner.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
+			pip.OuterRing.Transparency = 1 - initialVisibility
+			pip.InnerRing.Transparency = 1 - initialVisibility
+		end
 		table.insert(nodeButtons, {Button = node, Name = nameTag, Glyph = glyph, Outline = outline, Pips = nodePips, Index = index})
 	end
 
@@ -2166,7 +2202,16 @@ local function renderForte(key, owned)
 			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, isFocused and 46 or 34)
 			item.Name.TextTransparency = 1 - visibility
 			for _, pip in ipairs(item.Pips) do
-				pip.BackgroundTransparency = 1 - visibility
+				local tangentOffset = pip.Index == 1 and -11 or 11
+				pip.Marker.Position = UDim2.new(
+					0.5 + math.cos(nodeAngle) * 0.60, -math.sin(nodeAngle) * tangentOffset,
+					0.5 + math.sin(nodeAngle) * 0.60, math.cos(nodeAngle) * tangentOffset
+				)
+				local activeFill = pip.Marker.BackgroundTransparency < 0.5
+				pip.Marker.BackgroundTransparency = activeFill and (1 - visibility) or 1
+				pip.Inner.BackgroundTransparency = activeFill and (1 - visibility) or 1
+				pip.OuterRing.Transparency = 1 - visibility
+				pip.InnerRing.Transparency = 1 - visibility
 			end
 		end
 	end)
