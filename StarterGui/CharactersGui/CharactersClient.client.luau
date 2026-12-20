@@ -2240,8 +2240,8 @@ local function renderForte(key, owned)
 		renderSection(key)
 	end
 
-	local forteArrowImage = "rbxassetid://98511003685459"
-	local forteLeftArrowImage = "rbxassetid://81432168462360"
+	local forteArrowImage = "rbxassetid://120534339969952"
+	local forteLeftArrowImage = "rbxassetid://121051612221198"
 
 	local previous = create("ImageButton", {
 		Name = "FortePreviousNode",
