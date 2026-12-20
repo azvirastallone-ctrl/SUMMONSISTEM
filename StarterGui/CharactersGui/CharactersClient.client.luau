@@ -2077,7 +2077,7 @@ local function renderForte(key, owned)
 		-- The node artwork itself defines the silhouette; no circular mask or frame.
 		local forteUI = Assets.ForteUI or {}
 		local unselectedNodeImage = "rbxassetid://126591112345490"
-		local selectedNodeImage = "rbxassetid://80517328738597"
+		local selectedNodeImage = "rbxassetid://89753847528224"
 		local baseImage = create("ImageLabel", {
 			Name = "ForteNodeArtwork",
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -2147,7 +2147,7 @@ local function renderForte(key, owned)
 			item.Button.BackgroundTransparency = 1
 			item.Button.Active = visibility > 0.12
 			item.Glyph.TextTransparency = 1
-			local desiredNodeImage = isFocused and "rbxassetid://80517328738597" or "rbxassetid://126591112345490"
+			local desiredNodeImage = isFocused and "rbxassetid://89753847528224" or "rbxassetid://126591112345490"
 			if item.BaseImage.Image ~= desiredNodeImage then
 				-- Swap the node skin immediately while the orbit is moving;
 				-- a very short crossfade keeps the state change visually clean.
