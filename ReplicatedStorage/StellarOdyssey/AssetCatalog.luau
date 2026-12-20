@@ -1012,7 +1012,7 @@ Assets.Backgrounds = {
 	-- GENERAL CHARACTERS ARCHIVE BACKGROUND.
 	-- Este fondo pertenece a toda la interfaz de Characters; no cambia
 	-- al seleccionar otro personaje. Coloca aquí el ID de la imagen de Roblox.
-	Characters = "",
+	Characters = "102276847253454",
 
 	-- Legacy compatibility key. Characters takes priority when both are set.
 	ResonatorArchive = "",
