@@ -2031,23 +2031,6 @@ local function renderForte(key, owned)
 	instruction.TextXAlignment = Enum.TextXAlignment.Center
 	instruction.ZIndex = 40
 
-	-- Fine curved guide lines echo the branching Forte diagram in the reference.
-	local guide = create("Frame", {
-		Name = "ForteGuide",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.49, 0, 0.64, 0),
-		Size = UDim2.new(0.77, 0, 0.46, 0),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 12,
-	}, resonanceLayer)
-	local guideStroke = create("UIStroke", {
-		Color = Color3.fromRGB(151, 181, 205),
-		Transparency = 0.86,
-		Thickness = 1,
-	}, guide)
-	corner(guide, 999)
-
 	local nodeLayer = create("Frame", {
 		Name = "ForteNodeLayer",
 		Size = UDim2.fromScale(1, 1),
