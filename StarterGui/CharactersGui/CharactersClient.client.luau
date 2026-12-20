@@ -2344,8 +2344,16 @@ local function renderForte(key, owned)
 			item.SkillImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224)
 				or Color3.new(1, 1, 1)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
-			item.ArtworkOuterStroke.Transparency = 1 - visibility
-			item.ArtworkCenterCircle.BackgroundTransparency = 1 - (visibility * 0.80)
+			-- Keep the selected node in bright champagne gold; mute the
+			-- remaining nodes with a subdued antique-bronze finish.
+			item.ArtworkOuterStroke.Color = isFocused
+				and Color3.fromRGB(145, 105, 45)
+				or Color3.fromRGB(105, 91, 70)
+			item.ArtworkCenterCircle.BackgroundColor3 = isFocused
+				and Color3.fromRGB(255, 218, 145)
+				or Color3.fromRGB(174, 158, 130)
+			item.ArtworkOuterStroke.Transparency = 1 - (visibility * (isFocused and 1 or 0.55))
+			item.ArtworkCenterCircle.BackgroundTransparency = 1 - (visibility * (isFocused and 0.80 or 0.45))
 			for _, pip in ipairs(item.Pips) do
 				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
