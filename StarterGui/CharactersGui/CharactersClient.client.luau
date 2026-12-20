@@ -2387,7 +2387,9 @@ local function renderForte(key, owned)
 		renderSection(key)
 	end
 
-	local previous = create("TextButton", {
+	local forteArrowImage = "rbxassetid://98511003685459"
+
+	local previous = create("ImageButton", {
 		Name = "FortePreviousNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.075, 0, 0.64, 0),
@@ -2395,17 +2397,19 @@ local function renderForte(key, owned)
 		BackgroundColor3 = Color3.fromRGB(13, 27, 40),
 		BackgroundTransparency = 0.16,
 		BorderSizePixel = 0,
-		Text = "‹",
-		TextColor3 = pale,
-		TextSize = 25,
-		Font = Enum.Font.Gotham,
+		Image = forteArrowImage,
+		ImageColor3 = pale,
+		ImageTransparency = 0,
+		ScaleType = Enum.ScaleType.Fit,
+		Rotation = 180,
+		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
 	corner(previous, 17)
 	stroke(previous, Color3.fromRGB(154, 181, 202), 0.72)
 	previous.Activated:Connect(function() moveSelection(-1) end)
 
-	local nextButton = create("TextButton", {
+	local nextButton = create("ImageButton", {
 		Name = "ForteNextNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.905, 0, 0.64, 0),
@@ -2413,10 +2417,11 @@ local function renderForte(key, owned)
 		BackgroundColor3 = Color3.fromRGB(13, 27, 40),
 		BackgroundTransparency = 0.16,
 		BorderSizePixel = 0,
-		Text = "›",
-		TextColor3 = pale,
-		TextSize = 25,
-		Font = Enum.Font.Gotham,
+		Image = forteArrowImage,
+		ImageColor3 = pale,
+		ImageTransparency = 0,
+		ScaleType = Enum.ScaleType.Fit,
+		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
 	corner(nextButton, 17)
