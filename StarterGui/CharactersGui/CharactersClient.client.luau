@@ -2216,10 +2216,12 @@ local function renderForte(key, owned)
 			local nodeSize = isFocused and 164 or (76 + math.floor(math.max(0, depthY) * 40))
 			item.Button.Position = position
 			item.Button.Size = UDim2.fromOffset(nodeSize, nodeSize)
-			item.Button.BackgroundTransparency = 0.04 + (1 - visibility) * 0.96
+			-- The node artwork is the visual surface. Never restore the
+			-- old placeholder circle, outline, or center glyph during orbit updates.
+			item.Button.BackgroundTransparency = 1
 			item.Button.Active = visibility > 0.12
-			item.Outline.Transparency = isFocused and 0.02 or (0.24 + (1 - visibility) * 0.76)
-			item.Glyph.TextTransparency = 1 - visibility
+			item.Outline.Transparency = 1
+			item.Glyph.TextTransparency = 1
 			item.BaseImage.ImageTransparency = 1 - visibility
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
 			for _, pip in ipairs(item.Pips) do
