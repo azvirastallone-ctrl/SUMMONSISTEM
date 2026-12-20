@@ -2095,7 +2095,7 @@ local function renderForte(key, owned)
 				Name = "CenterLightRay_" .. tostring(rayIndex),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(0.94, 0, 0, 5),
+				Size = UDim2.new(0.62, 0, 0, 4),
 				Rotation = (rayIndex - 1) * 22.5,
 				BackgroundColor3 = Color3.fromRGB(255, 245, 202),
 				BackgroundTransparency = 1,
@@ -2130,7 +2130,7 @@ local function renderForte(key, owned)
 				local pulseTween = TweenService:Create(
 					ray,
 					TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.07),
-					{Size = UDim2.new(0.94, 0, 0, 9)}
+					{Size = UDim2.new(1.12, 0, 0, 7)}
 				)
 				pulseTween:Play()
 			end
@@ -2267,7 +2267,6 @@ local function renderForte(key, owned)
 			item.Button.Active = visibility > 0.12
 			for rayIndex, ray in ipairs(item.Rays) do
 				ray.BackgroundTransparency = isFocused and (0.10 + ((rayIndex % 2) * 0.12)) or 1
-				ray.Size = UDim2.new(isFocused and 0.94 or 0.94, 0, 0, isFocused and 5 or 3)
 			end
 			item.Glyph.TextTransparency = 1
 			item.BaseImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224) or Color3.new(1, 1, 1)
