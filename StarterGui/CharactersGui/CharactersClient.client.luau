@@ -440,7 +440,7 @@ local detailPanel = create("Frame", {
 	Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.new(1, -104, 1, -88),
 	BackgroundColor3 = Color3.fromRGB(8, 16, 24),
-	BackgroundTransparency = 0.34,
+	BackgroundTransparency = 0.04,
 	BorderSizePixel = 0,
 	ZIndex = 121,
 }, detailOverlay)
