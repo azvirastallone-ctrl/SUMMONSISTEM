@@ -2088,9 +2088,17 @@ local function renderForte(key, owned)
 		}, nodeLayer)
 		corner(node, 999)
 		local outline = create("UIStroke", {
-			Color = isSelected and gold or (isUnlocked and Color3.fromRGB(142, 204, 177) or dim),
+			Name = "SelectionOutline",
+			Color = Color3.fromRGB(255, 248, 224),
 			Transparency = 1,
-			Thickness = isSelected and 2 or 1,
+			Thickness = 2,
+		}, node)
+		local glow = create("UIStroke", {
+			Name = "SelectionGlow",
+			Color = Color3.fromRGB(255, 238, 177),
+			Transparency = 1,
+			Thickness = 7,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 		}, node)
 
 		-- All Forte nodes share one base artwork; the centered artwork is
@@ -2117,7 +2125,8 @@ local function renderForte(key, owned)
 			Size = UDim2.fromScale(0.56, 0.56),
 			BackgroundTransparency = 1,
 			Image = skillImageId,
-			ImageColor3 = isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale),
+			ImageColor3 = isSelected and Color3.fromRGB(255, 248, 224)
+				or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale),
 			ImageTransparency = skillImageId ~= "" and 0 or 1,
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 37,
@@ -2198,7 +2207,7 @@ local function renderForte(key, owned)
 		end
 		table.insert(nodeButtons, {
 			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
-			Outline = outline, Pips = nodePips, Index = index,
+			Outline = outline, Glow = glow, Pips = nodePips, Index = index,
 		})
 	end
 
@@ -2220,9 +2229,16 @@ local function renderForte(key, owned)
 			-- old placeholder circle, outline, or center glyph during orbit updates.
 			item.Button.BackgroundTransparency = 1
 			item.Button.Active = visibility > 0.12
-			item.Outline.Transparency = 1
+			item.Outline.Color = Color3.fromRGB(255, 250, 232)
+			item.Outline.Thickness = isFocused and 3 or 2
+			item.Outline.Transparency = isFocused and 0.04 or 1
+			item.Glow.Transparency = isFocused and 0.58 or 1
+			item.Glow.Thickness = isFocused and 9 or 7
 			item.Glyph.TextTransparency = 1
+			item.BaseImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224) or Color3.new(1, 1, 1)
 			item.BaseImage.ImageTransparency = 1 - visibility
+			item.SkillImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224)
+				or Color3.new(1, 1, 1)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
 			for _, pip in ipairs(item.Pips) do
 				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
