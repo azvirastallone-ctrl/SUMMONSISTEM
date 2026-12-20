@@ -2093,21 +2093,41 @@ local function renderForte(key, owned)
 			Thickness = isSelected and 2 or 1,
 		}, node)
 
+		-- All Forte nodes share one base artwork; the centered artwork is
+		-- selected from this character's data for the individual skill.
+		local forteUI = Assets.ForteUI or {}
+		local baseImageId = Assets.Image(forteUI.NodeBase or "")
+		local baseImage = create("ImageLabel", {
+			Name = "SharedNodeBase",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Image = baseImageId,
+			ImageTransparency = 0,
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 36,
+		}, node)
+		local skillImageId = Assets.Image(info.Icon or "")
+		local skillImage = create("ImageLabel", {
+			Name = "SkillArtwork",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.56, 0.56),
+			BackgroundTransparency = 1,
+			Image = skillImageId,
+			ImageColor3 = isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale),
+			ImageTransparency = skillImageId ~= "" and 0 or 1,
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 37,
+		}, node)
 		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 60 or 48,
 			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale), Enum.Font.GothamMedium)
 		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.TextXAlignment = Enum.TextXAlignment.Center
-		glyph.ZIndex = 36
+		glyph.ZIndex = 38
+		glyph.Visible = skillImageId == ""
 		local nodePips = {}
-
-		local nameTag = label(nodeLayer, string.upper(info.Name), isSelected and 9 or 7,
-			isSelected and gold or muted, Enum.Font.GothamBold)
-		nameTag.AnchorPoint = Vector2.new(0.5, 0)
-		nameTag.Position = UDim2.new(startPosition.X.Scale, 0, startPosition.Y.Scale, isSelected and 46 or 34)
-		nameTag.Size = UDim2.fromOffset(104, 16)
-		nameTag.TextXAlignment = Enum.TextXAlignment.Center
-		nameTag.TextTruncate = Enum.TextTruncate.AtEnd
-		nameTag.ZIndex = 37
 
 		node.Activated:Connect(function()
 			selectedSkillKey = entry.Key
@@ -2167,14 +2187,18 @@ local function renderForte(key, owned)
 		node.Active = initialVisibility > 0.12
 		outline.Transparency = isSelected and 0.02 or (0.24 + (1 - initialVisibility) * 0.76)
 		glyph.TextTransparency = 1 - initialVisibility
-		nameTag.TextTransparency = 1 - initialVisibility
+		baseImage.ImageTransparency = 1 - initialVisibility
+		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
 		for _, pip in ipairs(nodePips) do
 			pip.Marker.BackgroundTransparency = pip.Marker.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
 			pip.Inner.BackgroundTransparency = pip.Inner.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
 			pip.OuterRing.Transparency = 1 - initialVisibility
 			pip.InnerRing.Transparency = 1 - initialVisibility
 		end
-		table.insert(nodeButtons, {Button = node, Name = nameTag, Glyph = glyph, Outline = outline, Pips = nodePips, Index = index})
+		table.insert(nodeButtons, {
+			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
+			Outline = outline, Pips = nodePips, Index = index,
+		})
 	end
 
 	local orbitValue = Instance.new("NumberValue")
@@ -2195,8 +2219,8 @@ local function renderForte(key, owned)
 			item.Button.Active = visibility > 0.12
 			item.Outline.Transparency = isFocused and 0.02 or (0.24 + (1 - visibility) * 0.76)
 			item.Glyph.TextTransparency = 1 - visibility
-			item.Name.Position = UDim2.new(position.X.Scale, 0, position.Y.Scale, isFocused and 46 or 34)
-			item.Name.TextTransparency = 1 - visibility
+			item.BaseImage.ImageTransparency = 1 - visibility
+			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
 			for _, pip in ipairs(item.Pips) do
 				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
