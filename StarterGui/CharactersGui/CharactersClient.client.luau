@@ -2393,7 +2393,7 @@ local function renderForte(key, owned)
 	local previous = create("ImageButton", {
 		Name = "FortePreviousNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.045, 0, 0.64, 0),
+		Position = UDim2.new(0.065, 0, 0.64, 0),
 		Size = UDim2.fromOffset(68, 68),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -2409,7 +2409,7 @@ local function renderForte(key, owned)
 	local nextButton = create("ImageButton", {
 		Name = "ForteNextNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.955, 0, 0.64, 0),
+		Position = UDim2.new(0.935, 0, 0.64, 0),
 		Size = UDim2.fromOffset(68, 68),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
