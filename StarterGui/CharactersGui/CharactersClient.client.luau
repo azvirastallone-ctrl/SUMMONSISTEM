@@ -2078,7 +2078,7 @@ local function renderForte(key, owned)
 			Size = UDim2.fromOffset(isSelected and 164 or 116, isSelected and 164 or 116),
 			BackgroundColor3 = isSelected and Color3.fromRGB(61, 53, 37)
 				or (isUnlocked and Color3.fromRGB(23, 48, 43) or Color3.fromRGB(13, 27, 42)),
-			BackgroundTransparency = 0.04,
+			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Text = "",
 			AutoButtonColor = false,
@@ -2089,7 +2089,7 @@ local function renderForte(key, owned)
 		corner(node, 999)
 		local outline = create("UIStroke", {
 			Color = isSelected and gold or (isUnlocked and Color3.fromRGB(142, 204, 177) or dim),
-			Transparency = isSelected and 0.02 or 0.24,
+			Transparency = 1,
 			Thickness = isSelected and 2 or 1,
 		}, node)
 
@@ -2127,7 +2127,7 @@ local function renderForte(key, owned)
 		glyph.Size = UDim2.fromScale(1, 1)
 		glyph.TextXAlignment = Enum.TextXAlignment.Center
 		glyph.ZIndex = 38
-		glyph.Visible = skillImageId == ""
+		glyph.Visible = false
 		local nodePips = {}
 
 		node.Activated:Connect(function()
@@ -2184,10 +2184,10 @@ local function renderForte(key, owned)
 		local initialVisibility = isSelected and 1 or math.clamp((initialDepth + 0.10) / 0.20, 0, 1)
 		local initialSize = isSelected and 164 or (76 + math.floor(math.max(0, initialDepth) * 40))
 		node.Size = UDim2.fromOffset(initialSize, initialSize)
-		node.BackgroundTransparency = 0.04 + (1 - initialVisibility) * 0.96
+		node.BackgroundTransparency = 1
 		node.Active = initialVisibility > 0.12
-		outline.Transparency = isSelected and 0.02 or (0.24 + (1 - initialVisibility) * 0.76)
-		glyph.TextTransparency = 1 - initialVisibility
+		outline.Transparency = 1
+		glyph.TextTransparency = 1
 		baseImage.ImageTransparency = 1 - initialVisibility
 		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
 		for _, pip in ipairs(nodePips) do
