@@ -2303,7 +2303,7 @@ local function renderForte(key, owned)
 		baseImage.ImageTransparency = 1 - initialVisibility
 		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
 		artworkOuterStroke.Transparency = 1 - initialVisibility
-		artworkCenterCircle.BackgroundTransparency = 1 - initialVisibility
+		artworkCenterCircle.BackgroundTransparency = 1 - (initialVisibility * 0.35)
 		for _, pip in ipairs(nodePips) do
 			pip.Marker.BackgroundTransparency = pip.Marker.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
 			pip.Inner.BackgroundTransparency = pip.Inner.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
@@ -2345,7 +2345,7 @@ local function renderForte(key, owned)
 				or Color3.new(1, 1, 1)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
 			item.ArtworkOuterStroke.Transparency = 1 - visibility
-			item.ArtworkCenterCircle.BackgroundTransparency = 1 - visibility
+			item.ArtworkCenterCircle.BackgroundTransparency = 1 - (visibility * 0.35)
 			for _, pip in ipairs(item.Pips) do
 				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
