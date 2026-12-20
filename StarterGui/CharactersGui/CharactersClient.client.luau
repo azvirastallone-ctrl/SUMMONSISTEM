@@ -2206,6 +2206,35 @@ local function renderForte(key, owned)
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 37,
 		}, node)
+
+		-- Concentric artwork accents: a hollow outer circle with a filled
+		-- center dot, matching the visual language of the subskill markers.
+		local artworkOuterCircle = create("Frame", {
+			Name = "ArtworkOuterCircle",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.82, 0.82),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 38,
+		}, node)
+		corner(artworkOuterCircle, 999)
+		local artworkOuterStroke = create("UIStroke", {
+			Color = Color3.fromRGB(255, 255, 255),
+			Transparency = 0.18,
+			Thickness = 1.5,
+		}, artworkOuterCircle)
+		local artworkCenterCircle = create("Frame", {
+			Name = "ArtworkCenterCircle",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.18, 0.18),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundTransparency = 0.08,
+			BorderSizePixel = 0,
+			ZIndex = 39,
+		}, node)
+		corner(artworkCenterCircle, 999)
 		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 60 or 48,
 			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale), Enum.Font.GothamMedium)
 		glyph.Size = UDim2.fromScale(1, 1)
@@ -2273,6 +2302,8 @@ local function renderForte(key, owned)
 		glyph.TextTransparency = 1
 		baseImage.ImageTransparency = 1 - initialVisibility
 		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
+		artworkOuterStroke.Transparency = 1 - initialVisibility
+		artworkCenterCircle.BackgroundTransparency = 1 - initialVisibility
 		for _, pip in ipairs(nodePips) do
 			pip.Marker.BackgroundTransparency = pip.Marker.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
 			pip.Inner.BackgroundTransparency = pip.Inner.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
@@ -2281,6 +2312,7 @@ local function renderForte(key, owned)
 		end
 		table.insert(nodeButtons, {
 			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
+			ArtworkOuterStroke = artworkOuterStroke, ArtworkCenterCircle = artworkCenterCircle,
 			Rays = lightRays, Pips = nodePips, Index = index,
 		})
 	end
@@ -2312,6 +2344,8 @@ local function renderForte(key, owned)
 			item.SkillImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224)
 				or Color3.new(1, 1, 1)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
+			item.ArtworkOuterStroke.Transparency = 1 - visibility
+			item.ArtworkCenterCircle.BackgroundTransparency = 1 - visibility
 			for _, pip in ipairs(item.Pips) do
 				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
