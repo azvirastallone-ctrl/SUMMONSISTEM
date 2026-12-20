@@ -2097,7 +2097,7 @@ local function renderForte(key, owned)
 				Name = "CenterLightRay_" .. tostring(rayIndex),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(0.78, 0, 0, 3.5),
+				Size = UDim2.new(0.92, 0, 0, 4),
 				Rotation = (rayIndex - 1) * 22.5,
 				BackgroundColor3 = Color3.fromRGB(255, 245, 202),
 				BackgroundTransparency = 1,
@@ -2128,7 +2128,7 @@ local function renderForte(key, owned)
 				TweenService:Create(
 					ray,
 					TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.07),
-					{Size = UDim2.new(0.96, 0, 0, 5)}
+					{Size = UDim2.new(1.08, 0, 0, 6)}
 				):Play()
 			end
 			table.insert(lightRays, ray)
@@ -2141,7 +2141,7 @@ local function renderForte(key, owned)
 				Name = "InnerCenterLightRay_" .. tostring(rayIndex),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(0.28, 0, 0, 2),
+				Size = UDim2.new(0.69, 0, 0, 3),
 				Rotation = (rayIndex - 1) * 30,
 				BackgroundColor3 = Color3.fromRGB(255, 252, 229),
 				BackgroundTransparency = 1,
@@ -2170,7 +2170,7 @@ local function renderForte(key, owned)
 				TweenService:Create(
 					ray,
 					TweenInfo.new(0.75, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.09),
-					{Size = UDim2.new(0.44, 0, 0, 3.5)}
+					{Size = UDim2.new(0.81, 0, 0, 4.5)}
 				):Play()
 			end
 			table.insert(lightRays, ray)
