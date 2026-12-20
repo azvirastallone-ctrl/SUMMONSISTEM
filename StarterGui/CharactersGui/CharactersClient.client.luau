@@ -2091,9 +2091,8 @@ local function renderForte(key, owned)
 			Selectable = true,
 			ZIndex = isSelected and 35 or 30,
 		}, nodeLayer)
-		corner(node, 999)
-		-- All Forte nodes share one base artwork; the centered artwork is
-		-- selected from this character's data for the individual skill.
+		-- The node artwork itself defines the silhouette; no circular mask or frame.
+		local forteUI = Assets.ForteUI or {}
 		local unselectedNodeImage = "rbxassetid://126591112345490"
 		local selectedNodeImage = "rbxassetid://95353535950828"
 		local baseImage = create("ImageLabel", {
@@ -2130,56 +2129,6 @@ local function renderForte(key, owned)
 		glyph.ZIndex = 38
 		glyph.Visible = false
 		local nodePips = {}
-
-		node.Activated:Connect(function()
-			selectedSkillKey = entry.Key
-			selectedSubskillIndex = nil
-			renderSection(key)
-		end)
-
-		if not isSelected then
-			local saved = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
-			for subIndex = 1, 2 do
-				local isSubskillActive = saved[tostring(subIndex)] == true
-				-- Each status marker is one concentric double-ring circle.
-				local marker = create("Frame", {
-					Name = "SubskillState_" .. tostring(subIndex),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
-					Size = UDim2.fromOffset(18, 18),
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = isSubskillActive and 0 or 1,
-					BorderSizePixel = 0,
-					ZIndex = 38,
-				}, node)
-				corner(marker, 99)
-				local outerRing = create("UIStroke", {
-					Color = Color3.fromRGB(255, 255, 255),
-					Transparency = 0.08,
-					Thickness = 1.35,
-				}, marker)
-				local inner = create("Frame", {
-					Name = "InnerRing",
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromOffset(9, 9),
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = isSubskillActive and 0 or 1,
-					BorderSizePixel = 0,
-					ZIndex = 39,
-				}, marker)
-				corner(inner, 99)
-				local innerRing = create("UIStroke", {
-					Color = Color3.fromRGB(255, 255, 255),
-					Transparency = 0.08,
-					Thickness = 1.1,
-				}, inner)
-				table.insert(nodePips, {
-					Marker = marker, Inner = inner, OuterRing = outerRing, InnerRing = innerRing,
-					Index = subIndex, Active = isSubskillActive,
-				})
-			end
-		end
 		local initialAngle = -math.pi / 2 + (index - 1) * step + previousRotation
 		local initialDepth = math.sin(initialAngle)
 		local initialVisibility = isSelected and 1 or math.clamp((initialDepth + 0.10) / 0.20, 0, 1)
@@ -2190,12 +2139,6 @@ local function renderForte(key, owned)
 		glyph.TextTransparency = 1
 		baseImage.ImageTransparency = 1 - initialVisibility
 		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
-		for _, pip in ipairs(nodePips) do
-			pip.Marker.BackgroundTransparency = pip.Marker.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
-			pip.Inner.BackgroundTransparency = pip.Inner.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
-			pip.OuterRing.Transparency = 1 - initialVisibility
-			pip.InnerRing.Transparency = 1 - initialVisibility
-		end
 		table.insert(nodeButtons, {
 			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
 			Pips = nodePips, Index = index,
@@ -2236,12 +2179,6 @@ local function renderForte(key, owned)
 			item.BaseImage.ImageColor3 = Color3.new(1, 1, 1)
 			item.SkillImage.ImageColor3 = Color3.new(1, 1, 1)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
-			for _, pip in ipairs(item.Pips) do
-				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
-				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
-				pip.OuterRing.Transparency = 1 - visibility
-				pip.InnerRing.Transparency = 1 - visibility
-			end
 		end
 	end)
 	local orbitFinished = false
