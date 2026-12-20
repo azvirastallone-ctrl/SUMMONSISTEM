@@ -2116,6 +2116,25 @@ local function renderForte(key, owned)
 					NumberSequenceKeypoint.new(1, 1),
 				}),
 			}, ray)
+
+			-- Animate only the selected node's rays: continuous slow rotation
+			-- plus a staggered breathing pulse from the center outward.
+			if isSelected then
+				local rotationTween = TweenService:Create(
+					ray,
+					TweenInfo.new(7, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
+					{Rotation = ray.Rotation + 360}
+				)
+				rotationTween:Play()
+
+				local pulseTween = TweenService:Create(
+					ray,
+					TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.07),
+					{Size = UDim2.new(0.94, 0, 0, 9)}
+				)
+				pulseTween:Play()
+			end
+
 			table.insert(lightRays, ray)
 		end
 
