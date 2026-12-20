@@ -2092,106 +2092,17 @@ local function renderForte(key, owned)
 			ZIndex = isSelected and 35 or 30,
 		}, nodeLayer)
 		corner(node, 999)
-		-- Selected-node light rays: soft beams radiate from the artwork's center.
-		-- These are deliberately not a circular border or ring.
-		local lightRays = {}
-
-		-- Outer beams: slower rotation with a shorter inward/outward pulse.
-		for rayIndex = 1, 8 do
-			local ray = create("Frame", {
-				Name = "CenterLightRay_" .. tostring(rayIndex),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(0.92, 0, 0, 4),
-				Rotation = (rayIndex - 1) * 22.5,
-				BackgroundColor3 = Color3.fromRGB(255, 245, 202),
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				ZIndex = 34,
-			}, node)
-			create("UIGradient", {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 232, 164)),
-					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 239)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 232, 164)),
-				}),
-				Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 1),
-					NumberSequenceKeypoint.new(0.28, 0.45),
-					NumberSequenceKeypoint.new(0.5, 0.05),
-					NumberSequenceKeypoint.new(0.72, 0.45),
-					NumberSequenceKeypoint.new(1, 1),
-				}),
-			}, ray)
-
-			if isSelected then
-				TweenService:Create(
-					ray,
-					TweenInfo.new(7, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
-					{Rotation = ray.Rotation + 360}
-				):Play()
-				TweenService:Create(
-					ray,
-					TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.07),
-					{Size = UDim2.new(1.08, 0, 0, 6)}
-				):Play()
-			end
-			table.insert(lightRays, ray)
-		end
-
-		-- Inner spark layer: finer rays rotate in the opposite direction,
-		-- creating a second, tighter energy movement around the center.
-		for rayIndex = 1, 6 do
-			local ray = create("Frame", {
-				Name = "InnerCenterLightRay_" .. tostring(rayIndex),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(0.69, 0, 0, 3),
-				Rotation = (rayIndex - 1) * 30,
-				BackgroundColor3 = Color3.fromRGB(255, 252, 229),
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				ZIndex = 35,
-			}, node)
-			create("UIGradient", {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 239, 188)),
-					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 250)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 239, 188)),
-				}),
-				Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 1),
-					NumberSequenceKeypoint.new(0.5, 0.08),
-					NumberSequenceKeypoint.new(1, 1),
-				}),
-			}, ray)
-
-			if isSelected then
-				TweenService:Create(
-					ray,
-					TweenInfo.new(5.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
-					{Rotation = ray.Rotation - 360}
-				):Play()
-				TweenService:Create(
-					ray,
-					TweenInfo.new(0.75, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.09),
-					{Size = UDim2.new(0.81, 0, 0, 4.5)}
-				):Play()
-			end
-			table.insert(lightRays, ray)
-		end
-
 		-- All Forte nodes share one base artwork; the centered artwork is
 		-- selected from this character's data for the individual skill.
-		local forteUI = Assets.ForteUI or {}
-		local baseImageId = Assets.Image(forteUI.NodeBase or "")
+		local unselectedNodeImage = "rbxassetid://126591112345490"
+		local selectedNodeImage = "rbxassetid://95353535950828"
 		local baseImage = create("ImageLabel", {
-			Name = "SharedNodeBase",
+			Name = "ForteNodeArtwork",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.fromScale(1, 1),
 			BackgroundTransparency = 1,
-			Image = baseImageId,
+			Image = isSelected and selectedNodeImage or unselectedNodeImage,
 			ImageTransparency = 0,
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 36,
@@ -2212,34 +2123,6 @@ local function renderForte(key, owned)
 			ZIndex = 37,
 		}, node)
 
-		-- Concentric artwork accents: a hollow outer circle with a filled
-		-- center dot, matching the visual language of the subskill markers.
-		local artworkOuterCircle = create("Frame", {
-			Name = "ArtworkOuterCircle",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.5125, 0.5125),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ZIndex = 38,
-		}, node)
-		corner(artworkOuterCircle, 999)
-		local artworkOuterStroke = create("UIStroke", {
-			Color = Color3.fromRGB(145, 105, 45),
-			Transparency = 0.20,
-			Thickness = 1.5,
-		}, artworkOuterCircle)
-		local artworkCenterCircle = create("Frame", {
-			Name = "ArtworkCenterCircle",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.45, 0.45),
-			BackgroundColor3 = Color3.fromRGB(255, 218, 145),
-			BackgroundTransparency = 0.20,
-			BorderSizePixel = 0,
-			ZIndex = 39,
-		}, node)
-		corner(artworkCenterCircle, 999)
 		local glyph = label(node, isSelected and "✦" or "◇", isSelected and 60 or 48,
 			isSelected and gold or (isUnlocked and Color3.fromRGB(181, 225, 201) or pale), Enum.Font.GothamMedium)
 		glyph.Size = UDim2.fromScale(1, 1)
@@ -2307,8 +2190,6 @@ local function renderForte(key, owned)
 		glyph.TextTransparency = 1
 		baseImage.ImageTransparency = 1 - initialVisibility
 		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
-		artworkOuterStroke.Transparency = 1 - initialVisibility
-		artworkCenterCircle.BackgroundTransparency = 1 - (initialVisibility * 0.80)
 		for _, pip in ipairs(nodePips) do
 			pip.Marker.BackgroundTransparency = pip.Marker.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
 			pip.Inner.BackgroundTransparency = pip.Inner.BackgroundTransparency == 0 and (1 - initialVisibility) or 1
@@ -2317,8 +2198,7 @@ local function renderForte(key, owned)
 		end
 		table.insert(nodeButtons, {
 			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
-			ArtworkOuterStroke = artworkOuterStroke, ArtworkCenterCircle = artworkCenterCircle,
-			Rays = lightRays, Pips = nodePips, Index = index,
+			Pips = nodePips, Index = index,
 		})
 	end
 
@@ -2340,25 +2220,22 @@ local function renderForte(key, owned)
 			-- old placeholder circle, outline, or center glyph during orbit updates.
 			item.Button.BackgroundTransparency = 1
 			item.Button.Active = visibility > 0.12
-			for rayIndex, ray in ipairs(item.Rays) do
-				ray.BackgroundTransparency = isFocused and (0.10 + ((rayIndex % 2) * 0.12)) or 1
-			end
 			item.Glyph.TextTransparency = 1
-			item.BaseImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224) or Color3.new(1, 1, 1)
-			item.BaseImage.ImageTransparency = 1 - visibility
-			item.SkillImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224)
-				or Color3.new(1, 1, 1)
+			local desiredNodeImage = isFocused and "rbxassetid://95353535950828" or "rbxassetid://126591112345490"
+			if item.BaseImage.Image ~= desiredNodeImage then
+				-- Swap the node skin immediately while the orbit is moving;
+				-- a very short crossfade keeps the state change visually clean.
+				item.BaseImage.ImageTransparency = 1
+				item.BaseImage.Image = desiredNodeImage
+				TweenService:Create(item.BaseImage, TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					ImageTransparency = 1 - visibility,
+				}):Play()
+			else
+				item.BaseImage.ImageTransparency = 1 - visibility
+			end
+			item.BaseImage.ImageColor3 = Color3.new(1, 1, 1)
+			item.SkillImage.ImageColor3 = Color3.new(1, 1, 1)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
-			-- Keep the selected node in bright champagne gold; mute the
-			-- remaining nodes with a subdued antique-bronze finish.
-			item.ArtworkOuterStroke.Color = isFocused
-				and Color3.fromRGB(145, 105, 45)
-				or Color3.fromRGB(105, 91, 70)
-			item.ArtworkCenterCircle.BackgroundColor3 = isFocused
-				and Color3.fromRGB(255, 218, 145)
-				or Color3.fromRGB(174, 158, 130)
-			item.ArtworkOuterStroke.Transparency = 1 - (visibility * (isFocused and 1 or 0.55))
-			item.ArtworkCenterCircle.BackgroundTransparency = 1 - (visibility * (isFocused and 0.80 or 0.45))
 			for _, pip in ipairs(item.Pips) do
 				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
