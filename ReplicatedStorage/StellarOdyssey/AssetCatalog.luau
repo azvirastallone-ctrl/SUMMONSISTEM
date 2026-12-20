@@ -7,6 +7,12 @@
 
 local Assets = {}
 
+-- Shared Forte node frame. Set NodeBase to the uploaded image asset ID;
+-- every skill node uses this same artwork behind its individual skill icon.
+Assets.ForteUI = {
+	NodeBase = "",
+}
+
 --========================================================
 -- CURRENCIES
 --========================================================
