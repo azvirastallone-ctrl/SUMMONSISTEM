@@ -2388,19 +2388,19 @@ local function renderForte(key, owned)
 	end
 
 	local forteArrowImage = "rbxassetid://98511003685459"
+	local forteLeftArrowImage = "rbxassetid://81432168462360"
 
 	local previous = create("ImageButton", {
 		Name = "FortePreviousNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.075, 0, 0.64, 0),
+		Position = UDim2.new(0.045, 0, 0.64, 0),
 		Size = UDim2.fromOffset(68, 68),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		Image = forteArrowImage,
+		Image = forteLeftArrowImage,
 		ImageColor3 = pale,
 		ImageTransparency = 0,
 		ScaleType = Enum.ScaleType.Fit,
-		Rotation = 180,
 		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
@@ -2409,7 +2409,7 @@ local function renderForte(key, owned)
 	local nextButton = create("ImageButton", {
 		Name = "ForteNextNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.905, 0, 0.64, 0),
+		Position = UDim2.new(0.955, 0, 0.64, 0),
 		Size = UDim2.fromOffset(68, 68),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
