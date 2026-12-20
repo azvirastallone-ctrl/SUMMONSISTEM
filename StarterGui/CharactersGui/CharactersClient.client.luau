@@ -2220,7 +2220,7 @@ local function renderForte(key, owned)
 		}, node)
 		corner(artworkOuterCircle, 999)
 		local artworkOuterStroke = create("UIStroke", {
-			Color = Color3.fromRGB(255, 255, 255),
+			Color = Color3.fromRGB(145, 105, 45),
 			Transparency = 0.20,
 			Thickness = 1.5,
 		}, artworkOuterCircle)
@@ -2229,7 +2229,7 @@ local function renderForte(key, owned)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.fromScale(0.45, 0.45),
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BackgroundColor3 = Color3.fromRGB(255, 218, 145),
 			BackgroundTransparency = 0.20,
 			BorderSizePixel = 0,
 			ZIndex = 39,
