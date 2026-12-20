@@ -2087,19 +2087,37 @@ local function renderForte(key, owned)
 			ZIndex = isSelected and 35 or 30,
 		}, nodeLayer)
 		corner(node, 999)
-		local outline = create("UIStroke", {
-			Name = "SelectionOutline",
-			Color = Color3.fromRGB(255, 248, 224),
-			Transparency = 1,
-			Thickness = 2,
-		}, node)
-		local glow = create("UIStroke", {
-			Name = "SelectionGlow",
-			Color = Color3.fromRGB(255, 238, 177),
-			Transparency = 1,
-			Thickness = 7,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		}, node)
+		-- Selected-node light rays: soft beams radiate from the artwork's center.
+		-- These are deliberately not a circular border or ring.
+		local lightRays = {}
+		for rayIndex = 1, 8 do
+			local ray = create("Frame", {
+				Name = "CenterLightRay_" .. tostring(rayIndex),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(0.94, 0, 0, 5),
+				Rotation = (rayIndex - 1) * 22.5,
+				BackgroundColor3 = Color3.fromRGB(255, 245, 202),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ZIndex = 34,
+			}, node)
+			local rayGradient = create("UIGradient", {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 232, 164)),
+					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 239)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 232, 164)),
+				}),
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 1),
+					NumberSequenceKeypoint.new(0.28, 0.45),
+					NumberSequenceKeypoint.new(0.5, 0.05),
+					NumberSequenceKeypoint.new(0.72, 0.45),
+					NumberSequenceKeypoint.new(1, 1),
+				}),
+			}, ray)
+			table.insert(lightRays, ray)
+		end
 
 		-- All Forte nodes share one base artwork; the centered artwork is
 		-- selected from this character's data for the individual skill.
@@ -2195,7 +2213,6 @@ local function renderForte(key, owned)
 		node.Size = UDim2.fromOffset(initialSize, initialSize)
 		node.BackgroundTransparency = 1
 		node.Active = initialVisibility > 0.12
-		outline.Transparency = 1
 		glyph.TextTransparency = 1
 		baseImage.ImageTransparency = 1 - initialVisibility
 		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
@@ -2207,7 +2224,7 @@ local function renderForte(key, owned)
 		end
 		table.insert(nodeButtons, {
 			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
-			Outline = outline, Glow = glow, Pips = nodePips, Index = index,
+			Rays = lightRays, Pips = nodePips, Index = index,
 		})
 	end
 
@@ -2229,11 +2246,10 @@ local function renderForte(key, owned)
 			-- old placeholder circle, outline, or center glyph during orbit updates.
 			item.Button.BackgroundTransparency = 1
 			item.Button.Active = visibility > 0.12
-			item.Outline.Color = Color3.fromRGB(255, 250, 232)
-			item.Outline.Thickness = isFocused and 3 or 2
-			item.Outline.Transparency = isFocused and 0.04 or 1
-			item.Glow.Transparency = isFocused and 0.58 or 1
-			item.Glow.Thickness = isFocused and 9 or 7
+			for rayIndex, ray in ipairs(item.Rays) do
+				ray.BackgroundTransparency = isFocused and (0.10 + ((rayIndex % 2) * 0.12)) or 1
+				ray.Size = UDim2.new(isFocused and 0.94 or 0.94, 0, 0, isFocused and 5 or 3)
+			end
 			item.Glyph.TextTransparency = 1
 			item.BaseImage.ImageColor3 = isFocused and Color3.fromRGB(255, 248, 224) or Color3.new(1, 1, 1)
 			item.BaseImage.ImageTransparency = 1 - visibility
