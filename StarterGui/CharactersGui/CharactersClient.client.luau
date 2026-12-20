@@ -2090,19 +2090,21 @@ local function renderForte(key, owned)
 		-- Selected-node light rays: soft beams radiate from the artwork's center.
 		-- These are deliberately not a circular border or ring.
 		local lightRays = {}
+
+		-- Outer beams: slower rotation with a shorter inward/outward pulse.
 		for rayIndex = 1, 8 do
 			local ray = create("Frame", {
 				Name = "CenterLightRay_" .. tostring(rayIndex),
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(0.62, 0, 0, 4),
+				Size = UDim2.new(0.78, 0, 0, 3.5),
 				Rotation = (rayIndex - 1) * 22.5,
 				BackgroundColor3 = Color3.fromRGB(255, 245, 202),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
 				ZIndex = 34,
 			}, node)
-			local rayGradient = create("UIGradient", {
+			create("UIGradient", {
 				Color = ColorSequence.new({
 					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 232, 164)),
 					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 239)),
@@ -2117,24 +2119,60 @@ local function renderForte(key, owned)
 				}),
 			}, ray)
 
-			-- Animate only the selected node's rays: continuous slow rotation
-			-- plus a staggered breathing pulse from the center outward.
 			if isSelected then
-				local rotationTween = TweenService:Create(
+				TweenService:Create(
 					ray,
 					TweenInfo.new(7, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
 					{Rotation = ray.Rotation + 360}
-				)
-				rotationTween:Play()
-
-				local pulseTween = TweenService:Create(
+				):Play()
+				TweenService:Create(
 					ray,
 					TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.07),
-					{Size = UDim2.new(1.12, 0, 0, 7)}
-				)
-				pulseTween:Play()
+					{Size = UDim2.new(0.96, 0, 0, 5)}
+				):Play()
 			end
+			table.insert(lightRays, ray)
+		end
 
+		-- Inner spark layer: finer rays rotate in the opposite direction,
+		-- creating a second, tighter energy movement around the center.
+		for rayIndex = 1, 6 do
+			local ray = create("Frame", {
+				Name = "InnerCenterLightRay_" .. tostring(rayIndex),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.new(0.28, 0, 0, 2),
+				Rotation = (rayIndex - 1) * 30,
+				BackgroundColor3 = Color3.fromRGB(255, 252, 229),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ZIndex = 35,
+			}, node)
+			create("UIGradient", {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 239, 188)),
+					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 250)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 239, 188)),
+				}),
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 1),
+					NumberSequenceKeypoint.new(0.5, 0.08),
+					NumberSequenceKeypoint.new(1, 1),
+				}),
+			}, ray)
+
+			if isSelected then
+				TweenService:Create(
+					ray,
+					TweenInfo.new(5.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
+					{Rotation = ray.Rotation - 360}
+				):Play()
+				TweenService:Create(
+					ray,
+					TweenInfo.new(0.75, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (rayIndex - 1) * 0.09),
+					{Size = UDim2.new(0.44, 0, 0, 3.5)}
+				):Play()
+			end
 			table.insert(lightRays, ray)
 		end
 
