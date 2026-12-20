@@ -1907,10 +1907,11 @@ local function renderForte(key, owned)
 		"Attack1", "Attack2", "Attack3", "Attack4", "Attack5",
 		"CounterAttack", "Ability1", "Ability2", "Ability3", "Ultimate", "Passive",
 	}
-	-- Always enter Forte with Attack 1 selected. This prevents stale
-	-- selection visuals from carrying over when switching characters.
-	selectedSkillKey = "Attack1"
-	selectedSubskillIndex = nil
+	-- Default to Attack 1 only when no skill has been selected yet.
+	-- Keep the current selection during ordinary Forte re-renders/navigation.
+	if not selectedSkillKey then
+		selectedSkillKey = "Attack1"
+	end
 	local skills = owned and owned.Skills or {}
 	local characterForte = ((Config.ForteSkills or {})[key]) or {}
 	local function getSkillInfo(skillKey)
@@ -3112,6 +3113,8 @@ local function showCharacter(key)
 	selectedWeaponKey = nil
 	weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 	selectedSkillKey = nil
+	selectedSubskillIndex = nil
+	forteCurrentRotation = 0
 	selectedEchoSlot = "Cost4"
 	selectedResonanceNode = 1
 	selectedSkinKey = nil
@@ -3423,11 +3426,6 @@ local function makeTab(sectionKey)
 		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = isSelected and 0.04 or 0.34}):Play()
 	end)
 	button.MouseButton1Click:Connect(function()
-		if sectionKey == "Forte" and activeSection ~= "Forte" then
-			selectedSkillKey = "Attack1"
-			selectedSubskillIndex = nil
-			forteCurrentRotation = 0
-		end
 		activeSection = sectionKey
 		title.Text = SECTION_TITLES[sectionKey] or sectionKey
 		for _, tabButton in ipairs(tabs:GetChildren()) do
