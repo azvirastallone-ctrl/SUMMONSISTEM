@@ -2221,7 +2221,7 @@ local function renderForte(key, owned)
 		corner(artworkOuterCircle, 999)
 		local artworkOuterStroke = create("UIStroke", {
 			Color = Color3.fromRGB(255, 255, 255),
-			Transparency = 0.18,
+			Transparency = 0.20,
 			Thickness = 1.5,
 		}, artworkOuterCircle)
 		local artworkCenterCircle = create("Frame", {
