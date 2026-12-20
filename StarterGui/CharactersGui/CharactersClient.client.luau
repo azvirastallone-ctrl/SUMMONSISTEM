@@ -2329,12 +2329,24 @@ local function renderForte(key, owned)
 				-- Start hidden directly behind the main skill, then rise into view.
 				Position = UDim2.new(branchX, 0, branchY, -8),
 				Size = UDim2.fromOffset(isActive and 96 or 84, isActive and 96 or 84),
-				BackgroundColor3 = subData.Unlocked and Color3.fromRGB(49, 65, 57) or Color3.fromRGB(15, 28, 42),
+				BackgroundTransparency = 1,
 				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
 				TextColor3 = isActive and gold or (subData.Unlocked and Color3.fromRGB(190, 226, 193) or muted),
-				TextSize = isActive and 22 or 19, Font = Enum.Font.GothamBold, ZIndex = 28,
+				TextSize = isActive and 22 or 19, Font = Enum.Font.GothamBold, ZIndex = 29,
 			}, nodeLayer)
 			corner(subNode, 999)
+			local subArtwork = create("ImageLabel", {
+				Name = "SubskillInactiveArtwork",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1,
+				Image = "rbxassetid://126591112345490",
+				ImageTransparency = 1,
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = 28,
+			}, subNode)
+			corner(subArtwork, 999)
 			local subStroke = create("UIStroke", {
 				Color = isActive and gold or dim,
 				Transparency = 1,
@@ -2346,7 +2358,8 @@ local function renderForte(key, owned)
 			-- Re-rendering to inspect a subskill must not replay its reveal.
 			if selectedSubskillIndex then
 				subNode.Position = targetPosition
-				subNode.BackgroundTransparency = 0.04
+				subNode.BackgroundTransparency = 1
+				subArtwork.ImageTransparency = 0
 				subNode.TextTransparency = 0
 				subStroke.Transparency = isActive and 0.05 or 0.28
 			else
@@ -2358,7 +2371,10 @@ local function renderForte(key, owned)
 					if not subNode.Parent then return end
 					TweenService:Create(subNode, TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 						Position = targetPosition,
-						BackgroundTransparency = 0.04,
+						BackgroundTransparency = 1,
+					}):Play()
+					TweenService:Create(subArtwork, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						ImageTransparency = 0,
 					}):Play()
 					TweenService:Create(subNode, TweenInfo.new(0.92, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 						TextTransparency = 0,
