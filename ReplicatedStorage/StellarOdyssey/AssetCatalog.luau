@@ -10,7 +10,22 @@ local Assets = {}
 -- Shared Forte node frame. Set NodeBase to the uploaded image asset ID;
 -- every skill node uses this same artwork behind its individual skill icon.
 Assets.ForteUI = {
-	NodeBase = "",
+	NodeBase = "121358165489342",
+	-- Individual artwork slots for each Forte node. Fill these when the
+	-- skill icons are ready; empty values keep the current fallback glyph.
+	SkillIcons = {
+		Attack1 = "",
+		Attack2 = "",
+		Attack3 = "",
+		Attack4 = "",
+		Attack5 = "",
+		CounterAttack = "",
+		Ability1 = "",
+		Ability2 = "",
+		Ability3 = "",
+		Ultimate = "",
+		Passive = "",
+	},
 }
 
 --========================================================
