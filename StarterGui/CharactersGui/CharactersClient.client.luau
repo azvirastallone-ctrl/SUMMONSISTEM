@@ -2230,7 +2230,7 @@ local function renderForte(key, owned)
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.fromScale(0.45, 0.45),
 			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			BackgroundTransparency = 0.08,
+			BackgroundTransparency = 0.65,
 			BorderSizePixel = 0,
 			ZIndex = 39,
 		}, node)
