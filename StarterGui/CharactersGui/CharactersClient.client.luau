@@ -2393,9 +2393,8 @@ local function renderForte(key, owned)
 		Name = "FortePreviousNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.075, 0, 0.64, 0),
-		Size = UDim2.fromOffset(34, 34),
-		BackgroundColor3 = Color3.fromRGB(13, 27, 40),
-		BackgroundTransparency = 0.16,
+		Size = UDim2.fromOffset(68, 68),
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Image = forteArrowImage,
 		ImageColor3 = pale,
@@ -2405,17 +2404,14 @@ local function renderForte(key, owned)
 		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
-	corner(previous, 17)
-	stroke(previous, Color3.fromRGB(154, 181, 202), 0.72)
 	previous.Activated:Connect(function() moveSelection(-1) end)
 
 	local nextButton = create("ImageButton", {
 		Name = "ForteNextNode",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.905, 0, 0.64, 0),
-		Size = UDim2.fromOffset(34, 34),
-		BackgroundColor3 = Color3.fromRGB(13, 27, 40),
-		BackgroundTransparency = 0.16,
+		Size = UDim2.fromOffset(68, 68),
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Image = forteArrowImage,
 		ImageColor3 = pale,
@@ -2424,8 +2420,6 @@ local function renderForte(key, owned)
 		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
-	corner(nextButton, 17)
-	stroke(nextButton, Color3.fromRGB(154, 181, 202), 0.72)
 	nextButton.Activated:Connect(function() moveSelection(1) end)
 
 	if selectedIndex then
