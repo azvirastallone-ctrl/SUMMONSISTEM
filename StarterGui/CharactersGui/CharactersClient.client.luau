@@ -2108,7 +2108,8 @@ local function renderForte(key, owned)
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 36,
 		}, node)
-		local skillImageId = Assets.Image(info.Icon or "")
+		local skillIconId = (forteUI.SkillIcons and forteUI.SkillIcons[entry.Key]) or info.Icon or ""
+		local skillImageId = Assets.Image(skillIconId)
 		local skillImage = create("ImageLabel", {
 			Name = "SkillArtwork",
 			AnchorPoint = Vector2.new(0.5, 0.5),
