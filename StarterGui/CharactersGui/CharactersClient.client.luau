@@ -2130,27 +2130,26 @@ local function renderForte(key, owned)
 		glyph.Visible = false
 		local nodePips = {}
 
-		-- Image markers show each subskill's saved activation state.
-		if not isSelected then
-			local saved = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
-			for subIndex = 1, 2 do
-				local isSubskillActive = saved[tostring(subIndex)] == true
-				local marker = create("ImageLabel", {
-					Name = "SubskillState_" .. tostring(subIndex),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
-					Size = UDim2.fromOffset(18, 18),
-					BackgroundTransparency = 1,
-					BorderSizePixel = 0,
-					Image = isSubskillActive and "rbxassetid://88188668939637" or "rbxassetid://93389591005326",
-					ImageTransparency = 0,
-					ScaleType = Enum.ScaleType.Fit,
-					ZIndex = 39,
-				}, node)
-				table.insert(nodePips, {
-					Image = marker, Index = subIndex, Active = isSubskillActive,
-				})
-			end
+		-- Universal markers: render for every Forte node, including the selected node.
+		-- Accept both numeric and string indices from saved character data.
+		local saved = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
+		for subIndex = 1, 2 do
+			local savedState = saved[tostring(subIndex)]
+			if savedState == nil then savedState = saved[subIndex] end
+			local isSubskillActive = savedState == true or (type(savedState) == "table" and savedState.Unlocked == true)
+			local marker = create("ImageLabel", {
+				Name = "SubskillState_" .. tostring(subIndex),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
+				Size = UDim2.fromOffset(18, 18),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Image = isSubskillActive and "rbxassetid://88188668939637" or "rbxassetid://93389591005326",
+				ImageTransparency = 0,
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = 39,
+			}, node)
+			table.insert(nodePips, {Image = marker, Index = subIndex, Active = isSubskillActive})
 		end
 
 		local initialAngle = -math.pi / 2 + (index - 1) * step + previousRotation
@@ -2304,7 +2303,10 @@ local function renderForte(key, owned)
 			local materialCount = math.max(1, math.floor(tonumber(unlock.MaterialCount) or subIndex))
 			table.insert(subskillNodes, {
 				Index = subIndex, Definition = definition, RequiredLevel = requiredLevel,
-				MaterialCount = materialCount, Unlocked = subskillStates[tostring(subIndex)] == true,
+				MaterialCount = materialCount,
+				Unlocked = subskillStates[tostring(subIndex)] == true or subskillStates[subIndex] == true
+					or (type(subskillStates[tostring(subIndex)]) == "table" and subskillStates[tostring(subIndex)].Unlocked == true)
+					or (type(subskillStates[subIndex]) == "table" and subskillStates[subIndex].Unlocked == true),
 				MaterialOwned = materialKey and (tonumber(inventory[materialKey]) or 0) or 0,
 			})
 		end
