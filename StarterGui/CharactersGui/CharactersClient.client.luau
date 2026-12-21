@@ -2390,7 +2390,7 @@ local function renderForte(key, owned)
 			local subNode = create("TextButton", {
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
 				-- Start hidden directly behind the main skill, then rise into view.
-				Position = UDim2.new(branchX, 0, branchY, -8),
+				Position = UDim2.new(branchX, 0, branchY, subIndex == 1 and -8 or -154),
 				Size = UDim2.fromOffset(isActive and 96 or 84, isActive and 96 or 84),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
