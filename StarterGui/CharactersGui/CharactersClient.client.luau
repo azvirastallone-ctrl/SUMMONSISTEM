@@ -2369,8 +2369,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 		-- Two independent connector segments: main skill -> Subskill 1 -> Subskill 2.
 		-- Each segment keeps its center line; unlocked subskills additionally reveal inner/outer glow.
 		local connectorSegments = {
-			{ Name = "MainToSubskill1", StartOffset = 0, Length = 154, Data = subskillNodes[1] },
-			{ Name = "Subskill1ToSubskill2", StartOffset = -154, Length = 112, Data = subskillNodes[2] },
+			{ Name = "MainToSubskill1", StartOffset = 0, Length = 170, Data = subskillNodes[1] },
+			{ Name = "Subskill1ToSubskill2", StartOffset = -170, Length = 130, Data = subskillNodes[2] },
 		}
 		local connectorTween = TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		local connectorWaveParts = {}
@@ -2402,7 +2402,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				Name = "ForteSubskillConnectorCenter_" .. segment.Name,
 				AnchorPoint = Vector2.new(0.5, 1),
 				Position = segmentPosition,
-				Size = UDim2.fromOffset(2, segmentHeight),
+				Size = UDim2.fromOffset(1, segmentHeight),
 				BackgroundColor3 = Color3.fromRGB(235, 242, 255),
 				BackgroundTransparency = segmentUnlocked and 1 or 0.12,
 				BorderSizePixel = 0,
@@ -2481,7 +2481,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					task.wait(revealDelay)
 					if not centerLine.Parent then return end
 					TweenService:Create(centerLine, connectorTween, {
-						Size = UDim2.fromOffset(2, segment.Length),
+						Size = UDim2.fromOffset(1, segment.Length),
 					}):Play()
 					if segmentUnlocked then
 						for _, waveData in ipairs(segmentWaveParts) do
@@ -2549,11 +2549,11 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 		for subIndex, subData in ipairs(subskillNodes) do
 			local isActive = selectedSubskillIndex == subIndex
 			-- Subskill 1 (level 5) sits below; subskill 2 (level 10) sits above.
-			local targetPosition = UDim2.new(branchX, 0, branchY, -42 - (subIndex * 112))
+			local targetPosition = UDim2.new(branchX, 0, branchY, -40 - (subIndex * 130))
 			local subNode = create("TextButton", {
 				Name = "ForteSubskill_" .. tostring(subIndex), AnchorPoint = Vector2.new(0.5, 0.5),
 				-- Start hidden directly behind the main skill, then rise into view.
-				Position = UDim2.new(branchX, 0, branchY, subIndex == 1 and -8 or -154),
+				Position = UDim2.new(branchX, 0, branchY, subIndex == 1 and -8 or -170),
 				Size = UDim2.fromOffset(isActive and 96 or 84, isActive and 96 or 84),
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0, Text = subData.Unlocked and "✦" or "◇",
