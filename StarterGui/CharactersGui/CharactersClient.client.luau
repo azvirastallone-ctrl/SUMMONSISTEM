@@ -2274,7 +2274,8 @@ local function renderForte(key, owned)
 		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
-	previous.Activated:Connect(function() moveSelection(-1) end)
+	-- Arrow directions are intentionally inverted to match the visual artwork.
+	previous.Activated:Connect(function() moveSelection(1) end)
 
 	local nextButton = create("ImageButton", {
 		Name = "ForteNextNode",
@@ -2290,7 +2291,7 @@ local function renderForte(key, owned)
 		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
-	nextButton.Activated:Connect(function() moveSelection(1) end)
+	nextButton.Activated:Connect(function() moveSelection(-1) end)
 
 	if selectedIndex then
 		local entry = entries[selectedIndex]
