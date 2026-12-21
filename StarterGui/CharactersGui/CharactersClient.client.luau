@@ -2427,7 +2427,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.22 or 1,
 					BorderSizePixel = 0,
 					Rotation = 0,
-					ZIndex = 28,
+					ZIndex = 27,
 				}, nodeLayer)
 				corner(wavePart, 3)
 
@@ -2441,7 +2441,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.34 or 1,
 					BorderSizePixel = 0,
 					Rotation = 0,
-					ZIndex = 29,
+					ZIndex = 27,
 				}, nodeLayer)
 				corner(fineWavePart, 2)
 
@@ -2455,7 +2455,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.42 or 1,
 					BorderSizePixel = 0,
 					Rotation = 0,
-					ZIndex = 30,
+					ZIndex = 27,
 				}, nodeLayer)
 				corner(irregularWavePart, 2)
 
