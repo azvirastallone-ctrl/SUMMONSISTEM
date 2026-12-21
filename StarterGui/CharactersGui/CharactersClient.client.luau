@@ -2274,8 +2274,13 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 	local function addArrowFeedback(arrow)
 		local hovered = false
 		local activeTween
+		local clickSequence = 0
+
 		local function animateSize(size, duration, easingStyle)
-			if activeTween then activeTween:Cancel() end
+			if activeTween then
+				activeTween:Cancel()
+				activeTween = nil
+			end
 			activeTween = TweenService:Create(arrow, TweenInfo.new(
 				duration, easingStyle or Enum.EasingStyle.Quad, Enum.EasingDirection.Out
 			), {Size = UDim2.fromOffset(size, size)})
@@ -2284,21 +2289,26 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 
 		arrow.MouseEnter:Connect(function()
 			hovered = true
+			clickSequence += 1
 			animateSize(78, 0.16)
 		end)
+
 		arrow.MouseLeave:Connect(function()
 			hovered = false
+			clickSequence += 1
 			animateSize(68, 0.16)
 		end)
+
 		arrow.Activated:Connect(function()
+			clickSequence += 1
+			local thisClick = clickSequence
 			animateSize(58, 0.07, Enum.EasingStyle.Quad)
+
 			task.delay(0.08, function()
-				if arrow.Parent then
-					-- Keep the hover scale after activation; MouseLeave will still
-					-- return it to its base size when the pointer actually leaves.
-					hovered = true
-					animateSize(78, 0.18, Enum.EasingStyle.Back)
-				end
+				-- Ignore callbacks from older clicks or pointer transitions.
+				if not arrow.Parent or thisClick ~= clickSequence then return end
+				hovered = true
+				animateSize(78, 0.18, Enum.EasingStyle.Back)
 			end)
 		end)
 	end
