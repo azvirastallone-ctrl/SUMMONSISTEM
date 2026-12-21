@@ -2032,14 +2032,9 @@ local function renderForte(key, owned)
 	end
 
 	local heading = label(resonanceLayer, "FORTE", 14, pale, Enum.Font.GothamBold)
-	heading.Position = UDim2.new(0.035, 0, 0.035, 0)
-	heading.Size = UDim2.new(0.5, 0, 0, 24)
-	heading.ZIndex = 40
-
+	heading.Visible = false
 	local subtitle = label(resonanceLayer, "SKILL TREE  /  RESONANCE TALENTS", 8, muted, Enum.Font.GothamMedium)
-	subtitle.Position = UDim2.new(0.037, 0, 0.073, 0)
-	subtitle.Size = UDim2.new(0.58, 0, 0, 16)
-	subtitle.ZIndex = 40
+	subtitle.Visible = false
 
 	local instruction = label(resonanceLayer, selectedIndex and "SELECT ANOTHER NODE TO CHANGE THE FOCUS" or "SELECT A NODE TO VIEW ITS DESCRIPTION", 8, muted, Enum.Font.GothamMedium)
 	instruction.AnchorPoint = Vector2.new(0.5, 0)
@@ -2759,13 +2754,9 @@ local function renderResonance(key, owned)
 	characterCounter.Visible = false
 
 	local chainCaption = label(resonanceLayer, "RESONANCE CHAIN", 10, pale, Enum.Font.GothamBold)
-	chainCaption.Position = UDim2.new(0.035, 0, 0.035, 0)
-	chainCaption.Size = UDim2.new(0.42, 0, 0, 20)
-	chainCaption.ZIndex = 20
+	chainCaption.Visible = false
 	local characterCaption = label(resonanceLayer, string.upper((Assets.GetCharacterInfo(key) or {}).Name or key), 9, muted, Enum.Font.GothamMedium)
-	characterCaption.Position = UDim2.new(0.035, 0, 0.067, 0)
-	characterCaption.Size = UDim2.new(0.42, 0, 0, 16)
-	characterCaption.ZIndex = 20
+	characterCaption.Visible = false
 
 	local chainProgress = label(resonanceLayer, string.format("%d / 6 ACTIVATED", unlocked), 11, pale, Enum.Font.GothamBold)
 	chainProgress.AnchorPoint = Vector2.new(1, 0)
@@ -2842,47 +2833,79 @@ local function renderResonance(key, owned)
 	coreCaption.TextXAlignment = Enum.TextXAlignment.Center
 	coreCaption.ZIndex = 8
 
-	-- Connectors sit behind the nodes and illuminate as the chain is completed.
-	for index = 1, 5 do
-		local p1, p2 = positions[index], positions[index + 1]
-		local dx = (p2.X - p1.X) * stage.AbsoluteSize.X
-		local dy = (p2.Y - p1.Y) * stage.AbsoluteSize.Y
-		local distance = math.sqrt(dx * dx + dy * dy)
-		local activeLink = nodeStates[tostring(index)] == true and nodeStates[tostring(index + 1)] == true
-		local link = create("Frame", {
-			Name = "ResonanceLink_" .. index,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale((p1.X + p2.X) / 2, (p1.Y + p2.Y) / 2),
-			Size = UDim2.fromOffset(distance, 2),
-			Rotation = math.deg(math.atan2(dy, dx)),
-			BackgroundColor3 = activeLink and gold or Color3.fromRGB(151, 169, 184),
-			BackgroundTransparency = activeLink and 0.12 or 0.72,
-			BorderSizePixel = 0,
-			ZIndex = 6,
-		}, resonanceLayer)
+	-- Circular connectors follow an elliptical route through the center of every node.
+	-- Activated links gain three moving energy filaments, matching the Forte subskill effect.
+	local resonanceWaveParts = {}
+	for index = 1, 6 do
+		local startAngle = math.rad(-90 + (index - 1) * 60)
+		local endAngle = startAngle + math.rad(60)
+		local nextIndex = index == 6 and 1 or index + 1
+		local activeLink = nodeStates[tostring(index)] == true and nodeStates[tostring(nextIndex)] == true
+		for segment = 1, 18 do
+			local a0 = startAngle + (endAngle - startAngle) * ((segment - 1) / 18)
+			local a1 = startAngle + (endAngle - startAngle) * (segment / 18)
+			local mid = (a0 + a1) * 0.5
+			local p0 = Vector2.new(center.X + math.cos(a0) * radiusX, center.Y + math.sin(a0) * radiusY)
+			local p1 = Vector2.new(center.X + math.cos(a1) * radiusX, center.Y + math.sin(a1) * radiusY)
+			local dx = (p1.X - p0.X) * stage.AbsoluteSize.X
+			local dy = (p1.Y - p0.Y) * stage.AbsoluteSize.Y
+			create("Frame", {
+				Name = "ResonanceArc_" .. index .. "_" .. segment,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(center.X + math.cos(mid) * radiusX, center.Y + math.sin(mid) * radiusY),
+				Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 1, 1.5),
+				Rotation = math.deg(math.atan2(dy, dx)),
+				BackgroundColor3 = Color3.fromRGB(245, 248, 255),
+				BackgroundTransparency = activeLink and 0.76 or 0.34,
+				BorderSizePixel = 0,
+				ZIndex = 6,
+			}, resonanceLayer)
+		end
 		if activeLink then
-			local glow = stroke(link, gold, 0.5)
-			glow.Thickness = 4
+			for waveIndex = 1, 48 do
+				local progress = (waveIndex - 0.5) / 48
+				local parts = {}
+				for filament = 1, 3 do
+					local part = create("Frame", {
+						Name = "ResonanceWave_" .. index .. "_" .. waveIndex .. "_" .. filament,
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Size = UDim2.fromOffset(2, filament == 1 and 13 or 11),
+						BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
+						BackgroundTransparency = filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42),
+						BorderSizePixel = 0,
+						ZIndex = 7,
+					}, resonanceLayer)
+					corner(part, 2)
+					parts[filament] = part
+				end
+				table.insert(resonanceWaveParts, {Parts = parts, Progress = progress, Start = startAngle, Finish = endAngle, Phase = (index - 1) * math.pi})
+			end
 		end
 	end
-	-- Close the constellation with a final connector from node VI to node I.
-	do
-		local p1, p2 = positions[6], positions[1]
-		local dx = (p2.X - p1.X) * stage.AbsoluteSize.X
-		local dy = (p2.Y - p1.Y) * stage.AbsoluteSize.Y
-		local distance = math.sqrt(dx * dx + dy * dy)
-		local activeLink = nodeStates["6"] == true and nodeStates["1"] == true
-		create("Frame", {
-			Name = "ResonanceLink_6",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale((p1.X + p2.X) / 2, (p1.Y + p2.Y) / 2),
-			Size = UDim2.fromOffset(distance, 2),
-			Rotation = math.deg(math.atan2(dy, dx)),
-			BackgroundColor3 = activeLink and gold or Color3.fromRGB(151, 169, 184),
-			BackgroundTransparency = activeLink and 0.12 or 0.72,
-			BorderSizePixel = 0,
-			ZIndex = 6,
-		}, resonanceLayer)
+	local resonanceWaveConnection
+	local resonanceWaveStarted = os.clock()
+	if #resonanceWaveParts > 0 then
+		resonanceWaveConnection = RunService.Heartbeat:Connect(function()
+			if not resonanceLayer.Parent then
+				if resonanceWaveConnection then resonanceWaveConnection:Disconnect() end
+				return
+			end
+			local elapsed = os.clock() - resonanceWaveStarted
+			for _, waveData in ipairs(resonanceWaveParts) do
+				local progress = (waveData.Progress + elapsed * 0.16) % 1
+				local angle = waveData.Start + (waveData.Finish - waveData.Start) * progress
+				local sway = math.sin(progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase) * 0.002
+				local x = center.X + math.cos(angle) * (radiusX + sway)
+				local y = center.Y + math.sin(angle) * (radiusY + sway)
+				for filament, part in ipairs(waveData.Parts) do
+					if part.Parent then
+						local offset = filament == 2 and 0.002 or (filament == 3 and -0.002 or 0)
+						part.Position = UDim2.fromScale(x + math.cos(angle) * offset, y + math.sin(angle) * offset)
+						part.Rotation = math.deg(angle + math.pi / 2) + (filament - 2) * 3
+					end
+				end
+			end
+		end)
 	end
 
 	for index, point in ipairs(positions) do
