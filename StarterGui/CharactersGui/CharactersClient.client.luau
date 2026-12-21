@@ -3616,8 +3616,17 @@ local function makeTab(sectionKey)
 				end
 				for _, wave in ipairs(sectionWaveSets[tabButton.Name] or {}) do
 					for filament, part in ipairs(wave.Parts) do
-						part.Visible = isSelected
-						part.BackgroundTransparency = isSelected and (filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)) or 1
+						local targetTransparency = isSelected and (filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)) or 1
+						if isSelected then part.Visible = true end
+						local fade = TweenService:Create(part, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							BackgroundTransparency = targetTransparency,
+						})
+						fade:Play()
+						if not isSelected then
+							fade.Completed:Connect(function()
+								if activeSection ~= tabButton.Name and part.Parent then part.Visible = false end
+							end)
+						end
 					end
 				end
 			end
@@ -3643,10 +3652,8 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function()
 		local button = tabs:FindFirstChild(sectionKey)
 		for _, wave in ipairs(waveSet) do
 			local phase = wave.Progress * math.pi * 4 - elapsed * 3.2
-			local offset = math.sin(phase) * 3.6
 			for filament, part in ipairs(wave.Parts) do
 				if part.Parent then
-					part.Visible = isSelected
 					local phaseOffset = filament == 2 and 0.38 or (filament == 3 and -0.38 or 0)
 					part.Position = UDim2.new(0, -7 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2), wave.Progress, 0)
 					part.Rotation = math.cos(phase + phaseOffset) * 18
