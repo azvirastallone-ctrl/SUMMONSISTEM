@@ -2080,7 +2080,7 @@ local function renderForte(key, owned)
 			Name = "ForteNode_" .. entry.Key,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = startPosition,
-			Size = UDim2.fromOffset(isSelected and 164 or 116, isSelected and 164 or 116),
+			Size = UDim2.fromOffset(isSelected and 246 or 174, isSelected and 246 or 174),
 			BackgroundColor3 = isSelected and Color3.fromRGB(61, 53, 37)
 				or (isUnlocked and Color3.fromRGB(23, 48, 43) or Color3.fromRGB(13, 27, 42)),
 			BackgroundTransparency = 1,
@@ -2158,7 +2158,7 @@ local function renderForte(key, owned)
 		local initialAngle = -math.pi / 2 + (index - 1) * step + previousRotation
 		local initialDepth = math.sin(initialAngle)
 		local initialVisibility = isSelected and 1 or math.clamp((initialDepth + 0.10) / 0.20, 0, 1)
-		local initialSize = isSelected and 164 or (76 + math.floor(math.max(0, initialDepth) * 40))
+		local initialSize = (isSelected and 164 or (76 + math.floor(math.max(0, initialDepth) * 40))) * 1.5
 		node.Size = UDim2.fromOffset(initialSize, initialSize)
 		node.BackgroundTransparency = 1
 		node.Active = initialVisibility > 0.12
