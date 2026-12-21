@@ -2423,7 +2423,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = segmentPosition,
 					Size = UDim2.fromOffset(4, 13),
-					BackgroundColor3 = waveColor,
+					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
 					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.22 or 1,
 					BorderSizePixel = 0,
 					Rotation = 0,
