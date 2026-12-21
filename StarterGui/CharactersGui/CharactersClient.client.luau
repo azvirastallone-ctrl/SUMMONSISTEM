@@ -3599,11 +3599,12 @@ for _, sectionKey in ipairs(SECTION_ORDER) do
 end
 updateSectionHeader(activeSection)
 
--- One continuous trace spans the full navigation rail, extending beyond the first and last section.
+-- A single continuous white separator runs just to the right of the section buttons.
+-- Only the selected button's vertical span blooms into the three moving filaments.
 local sectionTrace = create("Frame", {
 	Name = "SectionContinuousTrace",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0, -5, 0, -22),
+	Position = UDim2.new(0, 57, 0, -22),
 	Size = UDim2.new(0, 1.5, 1, 44),
 	BackgroundColor3 = Color3.fromRGB(245, 248, 255),
 	BackgroundTransparency = 0.18,
@@ -3618,7 +3619,7 @@ for waveIndex = 1, 64 do
 		local part = create("Frame", {
 			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0, -5, progress, 0),
+			Position = UDim2.new(0, 57, progress, 0),
 			Size = UDim2.fromOffset(2, 6),
 			BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
 			BackgroundTransparency = 1,
@@ -3637,17 +3638,23 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	local elapsed = os.clock() - sectionWaveStarted
 	sectionWaveSeparation += (sectionWaveTarget - sectionWaveSeparation) * math.min(1, deltaTime * 5.5)
 	local separation = sectionWaveSeparation
-	sectionTrace.BackgroundTransparency = 0.18 + separation * 0.82
+	sectionTrace.BackgroundTransparency = 0.18
+	local selectedButton = tabs:FindFirstChild(activeSection)
+	local selectedCenterY = selectedButton and (selectedButton.Position.Y.Offset + selectedButton.Size.Y.Offset * 0.5) or -1000
 	for _, wave in ipairs(sectionWaveParts) do
+		local waveY = wave.Progress * tabs.AbsoluteSize.Y
+		local distance = math.abs(waveY - selectedCenterY)
+		local localMask = math.clamp(1 - distance / 38, 0, 1)
+		local localActivation = separation * localMask * localMask * (3 - 2 * localMask)
 		local phase = wave.Progress * math.pi * 4 - elapsed * 3.2
 		for filament, part in ipairs(wave.Parts) do
 			if part.Parent then
 				local phaseOffset = filament == 2 and 0.38 or (filament == 3 and -0.38 or 0)
 				local strandOffset = filament == 2 and -3.2 or (filament == 3 and 3.2 or 0)
 				local targetTransparency = filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)
-				part.BackgroundTransparency = 1 - (1 - targetTransparency) * separation
-				part.Position = UDim2.new(0, -5 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2) * separation + strandOffset * separation, wave.Progress, 0)
-				part.Rotation = math.cos(phase + phaseOffset) * 18 * separation
+				part.BackgroundTransparency = 1 - (1 - targetTransparency) * localActivation
+				part.Position = UDim2.new(0, 57 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2) * localActivation + strandOffset * localActivation, wave.Progress, 0)
+				part.Rotation = math.cos(phase + phaseOffset) * 18 * localActivation
 			end
 		end
 	end
