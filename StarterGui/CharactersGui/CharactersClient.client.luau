@@ -3496,6 +3496,37 @@ local SECTION_TITLES = {
 }
 local SECTION_ORDER = {"Overview", "Weapon", "Forte", "ResonanceChain", "Echoes", "Outfits"}
 
+-- Shared section title, positioned like the reference's upper-left heading.
+local sectionHeader = create("Frame", {
+	Name = "SectionHeader",
+	Position = UDim2.new(0.025, 0, 0.025, 0),
+	Size = UDim2.new(0.5, 0, 0, 38),
+	BackgroundTransparency = 1,
+	ZIndex = 80,
+}, body)
+local sectionHeaderIcon = label(sectionHeader, "✦", 22, Color3.fromRGB(245, 248, 255), Enum.Font.GothamBold)
+sectionHeaderIcon.Position = UDim2.fromOffset(0, 0)
+sectionHeaderIcon.Size = UDim2.fromOffset(30, 30)
+sectionHeaderIcon.ZIndex = 81
+local sectionHeaderTitle = label(sectionHeader, "OVERVIEW", 18, Color3.fromRGB(245, 248, 255), Enum.Font.GothamBold)
+sectionHeaderTitle.Position = UDim2.fromOffset(38, 1)
+sectionHeaderTitle.Size = UDim2.new(1, -38, 0, 28)
+sectionHeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
+sectionHeaderTitle.ZIndex = 81
+local sectionHeaderSubtitle = label(sectionHeader, "RESONATOR ARCHIVE", 8, Color3.fromRGB(164, 180, 194), Enum.Font.GothamMedium)
+sectionHeaderSubtitle.Position = UDim2.fromOffset(39, 25)
+sectionHeaderSubtitle.Size = UDim2.new(1, -39, 0, 12)
+sectionHeaderSubtitle.TextXAlignment = Enum.TextXAlignment.Left
+sectionHeaderSubtitle.ZIndex = 81
+
+local function updateSectionHeader(sectionKey)
+	sectionHeaderTitle.Text = string.upper(SECTION_TITLES[sectionKey] or sectionKey)
+	sectionHeaderSubtitle.Text = sectionKey == "ResonanceChain" and "RESONANCE DUPLICATES  /  SEQUENCES"
+		or (sectionKey == "Forte" and "SKILL TREE  /  RESONANCE TALENTS" or "RESONATOR ARCHIVE")
+end
+
+local sectionWaveSets = {}
+
 local function makeTab(sectionKey)
 	local selected = activeSection == sectionKey
 	local button = create("TextButton", {
@@ -3523,16 +3554,39 @@ local function makeTab(sectionKey)
 		ImageColor3 = selected and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199),
 		ScaleType = Enum.ScaleType.Fit,
 	}, button)
-	local activeMark = create("Frame", {
-		Name = "ActiveMark",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, -6, 0.5, 0),
-		Size = UDim2.new(0, 4, 0, selected and 34 or 0),
-		BackgroundColor3 = Color3.fromRGB(114, 211, 255),
+	-- White idle trace stays beside each tab; only the selected tab receives moving filaments.
+	create("Frame", {
+		Name = "SectionBaseTrace",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0, -7, 0.5, 0),
+		Size = UDim2.fromOffset(1.5, 48),
+		BackgroundColor3 = Color3.fromRGB(245, 248, 255),
+		BackgroundTransparency = 0.18,
 		BorderSizePixel = 0,
+		ZIndex = 1,
 	}, button)
-	corner(activeMark, 2)
-	stroke(activeMark, Color3.fromRGB(114, 211, 255), 0.18)
+	local waveSet = {}
+	for waveIndex = 1, 32 do
+		local progress = (waveIndex - 0.5) / 32
+		local parts = {}
+		for filament = 1, 3 do
+			local part = create("Frame", {
+				Name = "SectionWave_" .. waveIndex .. "_" .. filament,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0, -7, progress, 0),
+				Size = UDim2.fromOffset(2, filament == 1 and 5 or 4),
+				BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
+				BackgroundTransparency = selected and (filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)) or 1,
+				BorderSizePixel = 0,
+				Visible = selected,
+				ZIndex = 3,
+			}, button)
+			corner(part, 2)
+			parts[filament] = part
+		end
+		table.insert(waveSet, {Parts = parts, Progress = progress})
+	end
+	sectionWaveSets[sectionKey] = waveSet
 
 	button.MouseEnter:Connect(function()
 		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = 0.05}):Play()
@@ -3544,20 +3598,25 @@ local function makeTab(sectionKey)
 	button.MouseButton1Click:Connect(function()
 		activeSection = sectionKey
 		title.Text = SECTION_TITLES[sectionKey] or sectionKey
+		updateSectionHeader(sectionKey)
 		for _, tabButton in ipairs(tabs:GetChildren()) do
 			if tabButton:IsA("TextButton") then
 				local isSelected = tabButton.Name == sectionKey
-				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(53, 72, 88) or Color3.fromRGB(7, 13, 20)
-				tabButton.BackgroundTransparency = isSelected and 0.02 or 0.42
-				tabButton.TextColor3 = isSelected and Color3.fromRGB(236, 244, 250) or Color3.fromRGB(159, 179, 196)
-					local mark = tabButton:FindFirstChild("ActiveMark")
-				if mark then mark.Size = UDim2.new(0, 4, 0, isSelected and 34 or 0) end
+				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(53, 48, 37) or Color3.fromRGB(7, 13, 20)
+				tabButton.BackgroundTransparency = isSelected and 0.08 or 0.42
+				tabButton.TextColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196)
 				local icon = tabButton:FindFirstChild("SectionIcon")
-				if icon then icon.ImageColor3 = isSelected and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199) end
+				if icon then icon.ImageColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199) end
 				local tabStroke = tabButton:FindFirstChildOfClass("UIStroke")
 				if tabStroke then
-					tabStroke.Color = isSelected and Color3.fromRGB(216, 231, 243) or Color3.fromRGB(130, 153, 171)
-					tabStroke.Transparency = isSelected and 0.08 or 0.84
+					tabStroke.Color = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171)
+					tabStroke.Transparency = isSelected and 0.22 or 0.84
+				end
+				for _, wave in ipairs(sectionWaveSets[tabButton.Name] or {}) do
+					for filament, part in ipairs(wave.Parts) do
+						part.Visible = isSelected
+						part.BackgroundTransparency = isSelected and (filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)) or 1
+					end
 				end
 			end
 		end
@@ -3570,6 +3629,30 @@ end
 for _, sectionKey in ipairs(SECTION_ORDER) do
 	makeTab(sectionKey)
 end
+updateSectionHeader(activeSection)
+
+-- One shared heartbeat keeps the selected navigation wave smooth and bounded to its button.
+local sectionWaveStarted = os.clock()
+local sectionWaveConnection
+sectionWaveConnection = RunService.Heartbeat:Connect(function()
+	local elapsed = os.clock() - sectionWaveStarted
+	for sectionKey, waveSet in pairs(sectionWaveSets) do
+		local isSelected = activeSection == sectionKey
+		local button = tabs:FindFirstChild(sectionKey)
+		for _, wave in ipairs(waveSet) do
+			local phase = wave.Progress * math.pi * 4 - elapsed * 3.2
+			local offset = math.sin(phase) * 3.6
+			for filament, part in ipairs(wave.Parts) do
+				if part.Parent then
+					part.Visible = isSelected
+					local phaseOffset = filament == 2 and 0.38 or (filament == 3 and -0.38 or 0)
+					part.Position = UDim2.new(0, -7 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2), wave.Progress, 0)
+					part.Rotation = math.cos(phase + phaseOffset) * 18
+				end
+			end
+		end
+	end
+end)
 
 local function arrangeSectionNavigation()
 	local buttons = {}
@@ -3590,7 +3673,7 @@ local function arrangeSectionNavigation()
 		local icon = button:FindFirstChild("SectionIcon")
 		if icon then
 			icon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name])
-			icon.ImageColor3 = button.Name == activeSection and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199)
+			icon.ImageColor3 = button.Name == activeSection and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199)
 		end
 	end
 end
