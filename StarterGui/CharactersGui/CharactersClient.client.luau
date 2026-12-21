@@ -2113,7 +2113,7 @@ local function renderForte(key, owned)
 			Name = "SkillArtwork",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(kafkaSkillIcons and 0.5 or 0.56, kafkaSkillIcons and 0.5 or 0.56),
+			Size = UDim2.fromScale(kafkaSkillIcons and 0.75 or 0.84, kafkaSkillIcons and 0.75 or 0.84),
 			BackgroundTransparency = 1,
 			Image = skillImageId,
 			ImageColor3 = isSelected and Color3.fromRGB(255, 248, 224)
@@ -2185,7 +2185,7 @@ local function renderForte(key, owned)
 			local isFocused = item.Index == selectedIndex
 			-- The rear half fades behind the character; front nodes grow as they approach the viewer.
 			local visibility = isFocused and 1 or math.clamp((depthY + 0.10) / 0.20, 0, 1)
-			local nodeSize = isFocused and 164 or (76 + math.floor(math.max(0, depthY) * 40))
+			local nodeSize = (isFocused and 164 or (76 + math.floor(math.max(0, depthY) * 40))) * 1.5
 			item.Button.Position = position
 			item.Button.Size = UDim2.fromOffset(nodeSize, nodeSize)
 			-- The node artwork is the visual surface. Never restore the
