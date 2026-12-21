@@ -2412,22 +2412,43 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			-- Fine luminous dashes form a living energy current over the connector.
 			-- Their sideways motion creates a traveling wave without changing node layout.
 			local segmentWaveParts = {}
+			local waveColor = segmentUnlocked
+				and Color3.fromRGB(255, 240, 190) -- very soft warm gold when unlocked
+				or Color3.fromRGB(222, 207, 180) -- creamy ivory with a muted brown tint
 			for waveIndex = 1, 18 do
+				local progress = (waveIndex - 0.5) / 18
+				-- Main flowing stroke.
 				local wavePart = create("Frame", {
 					Name = "ForteSubskillEnergyWave_" .. segment.Name .. "_" .. tostring(waveIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = segmentPosition,
 					Size = UDim2.fromOffset(4, 11),
-					BackgroundColor3 = Color3.fromRGB(196, 235, 255),
+					BackgroundColor3 = waveColor,
 					BackgroundTransparency = selectedSubskillIndex and 0.22 or 1,
 					BorderSizePixel = 0,
 					Rotation = 0,
 					ZIndex = 28,
 				}, nodeLayer)
 				corner(wavePart, 3)
+
+				-- A finer highlight follows the same wave, slightly offset and thinner.
+				local fineWavePart = create("Frame", {
+					Name = "ForteSubskillEnergyWaveFine_" .. segment.Name .. "_" .. tostring(waveIndex),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = segmentPosition,
+					Size = UDim2.fromOffset(2, 8),
+					BackgroundColor3 = waveColor,
+					BackgroundTransparency = selectedSubskillIndex and 0.38 or 1,
+					BorderSizePixel = 0,
+					Rotation = 0,
+					ZIndex = 29,
+				}, nodeLayer)
+				corner(fineWavePart, 2)
+
 				local waveData = {
 					Object = wavePart,
-					Progress = (waveIndex - 0.5) / 18,
+					FineObject = fineWavePart,
+					Progress = progress,
 					Length = segment.Length,
 					StartOffset = segment.StartOffset,
 					Phase = (segmentIndex - 1) * math.pi,
@@ -2447,8 +2468,12 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 						Size = UDim2.fromOffset(2, segment.Length),
 					}):Play()
 					for _, waveData in ipairs(segmentWaveParts) do
-						TweenService:Create(waveData.Object, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						-- Match the Subskill artwork entrance duration and stagger exactly.
+						TweenService:Create(waveData.Object, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 							BackgroundTransparency = 0.22,
+						}):Play()
+						TweenService:Create(waveData.FineObject, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							BackgroundTransparency = 0.38,
 						}):Play()
 					end
 					if segmentUnlocked then
@@ -2480,9 +2505,14 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					local progress = waveData.Progress
 					local phase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase
 					local horizontalOffset = math.sin(phase) * 4.2
-					wavePart.Position = UDim2.new(branchX, horizontalOffset, branchY,
-						waveData.StartOffset - waveData.Length * progress)
+					local verticalOffset = waveData.StartOffset - waveData.Length * progress
+					wavePart.Position = UDim2.new(branchX, horizontalOffset, branchY, verticalOffset)
 					wavePart.Rotation = math.cos(phase) * 23
+					local finePart = waveData.FineObject
+					if finePart and finePart.Parent then
+						finePart.Position = UDim2.new(branchX, horizontalOffset + 2, branchY, verticalOffset)
+						finePart.Rotation = math.cos(phase + 0.18) * 23
+					end
 				end
 			end
 		end)
