@@ -2424,7 +2424,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					Position = segmentPosition,
 					Size = UDim2.fromOffset(4, 11),
 					BackgroundColor3 = waveColor,
-					BackgroundTransparency = selectedSubskillIndex and 0.22 or 1,
+					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.22 or 1,
 					BorderSizePixel = 0,
 					Rotation = 0,
 					ZIndex = 28,
@@ -2438,7 +2438,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					Position = segmentPosition,
 					Size = UDim2.fromOffset(2, 8),
 					BackgroundColor3 = waveColor,
-					BackgroundTransparency = selectedSubskillIndex and 0.38 or 1,
+					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.34 or 1,
 					BorderSizePixel = 0,
 					Rotation = 0,
 					ZIndex = 29,
@@ -2467,14 +2467,16 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					TweenService:Create(centerLine, connectorTween, {
 						Size = UDim2.fromOffset(2, segment.Length),
 					}):Play()
-					for _, waveData in ipairs(segmentWaveParts) do
-						-- Match the Subskill artwork entrance duration and stagger exactly.
-						TweenService:Create(waveData.Object, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-							BackgroundTransparency = 0.22,
-						}):Play()
-						TweenService:Create(waveData.FineObject, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-							BackgroundTransparency = 0.38,
-						}):Play()
+					if segmentUnlocked then
+						for _, waveData in ipairs(segmentWaveParts) do
+							-- Energy appears only for unlocked Subskills, matching their reveal.
+							TweenService:Create(waveData.Object, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								BackgroundTransparency = 0.22,
+							}):Play()
+							TweenService:Create(waveData.FineObject, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								BackgroundTransparency = 0.34,
+							}):Play()
+						end
 					end
 					if segmentUnlocked then
 						TweenService:Create(outerGlow, connectorTween, {
@@ -2510,8 +2512,11 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					wavePart.Rotation = math.cos(phase) * 23
 					local finePart = waveData.FineObject
 					if finePart and finePart.Parent then
-						finePart.Position = UDim2.new(branchX, horizontalOffset + 2, branchY, verticalOffset)
-						finePart.Rotation = math.cos(phase + 0.18) * 23
+						-- The fine highlight travels in the opposite direction to create a braided flow.
+						local reversePhase = progress * math.pi * 4 + elapsed * 3.2 + waveData.Phase
+						local reverseOffset = math.sin(reversePhase) * 4.2
+						finePart.Position = UDim2.new(branchX, reverseOffset + 3, branchY, verticalOffset)
+						finePart.Rotation = math.cos(reversePhase) * 23
 					end
 				end
 			end
