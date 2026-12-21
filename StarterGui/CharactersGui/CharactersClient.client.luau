@@ -2060,45 +2060,6 @@ local function renderForte(key, owned)
 	local centerX, centerY = 0.49, 0.625
 	local tweenInfo = TweenInfo.new(0.68, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 
-	-- Scripted elliptical Forte rail: layered white glow and a clean bright core.
-	-- The short overlapping segments approximate a smooth oval without an image asset.
-	local railWidth = math.max(nodeLayer.AbsoluteSize.X, 1280)
-	local railHeight = math.max(nodeLayer.AbsoluteSize.Y, 720)
-	local railRadiusX, railRadiusY = 0.345, 0.155
-	local railSegments = 72
-	for segmentIndex = 1, railSegments do
-		local a1 = ((segmentIndex - 1) / railSegments) * math.pi * 2
-		local a2 = (segmentIndex / railSegments) * math.pi * 2
-		local x1, y1 = centerX + math.cos(a1) * railRadiusX, centerY + math.sin(a1) * railRadiusY
-		local x2, y2 = centerX + math.cos(a2) * railRadiusX, centerY + math.sin(a2) * railRadiusY
-		local dx, dy = (x2 - x1) * railWidth, (y2 - y1) * railHeight
-		local segmentLength = math.sqrt(dx * dx + dy * dy) + 2
-		local segmentAngle = math.deg(math.atan2(dy, dx))
-		local midpointX, midpointY = (x1 + x2) * 0.5, (y1 + y2) * 0.5
-		create("Frame", {
-			Name = "ForteRailGlow_" .. tostring(segmentIndex),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(midpointX, midpointY),
-			Size = UDim2.fromOffset(segmentLength, 12),
-			Rotation = segmentAngle,
-			BackgroundColor3 = Color3.fromRGB(205, 225, 255),
-			BackgroundTransparency = 0.88,
-			BorderSizePixel = 0,
-			ZIndex = 21,
-		}, nodeLayer)
-		create("Frame", {
-			Name = "ForteRailCore_" .. tostring(segmentIndex),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(midpointX, midpointY),
-			Size = UDim2.fromOffset(segmentLength, 3),
-			Rotation = segmentAngle,
-			BackgroundColor3 = Color3.fromRGB(235, 243, 255),
-			BackgroundTransparency = 0.24,
-			BorderSizePixel = 0,
-			ZIndex = 22,
-		}, nodeLayer)
-	end
-
 	local function nodePosition(index, rotation)
 		local angle = -math.pi / 2 + (index - 1) * step + rotation
 		local localX = math.cos(angle) * ellipseX
@@ -2378,36 +2339,42 @@ local function renderForte(key, owned)
 		local focusedPosition = nodePosition(selectedIndex, targetRotation)
 		local branchX, branchY = focusedPosition.X.Scale, focusedPosition.Y.Scale
 
-		-- Vertical connector linking the main Forte node to both unfolded subskills.
+		-- Connector runs from the center of the main skill artwork to the center of Subskill 2.
+		-- It reveals in sync with the second subskill's staggered entrance.
+		local connectorLength = 266
 		local subskillLineGlow = create("Frame", {
 			Name = "ForteSubskillConnectorGlow",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(branchX, 0, branchY, -76),
-			Size = UDim2.fromOffset(10, selectedSubskillIndex and 148 or 0),
+			Position = UDim2.new(branchX, 0, branchY, 0),
+			Size = UDim2.fromOffset(10, selectedSubskillIndex and connectorLength or 0),
 			BackgroundColor3 = Color3.fromRGB(214, 231, 255),
 			BackgroundTransparency = 0.78,
 			BorderSizePixel = 0,
-			ZIndex = 27,
+			ZIndex = 26,
 		}, nodeLayer)
 		local subskillLine = create("Frame", {
 			Name = "ForteSubskillConnector",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(branchX, 0, branchY, -76),
-			Size = UDim2.fromOffset(2, selectedSubskillIndex and 148 or 0),
+			Position = UDim2.new(branchX, 0, branchY, 0),
+			Size = UDim2.fromOffset(2, selectedSubskillIndex and connectorLength or 0),
 			BackgroundColor3 = Color3.fromRGB(235, 242, 255),
 			BackgroundTransparency = 0.12,
 			BorderSizePixel = 0,
-			ZIndex = 28,
+			ZIndex = 27,
 		}, nodeLayer)
 		if not selectedSubskillIndex then
 			task.spawn(function()
 				while not orbitFinished do task.wait() end
 				if not subskillLine.Parent then return end
-				TweenService:Create(subskillLineGlow, TweenInfo.new(0.72, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-					Size = UDim2.fromOffset(10, 148),
+				-- Subskill 2 starts 0.28s after Subskill 1 and takes 1.18s to unfold.
+				task.wait(0.28)
+				if not subskillLine.Parent then return end
+				local connectorTween = TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+				TweenService:Create(subskillLineGlow, connectorTween, {
+					Size = UDim2.fromOffset(10, connectorLength),
 				}):Play()
-				TweenService:Create(subskillLine, TweenInfo.new(0.72, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-					Size = UDim2.fromOffset(2, 148),
+				TweenService:Create(subskillLine, connectorTween, {
+					Size = UDim2.fromOffset(2, connectorLength),
 				}):Play()
 			end)
 		end
