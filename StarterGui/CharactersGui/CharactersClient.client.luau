@@ -368,7 +368,7 @@ ownership.Size = UDim2.new(1, -16, 0, 16)
 
 local tabs = create("Frame", {
 	Name = "SectionTabs", Position = UDim2.new(0.002, 0, 0.13, 0),
-	Size = UDim2.new(0, 62, 0.76, 0), BackgroundTransparency = 1,
+	Size = UDim2.new(0, 116, 0.76, 0), BackgroundTransparency = 1,
 }, body)
 
 -- Dedicated section workspace, separate from the left stats panel.
@@ -3546,7 +3546,7 @@ local function makeTab(sectionKey)
 		AutoButtonColor = false,
 	}, tabs)
 	button:SetAttribute("SectionTitle", SECTION_TITLES[sectionKey] or sectionKey)
-	corner(button, 23)
+	corner(button, 48)
 	local outline = stroke(button, selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171), selected and 0.22 or 0.84)
 	local sectionIcon = create("ImageLabel", {
 		Name = "SectionIcon",
@@ -3585,9 +3585,9 @@ local function makeTab(sectionKey)
 					tabStroke.Color = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171)
 					tabStroke.Transparency = isSelected and 0.22 or 0.84
 				end
-				sectionWaveTarget = isSelected and 1 or 0
 			end
 		end
+		sectionWaveTarget = 1
 		if selectedKey then
 			renderSection(selectedKey)
 		end
@@ -3604,7 +3604,7 @@ updateSectionHeader(activeSection)
 local sectionTrace = create("Frame", {
 	Name = "SectionContinuousTrace",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0, 57, 0, -22),
+	Position = UDim2.new(0, 105, 0, -22),
 	Size = UDim2.new(0, 1.5, 1, 44),
 	BackgroundColor3 = Color3.fromRGB(245, 248, 255),
 	BackgroundTransparency = 0.18,
@@ -3612,15 +3612,15 @@ local sectionTrace = create("Frame", {
 	ZIndex = 1,
 }, tabs)
 local sectionWaveParts = {}
-for waveIndex = 1, 64 do
-	local progress = (waveIndex - 0.5) / 64
+for waveIndex = 1, 96 do
+	local progress = (waveIndex - 0.5) / 96
 	local parts = {}
 	for filament = 1, 3 do
 		local part = create("Frame", {
 			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0, 57, progress, 0),
-			Size = UDim2.fromOffset(2, 6),
+			Position = UDim2.new(0, 105, progress, 0),
+			Size = UDim2.fromOffset(2, 12),
 			BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
@@ -3644,16 +3644,16 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	for _, wave in ipairs(sectionWaveParts) do
 		local waveY = wave.Progress * tabs.AbsoluteSize.Y
 		local distance = math.abs(waveY - selectedCenterY)
-		local localMask = math.clamp(1 - distance / 38, 0, 1)
+		local localMask = math.clamp(1 - distance / 62, 0, 1)
 		local localActivation = separation * localMask * localMask * (3 - 2 * localMask)
-		local phase = wave.Progress * math.pi * 4 - elapsed * 3.2
+		local phase = waveY * 0.085 - elapsed * 3.2
 		for filament, part in ipairs(wave.Parts) do
 			if part.Parent then
 				local phaseOffset = filament == 2 and 0.38 or (filament == 3 and -0.38 or 0)
 				local strandOffset = filament == 2 and -3.2 or (filament == 3 and 3.2 or 0)
 				local targetTransparency = filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)
 				part.BackgroundTransparency = 1 - (1 - targetTransparency) * localActivation
-				part.Position = UDim2.new(0, 57 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2) * localActivation + strandOffset * localActivation, wave.Progress, 0)
+				part.Position = UDim2.new(0, 105 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2) * localActivation + strandOffset * localActivation, wave.Progress, 0)
 				part.Rotation = math.cos(phase + phaseOffset) * 18 * localActivation
 			end
 		end
@@ -3668,12 +3668,12 @@ local function arrangeSectionNavigation()
 	end
 	local height = tabs.AbsoluteSize.Y
 	if height <= 0 then height = 430 end
-	local step = 66
-	local totalHeight = (#buttons - 1) * step + 60
+	local step = 124
+	local totalHeight = (#buttons - 1) * step + 96
 	local startY = math.max(0, (height - totalHeight) / 2)
 	for index, button in ipairs(buttons) do
 		button.AnchorPoint = Vector2.new(0, 0)
-		button.Size = UDim2.fromOffset(48, 48)
+		button.Size = UDim2.fromOffset(96, 96)
 		button.Position = UDim2.fromOffset(2, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 		local icon = button:FindFirstChild("SectionIcon")
