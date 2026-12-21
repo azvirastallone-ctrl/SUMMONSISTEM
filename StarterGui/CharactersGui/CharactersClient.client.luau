@@ -367,8 +367,8 @@ ownership.Position = UDim2.fromOffset(8, 58)
 ownership.Size = UDim2.new(1, -16, 0, 16)
 
 local tabs = create("Frame", {
-	Name = "SectionTabs", Position = UDim2.new(0.002, 0, 0.13, 0),
-	Size = UDim2.new(0, 116, 0.76, 0), BackgroundTransparency = 1,
+	Name = "SectionTabs", Position = UDim2.new(0.002, 0, 0.04, 0),
+	Size = UDim2.new(0, 116, 0.92, 0), BackgroundTransparency = 1,
 }, body)
 
 -- Dedicated section workspace, separate from the left stats panel.
