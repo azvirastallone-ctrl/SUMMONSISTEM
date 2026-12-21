@@ -2407,7 +2407,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			local waveColor = segmentUnlocked
 				and Color3.fromRGB(255, 240, 190)
 				or Color3.fromRGB(222, 207, 180)
-			local connectorWaveSamples = 180
+			local connectorWaveSamples = 220
 			local segmentWaveParts = {}
 			for waveIndex = 1, connectorWaveSamples do
 				local progress = (waveIndex - 0.5) / connectorWaveSamples
@@ -2480,26 +2480,24 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 
 			local waveConnection
 			local waveStartedAt = os.clock()
-			waveConnection = RunService.Heartbeat:Connect(function()
+			waveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 				if not nodeLayer.Parent then
 					waveConnection:Disconnect()
 					return
 				end
 				local elapsed = os.clock() - waveStartedAt
-				local function pointFor(filament, progress)
-					local phase = progress * math.pi * 4 - elapsed * 3.2 + (segmentIndex - 1) * math.pi
-					local gentleVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.10
-					if filament == 1 then
-						return math.sin(phase) * 3.6 * gentleVariation
-					elseif filament == 2 then
-						local finePhase = phase + 0.38
-						local fineVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.12
-						return math.sin(finePhase) * 4.2 * fineVariation + 3
-					else
-						local softPhase = phase - 0.38
-						local softVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.14
-						return math.sin(softPhase) * 4.4 * softVariation - 2
-					end
+				local function pointFor(filament, y)
+					local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or 0)
+					local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or 0)
+					local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
+					local speed = filament == 1 and 2.25 or (filament == 2 and 1.72 or 2.85)
+					local spatialFrequency = filament == 1 and 0.052 or (filament == 2 and 0.046 or 0.061)
+					local temporalFrequency = filament == 1 and 0.8 or (filament == 2 and 0.53 or 1.07)
+					local strandPhase = y * spatialFrequency - elapsed * speed + phaseOffset
+						+ math.sin(elapsed * temporalFrequency + y * 0.018) * (filament == 1 and 0.10 or 0.24)
+					local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67)
+						+ y * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
+					return (math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset)
 				end
 				for _, waveData in ipairs(segmentWaveParts) do
 					local progress1 = (waveData.Index - 1) / connectorWaveSamples
@@ -2508,11 +2506,11 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					local y2 = waveData.StartOffset - waveData.Length * progress2
 					for filament, part in ipairs({waveData.Object, waveData.FineObject, waveData.IrregularObject}) do
 						if part and part.Parent then
-							local x1 = pointFor(filament, progress1)
-							local x2 = pointFor(filament, progress2)
+							local x1 = pointFor(filament, y1)
+							local x2 = pointFor(filament, y2)
 							local dx, dy = x2 - x1, y2 - y1
 							part.Position = UDim2.new(branchX, (x1 + x2) * 0.5, branchY, (y1 + y2) * 0.5)
-							part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4, filament == 1 and 2.6 or 1.9)
+							part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4.0, filament == 1 and 2.6 or 1.9)
 							part.Rotation = math.deg(math.atan2(-dx, -dy))
 						end
 					end
