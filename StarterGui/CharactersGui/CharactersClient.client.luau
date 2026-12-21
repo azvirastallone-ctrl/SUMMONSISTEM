@@ -11,6 +11,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
 local Lighting = game:GetService("Lighting")
@@ -2372,6 +2373,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			{ Name = "Subskill1ToSubskill2", StartOffset = -154, Length = 112, Data = subskillNodes[2] },
 		}
 		local connectorTween = TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		local connectorWaveParts = {}
 		for segmentIndex, segment in ipairs(connectorSegments) do
 			local segmentUnlocked = segment.Data and segment.Data.Unlocked == true
 			local segmentPosition = UDim2.new(branchX, 0, branchY, segment.StartOffset)
@@ -2407,6 +2409,33 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				ZIndex = 27,
 			}, nodeLayer)
 
+			-- Fine luminous dashes form a living energy current over the connector.
+			-- Their sideways motion creates a traveling wave without changing node layout.
+			local segmentWaveParts = {}
+			for waveIndex = 1, 18 do
+				local wavePart = create("Frame", {
+					Name = "ForteSubskillEnergyWave_" .. segment.Name .. "_" .. tostring(waveIndex),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = segmentPosition,
+					Size = UDim2.fromOffset(4, 11),
+					BackgroundColor3 = Color3.fromRGB(196, 235, 255),
+					BackgroundTransparency = selectedSubskillIndex and 0.22 or 1,
+					BorderSizePixel = 0,
+					Rotation = 0,
+					ZIndex = 28,
+				}, nodeLayer)
+				corner(wavePart, 3)
+				local waveData = {
+					Object = wavePart,
+					Progress = (waveIndex - 0.5) / 18,
+					Length = segment.Length,
+					StartOffset = segment.StartOffset,
+					Phase = (segmentIndex - 1) * math.pi,
+				}
+				table.insert(segmentWaveParts, waveData)
+				table.insert(connectorWaveParts, waveData)
+			end
+
 			if not selectedSubskillIndex then
 				local revealDelay = (segmentIndex - 1) * 0.28
 				task.spawn(function()
@@ -2417,6 +2446,11 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					TweenService:Create(centerLine, connectorTween, {
 						Size = UDim2.fromOffset(2, segment.Length),
 					}):Play()
+					for _, waveData in ipairs(segmentWaveParts) do
+						TweenService:Create(waveData.Object, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							BackgroundTransparency = 0.22,
+						}):Play()
+					end
 					if segmentUnlocked then
 						TweenService:Create(outerGlow, connectorTween, {
 							Size = UDim2.fromOffset(10, segment.Length),
@@ -2430,6 +2464,28 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				end)
 			end
 		end
+
+		-- One lightweight heartbeat animates both connector waves in sync.
+		local waveConnection
+		local waveStartedAt = os.clock()
+		waveConnection = RunService.Heartbeat:Connect(function()
+			if not nodeLayer.Parent then
+				if waveConnection then waveConnection:Disconnect() end
+				return
+			end
+			local elapsed = os.clock() - waveStartedAt
+			for _, waveData in ipairs(connectorWaveParts) do
+				local wavePart = waveData.Object
+				if wavePart.Parent then
+					local progress = waveData.Progress
+					local phase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase
+					local horizontalOffset = math.sin(phase) * 4.2
+					wavePart.Position = UDim2.new(branchX, horizontalOffset, branchY,
+						waveData.StartOffset - waveData.Length * progress)
+					wavePart.Rotation = math.cos(phase) * 23
+				end
+			end
+		end)
 
 		for subIndex, subData in ipairs(subskillNodes) do
 			local isActive = selectedSubskillIndex == subIndex
