@@ -2116,7 +2116,7 @@ local function renderForte(key, owned)
 			Size = UDim2.fromScale(kafkaSkillIcons and 0.75 or 0.84, kafkaSkillIcons and 0.75 or 0.84),
 			BackgroundTransparency = 1,
 			Image = skillImageId,
-			ImageColor3 = Color3.fromRGB(103, 84, 52),
+			ImageColor3 = Color3.fromRGB(133, 118, 93),
 			ImageTransparency = skillImageId ~= "" and 0 or 1,
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 37,
@@ -2205,7 +2205,7 @@ local function renderForte(key, owned)
 				item.BaseImage.ImageTransparency = 1 - visibility
 			end
 			item.BaseImage.ImageColor3 = Color3.new(1, 1, 1)
-			item.SkillImage.ImageColor3 = Color3.fromRGB(103, 84, 52)
+			item.SkillImage.ImageColor3 = Color3.fromRGB(133, 118, 93)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
 			for _, pip in ipairs(item.Pips) do
 				pip.Image.ImageTransparency = 1 - visibility
