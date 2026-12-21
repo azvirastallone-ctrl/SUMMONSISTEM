@@ -2485,8 +2485,14 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					waveConnection:Disconnect()
 					return
 				end
+
 				local elapsed = os.clock() - waveStartedAt
-				local function pointFor(filament, y)
+
+				-- Use the exact continuous-stroke construction from the section selector:
+				-- sample both ends of every interval, then join them with one rotated,
+				-- slightly overlapping stroke. Only the coordinate system is adapted
+				-- to Forte's upward-running connector.
+				local function curvePoint(filament, y)
 					local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or 0)
 					local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or 0)
 					local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
@@ -2499,19 +2505,22 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 						+ y * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
 					return (math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset)
 				end
+
 				for _, waveData in ipairs(segmentWaveParts) do
 					local progress1 = (waveData.Index - 1) / connectorWaveSamples
 					local progress2 = waveData.Index / connectorWaveSamples
 					local y1 = waveData.StartOffset - waveData.Length * progress1
 					local y2 = waveData.StartOffset - waveData.Length * progress2
+
 					for filament, part in ipairs({waveData.Object, waveData.FineObject, waveData.IrregularObject}) do
 						if part and part.Parent then
-							local x1 = pointFor(filament, y1)
-							local x2 = pointFor(filament, y2)
-							local dx, dy = x2 - x1, y2 - y1
+							local x1 = curvePoint(filament, y1)
+							local x2 = curvePoint(filament, y2)
+							local dx = x2 - x1
+							local dy = y2 - y1
 							part.Position = UDim2.new(branchX, (x1 + x2) * 0.5, branchY, (y1 + y2) * 0.5)
 							part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4.0, filament == 1 and 2.6 or 1.9)
-							part.Rotation = math.deg(math.atan2(-dx, -dy))
+							part.Rotation = math.deg(math.atan2(dy, dx))
 						end
 					end
 				end
