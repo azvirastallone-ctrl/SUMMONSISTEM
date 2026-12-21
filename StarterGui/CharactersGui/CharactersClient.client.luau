@@ -2407,7 +2407,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			local waveColor = segmentUnlocked
 				and Color3.fromRGB(255, 240, 190)
 				or Color3.fromRGB(222, 207, 180)
-			local connectorWaveSamples = 220
+			-- Keep each stroke close to the selector's on-screen segment length instead of creating sub-pixel fragments.
+			local connectorWaveSamples = math.max(48, math.ceil(segment.Length / 2.6))
 			local segmentWaveParts = {}
 			for waveIndex = 1, connectorWaveSamples do
 				local progress = (waveIndex - 0.5) / connectorWaveSamples
@@ -2492,7 +2493,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				-- sample both ends of every interval, then join them with one rotated,
 				-- slightly overlapping stroke. Only the coordinate system is adapted
 				-- to Forte's upward-running connector.
-				local function curvePoint(filament, y)
+				local function curvePoint(filament, y, progress)
 					local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or 0)
 					local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or 0)
 					local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
@@ -2503,7 +2504,9 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 						+ math.sin(elapsed * temporalFrequency + y * 0.018) * (filament == 1 and 0.10 or 0.24)
 					local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67)
 						+ y * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
-					return (math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset)
+					-- All three strands converge smoothly at both node centers and fan out between them.
+					local convergence = math.sin(math.pi * math.clamp(progress, 0, 1))
+					return (math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset) * convergence
 				end
 
 				for _, waveData in ipairs(segmentWaveParts) do
@@ -2514,8 +2517,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 
 					for filament, part in ipairs({waveData.Object, waveData.FineObject, waveData.IrregularObject}) do
 						if part and part.Parent then
-							local x1 = curvePoint(filament, y1)
-							local x2 = curvePoint(filament, y2)
+							local x1 = curvePoint(filament, y1, progress1)
+							local x2 = curvePoint(filament, y2, progress2)
 							local dx = x2 - x1
 							local dy = y2 - y1
 							part.Position = UDim2.new(branchX, (x1 + x2) * 0.5, branchY, (y1 + y2) * 0.5)
