@@ -1914,6 +1914,22 @@ local function renderForte(key, owned)
 	end
 	local skills = owned and owned.Skills or {}
 	local characterForte = ((Config.ForteSkills or {})[key]) or {}
+	-- Kafka uses her own spider/thread-themed combat symbols.
+	-- Other Resonators continue using their existing character-specific icons.
+	local kafkaSkillIcons = key == "Kafka" and {
+		Attack1 = "rbxassetid://99675315370519",
+		Attack2 = "rbxassetid://136716519872225",
+		Attack3 = "rbxassetid://128099753075313",
+		Attack4 = "rbxassetid://129781650328081",
+		Attack5 = "rbxassetid://94691312695001",
+		Ability1 = "rbxassetid://123660902905273",
+		Ability2 = "rbxassetid://123660902905273",
+		Ability3 = "rbxassetid://100621492708675",
+		CounterAttack = "rbxassetid://72472819738793",
+		Passive = "rbxassetid://70645014938908",
+		Ultimate = "rbxassetid://132484137300410",
+	} or nil
+
 	local function getSkillInfo(skillKey)
 		local custom = characterForte[skillKey]
 		local fallback = FORTE_INFO[skillKey] or {skillKey, "Description pending."}
@@ -2089,13 +2105,14 @@ local function renderForte(key, owned)
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 36,
 		}, node)
-		local skillIconId = (forteUI.SkillIcons and forteUI.SkillIcons[entry.Key]) or info.Icon or ""
+		local skillIconId = (kafkaSkillIcons and kafkaSkillIcons[entry.Key])
+			or (forteUI.SkillIcons and forteUI.SkillIcons[entry.Key]) or info.Icon or ""
 		local skillImageId = Assets.Image(skillIconId)
 		local skillImage = create("ImageLabel", {
 			Name = "SkillArtwork",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.56, 0.56),
+			Size = UDim2.fromScale(kafkaSkillIcons and 0.5 or 0.56, kafkaSkillIcons and 0.5 or 0.56),
 			BackgroundTransparency = 1,
 			Image = skillImageId,
 			ImageColor3 = isSelected and Color3.fromRGB(255, 248, 224)
