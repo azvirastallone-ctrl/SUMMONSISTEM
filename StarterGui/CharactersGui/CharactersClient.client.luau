@@ -2358,7 +2358,9 @@ local function renderForte(key, owned)
 				Position = UDim2.fromScale(0.5, 0.5),
 				Size = UDim2.fromScale(1, 1),
 				BackgroundTransparency = 1,
-				Image = "rbxassetid://126591112345490",
+				-- Unlocked subskills permanently use the active-node artwork.
+				-- The state comes from owned.Subskills, so it survives reopening Forte.
+				Image = subData.Unlocked and "rbxassetid://89753847528224" or "rbxassetid://126591112345490",
 				ImageTransparency = 1,
 				ScaleType = Enum.ScaleType.Fit,
 				ZIndex = 28,
