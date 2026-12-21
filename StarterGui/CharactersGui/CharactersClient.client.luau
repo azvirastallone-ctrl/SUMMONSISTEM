@@ -2266,7 +2266,42 @@ local function renderForte(key, owned)
 		AutoButtonColor = false,
 		ZIndex = 42,
 	}, resonanceLayer)
-	nextButton.Activated:Connect(function() moveSelection(-1) end)
+	
+nextButton.Activated:Connect(function() moveSelection(-1) end)
+
+	-- Subtle pointer feedback: enlarge on hover, compress on click, then
+	-- return smoothly to the hovered/default size without changing placement.
+	local function addArrowFeedback(arrow)
+		local hovered = false
+		local activeTween
+		local function animateSize(size, duration, easingStyle)
+			if activeTween then activeTween:Cancel() end
+			activeTween = TweenService:Create(arrow, TweenInfo.new(
+				duration, easingStyle or Enum.EasingStyle.Quad, Enum.EasingDirection.Out
+			), {Size = UDim2.fromOffset(size, size)})
+			activeTween:Play()
+		end
+
+		arrow.MouseEnter:Connect(function()
+			hovered = true
+			animateSize(78, 0.16)
+		end)
+		arrow.MouseLeave:Connect(function()
+			hovered = false
+			animateSize(68, 0.16)
+		end)
+		arrow.Activated:Connect(function()
+			animateSize(58, 0.07, Enum.EasingStyle.Quad)
+			task.delay(0.08, function()
+				if arrow.Parent then
+					animateSize(hovered and 78 or 68, 0.18, Enum.EasingStyle.Back)
+				end
+			end)
+		end)
+	end
+
+	addArrowFeedback(previous)
+	addArrowFeedback(nextButton)
 
 	if selectedIndex then
 		local entry = entries[selectedIndex]
