@@ -3690,11 +3690,12 @@ local function arrangeSectionNavigation()
 	if height <= 0 then height = 430 end
 	local step = 100
 	local totalHeight = (#buttons - 1) * step + 72
-	local startY = math.max(0, (height - totalHeight) / 2)
+	local startY = math.max(0, (height - totalHeight) / 2) + 34
 	for index, button in ipairs(buttons) do
 		button.AnchorPoint = Vector2.new(0, 0)
 		button.Size = UDim2.fromOffset(72, 72)
-		button.Position = UDim2.fromOffset(2, startY + (index - 1) * step)
+		-- Center each 72px button in the 81px space left of the separator.
+		button.Position = UDim2.fromOffset((81 - 72) / 2, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 		local icon = button:FindFirstChild("SectionIcon")
 		if icon then
