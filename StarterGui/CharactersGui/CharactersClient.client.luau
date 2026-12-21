@@ -2294,7 +2294,10 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			animateSize(58, 0.07, Enum.EasingStyle.Quad)
 			task.delay(0.08, function()
 				if arrow.Parent then
-					animateSize(hovered and 78 or 68, 0.18, Enum.EasingStyle.Back)
+					-- Keep the hover scale after activation; MouseLeave will still
+					-- return it to its base size when the pointer actually leaves.
+					hovered = true
+					animateSize(78, 0.18, Enum.EasingStyle.Back)
 				end
 			end)
 		end)
