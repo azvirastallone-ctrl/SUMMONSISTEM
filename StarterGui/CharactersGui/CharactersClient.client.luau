@@ -2415,8 +2415,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			local waveColor = segmentUnlocked
 				and Color3.fromRGB(255, 240, 190) -- very soft warm gold when unlocked
 				or Color3.fromRGB(222, 207, 180) -- creamy ivory with a muted brown tint
-			for waveIndex = 1, 32 do
-				local progress = (waveIndex - 0.5) / 32
+			for waveIndex = 1, 48 do
+				local progress = (waveIndex - 0.5) / 48
 				-- Main flowing stroke.
 				local wavePart = create("Frame", {
 					Name = "ForteSubskillEnergyWave_" .. segment.Name .. "_" .. tostring(waveIndex),
@@ -2524,26 +2524,31 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				local wavePart = waveData.Object
 				if wavePart.Parent then
 					local progress = waveData.Progress
+					-- All three energy filaments travel upward along the connector.
+					-- Small, slow variations keep the flow organic without harsh wobbling.
 					local phase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase
-					local horizontalOffset = math.sin(phase) * 4.2
 					local verticalOffset = waveData.StartOffset - waveData.Length * progress
+					local gentleVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.10
+					local horizontalOffset = math.sin(phase) * 3.6 * gentleVariation
 					wavePart.Position = UDim2.new(branchX, horizontalOffset, branchY, verticalOffset)
-					wavePart.Rotation = math.cos(phase) * 23
+					wavePart.Rotation = math.cos(phase) * 18
 					local finePart = waveData.FineObject
 					if finePart and finePart.Parent then
-						-- The fine highlight travels in the opposite direction to create a braided flow.
-						local reversePhase = progress * math.pi * 4 + elapsed * 3.2 + waveData.Phase
-						local reverseOffset = math.sin(reversePhase) * 4.2
-						finePart.Position = UDim2.new(branchX, reverseOffset + 3, branchY, verticalOffset)
-						finePart.Rotation = math.cos(reversePhase) * 23
+						local finePhase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase + 1.05
+						local fineVariation = 1 + math.sin(elapsed * 0.58 + progress * 4.2 + 1.3) * 0.09
+						local fineOffset = math.sin(finePhase) * 3.4 * fineVariation
+						finePart.Position = UDim2.new(branchX, fineOffset + 3, branchY, verticalOffset)
+						finePart.Rotation = math.cos(finePhase) * 17
 					end
 					local irregularPart = waveData.IrregularObject
 					if irregularPart and irregularPart.Parent then
-						-- Smooth, regular wave motion, matching the main energy stream.
-						local smoothPhase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase + 1.1
-						local smoothOffset = math.sin(smoothPhase) * 4.2
-						irregularPart.Position = UDim2.new(branchX, smoothOffset - 2, branchY, verticalOffset)
-						irregularPart.Rotation = math.cos(smoothPhase) * 23
+						local softPhase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase + 2.1
+						local softVariation = 1 + math.sin(elapsed * 0.83 + progress * 6 + 0.7) * 0.13
+						local softOffset = math.sin(softPhase) * 3.2 * softVariation
+							+ math.sin(softPhase * 1.65 + waveData.IrregularPhase) * 0.65
+						irregularPart.Position = UDim2.new(branchX, softOffset - 2, branchY, verticalOffset)
+						irregularPart.Rotation = math.cos(softPhase) * 17
+							+ math.sin(softPhase * 1.35 + waveData.IrregularPhase) * 4
 					end
 				end
 			end
