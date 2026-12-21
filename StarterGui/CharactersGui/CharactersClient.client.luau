@@ -3649,14 +3649,16 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 		local phase = waveY * 0.052 - elapsed * 2.25
 		for filament, part in ipairs(wave.Parts) do
 			if part.Parent then
-				local phaseOffset = filament == 2 and 0.16 or (filament == 3 and -0.16 or 0)
-				local strandOffset = filament == 2 and -1.35 or (filament == 3 and 1.35 or 0)
-				local amplitude = filament == 1 and 7.2 or 7.8
-				local targetTransparency = filament == 1 and 0.10 or (filament == 2 and 0.28 or 0.36)
-				local strandPhase = phase + phaseOffset + math.sin(elapsed * 0.8 + waveY * 0.018) * 0.10
+				local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or 0)
+				local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or 0)
+				local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
+				local speed = filament == 1 and 2.25 or (filament == 2 and 1.72 or 2.85)
+				local targetTransparency = filament == 1 and 0.08 or (filament == 2 and 0.22 or 0.30)
+				local strandPhase = waveY * (filament == 1 and 0.052 or (filament == 2 and 0.046 or 0.061)) - elapsed * speed + phaseOffset + math.sin(elapsed * (filament == 1 and 0.8 or (filament == 2 and 0.53 or 1.07)) + waveY * 0.018) * (filament == 1 and 0.10 or 0.24)
+				local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67) + waveY * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
 				part.BackgroundTransparency = 1 - (1 - targetTransparency) * localActivation
-				part.Position = UDim2.new(0, 81 + math.sin(strandPhase) * amplitude * localActivation + strandOffset * localActivation, wave.Progress, 0)
-				part.Rotation = math.cos(strandPhase) * 9 * localActivation
+				part.Position = UDim2.new(0, 81 + (math.sin(strandPhase) * amplitude + secondaryMotion) * localActivation + strandOffset * localActivation, wave.Progress, 0)
+				part.Rotation = math.cos(strandPhase) * (filament == 1 and 9 or 13) * localActivation
 			end
 		end
 	end
