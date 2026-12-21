@@ -2524,23 +2524,21 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					wavePart.Rotation = math.cos(phase) * 18
 					local finePart = waveData.FineObject
 					if finePart and finePart.Parent then
-						local finePhase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase + 1.05
-						local fineVariation = 1 + math.sin(elapsed * 0.78 + progress * 5.1 + 1.3) * 0.20
-						local fineOffset = math.sin(finePhase) * 3.8 * fineVariation
-							+ math.sin(finePhase * 1.55 + waveData.IrregularPhase) * 0.9
+						-- Keep the thin filaments synchronized with the main white wave.
+						-- Small phase offsets preserve separation without making them drift apart.
+						local finePhase = phase + 0.38
+						local fineVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.12
+						local fineOffset = math.sin(finePhase) * 4.2 * fineVariation
 						finePart.Position = UDim2.new(branchX, fineOffset + 3, branchY, verticalOffset)
-						finePart.Rotation = math.cos(finePhase) * 19
-							+ math.sin(finePhase * 1.3 + waveData.IrregularPhase) * 6
+						finePart.Rotation = math.cos(finePhase) * 20
 					end
 					local irregularPart = waveData.IrregularObject
 					if irregularPart and irregularPart.Parent then
-						local softPhase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase + 2.1
-						local softVariation = 1 + math.sin(elapsed * 0.96 + progress * 6.8 + 0.7) * 0.26
-						local softOffset = math.sin(softPhase) * 3.8 * softVariation
-							+ math.sin(softPhase * 1.72 + waveData.IrregularPhase) * 1.25
+						local softPhase = phase - 0.38
+						local softVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.14
+						local softOffset = math.sin(softPhase) * 4.4 * softVariation
 						irregularPart.Position = UDim2.new(branchX, softOffset - 2, branchY, verticalOffset)
-						irregularPart.Rotation = math.cos(softPhase) * 19
-							+ math.sin(softPhase * 1.45 + waveData.IrregularPhase) * 8
+						irregularPart.Rotation = math.cos(softPhase) * 20
 					end
 				end
 			end
