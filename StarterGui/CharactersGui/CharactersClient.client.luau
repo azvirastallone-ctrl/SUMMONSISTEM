@@ -2399,7 +2399,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				Position = segmentPosition,
 				Size = UDim2.fromOffset(2, segmentHeight),
 				BackgroundColor3 = Color3.fromRGB(235, 242, 255),
-				BackgroundTransparency = segmentUnlocked and 1 or 0.12,
+				BackgroundTransparency = 0.12,
 				BorderSizePixel = 0,
 				ZIndex = 27,
 			}, nodeLayer)
