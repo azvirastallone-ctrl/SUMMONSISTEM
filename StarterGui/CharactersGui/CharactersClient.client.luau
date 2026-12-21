@@ -3527,7 +3527,9 @@ local function updateSectionHeader(sectionKey)
 		or (sectionKey == "Forte" and "SKILL TREE  /  RESONANCE TALENTS" or "RESONATOR ARCHIVE")
 end
 
-local sectionWaveSets = {}
+local sectionWaveSet = nil
+local sectionWaveTarget = activeSection and 1 or 0
+local sectionWaveSeparation = sectionWaveTarget
 
 local function makeTab(sectionKey)
 	local selected = activeSection == sectionKey
@@ -3557,38 +3559,7 @@ local function makeTab(sectionKey)
 		ScaleType = Enum.ScaleType.Fit,
 	}, button)
 	-- White idle trace stays beside each tab; only the selected tab receives moving filaments.
-	local baseTrace = create("Frame", {
-		Name = "SectionBaseTrace",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0, -7, 0.5, 0),
-		Size = UDim2.fromOffset(1.5, 48),
-		BackgroundColor3 = Color3.fromRGB(245, 248, 255),
-		BackgroundTransparency = selected and 1 or 0.18,
-		BorderSizePixel = 0,
-		ZIndex = 1,
-	}, button)
-	local waveSet = {BaseTrace = baseTrace, Separation = selected and 1 or 0, Target = selected and 1 or 0}
-	for waveIndex = 1, 32 do
-		local progress = (waveIndex - 0.5) / 32
-		local parts = {}
-		for filament = 1, 3 do
-			local part = create("Frame", {
-				Name = "SectionWave_" .. waveIndex .. "_" .. filament,
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0, -7, progress, 0),
-				Size = UDim2.fromOffset(2, filament == 1 and 5 or 4),
-				BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
-				BackgroundTransparency = selected and (filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)) or 1,
-				BorderSizePixel = 0,
-				Visible = true,
-				ZIndex = 3,
-			}, button)
-			corner(part, 2)
-			parts[filament] = part
-		end
-		table.insert(waveSet, {Parts = parts, Progress = progress})
-	end
-	sectionWaveSets[sectionKey] = waveSet
+	-- The navigation trace is now a single shared element behind the entire section list.
 
 	button.MouseEnter:Connect(function()
 		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = 0.05}):Play()
@@ -3614,10 +3585,7 @@ local function makeTab(sectionKey)
 					tabStroke.Color = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171)
 					tabStroke.Transparency = isSelected and 0.22 or 0.84
 				end
-				local waveSet = sectionWaveSets[tabButton.Name]
-				if waveSet then
-					waveSet.Target = isSelected and 1 or 0
-				end
+				sectionWaveTarget = isSelected and 1 or 0
 			end
 		end
 		if selectedKey then
@@ -3631,29 +3599,55 @@ for _, sectionKey in ipairs(SECTION_ORDER) do
 end
 updateSectionHeader(activeSection)
 
--- One shared heartbeat keeps the selected navigation wave smooth and bounded to its button.
+-- One continuous trace spans the full navigation rail, extending beyond the first and last section.
+local sectionTrace = create("Frame", {
+	Name = "SectionContinuousTrace",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0, -5, 0, -22),
+	Size = UDim2.new(0, 1.5, 1, 44),
+	BackgroundColor3 = Color3.fromRGB(245, 248, 255),
+	BackgroundTransparency = 0.18,
+	BorderSizePixel = 0,
+	ZIndex = 1,
+}, tabs)
+local sectionWaveParts = {}
+for waveIndex = 1, 64 do
+	local progress = (waveIndex - 0.5) / 64
+	local parts = {}
+	for filament = 1, 3 do
+		local part = create("Frame", {
+			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0, -5, progress, 0),
+			Size = UDim2.fromOffset(2, 6),
+			BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		}, tabs)
+		corner(part, 2)
+		parts[filament] = part
+	end
+	table.insert(sectionWaveParts, {Parts = parts, Progress = progress})
+end
+
 local sectionWaveStarted = os.clock()
 local sectionWaveConnection
 sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	local elapsed = os.clock() - sectionWaveStarted
-	for sectionKey, waveSet in pairs(sectionWaveSets) do
-		-- The three strands begin merged into one continuous white trace, then physically separate.
-		waveSet.Separation += (waveSet.Target - waveSet.Separation) * math.min(1, deltaTime * 5.5)
-		local separation = waveSet.Separation
-		if waveSet.BaseTrace and waveSet.BaseTrace.Parent then
-			waveSet.BaseTrace.BackgroundTransparency = 0.18 + separation * 0.82
-		end
-		for _, wave in ipairs(waveSet) do
-			local phase = wave.Progress * math.pi * 4 - elapsed * 3.2
-			for filament, part in ipairs(wave.Parts) do
-				if part.Parent then
-					local phaseOffset = filament == 2 and 0.38 or (filament == 3 and -0.38 or 0)
-					local strandOffset = filament == 2 and -3.2 or (filament == 3 and 3.2 or 0)
-					local targetTransparency = filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)
-					part.BackgroundTransparency = 1 - (1 - targetTransparency) * separation
-					part.Position = UDim2.new(0, -7 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2) * separation + strandOffset * separation, wave.Progress, 0)
-					part.Rotation = math.cos(phase + phaseOffset) * 18 * separation
-				end
+	sectionWaveSeparation += (sectionWaveTarget - sectionWaveSeparation) * math.min(1, deltaTime * 5.5)
+	local separation = sectionWaveSeparation
+	sectionTrace.BackgroundTransparency = 0.18 + separation * 0.82
+	for _, wave in ipairs(sectionWaveParts) do
+		local phase = wave.Progress * math.pi * 4 - elapsed * 3.2
+		for filament, part in ipairs(wave.Parts) do
+			if part.Parent then
+				local phaseOffset = filament == 2 and 0.38 or (filament == 3 and -0.38 or 0)
+				local strandOffset = filament == 2 and -3.2 or (filament == 3 and 3.2 or 0)
+				local targetTransparency = filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)
+				part.BackgroundTransparency = 1 - (1 - targetTransparency) * separation
+				part.Position = UDim2.new(0, -5 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2) * separation + strandOffset * separation, wave.Progress, 0)
+				part.Rotation = math.cos(phase + phaseOffset) * 18 * separation
 			end
 		end
 	end
