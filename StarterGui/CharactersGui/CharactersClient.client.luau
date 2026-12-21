@@ -3612,15 +3612,17 @@ local sectionTrace = create("Frame", {
 	ZIndex = 1,
 }, tabs)
 local sectionWaveParts = {}
-for waveIndex = 1, 180 do
-	local progress = (waveIndex - 0.5) / 180
+-- Higher vertical sampling and shorter overlapping segments reduce the stair-step appearance.
+local sectionWaveSamples = 420
+for waveIndex = 1, sectionWaveSamples do
+	local progress = (waveIndex - 0.5) / sectionWaveSamples
 	local parts = {}
 	for filament = 1, 3 do
 		local part = create("Frame", {
 			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0, 81, progress, 0),
-			Size = UDim2.fromOffset(filament == 1 and 2.5 or 1.5, 5.5),
+			Size = UDim2.fromOffset(filament == 1 and 2.5 or 1.5, 2.5),
 			BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
