@@ -2539,15 +2539,11 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					end
 					local irregularPart = waveData.IrregularObject
 					if irregularPart and irregularPart.Parent then
-						-- Layered, incommensurate oscillations create an uneven, breathing motion.
-						local irregularPhase = elapsed * (1.35 + (waveData.Progress % 0.23) * 4)
-							+ waveData.IrregularPhase + progress * math.pi * 6
-						local irregularOffset = math.sin(irregularPhase) * 5.8
-							+ math.sin(irregularPhase * 2.37 + 1.4) * 2.1
-							+ math.cos(irregularPhase * 0.63) * 1.7
-						local irregularVertical = verticalOffset + math.sin(irregularPhase * 1.31) * 1.8
-						irregularPart.Position = UDim2.new(branchX, irregularOffset - 2, branchY, irregularVertical)
-						irregularPart.Rotation = math.sin(irregularPhase * 1.7) * 34
+						-- Smooth, regular wave motion, matching the main energy stream.
+						local smoothPhase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase + 1.1
+						local smoothOffset = math.sin(smoothPhase) * 4.2
+						irregularPart.Position = UDim2.new(branchX, smoothOffset - 2, branchY, verticalOffset)
+						irregularPart.Rotation = math.cos(smoothPhase) * 23
 					end
 				end
 			end
