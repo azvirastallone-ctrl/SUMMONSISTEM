@@ -2445,13 +2445,29 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				}, nodeLayer)
 				corner(fineWavePart, 2)
 
+				-- Third thin filament: deliberately less regular, like loose energy sparks.
+				local irregularWavePart = create("Frame", {
+					Name = "ForteSubskillEnergyWaveIrregular_" .. segment.Name .. "_" .. tostring(waveIndex),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = segmentPosition,
+					Size = UDim2.fromOffset(2, 8),
+					BackgroundColor3 = waveColor,
+					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.42 or 1,
+					BorderSizePixel = 0,
+					Rotation = 0,
+					ZIndex = 30,
+				}, nodeLayer)
+				corner(irregularWavePart, 2)
+
 				local waveData = {
 					Object = wavePart,
 					FineObject = fineWavePart,
+					IrregularObject = irregularWavePart,
 					Progress = progress,
 					Length = segment.Length,
 					StartOffset = segment.StartOffset,
 					Phase = (segmentIndex - 1) * math.pi,
+					IrregularPhase = waveIndex * 1.731 + segmentIndex * 2.17,
 				}
 				table.insert(segmentWaveParts, waveData)
 				table.insert(connectorWaveParts, waveData)
@@ -2475,6 +2491,9 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 							}):Play()
 							TweenService:Create(waveData.FineObject, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 								BackgroundTransparency = 0.34,
+							}):Play()
+							TweenService:Create(waveData.IrregularObject, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+								BackgroundTransparency = 0.42,
 							}):Play()
 						end
 					end
@@ -2517,6 +2536,18 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 						local reverseOffset = math.sin(reversePhase) * 4.2
 						finePart.Position = UDim2.new(branchX, reverseOffset + 3, branchY, verticalOffset)
 						finePart.Rotation = math.cos(reversePhase) * 23
+					end
+					local irregularPart = waveData.IrregularObject
+					if irregularPart and irregularPart.Parent then
+						-- Layered, incommensurate oscillations create an uneven, breathing motion.
+						local irregularPhase = elapsed * (1.35 + (waveData.Progress % 0.23) * 4)
+							+ waveData.IrregularPhase + progress * math.pi * 6
+						local irregularOffset = math.sin(irregularPhase) * 5.8
+							+ math.sin(irregularPhase * 2.37 + 1.4) * 2.1
+							+ math.cos(irregularPhase * 0.63) * 1.7
+						local irregularVertical = verticalOffset + math.sin(irregularPhase * 1.31) * 1.8
+						irregularPart.Position = UDim2.new(branchX, irregularOffset - 2, branchY, irregularVertical)
+						irregularPart.Rotation = math.sin(irregularPhase * 1.7) * 34
 					end
 				end
 			end
