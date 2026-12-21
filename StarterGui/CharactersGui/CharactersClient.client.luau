@@ -2141,7 +2141,7 @@ local function renderForte(key, owned)
 					Position = UDim2.new(0.5, subIndex == 1 and -17 or 17, 1, 5),
 					Size = UDim2.fromOffset(18, 18),
 					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = isSubskillActive and 0 or 1,
+					BackgroundTransparency = 1, -- Keep the outer marker hollow; only the center fills when active.
 					BorderSizePixel = 0,
 					ZIndex = 38,
 				}, node)
