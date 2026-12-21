@@ -2368,134 +2368,84 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 		}
 		local connectorTween = TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		local connectorWaveParts = {}
-		for segmentIndex, segment in ipairs(connectorSegments) do
-			local segmentUnlocked = segment.Data and segment.Data.Unlocked == true
-			local segmentPosition = UDim2.new(branchX, 0, branchY, segment.StartOffset)
-			local segmentHeight = selectedSubskillIndex and segment.Length or 0
-			local outerGlow = create("Frame", {
-				Name = "ForteSubskillConnectorOuter_" .. segment.Name,
-				AnchorPoint = Vector2.new(0.5, 1),
+		local waveColor = segmentUnlocked
+			and Color3.fromRGB(255, 240, 190)
+			or Color3.fromRGB(222, 207, 180)
+		-- Dense connected strokes replace separated dashes, matching the smooth section navigation trace.
+		local connectorWaveSamples = 180
+		for waveIndex = 1, connectorWaveSamples do
+			local progress = (waveIndex - 0.5) / connectorWaveSamples
+			local wavePart = create("Frame", {
+				Name = "ForteSubskillEnergyWave_" .. segment.Name .. "_" .. tostring(waveIndex),
+				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = segmentPosition,
-				Size = UDim2.fromOffset(10, segmentHeight),
-				BackgroundColor3 = Color3.fromRGB(214, 231, 255),
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				ZIndex = 25,
-			}, nodeLayer)
-			local innerGlow = create("Frame", {
-				Name = "ForteSubskillConnectorInner_" .. segment.Name,
-				AnchorPoint = Vector2.new(0.5, 1),
-				Position = segmentPosition,
-				Size = UDim2.fromOffset(5, segmentHeight),
-				BackgroundColor3 = Color3.fromRGB(225, 237, 255),
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				ZIndex = 26,
-			}, nodeLayer)
-			local centerLine = create("Frame", {
-				Name = "ForteSubskillConnectorCenter_" .. segment.Name,
-				AnchorPoint = Vector2.new(0.5, 1),
-				Position = segmentPosition,
-				Size = UDim2.fromOffset(2, segmentHeight),
-				BackgroundColor3 = Color3.fromRGB(235, 242, 255),
-				BackgroundTransparency = segmentUnlocked and 1 or 0.12,
+				Size = UDim2.fromOffset(2.6, 5),
+				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+				BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.22 or 1,
 				BorderSizePixel = 0,
 				ZIndex = 27,
 			}, nodeLayer)
+			corner(wavePart, 3)
 
-			-- Fine luminous dashes form a living energy current over the connector.
-			-- Their sideways motion creates a traveling wave without changing node layout.
-			local segmentWaveParts = {}
-			local waveColor = segmentUnlocked
-				and Color3.fromRGB(255, 240, 190) -- very soft warm gold when unlocked
-				or Color3.fromRGB(222, 207, 180) -- creamy ivory with a muted brown tint
-			for waveIndex = 1, 48 do
-				local progress = (waveIndex - 0.5) / 48
-				-- Main flowing stroke.
-				local wavePart = create("Frame", {
-					Name = "ForteSubskillEnergyWave_" .. segment.Name .. "_" .. tostring(waveIndex),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = segmentPosition,
-					Size = UDim2.fromOffset(2, 13),
-					BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.22 or 1,
-					BorderSizePixel = 0,
-					Rotation = 0,
-					ZIndex = 27,
-				}, nodeLayer)
-				corner(wavePart, 3)
+			local fineWavePart = create("Frame", {
+				Name = "ForteSubskillEnergyWaveFine_" .. segment.Name .. "_" .. tostring(waveIndex),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = segmentPosition,
+				Size = UDim2.fromOffset(1.9, 5),
+				BackgroundColor3 = waveColor,
+				BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.34 or 1,
+				BorderSizePixel = 0,
+				ZIndex = 27,
+			}, nodeLayer)
+			corner(fineWavePart, 2)
 
-				-- A finer highlight follows the same wave, slightly offset and thinner.
-				local fineWavePart = create("Frame", {
-					Name = "ForteSubskillEnergyWaveFine_" .. segment.Name .. "_" .. tostring(waveIndex),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = segmentPosition,
-					Size = UDim2.fromOffset(2, 11),
-					BackgroundColor3 = waveColor,
-					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.34 or 1,
-					BorderSizePixel = 0,
-					Rotation = 0,
-					ZIndex = 27,
-				}, nodeLayer)
-				corner(fineWavePart, 2)
+			local irregularWavePart = create("Frame", {
+				Name = "ForteSubskillEnergyWaveIrregular_" .. segment.Name .. "_" .. tostring(waveIndex),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = segmentPosition,
+				Size = UDim2.fromOffset(1.9, 5),
+				BackgroundColor3 = waveColor,
+				BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.42 or 1,
+				BorderSizePixel = 0,
+				ZIndex = 27,
+			}, nodeLayer)
+			corner(irregularWavePart, 2)
 
-				-- Third thin filament: deliberately less regular, like loose energy sparks.
-				local irregularWavePart = create("Frame", {
-					Name = "ForteSubskillEnergyWaveIrregular_" .. segment.Name .. "_" .. tostring(waveIndex),
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = segmentPosition,
-					Size = UDim2.fromOffset(2, 11),
-					BackgroundColor3 = waveColor,
-					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.42 or 1,
-					BorderSizePixel = 0,
-					Rotation = 0,
-					ZIndex = 27,
-				}, nodeLayer)
-				corner(irregularWavePart, 2)
-
-				local waveData = {
-					Object = wavePart,
-					FineObject = fineWavePart,
-					IrregularObject = irregularWavePart,
-					Progress = progress,
-					Length = segment.Length,
-					StartOffset = segment.StartOffset,
-					Phase = (segmentIndex - 1) * math.pi,
-					IrregularPhase = waveIndex * 1.731 + segmentIndex * 2.17,
-				}
-				table.insert(segmentWaveParts, waveData)
-				table.insert(connectorWaveParts, waveData)
-			end
-
-			if not selectedSubskillIndex then
-				local revealDelay = (segmentIndex - 1) * 0.28
-				task.spawn(function()
-					while not orbitFinished do task.wait() end
-					if not centerLine.Parent then return end
-					task.wait(revealDelay)
-					if not centerLine.Parent then return end
-					TweenService:Create(centerLine, connectorTween, {
-						Size = UDim2.fromOffset(1, segment.Length),
-					}):Play()
-					if segmentUnlocked then
-						for _, waveData in ipairs(segmentWaveParts) do
-							-- Energy appears only for unlocked Subskills, matching their reveal.
-							TweenService:Create(waveData.Object, connectorTween, {
-								BackgroundTransparency = 0.22,
-							}):Play()
-							TweenService:Create(waveData.FineObject, connectorTween, {
-								BackgroundTransparency = 0.34,
-							}):Play()
-							TweenService:Create(waveData.IrregularObject, connectorTween, {
-								BackgroundTransparency = 0.42,
-							}):Play()
-						end
-					end
-				end)
-			end
+			local waveData = {
+				Object = wavePart,
+				FineObject = fineWavePart,
+				IrregularObject = irregularWavePart,
+				Progress = progress,
+				Index = waveIndex,
+				Length = segment.Length,
+				StartOffset = segment.StartOffset,
+				Phase = (segmentIndex - 1) * math.pi,
+				IrregularPhase = waveIndex * 1.731 + segmentIndex * 2.17,
+			}
+			table.insert(connectorWaveParts, waveData)
 		end
 
-		-- One lightweight heartbeat animates both connector waves in sync.
+		if not selectedSubskillIndex then
+			local revealDelay = (segmentIndex - 1) * 0.28
+			task.spawn(function()
+				while not orbitFinished do task.wait() end
+				if not centerLine.Parent then return end
+				task.wait(revealDelay)
+				if not centerLine.Parent then return end
+				TweenService:Create(centerLine, connectorTween, {
+					Size = UDim2.fromOffset(1, segment.Length),
+				}):Play()
+				if segmentUnlocked then
+					for _, waveData in ipairs(connectorWaveParts) do
+						TweenService:Create(waveData.Object, connectorTween, {BackgroundTransparency = 0.22}):Play()
+						TweenService:Create(waveData.FineObject, connectorTween, {BackgroundTransparency = 0.34}):Play()
+						TweenService:Create(waveData.IrregularObject, connectorTween, {BackgroundTransparency = 0.42}):Play()
+					end
+				end
+			end)
+		end
+
+		-- Calculate adjacent points on each filament and overlap their strokes to avoid visible seams.
 		local waveConnection
 		local waveStartedAt = os.clock()
 		waveConnection = RunService.Heartbeat:Connect(function()
@@ -2504,35 +2454,35 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				return
 			end
 			local elapsed = os.clock() - waveStartedAt
+			local function pointFor(filament, progress)
+				local phase = progress * math.pi * 4 - elapsed * 3.2 + (segmentIndex - 1) * math.pi
+				local gentleVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.10
+				if filament == 1 then
+					return math.sin(phase) * 3.6 * gentleVariation
+				elseif filament == 2 then
+					local finePhase = phase + 0.38
+					local fineVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.12
+					return math.sin(finePhase) * 4.2 * fineVariation + 3
+				else
+					local softPhase = phase - 0.38
+					local softVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.14
+					return math.sin(softPhase) * 4.4 * softVariation - 2
+				end
+			end
+
 			for _, waveData in ipairs(connectorWaveParts) do
-				local wavePart = waveData.Object
-				if wavePart.Parent then
-					local progress = waveData.Progress
-					-- All three energy filaments travel upward along the connector.
-					-- Small, slow variations keep the flow organic without harsh wobbling.
-					local phase = progress * math.pi * 4 - elapsed * 3.2 + waveData.Phase
-					local verticalOffset = waveData.StartOffset - waveData.Length * progress
-					local gentleVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.10
-					local horizontalOffset = math.sin(phase) * 3.6 * gentleVariation
-					wavePart.Position = UDim2.new(branchX, horizontalOffset, branchY, verticalOffset)
-					wavePart.Rotation = math.cos(phase) * 18
-					local finePart = waveData.FineObject
-					if finePart and finePart.Parent then
-						-- Keep the thin filaments synchronized with the main white wave.
-						-- Small phase offsets preserve separation without making them drift apart.
-						local finePhase = phase + 0.38
-						local fineVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.12
-						local fineOffset = math.sin(finePhase) * 4.2 * fineVariation
-						finePart.Position = UDim2.new(branchX, fineOffset + 3, branchY, verticalOffset)
-						finePart.Rotation = math.cos(finePhase) * 20
-					end
-					local irregularPart = waveData.IrregularObject
-					if irregularPart and irregularPart.Parent then
-						local softPhase = phase - 0.38
-						local softVariation = 1 + math.sin(elapsed * 0.72 + progress * 5) * 0.14
-						local softOffset = math.sin(softPhase) * 4.4 * softVariation
-						irregularPart.Position = UDim2.new(branchX, softOffset - 2, branchY, verticalOffset)
-						irregularPart.Rotation = math.cos(softPhase) * 20
+				local progress1 = (waveData.Index - 1) / connectorWaveSamples
+				local progress2 = waveData.Index / connectorWaveSamples
+				local y1 = waveData.StartOffset - waveData.Length * progress1
+				local y2 = waveData.StartOffset - waveData.Length * progress2
+				for filament, part in ipairs({waveData.Object, waveData.FineObject, waveData.IrregularObject}) do
+					if part and part.Parent then
+						local x1 = pointFor(filament, progress1)
+						local x2 = pointFor(filament, progress2)
+						local dx, dy = x2 - x1, y2 - y1
+						part.Position = UDim2.new(branchX, (x1 + x2) * 0.5, branchY, (y1 + y2) * 0.5)
+						part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4, filament == 1 and 2.6 or 1.9)
+						part.Rotation = math.deg(math.atan2(-dx, -dy))
 					end
 				end
 			end
