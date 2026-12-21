@@ -2184,10 +2184,10 @@ local function renderForte(key, owned)
 		baseImage.ImageTransparency = 1 - initialVisibility
 		skillImage.ImageTransparency = skillImageId ~= "" and (1 - initialVisibility) or 1
 		for _, pip in ipairs(nodePips) do
-			pip.Marker.BackgroundTransparency = pip.Active and (1 - initialVisibility) or 1
+			pip.Marker.BackgroundTransparency = 1 -- Outer circle always remains hollow.
 			pip.Inner.BackgroundTransparency = pip.Active and (1 - initialVisibility) or 1
 			pip.OuterRing.Transparency = 1 - initialVisibility
-			pip.InnerRing.Transparency = 1 - initialVisibility
+			pip.InnerRing.Transparency = 1 -- No second outline around the center fill.
 		end
 		table.insert(nodeButtons, {
 			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
@@ -2230,10 +2230,10 @@ local function renderForte(key, owned)
 			item.SkillImage.ImageColor3 = Color3.new(1, 1, 1)
 			item.SkillImage.ImageTransparency = item.SkillImage.Image ~= "" and (1 - visibility) or 1
 			for _, pip in ipairs(item.Pips) do
-				pip.Marker.BackgroundTransparency = pip.Active and (1 - visibility) or 1
+				pip.Marker.BackgroundTransparency = 1 -- Outer circle always remains hollow.
 				pip.Inner.BackgroundTransparency = pip.Active and (1 - visibility) or 1
 				pip.OuterRing.Transparency = 1 - visibility
-				pip.InnerRing.Transparency = 1 - visibility
+				pip.InnerRing.Transparency = 1 -- No second outline around the center fill.
 			end
 		end
 	end)
