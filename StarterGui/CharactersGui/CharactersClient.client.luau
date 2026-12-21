@@ -2486,13 +2486,13 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					if segmentUnlocked then
 						for _, waveData in ipairs(segmentWaveParts) do
 							-- Energy appears only for unlocked Subskills, matching their reveal.
-							TweenService:Create(waveData.Object, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							TweenService:Create(waveData.Object, connectorTween, {
 								BackgroundTransparency = 0.22,
 							}):Play()
-							TweenService:Create(waveData.FineObject, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							TweenService:Create(waveData.FineObject, connectorTween, {
 								BackgroundTransparency = 0.34,
 							}):Play()
-							TweenService:Create(waveData.IrregularObject, TweenInfo.new(1.02, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+							TweenService:Create(waveData.IrregularObject, connectorTween, {
 								BackgroundTransparency = 0.42,
 							}):Play()
 						end
