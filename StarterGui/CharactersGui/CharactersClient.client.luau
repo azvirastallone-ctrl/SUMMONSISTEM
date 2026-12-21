@@ -3557,17 +3557,17 @@ local function makeTab(sectionKey)
 		ScaleType = Enum.ScaleType.Fit,
 	}, button)
 	-- White idle trace stays beside each tab; only the selected tab receives moving filaments.
-	create("Frame", {
+	local baseTrace = create("Frame", {
 		Name = "SectionBaseTrace",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0, -7, 0.5, 0),
 		Size = UDim2.fromOffset(1.5, 48),
 		BackgroundColor3 = Color3.fromRGB(245, 248, 255),
-		BackgroundTransparency = 0.18,
+		BackgroundTransparency = selected and 1 or 0.18,
 		BorderSizePixel = 0,
 		ZIndex = 1,
 	}, button)
-	local waveSet = {}
+	local waveSet = {BaseTrace = baseTrace, Separation = selected and 1 or 0, Target = selected and 1 or 0}
 	for waveIndex = 1, 32 do
 		local progress = (waveIndex - 0.5) / 32
 		local parts = {}
@@ -3580,7 +3580,7 @@ local function makeTab(sectionKey)
 				BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
 				BackgroundTransparency = selected and (filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)) or 1,
 				BorderSizePixel = 0,
-				Visible = selected,
+				Visible = true,
 				ZIndex = 3,
 			}, button)
 			corner(part, 2)
@@ -3614,20 +3614,9 @@ local function makeTab(sectionKey)
 					tabStroke.Color = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171)
 					tabStroke.Transparency = isSelected and 0.22 or 0.84
 				end
-				for _, wave in ipairs(sectionWaveSets[tabButton.Name] or {}) do
-					for filament, part in ipairs(wave.Parts) do
-						local targetTransparency = isSelected and (filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)) or 1
-						if isSelected then part.Visible = true end
-						local fade = TweenService:Create(part, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-							BackgroundTransparency = targetTransparency,
-						})
-						fade:Play()
-						if not isSelected then
-							fade.Completed:Connect(function()
-								if activeSection ~= tabButton.Name and part.Parent then part.Visible = false end
-							end)
-						end
-					end
+				local waveSet = sectionWaveSets[tabButton.Name]
+				if waveSet then
+					waveSet.Target = isSelected and 1 or 0
 				end
 			end
 		end
@@ -3645,18 +3634,25 @@ updateSectionHeader(activeSection)
 -- One shared heartbeat keeps the selected navigation wave smooth and bounded to its button.
 local sectionWaveStarted = os.clock()
 local sectionWaveConnection
-sectionWaveConnection = RunService.Heartbeat:Connect(function()
+sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	local elapsed = os.clock() - sectionWaveStarted
 	for sectionKey, waveSet in pairs(sectionWaveSets) do
-		local isSelected = activeSection == sectionKey
-		local button = tabs:FindFirstChild(sectionKey)
+		-- The three strands begin merged into one continuous white trace, then physically separate.
+		waveSet.Separation += (waveSet.Target - waveSet.Separation) * math.min(1, deltaTime * 5.5)
+		local separation = waveSet.Separation
+		if waveSet.BaseTrace and waveSet.BaseTrace.Parent then
+			waveSet.BaseTrace.BackgroundTransparency = 0.18 + separation * 0.82
+		end
 		for _, wave in ipairs(waveSet) do
 			local phase = wave.Progress * math.pi * 4 - elapsed * 3.2
 			for filament, part in ipairs(wave.Parts) do
 				if part.Parent then
 					local phaseOffset = filament == 2 and 0.38 or (filament == 3 and -0.38 or 0)
-					part.Position = UDim2.new(0, -7 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2), wave.Progress, 0)
-					part.Rotation = math.cos(phase + phaseOffset) * 18
+					local strandOffset = filament == 2 and -3.2 or (filament == 3 and 3.2 or 0)
+					local targetTransparency = filament == 1 and 0.22 or (filament == 2 and 0.34 or 0.42)
+					part.BackgroundTransparency = 1 - (1 - targetTransparency) * separation
+					part.Position = UDim2.new(0, -7 + math.sin(phase + phaseOffset) * (filament == 1 and 3.6 or 4.2) * separation + strandOffset * separation, wave.Progress, 0)
+					part.Rotation = math.cos(phase + phaseOffset) * 18 * separation
 				end
 			end
 		end
