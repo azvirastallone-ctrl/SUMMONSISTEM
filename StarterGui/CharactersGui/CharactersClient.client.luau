@@ -2339,44 +2339,70 @@ local function renderForte(key, owned)
 		local focusedPosition = nodePosition(selectedIndex, targetRotation)
 		local branchX, branchY = focusedPosition.X.Scale, focusedPosition.Y.Scale
 
-		-- Connector runs from the center of the main skill artwork to the center of Subskill 2.
-		-- It reveals in sync with the second subskill's staggered entrance.
-		local connectorLength = 266
-		local subskillLineGlow = create("Frame", {
-			Name = "ForteSubskillConnectorGlow",
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(branchX, 0, branchY, 0),
-			Size = UDim2.fromOffset(10, selectedSubskillIndex and connectorLength or 0),
-			BackgroundColor3 = Color3.fromRGB(214, 231, 255),
-			BackgroundTransparency = 0.78,
-			BorderSizePixel = 0,
-			ZIndex = 26,
-		}, nodeLayer)
-		local subskillLine = create("Frame", {
-			Name = "ForteSubskillConnector",
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(branchX, 0, branchY, 0),
-			Size = UDim2.fromOffset(2, selectedSubskillIndex and connectorLength or 0),
-			BackgroundColor3 = Color3.fromRGB(235, 242, 255),
-			BackgroundTransparency = 0.12,
-			BorderSizePixel = 0,
-			ZIndex = 27,
-		}, nodeLayer)
-		if not selectedSubskillIndex then
-			task.spawn(function()
-				while not orbitFinished do task.wait() end
-				if not subskillLine.Parent then return end
-				-- Subskill 2 starts 0.28s after Subskill 1 and takes 1.18s to unfold.
-				task.wait(0.28)
-				if not subskillLine.Parent then return end
-				local connectorTween = TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-				TweenService:Create(subskillLineGlow, connectorTween, {
-					Size = UDim2.fromOffset(10, connectorLength),
-				}):Play()
-				TweenService:Create(subskillLine, connectorTween, {
-					Size = UDim2.fromOffset(2, connectorLength),
-				}):Play()
-			end)
+		-- Two independent connector segments: main skill -> Subskill 1 -> Subskill 2.
+		-- Each segment keeps its center line; unlocked subskills additionally reveal inner/outer glow.
+		local connectorSegments = {
+			{ Name = "MainToSubskill1", StartOffset = 0, Length = 154, Data = subskillNodes[1] },
+			{ Name = "Subskill1ToSubskill2", StartOffset = -154, Length = 112, Data = subskillNodes[2] },
+		}
+		local connectorTween = TweenInfo.new(1.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		for segmentIndex, segment in ipairs(connectorSegments) do
+			local segmentUnlocked = segment.Data and segment.Data.Unlocked == true
+			local segmentPosition = UDim2.new(branchX, 0, branchY, segment.StartOffset)
+			local segmentHeight = selectedSubskillIndex and segment.Length or 0
+			local outerGlow = create("Frame", {
+				Name = "ForteSubskillConnectorOuter_" .. segment.Name,
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = segmentPosition,
+				Size = UDim2.fromOffset(10, segmentHeight),
+				BackgroundColor3 = Color3.fromRGB(214, 231, 255),
+				BackgroundTransparency = segmentUnlocked and 0.84 or 1,
+				BorderSizePixel = 0,
+				ZIndex = 25,
+			}, nodeLayer)
+			local innerGlow = create("Frame", {
+				Name = "ForteSubskillConnectorInner_" .. segment.Name,
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = segmentPosition,
+				Size = UDim2.fromOffset(5, segmentHeight),
+				BackgroundColor3 = Color3.fromRGB(225, 237, 255),
+				BackgroundTransparency = segmentUnlocked and 0.62 or 1,
+				BorderSizePixel = 0,
+				ZIndex = 26,
+			}, nodeLayer)
+			local centerLine = create("Frame", {
+				Name = "ForteSubskillConnectorCenter_" .. segment.Name,
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = segmentPosition,
+				Size = UDim2.fromOffset(2, segmentHeight),
+				BackgroundColor3 = Color3.fromRGB(235, 242, 255),
+				BackgroundTransparency = 0.12,
+				BorderSizePixel = 0,
+				ZIndex = 27,
+			}, nodeLayer)
+
+			if not selectedSubskillIndex then
+				local revealDelay = (segmentIndex - 1) * 0.28
+				task.spawn(function()
+					while not orbitFinished do task.wait() end
+					if not centerLine.Parent then return end
+					task.wait(revealDelay)
+					if not centerLine.Parent then return end
+					TweenService:Create(centerLine, connectorTween, {
+						Size = UDim2.fromOffset(2, segment.Length),
+					}):Play()
+					if segmentUnlocked then
+						TweenService:Create(outerGlow, connectorTween, {
+							Size = UDim2.fromOffset(10, segment.Length),
+							BackgroundTransparency = 0.84,
+						}):Play()
+						TweenService:Create(innerGlow, connectorTween, {
+							Size = UDim2.fromOffset(5, segment.Length),
+							BackgroundTransparency = 0.62,
+						}):Play()
+					end
+				end)
+			end
 		end
 
 		for subIndex, subData in ipairs(subskillNodes) do
