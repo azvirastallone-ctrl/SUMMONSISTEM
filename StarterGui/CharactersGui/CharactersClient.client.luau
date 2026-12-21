@@ -2415,14 +2415,14 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			local waveColor = segmentUnlocked
 				and Color3.fromRGB(255, 240, 190) -- very soft warm gold when unlocked
 				or Color3.fromRGB(222, 207, 180) -- creamy ivory with a muted brown tint
-			for waveIndex = 1, 18 do
-				local progress = (waveIndex - 0.5) / 18
+			for waveIndex = 1, 32 do
+				local progress = (waveIndex - 0.5) / 32
 				-- Main flowing stroke.
 				local wavePart = create("Frame", {
 					Name = "ForteSubskillEnergyWave_" .. segment.Name .. "_" .. tostring(waveIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = segmentPosition,
-					Size = UDim2.fromOffset(4, 11),
+					Size = UDim2.fromOffset(4, 13),
 					BackgroundColor3 = waveColor,
 					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.22 or 1,
 					BorderSizePixel = 0,
@@ -2436,7 +2436,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					Name = "ForteSubskillEnergyWaveFine_" .. segment.Name .. "_" .. tostring(waveIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = segmentPosition,
-					Size = UDim2.fromOffset(2, 8),
+					Size = UDim2.fromOffset(2, 11),
 					BackgroundColor3 = waveColor,
 					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.34 or 1,
 					BorderSizePixel = 0,
@@ -2450,7 +2450,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					Name = "ForteSubskillEnergyWaveIrregular_" .. segment.Name .. "_" .. tostring(waveIndex),
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = segmentPosition,
-					Size = UDim2.fromOffset(2, 8),
+					Size = UDim2.fromOffset(2, 11),
 					BackgroundColor3 = waveColor,
 					BackgroundTransparency = (segmentUnlocked and selectedSubskillIndex) and 0.42 or 1,
 					BorderSizePixel = 0,
