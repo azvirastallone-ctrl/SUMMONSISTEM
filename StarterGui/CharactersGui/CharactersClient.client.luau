@@ -3612,17 +3612,16 @@ local sectionTrace = create("Frame", {
 	ZIndex = 1,
 }, tabs)
 local sectionWaveParts = {}
--- Higher vertical sampling and shorter overlapping segments reduce the stair-step appearance.
-local sectionWaveSamples = 420
+-- Each piece joins two neighboring curve points, forming one continuous stroked path.
+local sectionWaveSamples = 220
 for waveIndex = 1, sectionWaveSamples do
-	local progress = (waveIndex - 0.5) / sectionWaveSamples
 	local parts = {}
 	for filament = 1, 3 do
 		local part = create("Frame", {
 			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0, 81, progress, 0),
-			Size = UDim2.fromOffset(filament == 1 and 2.5 or 1.5, 2.5),
+			Position = UDim2.fromOffset(81, 0),
+			Size = UDim2.fromOffset(2, filament == 1 and 2.4 or 1.7),
 			BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
@@ -3631,7 +3630,7 @@ for waveIndex = 1, sectionWaveSamples do
 		corner(part, 2)
 		parts[filament] = part
 	end
-	table.insert(sectionWaveParts, {Parts = parts, Progress = progress})
+	table.insert(sectionWaveParts, {Parts = parts, Index = waveIndex})
 end
 
 local sectionWaveStarted = os.clock()
@@ -3640,27 +3639,49 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	local elapsed = os.clock() - sectionWaveStarted
 	sectionWaveSeparation += (sectionWaveTarget - sectionWaveSeparation) * math.min(1, deltaTime * 5.5)
 	local separation = sectionWaveSeparation
-	sectionTrace.BackgroundTransparency = 0.18
+	local tabsHeight = tabs.AbsoluteSize.Y
 	local selectedButton = tabs:FindFirstChild(activeSection)
 	local selectedCenterY = selectedButton and (selectedButton.Position.Y.Offset + selectedButton.Size.Y.Offset * 0.5) or -1000
+
+	local function curvePoint(filament, y)
+		local distance = math.abs(y - selectedCenterY)
+		local mask = math.clamp(1 - distance / 82, 0, 1)
+		local activation = separation * mask * mask * (3 - 2 * mask)
+		if activation <= 0.001 then
+			return 81, 1
+		end
+
+		local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or 0)
+		local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or 0)
+		local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
+		local speed = filament == 1 and 2.25 or (filament == 2 and 1.72 or 2.85)
+		local targetTransparency = filament == 1 and 0.08 or (filament == 2 and 0.22 or 0.30)
+		local spatialFrequency = filament == 1 and 0.052 or (filament == 2 and 0.046 or 0.061)
+		local temporalFrequency = filament == 1 and 0.8 or (filament == 2 and 0.53 or 1.07)
+		local strandPhase = y * spatialFrequency - elapsed * speed + phaseOffset
+			+ math.sin(elapsed * temporalFrequency + y * 0.018) * (filament == 1 and 0.10 or 0.24)
+		local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67)
+			+ y * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
+		local x = 81 + (math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset) * activation
+		local transparency = 1 - (1 - targetTransparency) * activation
+		return x, transparency
+	end
+
 	for _, wave in ipairs(sectionWaveParts) do
-		local waveY = wave.Progress * tabs.AbsoluteSize.Y
-		local distance = math.abs(waveY - selectedCenterY)
-		local localMask = math.clamp(1 - distance / 82, 0, 1)
-		local localActivation = separation * localMask * localMask * (3 - 2 * localMask)
-		local phase = waveY * 0.052 - elapsed * 2.25
+		local y1 = ((wave.Index - 1) / sectionWaveSamples) * tabsHeight
+		local y2 = (wave.Index / sectionWaveSamples) * tabsHeight
 		for filament, part in ipairs(wave.Parts) do
 			if part.Parent then
-				local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or 0)
-				local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or 0)
-				local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
-				local speed = filament == 1 and 2.25 or (filament == 2 and 1.72 or 2.85)
-				local targetTransparency = filament == 1 and 0.08 or (filament == 2 and 0.22 or 0.30)
-				local strandPhase = waveY * (filament == 1 and 0.052 or (filament == 2 and 0.046 or 0.061)) - elapsed * speed + phaseOffset + math.sin(elapsed * (filament == 1 and 0.8 or (filament == 2 and 0.53 or 1.07)) + waveY * 0.018) * (filament == 1 and 0.10 or 0.24)
-				local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67) + waveY * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
-				part.BackgroundTransparency = 1 - (1 - targetTransparency) * localActivation
-				part.Position = UDim2.new(0, 81 + (math.sin(strandPhase) * amplitude + secondaryMotion) * localActivation + strandOffset * localActivation, wave.Progress, 0)
-				part.Rotation = math.cos(strandPhase) * (filament == 1 and 9 or 13) * localActivation
+				local x1, transparency1 = curvePoint(filament, y1)
+				local x2, transparency2 = curvePoint(filament, y2)
+				part.BackgroundTransparency = (transparency1 + transparency2) * 0.5
+				if part.BackgroundTransparency < 0.999 then
+					local dx = x2 - x1
+					local dy = y2 - y1
+					part.Position = UDim2.fromOffset((x1 + x2) * 0.5, (y1 + y2) * 0.5)
+					part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 1.25, filament == 1 and 2.4 or 1.7)
+					part.Rotation = math.deg(math.atan2(dy, dx))
+				end
 			end
 		end
 	end
