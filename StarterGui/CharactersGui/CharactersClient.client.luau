@@ -3603,6 +3603,16 @@ local sectionTrace = create("Frame", {
 	BorderSizePixel = 0,
 	ZIndex = 1,
 }, tabs)
+local sectionTraceGradient = create("UIGradient", {
+	Rotation = 90,
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.16, 0.35),
+		NumberSequenceKeypoint.new(0.5, 0),
+		NumberSequenceKeypoint.new(0.84, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+}, sectionTrace)
 local sectionWaveParts = {}
 -- Each piece joins two neighboring curve points, forming one continuous stroked path.
 local sectionWaveSamples = 220
@@ -3695,7 +3705,7 @@ local function arrangeSectionNavigation()
 		button.AnchorPoint = Vector2.new(0, 0)
 		button.Size = UDim2.fromOffset(72, 72)
 		-- Center each 72px button in the 81px space left of the separator.
-		button.Position = UDim2.fromOffset((81 - 72) / 2, startY + (index - 1) * step)
+		button.Position = UDim2.fromOffset(-8, startY + (index - 1) * step)
 		button.TextXAlignment = Enum.TextXAlignment.Center
 		local icon = button:FindFirstChild("SectionIcon")
 		if icon then
