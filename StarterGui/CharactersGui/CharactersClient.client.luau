@@ -2407,8 +2407,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			local waveColor = segmentUnlocked
 				and Color3.fromRGB(255, 240, 190)
 				or Color3.fromRGB(222, 207, 180)
-			-- Match the selector's smoother sampling density: about one sample per screen pixel.
-			local connectorWaveSamples = math.max(120, math.ceil(segment.Length / 1.0))
+			-- Keep the Forte stroke at a stable two-pixel sampling interval; denser rotated UI quads create sub-pixel aliasing.
+			local connectorWaveSamples = math.max(72, math.ceil(segment.Length / 2.0))
 			local segmentWaveParts = {}
 			for waveIndex = 1, connectorWaveSamples do
 				local progress = (waveIndex - 0.5) / connectorWaveSamples
@@ -2522,7 +2522,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 							local dx = x2 - x1
 							local dy = y2 - y1
 							part.Position = UDim2.new(branchX, (x1 + x2) * 0.5, branchY, (y1 + y2) * 0.5)
-							part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 2.8, filament == 1 and 3.0 or 2.3)
+							part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4.2, filament == 1 and 3.4 or 2.8)
 							part.Rotation = math.deg(math.atan2(dy, dx))
 						end
 					end
