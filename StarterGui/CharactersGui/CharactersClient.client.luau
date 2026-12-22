@@ -3613,23 +3613,25 @@ local sectionTraceGradient = create("UIGradient", {
 		NumberSequenceKeypoint.new(1, 1),
 	}),
 }, sectionTrace)
--- Soft golden energy clouds behind the selector filaments.
+-- Diffuse golden smoke wisps behind the selector filaments (not hard-edged dots).
+-- Roblox's soft smoke texture gives each wisp a feathered, cloud-like silhouette.
 local sectionGlowClouds = {}
-for cloudIndex = 1, 6 do
+for cloudIndex = 1, 7 do
 	local layers = {}
-	for layerIndex = 1, 3 do
-		local diameter = ({34, 23, 12})[layerIndex]
-		local glow = create("Frame", {
+	for layerIndex = 1, 2 do
+		local glow = create("ImageLabel", {
 			Name = "SectionGlowCloud_" .. cloudIndex .. "_" .. layerIndex,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromOffset(81, 0),
-			Size = UDim2.fromOffset(diameter, diameter),
-			BackgroundColor3 = layerIndex == 3 and Color3.fromRGB(255, 244, 207) or Color3.fromRGB(242, 190, 100),
+			Size = UDim2.fromOffset(72, 42),
 			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
+			Image = "rbxasset://textures/particles/smoke_main.dds",
+			ImageColor3 = layerIndex == 1 and Color3.fromRGB(255, 221, 151) or Color3.fromRGB(255, 244, 211),
+			ImageTransparency = 1,
+			ScaleType = Enum.ScaleType.Stretch,
+			Rotation = (cloudIndex * 31 + layerIndex * 17) % 360,
 			ZIndex = 1,
 		}, tabs)
-		corner(glow, diameter)
 		layers[layerIndex] = glow
 	end
 	table.insert(sectionGlowClouds, {Layers = layers, Index = cloudIndex})
@@ -3669,20 +3671,28 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 
 	for _, cloud in ipairs(sectionGlowClouds) do
 		local index = cloud.Index
-		local phase = elapsed * (0.62 + index * 0.035) + index * 1.73
+		local phase = elapsed * (0.34 + index * 0.027) + index * 1.91
 		local pulse = (math.sin(phase) + 1) * 0.5
-		local drift = math.sin(elapsed * 0.42 + index * 2.1) * 13
-		local floatY = math.sin(elapsed * 0.58 + index * 1.9) * 17
-		local cloudX = 81 + math.sin(phase * 0.73) * 12 + drift
-		local cloudY = selectedCenterY + math.sin(index * 1.31) * 48 + floatY
-		local life = math.clamp(separation, 0, 1) * (0.5 + pulse * 0.5)
+		local drift = math.sin(elapsed * 0.27 + index * 1.7) * 15
+		local floatY = math.sin(elapsed * 0.36 + index * 2.2) * 19
+		local cloudX = 81 + math.sin(phase * 0.61) * 10 + drift
+		local cloudY = selectedCenterY + math.sin(index * 1.31) * 43 + floatY
+		local life = math.clamp(separation, 0, 1) * (0.18 + pulse * 0.82)
 		for layerIndex, glow in ipairs(cloud.Layers) do
-			local sizeScale = 0.82 + pulse * 0.34 + (layerIndex - 1) * 0.25
-			local baseSize = ({34, 23, 12})[layerIndex]
-			glow.Position = UDim2.fromOffset(cloudX, cloudY)
-			glow.Size = UDim2.fromOffset(baseSize * sizeScale, baseSize * sizeScale)
-			local baseTransparency = ({0.91, 0.86, 0.78})[layerIndex]
-			glow.BackgroundTransparency = 1 - (1 - baseTransparency) * life
+			local layerPhase = phase + (layerIndex - 1) * 1.35
+			local sizePulse = 0.88 + (math.sin(layerPhase) + 1) * 0.16
+			local width = (layerIndex == 1 and 92 or 72) * sizePulse
+			local height = (layerIndex == 1 and 54 or 43) * (1.0 + pulse * 0.13)
+			local offsetX = layerIndex == 1 and math.sin(phase * 0.8) * 9 or -math.sin(phase) * 7
+			local offsetY = layerIndex == 1 and math.cos(phase * 0.7) * 8 or math.sin(phase * 0.9) * 6
+			glow.Position = UDim2.fromOffset(cloudX + offsetX, cloudY + offsetY)
+			glow.Size = UDim2.fromOffset(width, height)
+			glow.Rotation = (index * 31 + layerIndex * 17 + elapsed * (layerIndex == 1 and 5 or -7)) % 360
+			local baseTransparency = layerIndex == 1 and 0.56 or 0.69
+			glow.ImageTransparency = 1 - (1 - baseTransparency) * life
+			glow.ImageColor3 = layerIndex == 1
+				and Color3.fromRGB(255, 211 + math.floor(pulse * 17), 126)
+				or Color3.fromRGB(255, 239, 198)
 		end
 	end
 
