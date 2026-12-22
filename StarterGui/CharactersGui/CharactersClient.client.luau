@@ -203,14 +203,57 @@ statHeader.Visible = false
 
 local levelBarBack = create("Frame", {
 	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 0),
-	Size = UDim2.new(1, -16, 0, 5), BackgroundColor3 = Color3.fromRGB(224, 231, 239),
+	Size = UDim2.new(1, -16, 0, 7),
+	BackgroundColor3 = Color3.fromRGB(10, 17, 25),
+	BackgroundTransparency = 0.08,
+	BorderSizePixel = 0,
+	ClipsDescendants = true,
 }, left)
-corner(levelBarBack, 3)
+corner(levelBarBack, 4)
+local levelTrackStroke = stroke(levelBarBack, Color3.fromRGB(225, 196, 139), 0.72)
+levelTrackStroke.Thickness = 1
+
 local levelBar = create("Frame", {
 	Name = "LevelBar", Size = UDim2.new(0, 0, 1, 0),
-	BackgroundColor3 = COLORS.Gold,
+	BackgroundColor3 = Color3.fromRGB(239, 192, 104),
+	BorderSizePixel = 0,
+	ClipsDescendants = true,
 }, levelBarBack)
-corner(levelBar, 3)
+corner(levelBar, 4)
+
+local levelFillGradient = create("UIGradient", {
+	Rotation = 0,
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(177, 119, 48)),
+		ColorSequenceKeypoint.new(0.48, Color3.fromRGB(255, 224, 151)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 247, 216)),
+	}),
+}, levelBar)
+
+-- A soft moving highlight gives the full character-progression bar a premium sheen.
+local levelShimmer = create("Frame", {
+	Name = "LevelBarShimmer",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.new(-0.35, 0, 0.5, 0),
+	Size = UDim2.new(0.22, 0, 2.2, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 255, 239),
+	BackgroundTransparency = 0.48,
+	BorderSizePixel = 0,
+	Rotation = 16,
+	ZIndex = 2,
+}, levelBar)
+create("UIGradient", {
+	Rotation = 0,
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.12),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+}, levelShimmer)
+local levelShimmerTween = TweenService:Create(levelShimmer, TweenInfo.new(2.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, false, 0.4), {
+	Position = UDim2.new(1.35, 0, 0.5, 0),
+})
+levelShimmerTween:Play()
 
 local levelText = label(left, "Lv. 1 / 90", 17, COLORS.Text, Enum.Font.GothamMedium)
 levelText.Position = UDim2.fromOffset(8, 0)
@@ -1317,7 +1360,10 @@ local function renderOverview(key, info, owned)
 	local maxLevel = owned and (tonumber(owned.MaxLevel) or 15) or 15
 	levelText.RichText = true
 	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %s</b></font> <font color="#AAB5C1">/ %s</font>', tostring(level), tostring(maxLevel))
-	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
+	local overallProgress = maxLevel > 1 and math.clamp((level - 1) / (maxLevel - 1), 0, 1) or 1
+	levelBar.Size = UDim2.new(overallProgress, 0, 1, 0)
+	levelShimmer.Visible = overallProgress > 0.015 and level < maxLevel
+	levelBar.BackgroundTransparency = overallProgress <= 0 and 1 or 0
 	maxLevelBadge.Visible = owned ~= nil and level >= maxLevel and maxLevelBadge.Image ~= ""
 	if overviewPage == "MoreStats" then renderMoreStats(key) return end
 	if overviewPage == "Role" then renderCombatRole(key, info) return end
