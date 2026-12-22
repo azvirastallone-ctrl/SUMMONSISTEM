@@ -2522,7 +2522,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 							local dx = x2 - x1
 							local dy = y2 - y1
 							part.Position = UDim2.new(branchX, (x1 + x2) * 0.5, branchY, (y1 + y2) * 0.5)
-							part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4.0, filament == 1 and 2.6 or 1.9)
+							part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 2.8, filament == 1 and 3.0 or 2.3)
 							part.Rotation = math.deg(math.atan2(dy, dx))
 						end
 					end
@@ -3639,7 +3639,7 @@ end
 
 local sectionWaveParts = {}
 -- Each piece joins two neighboring curve points, forming one continuous stroked path.
-local sectionWaveSamples = 220
+local sectionWaveSamples = 440
 for waveIndex = 1, sectionWaveSamples do
 	local parts = {}
 	for filament = 1, 3 do
@@ -3647,7 +3647,7 @@ for waveIndex = 1, sectionWaveSamples do
 			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromOffset(81, 0),
-			Size = UDim2.fromOffset(2, filament == 1 and 2.6 or 1.9),
+			Size = UDim2.fromOffset(2, filament == 1 and 3.0 or 2.3),
 			BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
