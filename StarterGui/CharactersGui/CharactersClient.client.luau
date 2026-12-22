@@ -191,7 +191,7 @@ local overviewIdentityBackdrop = create("ImageLabel", {
 	Image = "rbxassetid://90599152648832",
 	ScaleType = Enum.ScaleType.Stretch,
 	BorderSizePixel = 0,
-	ZIndex = 0,
+	ZIndex = 1,
 }, left)
 
 local statHeader = label(left, "Combat Attributes", 12, COLORS.Text, Enum.Font.GothamBold)
