@@ -193,10 +193,8 @@ local overviewIdentityBackdrop = create("ImageLabel", {
 	BorderSizePixel = 0,
 	ZIndex = 1,
 }, left)
-create("UIAspectRatioConstraint", {
-	AspectRatio = 100 / 60,
-	DominantAxis = Enum.DominantAxis.Width,
-}, overviewIdentityBackdrop)
+-- Height is assigned explicitly below from the rendered panel width.
+-- This avoids UIAspectRatioConstraint leaving a zero-height image during startup.
 
 local statHeader = label(left, "Combat Attributes", 12, COLORS.Text, Enum.Font.GothamBold)
 statHeader.Position = UDim2.fromOffset(10, 0)
@@ -406,6 +404,7 @@ ownership.Size = UDim2.new(1, -16, 0, 16)
 -- Recalculate whenever the responsive left panel changes width.
 local function updateOverviewIdentityLayout()
 	local imageHeight = left.AbsoluteSize.X * 0.6
+	overviewIdentityBackdrop.Size = UDim2.new(1, 0, 0, imageHeight)
 	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.035)
 	elementName.Position = UDim2.fromOffset(32, imageHeight * 0.035)
 	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.15)
