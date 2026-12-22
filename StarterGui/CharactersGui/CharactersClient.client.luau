@@ -3785,7 +3785,8 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	if tabsHeight > 0 and tabsWidth > 0 then
 		local halfHeight = sectionBeamDepth * math.tan(math.rad(sectionBeamCamera.FieldOfView * 0.5))
 		local worldUnitsPerPixel = (halfHeight * 2) / tabsHeight
-		sectionBeamCamera.CFrame = CFrame.new(0, 0, sectionBeamDepth)
+		local beamCenterX = (81 - tabsWidth * 0.5) * worldUnitsPerPixel
+		sectionBeamCamera.CFrame = CFrame.new(beamCenterX, 0, sectionBeamDepth)
 		for filament, segments in ipairs(sectionBeamSegments) do
 			local previousX, previousTransparency = curvePoint(filament, 0)
 			for segmentIndex, segment in ipairs(segments) do
@@ -3802,9 +3803,9 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 				local width = (filament == 1 and 2.6 or 1.9) * worldUnitsPerPixel
 				beam.Width0 = width
 				beam.Width1 = width
-				local point1 = Vector3.new((x1 - tabsWidth * 0.5) * worldUnitsPerPixel,
+				local point1 = Vector3.new((x1 - 81) * worldUnitsPerPixel,
 					(tabsHeight * 0.5 - y1) * worldUnitsPerPixel, 0)
-				local point2 = Vector3.new((x2 - tabsWidth * 0.5) * worldUnitsPerPixel,
+				local point2 = Vector3.new((x2 - 81) * worldUnitsPerPixel,
 					(tabsHeight * 0.5 - y2) * worldUnitsPerPixel, 0)
 				segment.Attachment0.Position = point1
 				segment.Attachment1.Position = point2
