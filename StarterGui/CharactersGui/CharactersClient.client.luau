@@ -181,26 +181,30 @@ local left = create("Frame", {
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
--- Decorative image spanning the element, character level and ascension area.
--- Its width matches the full stats column above the combat-statistics list.
+-- The source artwork has a 100:60 aspect ratio. Its height is derived
+-- from its actual rendered width, never from the panel's height.
 local overviewIdentityBackdrop = create("ImageLabel", {
 	Name = "OverviewIdentityBackdrop",
 	Position = UDim2.fromOffset(0, 0),
-	Size = UDim2.new(1, 0, 0.6, 0),
+	Size = UDim2.new(1, 0, 0, 0),
 	BackgroundTransparency = 1,
 	Image = "rbxassetid://90599152648832",
 	ScaleType = Enum.ScaleType.Stretch,
 	BorderSizePixel = 0,
 	ZIndex = 1,
 }, left)
+create("UIAspectRatioConstraint", {
+	AspectRatio = 100 / 60,
+	DominantAxis = Enum.DominantAxis.Width,
+}, overviewIdentityBackdrop)
 
 local statHeader = label(left, "Combat Attributes", 12, COLORS.Text, Enum.Font.GothamBold)
-statHeader.Position = UDim2.fromOffset(10, 88)
+statHeader.Position = UDim2.fromOffset(10, 0)
 statHeader.Size = UDim2.new(1, -20, 0, 18)
 statHeader.Visible = false
 
 local levelBarBack = create("Frame", {
-	Name = "LevelBarBack", Position = UDim2.new(0, 8, 0.39, 0),
+	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 0),
 	Size = UDim2.new(1, -16, 0, 5), BackgroundColor3 = Color3.fromRGB(224, 231, 239),
 }, left)
 corner(levelBarBack, 3)
@@ -211,14 +215,14 @@ local levelBar = create("Frame", {
 corner(levelBar, 3)
 
 local levelText = label(left, "Lv. 1 / 90", 17, COLORS.Text, Enum.Font.GothamMedium)
-levelText.Position = UDim2.new(0, 8, 0.43, 0)
+levelText.Position = UDim2.fromOffset(8, 0)
 levelText.Size = UDim2.new(1, -48, 0, 28)
 
 -- Reserved for the custom max-level badge image supplied by the project owner.
 local maxLevelBadge = create("ImageLabel", {
 	Name = "MaxLevelBadge",
 	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -8, 0.47, 0),
+	Position = UDim2.new(1, -8, 0, 0),
 	Size = UDim2.fromOffset(24, 24),
 	BackgroundTransparency = 1,
 	Image = "",
@@ -227,21 +231,41 @@ local maxLevelBadge = create("ImageLabel", {
 }, left)
 
 local rarityText = label(left, "◇  ◇  ◇  ◇  ◇  ◇", 19, COLORS.Text, Enum.Font.GothamBold)
-rarityText.Position = UDim2.new(0, 8, 0.51, 0)
+rarityText.Position = UDim2.fromOffset(8, 0)
 rarityText.Size = UDim2.new(1, -16, 0, 28)
 
 local statusLine = create("Frame", {
-	Position = UDim2.new(0, 8, 0.6, -1), Size = UDim2.new(1, -16, 0, 1),
+	Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 0, 1),
 	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.42,
 }, left)
 
 local statContent = create("ScrollingFrame", {
-	Name = "ResonatorSectionContent", Position = UDim2.new(0, 0, 0.6, 0),
-	Size = UDim2.new(1, 0, 0.4, -58), BackgroundTransparency = 1,
+	Name = "ResonatorSectionContent", Position = UDim2.fromOffset(0, 0),
+	Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingEnabled = false,
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, left)
+
+-- Lay out the identity details against the artwork's real 5:3 height.
+-- Recalculate whenever the responsive left panel changes width.
+local function updateOverviewIdentityLayout()
+	local imageHeight = left.AbsoluteSize.X * 0.6
+	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.035)
+	elementName.Position = UDim2.fromOffset(32, imageHeight * 0.035)
+	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.15)
+	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.25)
+	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.31)
+	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.39)
+	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.43)
+	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.47)
+	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.51)
+	statusLine.Position = UDim2.fromOffset(8, imageHeight - 1)
+	statContent.Position = UDim2.fromOffset(0, imageHeight)
+	statContent.Size = UDim2.new(1, 0, 1, -imageHeight)
+end
+updateOverviewIdentityLayout()
+left:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateOverviewIdentityLayout)
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 4),
 	PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 2),
