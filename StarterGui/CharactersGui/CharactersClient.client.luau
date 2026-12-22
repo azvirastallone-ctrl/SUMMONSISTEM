@@ -370,9 +370,9 @@ local right = create("Frame", {
 	Visible = false,
 }, body)
 
-local detailName = label(left, "SELECT A CHARACTER", 23, COLORS.Text, Enum.Font.GothamBold)
+local detailName = label(left, "SELECT A CHARACTER", 46, COLORS.Text, Enum.Font.GothamBold)
 detailName.Position = UDim2.new(0, 8, 0.15, 0)
-detailName.Size = UDim2.new(1, -16, 0, 42)
+detailName.Size = UDim2.new(1, -16, 0, 84)
 detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
@@ -384,16 +384,16 @@ detailMeta.Visible = false
 local elementIcon = create("ImageLabel", {
 	Name = "ElementIcon",
 	Position = UDim2.new(0, 8, 0.035, 0),
-	Size = UDim2.fromOffset(19, 19),
+	Size = UDim2.fromOffset(38, 38),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 	Visible = false,
 }, left)
 
-local elementName = label(left, "ELEMENT", 11, COLORS.Muted, Enum.Font.GothamSemibold)
-elementName.Position = UDim2.new(0, 32, 0.035, 0)
-elementName.Size = UDim2.new(1, -40, 0, 20)
+local elementName = label(left, "ELEMENT", 22, COLORS.Muted, Enum.Font.GothamSemibold)
+elementName.Position = UDim2.new(0, 54, 0.035, 0)
+elementName.Size = UDim2.new(1, -62, 0, 40)
 
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
 ownership.Position = UDim2.new(0, 8, 0.31, 0)
@@ -411,7 +411,7 @@ local function updateOverviewIdentityLayout()
 	-- Element and character name sit noticeably lower within the identity artwork.
 	local identityDrop = imageHeight * 0.12
 	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop)
-	elementName.Position = UDim2.fromOffset(32, imageHeight * 0.045 + contentDrop + identityDrop)
+	elementName.Position = UDim2.fromOffset(54, imageHeight * 0.045 + contentDrop + identityDrop)
 	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.14 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
 	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.36 + contentDrop)
