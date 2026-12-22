@@ -204,8 +204,8 @@ statHeader.Visible = false
 local levelBarBack = create("Frame", {
 	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 0),
 	Size = UDim2.new(1, -16, 0, 7),
-	BackgroundColor3 = Color3.fromRGB(10, 17, 25),
-	BackgroundTransparency = 0.08,
+	BackgroundColor3 = Color3.fromRGB(48, 55, 65),
+	BackgroundTransparency = 0.04,
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 }, left)
