@@ -3613,6 +3613,28 @@ local sectionTraceGradient = create("UIGradient", {
 		NumberSequenceKeypoint.new(1, 1),
 	}),
 }, sectionTrace)
+-- Soft golden energy clouds behind the selector filaments.
+local sectionGlowClouds = {}
+for cloudIndex = 1, 6 do
+	local layers = {}
+	for layerIndex = 1, 3 do
+		local diameter = ({34, 23, 12})[layerIndex]
+		local glow = create("Frame", {
+			Name = "SectionGlowCloud_" .. cloudIndex .. "_" .. layerIndex,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(81, 0),
+			Size = UDim2.fromOffset(diameter, diameter),
+			BackgroundColor3 = layerIndex == 3 and Color3.fromRGB(255, 244, 207) or Color3.fromRGB(242, 190, 100),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 1,
+		}, tabs)
+		corner(glow, diameter)
+		layers[layerIndex] = glow
+	end
+	table.insert(sectionGlowClouds, {Layers = layers, Index = cloudIndex})
+end
+
 local sectionWaveParts = {}
 -- Each piece joins two neighboring curve points, forming one continuous stroked path.
 local sectionWaveSamples = 220
@@ -3644,6 +3666,25 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	local tabsHeight = tabs.AbsoluteSize.Y
 	local selectedButton = tabs:FindFirstChild(activeSection)
 	local selectedCenterY = selectedButton and (selectedButton.Position.Y.Offset + selectedButton.Size.Y.Offset * 0.5) or -1000
+
+	for _, cloud in ipairs(sectionGlowClouds) do
+		local index = cloud.Index
+		local phase = elapsed * (0.62 + index * 0.035) + index * 1.73
+		local pulse = (math.sin(phase) + 1) * 0.5
+		local drift = math.sin(elapsed * 0.42 + index * 2.1) * 13
+		local floatY = math.sin(elapsed * 0.58 + index * 1.9) * 17
+		local cloudX = 81 + math.sin(phase * 0.73) * 12 + drift
+		local cloudY = selectedCenterY + math.sin(index * 1.31) * 48 + floatY
+		local life = math.clamp(separation, 0, 1) * (0.5 + pulse * 0.5)
+		for layerIndex, glow in ipairs(cloud.Layers) do
+			local sizeScale = 0.82 + pulse * 0.34 + (layerIndex - 1) * 0.25
+			local baseSize = ({34, 23, 12})[layerIndex]
+			glow.Position = UDim2.fromOffset(cloudX, cloudY)
+			glow.Size = UDim2.fromOffset(baseSize * sizeScale, baseSize * sizeScale)
+			local baseTransparency = ({0.91, 0.86, 0.78})[layerIndex]
+			glow.BackgroundTransparency = 1 - (1 - baseTransparency) * life
+		end
+	end
 
 	local function curvePoint(filament, y)
 		local distance = math.abs(y - selectedCenterY)
