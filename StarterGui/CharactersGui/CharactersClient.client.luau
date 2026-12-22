@@ -3637,26 +3637,71 @@ for cloudIndex = 1, 7 do
 	table.insert(sectionGlowClouds, {Layers = layers, Index = cloudIndex})
 end
 
-local sectionWaveParts = {}
--- Each piece joins two neighboring curve points, forming one continuous stroked path.
-local sectionWaveSamples = 220
-for waveIndex = 1, sectionWaveSamples do
-	local parts = {}
-	for filament = 1, 3 do
-		local part = create("Frame", {
-			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(81, 0),
-			Size = UDim2.fromOffset(2, filament == 1 and 2.6 or 1.9),
-			BackgroundColor3 = filament == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 240, 190),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			ZIndex = 2,
-		}, tabs)
-		corner(part, 2)
-		parts[filament] = part
+-- Beam-based selector prototype. The transparent ViewportFrame lets Beams render
+-- above the 2D navigation while keeping their geometry aligned to the tab panel.
+local sectionBeamViewport = create("ViewportFrame", {
+	Name = "SectionBeamViewport",
+	Position = UDim2.fromScale(0, 0),
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	ImageTransparency = 1,
+	Ambient = Color3.fromRGB(255, 255, 255),
+	LightColor = Color3.fromRGB(255, 255, 255),
+	LightDirection = Vector3.new(0, 0, -1),
+	ZIndex = 2,
+}, tabs)
+local sectionBeamWorld = create("WorldModel", {
+	Name = "SectionBeamWorld",
+}, sectionBeamViewport)
+local sectionBeamCamera = create("Camera", {
+	Name = "SectionBeamCamera",
+	FieldOfView = 40,
+}, sectionBeamViewport)
+sectionBeamViewport.CurrentCamera = sectionBeamCamera
+local sectionBeamAnchor = create("Part", {
+	Name = "SectionBeamAnchor",
+	Anchored = true,
+	CanCollide = false,
+	CanTouch = false,
+	CanQuery = false,
+	Transparency = 1,
+	Size = Vector3.new(0.1, 0.1, 0.1),
+	CFrame = CFrame.new(),
+}, sectionBeamWorld)
+
+local sectionBeamSegments = {}
+local sectionBeamSegmentCount = 54
+local sectionBeamDepth = 100
+for filament = 1, 3 do
+	local segments = {}
+	for segmentIndex = 1, sectionBeamSegmentCount do
+		local attachment0 = create("Attachment", {
+			Name = "BeamPoint_" .. filament .. "_" .. segmentIndex,
+		}, sectionBeamAnchor)
+		local attachment1 = create("Attachment", {
+			Name = "BeamPoint_" .. filament .. "_" .. (segmentIndex + 1),
+			}, sectionBeamAnchor)
+		local beam = create("Beam", {
+			Name = "SectionWaveBeam_" .. filament .. "_" .. segmentIndex,
+			Attachment0 = attachment0,
+			Attachment1 = attachment1,
+			FaceCamera = true,
+			LightEmission = 1,
+			LightInfluence = 0,
+			Segments = 8,
+			Width0 = filament == 1 and 2.6 or 1.9,
+			Width1 = filament == 1 and 2.6 or 1.9,
+			Color = ColorSequence.new(Color3.fromRGB(255, 240, 190)),
+			Transparency = NumberSequence.new(1),
+			Enabled = true,
+		}, sectionBeamWorld)
+		table.insert(segments, {
+			Beam = beam,
+			Attachment0 = attachment0,
+			Attachment1 = attachment1,
+		})
 	end
-	table.insert(sectionWaveParts, {Parts = parts, Index = waveIndex})
+	table.insert(sectionBeamSegments, segments)
 end
 
 local sectionWaveStarted = os.clock()
@@ -3666,6 +3711,7 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	sectionWaveSeparation += (sectionWaveTarget - sectionWaveSeparation) * math.min(1, deltaTime * 5.5)
 	local separation = sectionWaveSeparation
 	local tabsHeight = tabs.AbsoluteSize.Y
+	local tabsWidth = tabs.AbsoluteSize.X
 	local selectedButton = tabs:FindFirstChild(activeSection)
 	local selectedCenterY = selectedButton and (selectedButton.Position.Y.Offset + selectedButton.Size.Y.Offset * 0.5) or -1000
 
@@ -3673,7 +3719,6 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 		local index = cloud.Index
 		local phase = elapsed * (0.30 + index * 0.021) + index * 1.91
 		local pulse = (math.sin(phase) + 1) * 0.5
-		-- Keep the haze tightly wrapped around the same narrow corridor as the selector waves.
 		local cloudY = selectedCenterY + math.sin(index * 1.31) * 30
 			+ math.sin(elapsed * 0.30 + index * 2.2) * 8
 		local wavePhase = cloudY * 0.052 - elapsed * 2.25
@@ -3722,7 +3767,6 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 		return x, transparency
 	end
 
-	-- Subtle moving gold iridescence: champagne, warm gold and pearl highlights.
 	local function iridescentGold(filament, y)
 		local phaseOffset = filament == 2 and 1.15 or (filament == 3 and -1.05 or 0)
 		local shimmer = (math.sin(y * 0.018 - elapsed * 1.05 + phaseOffset) + 1) * 0.5
@@ -3738,23 +3782,37 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 		return softGold:Lerp(pearl, math.clamp((shimmer - 0.2) * 1.05, 0, 0.62))
 	end
 
-	for _, wave in ipairs(sectionWaveParts) do
-		local y1 = ((wave.Index - 1) / sectionWaveSamples) * tabsHeight
-		local y2 = (wave.Index / sectionWaveSamples) * tabsHeight
-		for filament, part in ipairs(wave.Parts) do
-			if part.Parent then
+	if tabsHeight > 0 and tabsWidth > 0 then
+		local halfHeight = sectionBeamDepth * math.tan(math.rad(sectionBeamCamera.FieldOfView * 0.5))
+		local worldUnitsPerPixel = (halfHeight * 2) / tabsHeight
+		sectionBeamCamera.CFrame = CFrame.new(0, 0, sectionBeamDepth)
+		for filament, segments in ipairs(sectionBeamSegments) do
+			local previousX, previousTransparency = curvePoint(filament, 0)
+			for segmentIndex, segment in ipairs(segments) do
+				local y1 = ((segmentIndex - 1) / sectionBeamSegmentCount) * tabsHeight
+				local y2 = (segmentIndex / sectionBeamSegmentCount) * tabsHeight
 				local x1, transparency1 = curvePoint(filament, y1)
 				local x2, transparency2 = curvePoint(filament, y2)
-				part.BackgroundTransparency = (transparency1 + transparency2) * 0.5
-				part.BackgroundColor3 = iridescentGold(filament, (y1 + y2) * 0.5)
-				if part.BackgroundTransparency < 0.999 then
-					local dx = x2 - x1
-					local dy = y2 - y1
-					part.Position = UDim2.fromOffset((x1 + x2) * 0.5, (y1 + y2) * 0.5)
-					-- Extra overlap hides sub-pixel seams where adjacent rotated strokes meet.
-					part.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4.0, filament == 1 and 2.6 or 1.9)
-					part.Rotation = math.deg(math.atan2(dy, dx))
-				end
+				local midpointY = (y1 + y2) * 0.5
+				local midpointX = (x1 + x2) * 0.5
+				local beam = segment.Beam
+				local averageTransparency = (transparency1 + transparency2) * 0.5
+				beam.Transparency = NumberSequence.new(averageTransparency)
+				beam.Color = ColorSequence.new(iridescentGold(filament, midpointY))
+				local width = (filament == 1 and 2.6 or 1.9) * worldUnitsPerPixel
+				beam.Width0 = width
+				beam.Width1 = width
+				local point1 = Vector3.new((x1 - tabsWidth * 0.5) * worldUnitsPerPixel,
+					(tabsHeight * 0.5 - y1) * worldUnitsPerPixel, 0)
+				local point2 = Vector3.new((x2 - tabsWidth * 0.5) * worldUnitsPerPixel,
+					(tabsHeight * 0.5 - y2) * worldUnitsPerPixel, 0)
+				segment.Attachment0.Position = point1
+				segment.Attachment1.Position = point2
+				local chord = (point2 - point1).Magnitude
+				beam.CurveSize0 = chord * 0.28
+				beam.CurveSize1 = chord * 0.28
+				beam.Enabled = averageTransparency < 0.999
+				previousX, previousTransparency = x2, transparency2
 			end
 		end
 	end
