@@ -722,7 +722,7 @@ local function infoRow(titleText, valueText)
 	local leftText = label(row, titleText, 13, Color3.fromRGB(218, 226, 233), Enum.Font.GothamMedium)
 	leftText.Position = UDim2.fromOffset(32, 0)
 	leftText.Size = UDim2.new(0.60, -32, 1, 0)
-	local rightText = label(row, tostring(valueText), 13, COLORS.Text, Enum.Font.GothamSemibold)
+	local rightText = label(row, tostring(valueText), 14, Color3.fromRGB(248, 250, 253), Enum.Font.GothamBold)
 	rightText.Position = UDim2.new(0.60, 0, 0, 0)
 	rightText.Size = UDim2.new(0.40, -8, 1, 0)
 	rightText.TextXAlignment = Enum.TextXAlignment.Right
@@ -1254,7 +1254,8 @@ local function renderOverview(key, info, owned)
 	local stats = Config.CharacterStats[key] or {}
 	local level = owned and (tonumber(owned.Level) or 1) or 1
 	local maxLevel = owned and (tonumber(owned.MaxLevel) or 15) or 15
-	levelText.Text = "Lv. " .. level .. " / " .. maxLevel
+	levelText.RichText = true
+	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %s</b></font> <font color="#AAB5C1">/ %s</font>', tostring(level), tostring(maxLevel))
 	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
 	if overviewPage == "MoreStats" then renderMoreStats(key) return end
 	if overviewPage == "Role" then renderCombatRole(key, info) return end
