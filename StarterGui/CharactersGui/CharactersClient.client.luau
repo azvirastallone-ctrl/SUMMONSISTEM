@@ -412,7 +412,7 @@ local function updateOverviewIdentityLayout()
 	local identityDrop = imageHeight * 0.12
 	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop)
 	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.045 + contentDrop + identityDrop)
-	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.14 + contentDrop + identityDrop)
+	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
 	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.36 + contentDrop)
 	local levelDrop = imageHeight * 0.10
