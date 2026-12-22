@@ -2499,7 +2499,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
 					local speed = filament == 1 and 2.25 or (filament == 2 and 1.72 or 2.85)
 					local spatialFrequency = filament == 1 and 0.052 or (filament == 2 and 0.046 or 0.061)
-					local temporalFrequency = filament == 1 and 0.8 or (filament == 2 and 0.53 or 1.07)
+					local temporalFrequency = filament == 1 and 0.8 or (filament == 2 and 0.53 or (filament == 3 and 1.07 or 0.72))
 					local strandPhase = y * spatialFrequency - elapsed * speed + phaseOffset
 						+ math.sin(elapsed * temporalFrequency + y * 0.018) * (filament == 1 and 0.10 or 0.24)
 					local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67)
@@ -3580,6 +3580,7 @@ local function makeTab(sectionKey)
 			end
 		end
 		sectionWaveTarget = 1
+		sectionWaveBurst = 1
 		if selectedKey then
 			renderSection(selectedKey)
 		end
@@ -3638,11 +3639,11 @@ for cloudIndex = 1, 7 do
 end
 
 local sectionWaveParts = {}
--- Each piece joins two neighboring curve points, forming one continuous stroked path.
+-- Four continuous filaments share the same animated selector path.
 local sectionWaveSamples = 440
 for waveIndex = 1, sectionWaveSamples do
 	local parts = {}
-	for filament = 1, 3 do
+	for filament = 1, 4 do
 		local part = create("Frame", {
 			Name = "SectionContinuousWave_" .. waveIndex .. "_" .. filament,
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -3660,9 +3661,11 @@ for waveIndex = 1, sectionWaveSamples do
 end
 
 local sectionWaveStarted = os.clock()
+local sectionWaveBurst = 0
 local sectionWaveConnection
 sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 	local elapsed = os.clock() - sectionWaveStarted
+	sectionWaveBurst *= math.exp(-deltaTime * 2.6)
 	sectionWaveSeparation += (sectionWaveTarget - sectionWaveSeparation) * math.min(1, deltaTime * 5.5)
 	local separation = sectionWaveSeparation
 	local tabsHeight = tabs.AbsoluteSize.Y
@@ -3706,21 +3709,22 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 			return 81, 1
 		end
 
-		local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or 0)
-		local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or 0)
-		local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or 8.2)
-		local speed = filament == 1 and 2.25 or (filament == 2 and 1.72 or 2.85)
-		local targetTransparency = filament == 1 and 0.08 or (filament == 2 and 0.22 or 0.30)
-		local spatialFrequency = filament == 1 and 0.052 or (filament == 2 and 0.046 or 0.061)
+		local phaseOffset = filament == 2 and 0.72 or (filament == 3 and -0.88 or (filament == 4 and 1.48 or 0))
+		local strandOffset = filament == 2 and -2.0 or (filament == 3 and 2.0 or (filament == 4 and -1.0 or 0))
+		local amplitude = filament == 1 and 7.2 or (filament == 2 and 9.0 or (filament == 3 and 8.2 or 6.8))
+		local speed = filament == 1 and 2.25 or (filament == 2 and 1.72 or (filament == 3 and 2.85 or 2.05))
+		local targetTransparency = filament == 1 and 0.08 or (filament == 2 and 0.22 or (filament == 3 and 0.30 or 0.38))
+		local spatialFrequency = filament == 1 and 0.052 or (filament == 2 and 0.046 or (filament == 3 and 0.061 or 0.049))
 		local temporalFrequency = filament == 1 and 0.8 or (filament == 2 and 0.53 or 1.07)
 		local strandPhase = y * spatialFrequency - elapsed * speed + phaseOffset
 			+ math.sin(elapsed * temporalFrequency + y * 0.018) * (filament == 1 and 0.10 or 0.24)
-		local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67)
-			+ y * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
-		-- Gentle rightward energy bias, inspired by WuWa's flowing selector current.
-		-- Keep the original oscillation intact; shift its active envelope rather than its phase.
-		local rightwardLean = 4.5
-		local x = 81 + (rightwardLean + math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset) * activation
+		local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or (filament == 4 and 0.91 or 0.67))
+			+ y * (filament == 3 and 0.031 or (filament == 4 and 0.027 or 0.024)) + phaseOffset) * (filament == 1 and 0.35 or (filament == 4 and 0.82 or 1.15))
+		local burstMotion = math.sin(elapsed * (3.8 + filament * 0.37) + y * (0.035 + filament * 0.004)) * sectionWaveBurst * (filament == 1 and 2.0 or 3.2)
+		-- The fourth strand sits closer to the center instead of sharing the full rightward lean.
+		local rightwardLean = filament == 4 and 1.4 or 4.5
+		local energizedAmplitude = amplitude * (1 + sectionWaveBurst * 0.78)
+		local x = 81 + (rightwardLean + math.sin(strandPhase - sectionWaveBurst * 0.55) * energizedAmplitude + secondaryMotion + burstMotion + strandOffset) * activation
 		local transparency = 1 - (1 - targetTransparency) * activation
 		return x, transparency
 	end
@@ -3737,8 +3741,10 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 			return champagne:Lerp(pearl, math.clamp((shimmer - 0.35) * 1.35, 0, 0.78))
 		elseif filament == 2 then
 			return honeyGold:Lerp(champagne, 0.28 + shimmer * 0.58)
+		elseif filament == 3 then
+			return softGold:Lerp(pearl, math.clamp((shimmer - 0.2) * 1.05, 0, 0.62))
 		end
-		return softGold:Lerp(pearl, math.clamp((shimmer - 0.2) * 1.05, 0, 0.62))
+		return champagne:Lerp(softGold, 0.24 + shimmer * 0.38)
 	end
 
 	for _, wave in ipairs(sectionWaveParts) do
