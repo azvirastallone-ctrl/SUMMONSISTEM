@@ -210,8 +210,7 @@ local levelBarBack = create("Frame", {
 	ClipsDescendants = true,
 }, left)
 corner(levelBarBack, 4)
-local levelTrackStroke = stroke(levelBarBack, Color3.fromRGB(225, 196, 139), 0.72)
-levelTrackStroke.Thickness = 1
+stroke(levelBarBack, Color3.fromRGB(225, 196, 139), 0.72)
 
 local levelBar = create("Frame", {
 	Name = "LevelBar", Size = UDim2.new(0, 0, 1, 0),
