@@ -3669,6 +3669,22 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 		return x, transparency
 	end
 
+	-- Subtle moving gold iridescence: champagne, warm gold and pearl highlights.
+	local function iridescentGold(filament, y)
+		local phaseOffset = filament == 2 and 1.15 or (filament == 3 and -1.05 or 0)
+		local shimmer = (math.sin(y * 0.018 - elapsed * 1.05 + phaseOffset) + 1) * 0.5
+		local pearl = Color3.fromRGB(255, 250, 232)
+		local champagne = Color3.fromRGB(255, 229, 169)
+		local softGold = Color3.fromRGB(235, 190, 105)
+		local honeyGold = Color3.fromRGB(205, 151, 66)
+		if filament == 1 then
+			return champagne:Lerp(pearl, math.clamp((shimmer - 0.35) * 1.35, 0, 0.78))
+		elseif filament == 2 then
+			return honeyGold:Lerp(champagne, 0.28 + shimmer * 0.58)
+		end
+		return softGold:Lerp(pearl, math.clamp((shimmer - 0.2) * 1.05, 0, 0.62))
+	end
+
 	for _, wave in ipairs(sectionWaveParts) do
 		local y1 = ((wave.Index - 1) / sectionWaveSamples) * tabsHeight
 		local y2 = (wave.Index / sectionWaveSamples) * tabsHeight
@@ -3677,6 +3693,7 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 				local x1, transparency1 = curvePoint(filament, y1)
 				local x2, transparency2 = curvePoint(filament, y2)
 				part.BackgroundTransparency = (transparency1 + transparency2) * 0.5
+				part.BackgroundColor3 = iridescentGold(filament, (y1 + y2) * 0.5)
 				if part.BackgroundTransparency < 0.999 then
 					local dx = x2 - x1
 					local dy = y2 - y1
