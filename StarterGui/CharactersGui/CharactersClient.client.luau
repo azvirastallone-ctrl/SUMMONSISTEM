@@ -408,12 +408,14 @@ local function updateOverviewIdentityLayout()
 	-- Give each identity row its own breathing room across the artwork.
 	-- Move the identity information downward as one group, preserving its spacing.
 	local contentDrop = imageHeight * 0.055
-	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop)
-	elementName.Position = UDim2.fromOffset(32, imageHeight * 0.045 + contentDrop)
-	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.14 + contentDrop)
+	-- Element and character name sit noticeably lower within the identity artwork.
+	local identityDrop = imageHeight * 0.12
+	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop)
+	elementName.Position = UDim2.fromOffset(32, imageHeight * 0.045 + contentDrop + identityDrop)
+	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.14 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
 	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.36 + contentDrop)
-	local levelDrop = imageHeight * 0.075
+	local levelDrop = imageHeight * 0.10
 	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop)
 	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.51 + contentDrop + levelDrop)
 	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.55 + contentDrop + levelDrop)
