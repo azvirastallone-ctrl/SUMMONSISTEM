@@ -181,6 +181,19 @@ local left = create("Frame", {
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
+-- Decorative image spanning the element, character level and ascension area.
+-- Its width matches the full stats column above the combat-statistics list.
+local overviewIdentityBackdrop = create("ImageLabel", {
+	Name = "OverviewIdentityBackdrop",
+	Position = UDim2.fromOffset(0, 0),
+	Size = UDim2.new(1, 0, 0, 134),
+	BackgroundTransparency = 1,
+	Image = "rbxassetid://90599152648832",
+	ScaleType = Enum.ScaleType.Stretch,
+	BorderSizePixel = 0,
+	ZIndex = 0,
+}, left)
+
 local statHeader = label(left, "Combat Attributes", 12, COLORS.Text, Enum.Font.GothamBold)
 statHeader.Position = UDim2.fromOffset(10, 88)
 statHeader.Size = UDim2.new(1, -20, 0, 18)
