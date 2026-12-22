@@ -247,25 +247,6 @@ local statContent = create("ScrollingFrame", {
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 }, left)
 
--- Lay out the identity details against the artwork's real 5:3 height.
--- Recalculate whenever the responsive left panel changes width.
-local function updateOverviewIdentityLayout()
-	local imageHeight = left.AbsoluteSize.X * 0.6
-	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.035)
-	elementName.Position = UDim2.fromOffset(32, imageHeight * 0.035)
-	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.15)
-	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.25)
-	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.31)
-	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.39)
-	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.43)
-	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.47)
-	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.51)
-	statusLine.Position = UDim2.fromOffset(8, imageHeight - 1)
-	statContent.Position = UDim2.fromOffset(0, imageHeight)
-	statContent.Size = UDim2.new(1, 0, 1, -imageHeight)
-end
-updateOverviewIdentityLayout()
-left:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateOverviewIdentityLayout)
 create("UIPadding", {
 	PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 4),
 	PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 2),
@@ -419,6 +400,27 @@ elementName.Size = UDim2.new(1, -40, 0, 20)
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
 ownership.Position = UDim2.new(0, 8, 0.31, 0)
 ownership.Size = UDim2.new(1, -16, 0, 16)
+
+
+-- Lay out the identity details against the artwork's real 5:3 height.
+-- Recalculate whenever the responsive left panel changes width.
+local function updateOverviewIdentityLayout()
+	local imageHeight = left.AbsoluteSize.X * 0.6
+	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.035)
+	elementName.Position = UDim2.fromOffset(32, imageHeight * 0.035)
+	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.15)
+	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.25)
+	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.31)
+	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.39)
+	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.43)
+	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.47)
+	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.51)
+	statusLine.Position = UDim2.fromOffset(8, imageHeight - 1)
+	statContent.Position = UDim2.fromOffset(0, imageHeight)
+	statContent.Size = UDim2.new(1, 0, 1, -imageHeight)
+end
+updateOverviewIdentityLayout()
+left:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateOverviewIdentityLayout)
 
 local tabs = create("Frame", {
 	Name = "SectionTabs", Position = UDim2.new(0.002, 0, 0.04, 0),
