@@ -186,7 +186,7 @@ local left = create("Frame", {
 local overviewIdentityBackdrop = create("ImageLabel", {
 	Name = "OverviewIdentityBackdrop",
 	Position = UDim2.fromOffset(0, 0),
-	Size = UDim2.new(1, 0, 0, 134),
+	Size = UDim2.new(1, 0, 0.6, 0),
 	BackgroundTransparency = 1,
 	Image = "rbxassetid://90599152648832",
 	ScaleType = Enum.ScaleType.Stretch,
@@ -200,7 +200,7 @@ statHeader.Size = UDim2.new(1, -20, 0, 18)
 statHeader.Visible = false
 
 local levelBarBack = create("Frame", {
-	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 64),
+	Name = "LevelBarBack", Position = UDim2.new(0, 8, 0.39, 0),
 	Size = UDim2.new(1, -16, 0, 5), BackgroundColor3 = Color3.fromRGB(224, 231, 239),
 }, left)
 corner(levelBarBack, 3)
@@ -211,14 +211,14 @@ local levelBar = create("Frame", {
 corner(levelBar, 3)
 
 local levelText = label(left, "Lv. 1 / 90", 17, COLORS.Text, Enum.Font.GothamMedium)
-levelText.Position = UDim2.fromOffset(8, 73)
-levelText.Size = UDim2.new(1, -48, 0, 25)
+levelText.Position = UDim2.new(0, 8, 0.43, 0)
+levelText.Size = UDim2.new(1, -48, 0, 28)
 
 -- Reserved for the custom max-level badge image supplied by the project owner.
 local maxLevelBadge = create("ImageLabel", {
 	Name = "MaxLevelBadge",
 	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -8, 0, 85),
+	Position = UDim2.new(1, -8, 0.47, 0),
 	Size = UDim2.fromOffset(24, 24),
 	BackgroundTransparency = 1,
 	Image = "",
@@ -227,17 +227,17 @@ local maxLevelBadge = create("ImageLabel", {
 }, left)
 
 local rarityText = label(left, "◇  ◇  ◇  ◇  ◇  ◇", 19, COLORS.Text, Enum.Font.GothamBold)
-rarityText.Position = UDim2.fromOffset(8, 105)
-rarityText.Size = UDim2.new(1, -16, 0, 24)
+rarityText.Position = UDim2.new(0, 8, 0.51, 0)
+rarityText.Size = UDim2.new(1, -16, 0, 28)
 
 local statusLine = create("Frame", {
-	Position = UDim2.fromOffset(8, 133), Size = UDim2.new(1, -16, 0, 1),
+	Position = UDim2.new(0, 8, 0.6, -1), Size = UDim2.new(1, -16, 0, 1),
 	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.42,
 }, left)
 
 local statContent = create("ScrollingFrame", {
-	Name = "ResonatorSectionContent", Position = UDim2.fromOffset(0, 132),
-	Size = UDim2.new(1, 0, 1, -190), BackgroundTransparency = 1,
+	Name = "ResonatorSectionContent", Position = UDim2.new(0, 0, 0.6, 0),
+	Size = UDim2.new(1, 0, 0.4, -58), BackgroundTransparency = 1,
 	BorderSizePixel = 0, ScrollBarThickness = 0, ScrollingEnabled = false,
 	ScrollBarImageColor3 = COLORS.Gold, CanvasSize = UDim2.new(),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -368,19 +368,19 @@ local right = create("Frame", {
 }, body)
 
 local detailName = label(left, "SELECT A CHARACTER", 23, COLORS.Text, Enum.Font.GothamBold)
-detailName.Position = UDim2.fromOffset(8, 25)
-detailName.Size = UDim2.new(1, -16, 0, 34)
+detailName.Position = UDim2.new(0, 8, 0.15, 0)
+detailName.Size = UDim2.new(1, -16, 0, 42)
 detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
 local detailMeta = label(left, "—", 11, COLORS.Muted, Enum.Font.GothamMedium)
-detailMeta.Position = UDim2.fromOffset(8, 36)
+detailMeta.Position = UDim2.new(0, 8, 0.25, 0)
 detailMeta.Size = UDim2.new(1, -42, 0, 20)
 detailMeta.Visible = false
 
 local elementIcon = create("ImageLabel", {
 	Name = "ElementIcon",
-	Position = UDim2.fromOffset(8, 1),
+	Position = UDim2.new(0, 8, 0.035, 0),
 	Size = UDim2.fromOffset(19, 19),
 	BackgroundTransparency = 1,
 	Image = "",
@@ -389,11 +389,11 @@ local elementIcon = create("ImageLabel", {
 }, left)
 
 local elementName = label(left, "ELEMENT", 11, COLORS.Muted, Enum.Font.GothamSemibold)
-elementName.Position = UDim2.fromOffset(32, 1)
+elementName.Position = UDim2.new(0, 32, 0.035, 0)
 elementName.Size = UDim2.new(1, -40, 0, 20)
 
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
-ownership.Position = UDim2.fromOffset(8, 58)
+ownership.Position = UDim2.new(0, 8, 0.31, 0)
 ownership.Size = UDim2.new(1, -16, 0, 16)
 
 local tabs = create("Frame", {
