@@ -3163,11 +3163,11 @@ function renderSection(key)
 	statContent.ScrollingEnabled = not isOverview
 	-- Keep contextual information in a compact side panel.
 	-- The previous 60%-wide dark panel covered almost the entire artwork stage.
-	sectionContent.Position = UDim2.new(0.705, 0, 0.13, 0)
-	sectionContent.Size = UDim2.new(0.205, 0, 0.76, 0)
+	sectionContent.Position = UDim2.new(0.705, 0, 0.17, 0)
+	sectionContent.Size = UDim2.new(0.205, 0, 0.72, 0)
 	if activeSection == "Weapon" then
-		sectionContent.Position = UDim2.new(0.825, 0, 0.08, 0)
-		sectionContent.Size = UDim2.new(0.105, 0, 0.82, 0)
+		sectionContent.Position = UDim2.new(0.825, 0, 0.17, 0)
+		sectionContent.Size = UDim2.new(0.105, 0, 0.72, 0)
 	end
 	-- Keep the main Resonator stats panel fixed at all times.
 	-- More Stats, Combat Style and Upgrade Character open in the
