@@ -3717,7 +3717,10 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 			+ math.sin(elapsed * temporalFrequency + y * 0.018) * (filament == 1 and 0.10 or 0.24)
 		local secondaryMotion = math.sin(elapsed * (filament == 2 and 1.13 or 0.67)
 			+ y * (filament == 3 and 0.031 or 0.024) + phaseOffset) * (filament == 1 and 0.35 or 1.15)
-		local x = 81 + (math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset) * activation
+		-- Gentle rightward energy bias, inspired by WuWa's flowing selector current.
+		-- Keep the original oscillation intact; shift its active envelope rather than its phase.
+		local rightwardLean = 4.5
+		local x = 81 + (rightwardLean + math.sin(strandPhase) * amplitude + secondaryMotion + strandOffset) * activation
 		local transparency = 1 - (1 - targetTransparency) * activation
 		return x, transparency
 	end
