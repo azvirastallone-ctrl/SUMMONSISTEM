@@ -3216,8 +3216,14 @@ function renderSection(key)
 	ownership.Visible = false
 	statHeader.Visible = false
 	statContent.Visible = true
-	statContent.Position = isOverview and UDim2.fromOffset(0, 142) or UDim2.fromOffset(0, 0)
-	statContent.Size = isOverview and UDim2.new(1, 0, 1, -200) or UDim2.new(1, 0, 1, 0)
+	-- In Overview, the stats list begins exactly below the identity artwork.
+	-- Keep the Element-to-Ascension information aligned to the artwork's 5:3 bounds.
+	if isOverview then
+		updateOverviewIdentityLayout()
+	else
+		statContent.Position = UDim2.fromOffset(0, 0)
+		statContent.Size = UDim2.new(1, 0, 1, 0)
+	end
 	statContent.ScrollingEnabled = not isOverview
 	-- Keep contextual information in a compact side panel.
 	-- The previous 60%-wide dark panel covered almost the entire artwork stage.
