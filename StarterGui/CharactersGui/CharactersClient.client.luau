@@ -186,12 +186,8 @@ statHeader.Position = UDim2.fromOffset(10, 88)
 statHeader.Size = UDim2.new(1, -20, 0, 18)
 statHeader.Visible = false
 
-local levelText = label(left, "Lv. 1 / 90", 17, COLORS.Text, Enum.Font.GothamMedium)
-levelText.Position = UDim2.fromOffset(8, 88)
-levelText.Size = UDim2.new(1, -16, 0, 25)
-
 local levelBarBack = create("Frame", {
-	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 116),
+	Name = "LevelBarBack", Position = UDim2.fromOffset(8, 64),
 	Size = UDim2.new(1, -16, 0, 5), BackgroundColor3 = Color3.fromRGB(224, 231, 239),
 }, left)
 corner(levelBarBack, 3)
@@ -201,12 +197,28 @@ local levelBar = create("Frame", {
 }, levelBarBack)
 corner(levelBar, 3)
 
+local levelText = label(left, "Lv. 1 / 90", 17, COLORS.Text, Enum.Font.GothamMedium)
+levelText.Position = UDim2.fromOffset(8, 73)
+levelText.Size = UDim2.new(1, -48, 0, 25)
+
+-- Reserved for the custom max-level badge image supplied by the project owner.
+local maxLevelBadge = create("ImageLabel", {
+	Name = "MaxLevelBadge",
+	AnchorPoint = Vector2.new(1, 0.5),
+	Position = UDim2.new(1, -8, 0, 85),
+	Size = UDim2.fromOffset(24, 24),
+	BackgroundTransparency = 1,
+	Image = "",
+	ScaleType = Enum.ScaleType.Fit,
+	Visible = false,
+}, left)
+
 local rarityText = label(left, "◇  ◇  ◇  ◇  ◇  ◇", 19, COLORS.Text, Enum.Font.GothamBold)
-rarityText.Position = UDim2.fromOffset(8, 60)
+rarityText.Position = UDim2.fromOffset(8, 105)
 rarityText.Size = UDim2.new(1, -16, 0, 24)
 
 local statusLine = create("Frame", {
-	Position = UDim2.fromOffset(8, 126), Size = UDim2.new(1, -16, 0, 1),
+	Position = UDim2.fromOffset(8, 133), Size = UDim2.new(1, -16, 0, 1),
 	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.42,
 }, left)
 
@@ -343,7 +355,7 @@ local right = create("Frame", {
 }, body)
 
 local detailName = label(left, "SELECT A CHARACTER", 23, COLORS.Text, Enum.Font.GothamBold)
-detailName.Position = UDim2.fromOffset(8, 2)
+detailName.Position = UDim2.fromOffset(8, 25)
 detailName.Size = UDim2.new(1, -16, 0, 34)
 detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
@@ -351,16 +363,21 @@ detailName.TextTruncate = Enum.TextTruncate.AtEnd
 local detailMeta = label(left, "—", 11, COLORS.Muted, Enum.Font.GothamMedium)
 detailMeta.Position = UDim2.fromOffset(8, 36)
 detailMeta.Size = UDim2.new(1, -42, 0, 20)
+detailMeta.Visible = false
 
 local elementIcon = create("ImageLabel", {
 	Name = "ElementIcon",
-	Position = UDim2.new(1, -32, 0, 36),
-	Size = UDim2.fromOffset(20, 20),
+	Position = UDim2.fromOffset(8, 1),
+	Size = UDim2.fromOffset(19, 19),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 	Visible = false,
 }, left)
+
+local elementName = label(left, "ELEMENT", 11, COLORS.Muted, Enum.Font.GothamSemibold)
+elementName.Position = UDim2.fromOffset(32, 1)
+elementName.Size = UDim2.new(1, -40, 0, 20)
 
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
 ownership.Position = UDim2.fromOffset(8, 58)
@@ -1257,6 +1274,7 @@ local function renderOverview(key, info, owned)
 	levelText.RichText = true
 	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %s</b></font> <font color="#AAB5C1">/ %s</font>', tostring(level), tostring(maxLevel))
 	levelBar.Size = UDim2.new(math.clamp(level / math.max(1, maxLevel), 0, 1), 0, 1, 0)
+	maxLevelBadge.Visible = owned ~= nil and level >= maxLevel and maxLevelBadge.Image ~= ""
 	if overviewPage == "MoreStats" then renderMoreStats(key) return end
 	if overviewPage == "Role" then renderCombatRole(key, info) return end
 	if overviewPage == "Upgrade" then renderUpgrade(key, owned) return end
@@ -3151,16 +3169,17 @@ function renderSection(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
-	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
+	for _, item in ipairs({detailName, elementName, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
 		item.Visible = isOverview
 	end
+	detailMeta.Visible = false
 	-- Ownership remains available in data but is omitted from the compact
 	-- reference-style Overview stack to avoid crowding ascension markers.
 	ownership.Visible = false
 	statHeader.Visible = false
 	statContent.Visible = true
-	statContent.Position = isOverview and UDim2.fromOffset(0, 132) or UDim2.fromOffset(0, 0)
-	statContent.Size = isOverview and UDim2.new(1, 0, 1, -190) or UDim2.new(1, 0, 1, 0)
+	statContent.Position = isOverview and UDim2.fromOffset(0, 142) or UDim2.fromOffset(0, 0)
+	statContent.Size = isOverview and UDim2.new(1, 0, 1, -200) or UDim2.new(1, 0, 1, 0)
 	statContent.ScrollingEnabled = not isOverview
 	-- Keep contextual information in a compact side panel.
 	-- The previous 60%-wide dark panel covered almost the entire artwork stage.
@@ -3230,7 +3249,8 @@ local function showCharacter(key)
 	local selectedIndex = table.find(characterKeys, key) or 1
 	characterCounter.Text = string.format("%02d / %02d", selectedIndex, #characterKeys)
 	detailName.Text = string.upper(info.Name or key)
-	detailMeta.Text = tostring(info.Element or "Unknown") .. "   •   " .. tostring(info.Rarity or "—") .. "★"
+	detailMeta.Text = tostring(info.Rarity or "—") .. "★"
+	elementName.Text = string.upper(tostring(info.Element or "UNKNOWN"))
 	elementIcon.Image = Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
 	elementIcon.Visible = elementIcon.Image ~= ""
 	-- Character art stays hidden until its unique illustration/model assets are registered.
