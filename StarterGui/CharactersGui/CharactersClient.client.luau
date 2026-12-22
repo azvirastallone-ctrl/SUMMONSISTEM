@@ -3493,7 +3493,7 @@ title.Visible = false
 
 local sectionHeader = create("Frame", {
 	Name = "SectionHeader",
-	Position = UDim2.new(0.06, 0, 0.025, 0),
+	Position = UDim2.new(0.06, 0, 0, 0),
 	Size = UDim2.new(0.5, 0, 0, 38),
 	BackgroundTransparency = 1,
 	ZIndex = 80,
