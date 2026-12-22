@@ -3671,28 +3671,30 @@ sectionWaveConnection = RunService.Heartbeat:Connect(function(deltaTime)
 
 	for _, cloud in ipairs(sectionGlowClouds) do
 		local index = cloud.Index
-		local phase = elapsed * (0.34 + index * 0.027) + index * 1.91
+		local phase = elapsed * (0.30 + index * 0.021) + index * 1.91
 		local pulse = (math.sin(phase) + 1) * 0.5
-		local drift = math.sin(elapsed * 0.27 + index * 1.7) * 15
-		local floatY = math.sin(elapsed * 0.36 + index * 2.2) * 19
-		local cloudX = 81 + math.sin(phase * 0.61) * 10 + drift
-		local cloudY = selectedCenterY + math.sin(index * 1.31) * 43 + floatY
-		local life = math.clamp(separation, 0, 1) * (0.18 + pulse * 0.82)
+		-- Keep the haze tightly wrapped around the same narrow corridor as the selector waves.
+		local cloudY = selectedCenterY + math.sin(index * 1.31) * 30
+			+ math.sin(elapsed * 0.30 + index * 2.2) * 8
+		local wavePhase = cloudY * 0.052 - elapsed * 2.25
+		local cloudX = 81 + math.sin(wavePhase) * 6.5
+			+ math.sin(phase * 0.7) * 2.5
+		local life = math.clamp(separation, 0, 1) * (0.10 + pulse * 0.42)
 		for layerIndex, glow in ipairs(cloud.Layers) do
-			local layerPhase = phase + (layerIndex - 1) * 1.35
-			local sizePulse = 0.88 + (math.sin(layerPhase) + 1) * 0.16
-			local width = (layerIndex == 1 and 92 or 72) * sizePulse
-			local height = (layerIndex == 1 and 54 or 43) * (1.0 + pulse * 0.13)
-			local offsetX = layerIndex == 1 and math.sin(phase * 0.8) * 9 or -math.sin(phase) * 7
-			local offsetY = layerIndex == 1 and math.cos(phase * 0.7) * 8 or math.sin(phase * 0.9) * 6
+			local layerPhase = phase + (layerIndex - 1) * 1.2
+			local sizePulse = 0.92 + (math.sin(layerPhase) + 1) * 0.09
+			local width = (layerIndex == 1 and 64 or 50) * sizePulse
+			local height = (layerIndex == 1 and 34 or 27) * (1.0 + pulse * 0.07)
+			local offsetX = layerIndex == 1 and math.sin(phase * 0.8) * 3 or -math.sin(phase) * 2
+			local offsetY = layerIndex == 1 and math.cos(phase * 0.7) * 4 or math.sin(phase * 0.9) * 3
 			glow.Position = UDim2.fromOffset(cloudX + offsetX, cloudY + offsetY)
 			glow.Size = UDim2.fromOffset(width, height)
-			glow.Rotation = (index * 31 + layerIndex * 17 + elapsed * (layerIndex == 1 and 5 or -7)) % 360
-			local baseTransparency = layerIndex == 1 and 0.56 or 0.69
+			glow.Rotation = (index * 31 + layerIndex * 17 + elapsed * (layerIndex == 1 and 3 or -4)) % 360
+			local baseTransparency = layerIndex == 1 and 0.82 or 0.88
 			glow.ImageTransparency = 1 - (1 - baseTransparency) * life
 			glow.ImageColor3 = layerIndex == 1
-				and Color3.fromRGB(255, 211 + math.floor(pulse * 17), 126)
-				or Color3.fromRGB(255, 239, 198)
+				and Color3.fromRGB(255, 218 + math.floor(pulse * 12), 151)
+				or Color3.fromRGB(255, 245, 221)
 		end
 	end
 
