@@ -2407,8 +2407,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			local waveColor = segmentUnlocked
 				and Color3.fromRGB(255, 240, 190)
 				or Color3.fromRGB(222, 207, 180)
-			-- Keep each stroke close to the selector's on-screen segment length instead of creating sub-pixel fragments.
-			local connectorWaveSamples = math.max(48, math.ceil(segment.Length / 2.6))
+			-- Match the selector's smoother sampling density: about one sample per screen pixel.
+			local connectorWaveSamples = math.max(120, math.ceil(segment.Length / 1.0))
 			local segmentWaveParts = {}
 			for waveIndex = 1, connectorWaveSamples do
 				local progress = (waveIndex - 0.5) / connectorWaveSamples
