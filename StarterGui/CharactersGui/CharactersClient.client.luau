@@ -3822,7 +3822,7 @@ local function makeTab(sectionKey)
 		Size = isOverviewArtwork and UDim2.fromScale(selected and 1.12 or 1, selected and 1.12 or 1) or UDim2.fromScale(selected and 0.70 or 0.62, selected and 0.70 or 0.62),
 		BackgroundTransparency = 1,
 		Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]),
-		ImageColor3 = selected and Color3.fromRGB(255, 205, 105) or (isOverviewArtwork and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199)),
+		ImageColor3 = selected and Color3.fromRGB(255, 247, 222) or (isOverviewArtwork and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199)),
 		ScaleType = Enum.ScaleType.Fit,
 	}, button)
 	-- White idle trace stays beside each tab; only the selected tab receives moving filaments.
@@ -3854,7 +3854,7 @@ local function makeTab(sectionKey)
 				if icon then
 					local baseScale = isOverviewArtworkTab and 1 or 0.62
 					local targetScale = baseScale * (isSelected and 1.12 or 1)
-					icon.ImageColor3 = isSelected and Color3.fromRGB(255, 205, 105) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
+					icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
 					TweenService:Create(icon, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 						Size = UDim2.fromScale(targetScale, targetScale),
 					}):Play()
@@ -4079,7 +4079,7 @@ local function arrangeSectionNavigation()
 			local isSelected = button.Name == activeSection
 			local isOverviewArtworkTab = button.Name == "Overview"
 			local baseScale = isOverviewArtworkTab and 1 or 0.62
-			icon.ImageColor3 = isSelected and Color3.fromRGB(255, 205, 105) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
+			icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
 			icon.Size = UDim2.fromScale(baseScale * (isSelected and 1.12 or 1), baseScale * (isSelected and 1.12 or 1))
 		end
 	end
