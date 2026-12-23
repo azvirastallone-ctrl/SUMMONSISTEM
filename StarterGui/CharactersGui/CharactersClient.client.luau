@@ -3304,36 +3304,19 @@ local function renderResonance(key, owned)
 	local previousUnlocked = selectedResonanceNode == 1 or nodeStates[tostring(selectedResonanceNode - 1)] == true
 	local canActivate = owned ~= nil and wavebands > 0 and previousUnlocked and not selectedUnlocked
 
+	-- One shared duplicate illustration replaces the former header artwork
+	-- and per-sequence number image; this is scoped to the Resonance info panel.
 	local headerArtworkId = Assets.Image((Assets.CharacterUI or {}).ResonancePanelHeader or "")
 	local headerArtwork = create("ImageLabel", {
 		Name = "ResonanceHeaderArtwork",
 		Size = UDim2.new(1, -12, 0, 82),
 		BackgroundTransparency = 1,
 		Image = headerArtworkId,
-		ImageTransparency = 0.58,
+		ImageTransparency = 0,
 		ScaleType = Enum.ScaleType.Fit,
 		LayoutOrder = 1,
 		ZIndex = 6,
 	}, content)
-	local numberImages = ((Assets.CharacterUI or {}).ResonanceNumbers or {})
-	local numberImageId = Assets.Image(numberImages[selectedResonanceNode] or "")
-	if numberImageId ~= "" then
-		create("ImageLabel", {
-			Name = "ResonanceDuplicateNumber",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(54, 54),
-			BackgroundTransparency = 1,
-			Image = numberImageId,
-			ScaleType = Enum.ScaleType.Fit,
-			ZIndex = 9,
-		}, headerArtwork)
-	else
-		local headerNumber = label(headerArtwork, roman[selectedResonanceNode], 32, gold, Enum.Font.GothamBold)
-		headerNumber.Size = UDim2.fromScale(1, 1)
-		headerNumber.TextXAlignment = Enum.TextXAlignment.Center
-		headerNumber.ZIndex = 9
-	end
 
 	local sequenceName = label(content, tostring(nodeInfo.Name or nodeNames[selectedResonanceNode]), 17, pale, Enum.Font.GothamBold)
 	sequenceName.Size = UDim2.new(1, -12, 0, 42)
