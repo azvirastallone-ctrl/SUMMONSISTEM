@@ -1356,7 +1356,9 @@ end
 local function renderOverview(key, info, owned)
 	local stats = Config.CharacterStats[key] or {}
 	local level = owned and (tonumber(owned.Level) or 1) or 1
-	local maxLevel = owned and (tonumber(owned.MaxLevel) or 15) or 15
+	-- Overview always displays progression against the character's absolute
+	-- level ceiling. Ascension caps remain temporary gates handled by Upgrade.
+	local maxLevel = 90
 	levelText.RichText = true
 	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %s</b></font> <font color="#AAB5C1">/ %s</font>', tostring(level), tostring(maxLevel))
 	local overallProgress = maxLevel > 1 and math.clamp((level - 1) / (maxLevel - 1), 0, 1) or 1
