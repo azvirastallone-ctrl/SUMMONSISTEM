@@ -178,6 +178,7 @@ local body = create("Frame", {
 local left = create("Frame", {
 	Name = "ResonatorContentPanel", Position = UDim2.new(0.075, 0, 0.025, 0),
 	Size = UDim2.new(0.225, 0, 0.91, 0),
+	ClipsDescendants = false,
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
@@ -495,9 +496,11 @@ local function updateOverviewIdentityLayout()
 	-- Restore the original vertical spacing of the identity and ascension
 	-- information above the stats; only Combat Role's layout is being refined.
 	local identityDrop = imageHeight * 0.12
-	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop)
-	elementIconBase.Position = UDim2.fromOffset(elementIcon.Position.X.Offset - 13.5, elementIcon.Position.Y.Offset - 13.5)
 	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.045 + contentDrop + identityDrop)
+	-- Center both element symbols vertically against the element-name text.
+	-- The larger base may extend beyond the panel bounds without being clipped.
+	elementIcon.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
+	elementIconBase.Position = UDim2.fromOffset(elementIcon.Position.X.Offset - 13.5, elementIcon.Position.Y.Offset - 13.5)
 	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
 	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.36 + contentDrop)
