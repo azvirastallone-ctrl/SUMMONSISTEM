@@ -283,9 +283,25 @@ local maxLevelBadge = create("ImageLabel", {
 	Visible = false,
 }, left)
 
-local rarityText = label(left, "◇  ◇  ◇  ◇  ◇  ◇", 19, COLORS.Text, Enum.Font.GothamBold)
-rarityText.Position = UDim2.fromOffset(8, 0)
-rarityText.Size = UDim2.new(1, -16, 0, 28)
+local rarityText = create("Frame", {
+	Name = "AscensionStars",
+	Position = UDim2.fromOffset(8, 0),
+	Size = UDim2.new(1, -16, 0, 40),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+})
+local ascensionStarImages = {}
+for index = 1, 6 do
+	local star = create("ImageLabel", {
+		Name = "AscensionStar" .. index,
+		Position = UDim2.fromOffset((index - 1) * 39, 0),
+		Size = UDim2.fromOffset(38, 38),
+		BackgroundTransparency = 1,
+		Image = "rbxassetid://135488461111112",
+		ScaleType = Enum.ScaleType.Fit,
+	}, rarityText)
+	ascensionStarImages[index] = star
+end
 
 local statusLine = create("Frame", {
 	Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 0, 1),
@@ -3395,8 +3411,11 @@ local function showCharacter(key)
 
 	-- Hollow stars represent ascension stages, not character rarity.
 	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
-	rarityText.Text = string.rep("◆", math.min(ascension, 6)) .. string.rep("◇", 6 - math.min(ascension, 6))
-	rarityText.TextColor3 = COLORS.Text
+	for index, star in ipairs(ascensionStarImages) do
+		star.Image = index <= ascension
+			and "rbxassetid://83079228713200"
+			or "rbxassetid://135488461111112"
+	end
 	renderSection(key)
 	if refreshGrid then refreshGrid() end
 end
