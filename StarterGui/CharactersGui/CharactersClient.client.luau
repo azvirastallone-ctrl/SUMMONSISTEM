@@ -3015,31 +3015,12 @@ local function renderResonance(key, owned)
 	grid.Visible = true
 	right.Visible = true
 	left.Visible = true
+	-- Resonance uses the same left identity-artwork frame as Overview/Weapons.
+	-- Its image is already mounted on overviewIdentityBackdrop by renderSection.
 	left.Position = UDim2.new(0.075, 0, 0.025, 0)
-	left.Size = UDim2.new(0.235, 0, 0.92, 0)
 	left.BackgroundTransparency = 1
 	left.BorderSizePixel = 0
 	left.ClipsDescendants = false
-
-	local panelArtwork = body:FindFirstChild("ResonancePanelArtwork")
-	if not panelArtwork then
-		panelArtwork = Instance.new("ImageLabel")
-		panelArtwork.Name = "ResonancePanelArtwork"
-		panelArtwork.BackgroundTransparency = 1
-		panelArtwork.BorderSizePixel = 0
-		panelArtwork.Parent = body
-	end
-	panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
-	-- Match the information column bounds exactly; the artwork must not spill into the Resonance constellation.
-	panelArtwork.Size = UDim2.new(0.235, 0, 0.92, 0)
-	panelArtwork.ScaleType = Enum.ScaleType.Stretch
-	local panelImageId = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
-	panelArtwork.Image = panelImageId
-	panelArtwork.Visible = panelImageId ~= ""
-	panelArtwork.ImageTransparency = 0
-	panelArtwork.ZIndex = 2
-	local oldPanelPlaceholder = panelArtwork:FindFirstChild("ImagePlaceholder")
-	if oldPanelPlaceholder then oldPanelPlaceholder:Destroy() end
 
 	left.ZIndex = 4
 	statContent.ZIndex = 5
@@ -3049,8 +3030,8 @@ local function renderResonance(key, owned)
 	ownership.Visible = false
 	statHeader.Visible = false
 	statContent.Visible = true
-	statContent.Position = UDim2.fromOffset(0, 0)
-	statContent.Size = UDim2.fromScale(1, 1)
+	-- updateOverviewIdentityLayout reserves the same artwork-height region used
+	-- by the other identity sections; keep Resonance text below that image.
 	statContent.ScrollingEnabled = true
 	statContent.ScrollBarThickness = 2
 	statContent.ScrollBarImageTransparency = 0.45
@@ -3497,7 +3478,7 @@ function renderSection(key)
 	statContent.Visible = true
 	-- In Overview, the stats list begins exactly below the identity artwork.
 	-- Keep the Element-to-Ascension information aligned to the artwork's 5:3 bounds.
-	if isOverview or activeSection == "Weapon" then
+	if isOverview or activeSection == "Weapon" or activeSection == "Forte" or activeSection == "ResonanceChain" then
 		updateOverviewIdentityLayout()
 	else
 		statContent.Position = UDim2.fromOffset(0, 0)
@@ -3529,10 +3510,12 @@ function renderSection(key)
 	stageArtwork.Visible = false
 	stageBackground.Image = ""
 	stageBackground.Visible = false
-	-- Overview and Weapons share the same responsive identity-artwork layout.
-	overviewIdentityBackdrop.Image = activeSection == "Weapon"
-		and "rbxassetid://118848102812843"
-		or "rbxassetid://104797898370497"
+	-- Overview, Weapons, Forte and Resonance use the exact same identity-artwork
+	-- slot and responsive 5:3 sizing; only the section-specific image changes.
+	local sectionArtworks = (Assets.CharacterUI or {}).SectionArtworks or {}
+	local sectionArtworkId = Assets.Image(sectionArtworks[activeSection] or "")
+	overviewIdentityBackdrop.Image = sectionArtworkId
+	overviewIdentityBackdrop.Visible = sectionArtworkId ~= ""
 	local owned = ownedInfo(key)
 	clearContent()
 	clearContext()
