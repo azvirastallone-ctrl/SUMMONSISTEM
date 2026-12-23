@@ -3487,7 +3487,21 @@ function renderSection(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
-	for _, item in ipairs({detailName, elementName, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
+
+	-- Reset the shared identity column before rendering any section. Each
+	-- section must opt into only its own fields; no previous tab may leave
+	-- character or weapon labels, icons, bars, or badges behind.
+	detailName.Text = string.upper(info.Name or key)
+	elementName.Text = string.upper(tostring(info.Element or "UNKNOWN"))
+	local elementKey = tostring(info.Element or "")
+	local elementForms = (Assets.ElementForms or {})[elementKey]
+	local brightElementAsset = elementForms and elementForms.Bright
+	local baseElementAsset = elementForms and elementForms.Base
+	elementIcon.Image = brightElementAsset and brightElementAsset ~= ""
+		and Assets.Image(brightElementAsset)
+		or Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
+	elementIconBase.Image = Assets.Image(baseElementAsset or "")
+	for _, item in ipairs({detailName, elementName, elementIcon, elementIconBase, levelText, levelBarBack, rarityText, statusLine, ownership, maxLevelBadge}) do
 		item.Visible = isOverview
 	end
 	detailMeta.Visible = false
