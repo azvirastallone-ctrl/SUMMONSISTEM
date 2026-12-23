@@ -223,16 +223,18 @@ local function BuildCharacterStats(characterKey, progress)
 	local baseStats = type(definition.Base) == "table" and definition.Base or {}
 	local bonusStats = type(definition.Bonus) == "table" and definition.Bonus or {}
 	local progression = Config.Progression or {}
-	local levelRate = math.max(0, tonumber(progression.LevelStatBonusRate) or 0.016)
+	local rateByAscension = progression.LevelGrowthRateByAscension or {0.015, 0.019, 0.023, 0.027, 0.031, 0.035, 0.039}
 	local ascensionRate = math.max(0, tonumber(progression.AscensionStatBonusRate) or 0.035)
 	local limitBreakRate = math.max(0, tonumber(progression.LimitBreakStatBonusRate) or 0.10)
-	local levelOffset = math.max(0, (tonumber(progress.Level) or 1) - 1)
 	local ascensionCount = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
 	local standardAscensions = math.min(ascensionCount, 5)
 	local ascensionMultiplier = standardAscensions * ascensionRate
 	if ascensionCount >= 6 then
 		ascensionMultiplier += limitBreakRate
 	end
+	local currentLevel = math.max(1, math.floor(tonumber(progress.Level) or 1))
+	local levelRate = math.max(0, tonumber(rateByAscension[ascensionCount + 1]) or 0.015)
+	local referenceRate = math.max(0.0001, tonumber(rateByAscension[1]) or 0.015)
 
 	local function numeric(value)
 		if type(value) == "number" then return value end
@@ -240,26 +242,58 @@ local function BuildCharacterStats(characterKey, progress)
 		return nil
 	end
 
-	local effectiveBase = {}
-	for statKey, baseValue in pairs(baseStats) do
-		local parsedBase = numeric(baseValue)
-		if parsedBase ~= nil then
-			local value = parsedBase
-			if statKey == "HP" or statKey == "ATK" or statKey == "DEF" then
-				value = parsedBase * (1 + levelRate * levelOffset + ascensionMultiplier)
+	local function getCurveRatio(statKey, level)
+		local points = (progression.StatGrowthCurves or {})[statKey]
+		if type(points) ~= "table" or #points == 0 then return 1 end
+		local firstValue = math.max(0.0001, tonumber(points[1].Value) or 1)
+		if level <= (tonumber(points[1].Level) or 1) then return 1 end
+		for index = 1, #points - 1 do
+			local lower = points[index]
+			local upper = points[index + 1]
+			local lowerLevel = tonumber(lower.Level) or 1
+			local upperLevel = tonumber(upper.Level) or lowerLevel
+			if level <= upperLevel then
+				local span = math.max(1, upperLevel - lowerLevel)
+				local alpha = math.clamp((level - lowerLevel) / span, 0, 1)
+				local lowerValue = tonumber(lower.Value) or firstValue
+				local upperValue = tonumber(upper.Value) or lowerValue
+				local interpolated = lowerValue + (upperValue - lowerValue) * alpha
+				return interpolated / firstValue
 			end
-			local suffix = type(baseValue) == "string" and baseValue:match("%%$") and "%" or ""
-			effectiveBase[statKey] = suffix ~= "" and (string.format("%.1f", value) .. suffix) or math.floor(value + 0.5)
-		else
-			effectiveBase[statKey] = baseValue
 		end
+		local last = points[#points]
+		return (tonumber(last.Value) or firstValue) / firstValue
 	end
 
+	local function calculateAtLevel(level)
+		local effectiveBase = {}
+		for statKey, baseValue in pairs(baseStats) do
+			local parsedBase = numeric(baseValue)
+			if parsedBase ~= nil then
+				local value = parsedBase
+				if statKey == "HP" or statKey == "ATK" or statKey == "DEF" then
+					local curveGrowth = math.max(0, getCurveRatio(statKey, level) - 1)
+					local ascensionScaledGrowth = curveGrowth * (levelRate / referenceRate)
+					value = parsedBase * (1 + ascensionScaledGrowth + ascensionMultiplier)
+				end
+				local suffix = type(baseValue) == "string" and baseValue:match("%%$") and "%" or ""
+				effectiveBase[statKey] = suffix ~= "" and (string.format("%.1f", value) .. suffix) or math.floor(value + 0.5)
+			else
+				effectiveBase[statKey] = baseValue
+			end
+		end
+		return effectiveBase
+	end
+
+	local maxLevel = GetLevelCap(ascensionCount)
+	local nextLevel = math.min(maxLevel, currentLevel + 1)
 	return {
-		Base = effectiveBase,
+		Base = calculateAtLevel(currentLevel),
+		NextLevel = calculateAtLevel(nextLevel),
 		Bonus = bonusStats,
-		Level = progress.Level,
+		Level = currentLevel,
 		Ascension = ascensionCount,
+		LevelGrowthRate = levelRate,
 	}
 end
 
