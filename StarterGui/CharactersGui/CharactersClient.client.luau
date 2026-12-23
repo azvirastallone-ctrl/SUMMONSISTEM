@@ -3764,10 +3764,16 @@ local sectionHeader = create("Frame", {
 	BackgroundTransparency = 1,
 	ZIndex = 80,
 }, body)
-local sectionHeaderIcon = label(sectionHeader, "✦", 22, Color3.fromRGB(245, 248, 255), Enum.Font.GothamBold)
-sectionHeaderIcon.Position = UDim2.fromOffset(0, 0)
-sectionHeaderIcon.Size = UDim2.fromOffset(30, 30)
-sectionHeaderIcon.ZIndex = 81
+local sectionHeaderIcon = create("ImageLabel", {
+	Name = "SectionHeaderIcon",
+	Position = UDim2.fromOffset(0, 0),
+	Size = UDim2.fromOffset(30, 30),
+	BackgroundTransparency = 1,
+	Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {}).Overview),
+	ImageColor3 = Color3.fromRGB(245, 248, 255),
+	ScaleType = Enum.ScaleType.Fit,
+	ZIndex = 81,
+}, sectionHeader)
 local sectionHeaderTitle = label(sectionHeader, "OVERVIEW", 18, Color3.fromRGB(245, 248, 255), Enum.Font.GothamBold)
 sectionHeaderTitle.Position = UDim2.fromOffset(38, 1)
 sectionHeaderTitle.Size = UDim2.new(1, -38, 0, 28)
@@ -3781,6 +3787,7 @@ sectionHeaderSubtitle.ZIndex = 81
 
 local function updateSectionHeader(sectionKey)
 	sectionHeaderTitle.Text = string.upper(SECTION_TITLES[sectionKey] or sectionKey)
+	sectionHeaderIcon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey])
 	sectionHeaderSubtitle.Text = sectionKey == "ResonanceChain" and "RESONANCE DUPLICATES  /  SEQUENCES"
 		or (sectionKey == "Forte" and "SKILL TREE  /  RESONANCE TALENTS" or "RESONATOR ARCHIVE")
 end
