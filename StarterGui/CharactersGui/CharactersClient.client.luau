@@ -922,7 +922,7 @@ local function infoRow(titleText, valueText)
 	return row
 end
 
-local function actionButton(text, callback, enabled)
+local function actionButton(text, callback, enabled, parent)
 	local button = create("TextButton", {
 		Size = UDim2.new(1, -8, 0, 40),
 		BackgroundColor3 = enabled == false and COLORS.Panel3 or COLORS.Gold,
@@ -932,7 +932,7 @@ local function actionButton(text, callback, enabled)
 		Font = Enum.Font.GothamBold,
 		AutoButtonColor = enabled ~= false,
 		Active = enabled ~= false,
-	}, content)
+	}, parent or content)
 	corner(button, 9)
 	if enabled ~= false then
 		stroke(button, Color3.fromRGB(255, 232, 177), 0.58)
@@ -947,8 +947,8 @@ local function actionButton(text, callback, enabled)
 	return button
 end
 
-local function weaponActionButton(textValue, iconKey, fallbackGlyph, callback, enabled)
-	local button = actionButton(textValue, callback, enabled)
+local function weaponActionButton(textValue, iconKey, fallbackGlyph, callback, enabled, parent)
+	local button = actionButton(textValue, callback, enabled, parent)
 	button.Size = UDim2.new(1, -8, 0, 46)
 	button.BackgroundColor3 = enabled == false and Color3.fromRGB(39, 48, 58) or Color3.fromRGB(225, 232, 239)
 	button.TextColor3 = enabled == false and COLORS.Muted or Color3.fromRGB(8, 15, 23)
@@ -2078,7 +2078,13 @@ weaponOverlayClose.Activated:Connect(function()
 	if selectedKey then renderSection(selectedKey) end
 end)
 
+local weaponActionDock = nil
+
 local function renderWeapons(key, owned)
+	if weaponActionDock then
+		weaponActionDock:Destroy()
+		weaponActionDock = nil
+	end
 	local equipped = owned and owned.EquippedWeapon
 	local weaponKeys = {}
 	for weaponKey, count in pairs(archiveData.Weapons or {}) do
@@ -2141,6 +2147,24 @@ local function renderWeapons(key, owned)
 		weaponStarImages[index] = star
 	end
 
+	-- Reserve a fixed action area at the bottom of the Weapons column. The
+	-- information above it gets its own space, so long passive descriptions
+	-- can never push Switch / Upgrade out of the reference positions.
+	local imageHeight = left.AbsoluteSize.X * 0.6
+	local actionDockHeight = 104
+	local actionDockBottom = 10
+	statContent.Position = UDim2.fromOffset(0, imageHeight + 16)
+	statContent.Size = UDim2.new(1, 0, 1, -(imageHeight + 16 + actionDockHeight + actionDockBottom))
+	weaponActionDock = create("Frame", {
+		Name = "WeaponActionDock",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 8, 1, -10),
+		Size = UDim2.new(1, -16, 0, actionDockHeight),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 8,
+	}, left)
+
 	local selectedInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
 	local progress = selectedWeaponKey and weaponProgressFor(selectedWeaponKey)
 	if selectedInfo and progress then
@@ -2169,25 +2193,60 @@ local function renderWeapons(key, owned)
 				or "rbxassetid://135488461111112"
 		end
 
-		sectionLabel("WEAPON ATTRIBUTES", COLORS.Text)
-		infoRow("BASE ATK", formatNumber(progress.BaseATK))
-		infoRow(progress.SecondaryStatName or selectedInfo.SecondaryStatName or "SECONDARY STAT", progress.SecondaryStatValue or "—")
-		sectionLabel("WEAPON SKILL", COLORS.Gold)
-		local skillTitle = label(content, "Rank " .. tostring(progress.Rank) .. "  " .. tostring(selectedInfo.PassiveName or "Weapon Passive"), 11, COLORS.Text, Enum.Font.GothamBold)
-		skillTitle.Size = UDim2.new(1, -8, 0, 22)
-		local description = label(content, selectedInfo.Description or "", 10, COLORS.Muted, Enum.Font.Gotham)
+		local attributesHeader = sectionLabel("WEAPON ATTRIBUTES", COLORS.Text)
+		attributesHeader.TextSize = 14
+		attributesHeader.Size = UDim2.new(1, -8, 0, 28)
+
+		local function weaponAttributeRow(titleText, valueText)
+			local row = create("Frame", {
+				Size = UDim2.new(1, -8, 0, 34),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+			}, content)
+			local statIcon = create("ImageLabel", {
+				Name = "StatIcon",
+				Position = UDim2.fromOffset(4, 6),
+				Size = UDim2.fromOffset(22, 22),
+				BackgroundTransparency = 1,
+				Image = Assets.Image(((Assets.CharacterUI or {}).StatIcons or {})[titleText] or ((Assets.CharacterUI or {}).StatIcons or {})[string.upper(titleText)]),
+				ScaleType = Enum.ScaleType.Fit,
+			}, row)
+			local leftText = label(row, titleText, 15, Color3.fromRGB(224, 231, 238), Enum.Font.GothamMedium)
+			leftText.Position = UDim2.fromOffset(34, 0)
+			leftText.Size = UDim2.new(0.62, -34, 1, 0)
+			local rightText = label(row, tostring(valueText), 15, Color3.fromRGB(248, 250, 253), Enum.Font.GothamBold)
+			rightText.Position = UDim2.new(0.62, 0, 0, 0)
+			rightText.Size = UDim2.new(0.38, -8, 1, 0)
+			rightText.TextXAlignment = Enum.TextXAlignment.Right
+			return row
+		end
+
+		weaponAttributeRow("BASE ATK", formatNumber(progress.BaseATK))
+		weaponAttributeRow(progress.SecondaryStatName or selectedInfo.SecondaryStatName or "SECONDARY STAT", progress.SecondaryStatValue or "—")
+
+		local skillHeader = sectionLabel("WEAPON SKILL", COLORS.Gold)
+		skillHeader.TextSize = 14
+		skillHeader.Size = UDim2.new(1, -8, 0, 28)
+		local skillTitle = label(content, "Rank " .. tostring(progress.Rank) .. "  " .. tostring(selectedInfo.PassiveName or "Weapon Passive"), 13, COLORS.Text, Enum.Font.GothamBold)
+		skillTitle.Size = UDim2.new(1, -8, 0, 26)
+		skillTitle.TextWrapped = true
+		local description = label(content, selectedInfo.Description or "", 12, COLORS.Muted, Enum.Font.Gotham)
 		description.Size = UDim2.new(1, -8, 0, 0)
 		description.AutomaticSize = Enum.AutomaticSize.Y
 		description.TextWrapped = true
 		description.TextYAlignment = Enum.TextYAlignment.Top
+
 		weaponActionButton("SWITCH", "Switch", "⇄", function()
 			openWeaponSwitch(key)
-		end, true)
+		end, true, weaponActionDock).Position = UDim2.fromOffset(0, 0)
 		weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
 			weaponUpgradeTab = "Level"
 			openWeaponUpgrade(key)
-		end, true)
+		end, true, weaponActionDock).Position = UDim2.fromOffset(0, 52)
 	else
+		if weaponActionDock then
+			weaponActionDock.Visible = false
+		end
 		detailName.Text = "NO WEAPON"
 		detailMeta.Text = "EQUIP OR OBTAIN A WEAPON"
 		detailName.Visible = true
