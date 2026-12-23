@@ -235,12 +235,12 @@ corner(levelBar, 3)
 
 local levelFillGradient = create("UIGradient", {
 	Rotation = 0,
-	-- A clearly visible warm-gold fill, rather than the previous near-white tint.
+	-- Preserve the original pale ivory fill color.
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(190, 126, 35)),
-		ColorSequenceKeypoint.new(0.38, Color3.fromRGB(239, 184, 75)),
-		ColorSequenceKeypoint.new(0.72, Color3.fromRGB(255, 218, 119)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 239, 184)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 247, 222)),
+		ColorSequenceKeypoint.new(0.38, Color3.fromRGB(255, 251, 238)),
+		ColorSequenceKeypoint.new(0.72, Color3.fromRGB(255, 255, 250)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
 	}),
 }, levelBar)
 
