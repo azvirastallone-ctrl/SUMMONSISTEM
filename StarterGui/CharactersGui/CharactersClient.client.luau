@@ -1396,7 +1396,7 @@ local function renderOverview(key, info, owned)
 		Name = "MoreStatsButton",
 		Size = UDim2.new(1, -4, 0, 27),
 		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-		BackgroundTransparency = 0.3,
+		BackgroundTransparency = 0.4,
 		BorderSizePixel = 0,
 		Text = "",
 		AutoButtonColor = true,
@@ -1405,7 +1405,7 @@ local function renderOverview(key, info, owned)
 	create("UIStroke", {
 		Name = "MoreStatsBorder",
 		Color = Color3.fromRGB(255, 255, 255),
-		Transparency = 0.5,
+		Transparency = 0.65,
 		Thickness = 1,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	}, moreStatsButton)
