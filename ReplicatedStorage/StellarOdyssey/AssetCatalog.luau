@@ -327,8 +327,14 @@ Assets.ElementForms = {
 Assets.CharacterUI = {
 	-- Shared artwork for the six Resonance Chain node positions.
 	-- Each image is reused by every character; grayscale originals are recommended.
-	ResonancePanel = "", -- No wide background artwork; keep the duplicate image inside its original header slot.
-	ResonancePanelHeader = "84803582695281", -- Single shared duplicate artwork in the original sequence-header position.
+	ResonancePanel = "", -- Legacy slot; section artwork is configured in SectionArtworks below.
+	ResonancePanelHeader = "", -- Duplicate artwork now uses the same identity-panel backdrop slot as Overview and Weapons.
+	SectionArtworks = {
+		Overview = "104797898370497",
+		Weapon = "118848102812843",
+		Forte = "116779647009863",
+		ResonanceChain = "99402273923754",
+	},
 	ResonanceNumbers = { -- One number/emblem image for each selected duplicate sequence.
 		[1] = "",
 		[2] = "",
