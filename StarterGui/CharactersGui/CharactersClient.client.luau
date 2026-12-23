@@ -212,16 +212,24 @@ local levelBarBack = create("Frame", {
 corner(levelBarBack, 4)
 stroke(levelBarBack, Color3.fromRGB(225, 196, 139), 0.72)
 
--- The dark outer capsule remains visible; the progress fill sits inset
--- inside it, leaving a clean border and a small recessed track margin.
-local levelBar = create("Frame", {
-	Name = "LevelBar",
+-- The outer capsule is the frame; a smaller recessed track sits inside,
+-- and only the inner track is filled by the progression value.
+local levelBarTrack = create("Frame", {
+	Name = "LevelBarTrack",
 	Position = UDim2.fromOffset(2, 1),
-	Size = UDim2.new(0, 0, 1, -2),
-	BackgroundColor3 = Color3.fromRGB(255, 248, 226),
+	Size = UDim2.new(1, -4, 1, -2),
+	BackgroundColor3 = Color3.fromRGB(25, 31, 39),
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 }, levelBarBack)
+corner(levelBarTrack, 3)
+
+local levelBar = create("Frame", {
+	Name = "LevelBar", Size = UDim2.new(0, 0, 1, 0),
+	BackgroundColor3 = Color3.fromRGB(255, 248, 226),
+	BorderSizePixel = 0,
+	ClipsDescendants = true,
+}, levelBarTrack)
 corner(levelBar, 3)
 
 local levelFillGradient = create("UIGradient", {
