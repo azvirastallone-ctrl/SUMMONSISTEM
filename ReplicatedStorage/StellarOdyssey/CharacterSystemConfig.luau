@@ -90,12 +90,51 @@ Config.ForteProgression = {
 -- Character leveling and ascension economy.
 -- Item keys below are inventory identifiers, not asset IDs.
 Config.Progression.LevelCapByAscension = {15, 30, 45, 60, 75, 90, 95}
--- Universal character stat progression. Every level adds the same percentage
--- of each character's ORIGINAL base HP/ATK/DEF, preserving their stat identity.
--- Five standard ascensions grant 3.5% each; Limit Break grants its own larger bonus.
-Config.Progression.LevelStatBonusRate = 0.016
+-- Character growth uses separate reference curves:
+-- HP follows the level curve shape from Wuthering Waves; ATK and DEF follow HSR.
+-- Ascension raises the growth coefficient from 1.5% to 3.9%.
+-- Standard ascension and Limit Break bonuses remain separate from level growth.
+Config.Progression.LevelGrowthRateByAscension = {0.015, 0.019, 0.023, 0.027, 0.031, 0.035, 0.039}
 Config.Progression.AscensionStatBonusRate = 0.035
 Config.Progression.LimitBreakStatBonusRate = 0.10
+Config.Progression.StatGrowthCurves = {
+	HP = {
+		-- Wuthering Waves reference curve (Yangyang), normalized to level 1.
+		{Level = 1, Value = 816},
+		{Level = 20, Value = 2121.6},
+		{Level = 40, Value = 4041.24},
+		{Level = 50, Value = 5271.36},
+		{Level = 60, Value = 6503.52},
+		{Level = 70, Value = 7737.15},
+		{Level = 80, Value = 8967.84},
+		{Level = 90, Value = 10200},
+		{Level = 95, Value = 10816.08},
+	},
+	ATK = {
+		-- Honkai: Star Rail reference curve (Kafka), normalized to level 1.
+		{Level = 1, Value = 92.4},
+		{Level = 20, Value = 180.18},
+		{Level = 30, Value = 263.34},
+		{Level = 40, Value = 346.5},
+		{Level = 50, Value = 429.66},
+		{Level = 60, Value = 512.82},
+		{Level = 70, Value = 595.98},
+		{Level = 80, Value = 679.14},
+		{Level = 95, Value = 803.88},
+	},
+	DEF = {
+		-- Honkai: Star Rail reference curve (Kafka), normalized to level 1.
+		{Level = 1, Value = 66},
+		{Level = 20, Value = 128.7},
+		{Level = 30, Value = 188.1},
+		{Level = 40, Value = 247.5},
+		{Level = 50, Value = 306.9},
+		{Level = 60, Value = 366.3},
+		{Level = 70, Value = 425.7},
+		{Level = 80, Value = 485.1},
+		{Level = 95, Value = 574.2},
+	},
+}
 Config.Progression.LevelCosts = {
 	Base = 250,
 	PerLevel = 175,
@@ -225,14 +264,14 @@ Config.CharacterStats = {
 	-- Replace these values with the final in-game balance later.
 	Kafka = {
 		CombatType = "Main DPS",
-		Base = {HP = 1086, ATK = 679, DEF = 485, CritRate = "5.0%", CritDamage = "50.0%", EnergyRegen = "100.0%"},
+		Base = {HP = 148, ATK = 92.4, DEF = 66, CritRate = "5.0%", CritDamage = "50.0%", EnergyRegen = "100.0%"},
 		Bonus = {HP = 0, ATK = 0, DEF = 0, CritRate = "0.0%", CritDamage = "0.0%", EnergyRegen = "0.0%"},
 		-- Legacy values retained for old data compatibility; progression now uses universal percentages.
 		AscensionBonuses = {},
 	},
 	March7th = {
 		CombatType = "Support",
-		Base = {HP = 1058, ATK = 511, DEF = 573, CritRate = "5.0%", CritDamage = "50.0%", EnergyRegen = "100.0%"},
+		Base = {HP = 144, ATK = 69.3, DEF = 78.1, CritRate = "5.0%", CritDamage = "50.0%", EnergyRegen = "100.0%"},
 		Bonus = {HP = 0, ATK = 0, DEF = 0, CritRate = "0.0%", CritDamage = "0.0%", EnergyRegen = "0.0%"},
 		-- Legacy values retained for old data compatibility; progression now uses universal percentages.
 		AscensionBonuses = {},
