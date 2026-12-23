@@ -2431,8 +2431,10 @@ local function renderForte(key, owned)
 		detailMeta.Position = UDim2.fromOffset(8, forteImageHeight * 0.29 + forteContentDrop)
 		levelBarBack.Position = UDim2.fromOffset(8, forteImageHeight * 0.46 + forteContentDrop + forteLevelDrop)
 		levelText.Position = UDim2.fromOffset(8, forteImageHeight * 0.51 + forteContentDrop + forteLevelDrop)
+		-- Show the current skill level as a proportion of its level cap.
+		-- Starting at Lv. 1 must display a visible amount instead of an empty bar.
 		local forteProgress = isInspectingSubskill and 1
-			or (maxLevel > 1 and math.clamp((focusedSkillLevel - 1) / (maxLevel - 1), 0, 1) or 1)
+			or math.clamp(focusedSkillLevel / maxLevel, 0, 1)
 		levelBar.Size = UDim2.new(forteProgress, 0, 1, 0)
 		levelBar.Visible = true
 		levelShimmer.Visible = forteProgress > 0.015 and not isInspectingSubskill
