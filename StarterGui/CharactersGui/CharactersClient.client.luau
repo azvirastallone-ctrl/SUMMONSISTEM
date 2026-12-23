@@ -2417,23 +2417,23 @@ local function renderForte(key, owned)
 		levelBarBack.Visible = true
 		rarityText.Visible = false
 		forteSubskillIndicators.Visible = true
-		local forteInfoTop = left.AbsoluteSize.X * 0.6 * 0.25
-		detailName.Position = UDim2.fromOffset(8, forteInfoTop)
-		detailName.Size = UDim2.new(1, -16, 0, 42)
-		detailName.TextSize = 27
-		detailMeta.Position = UDim2.fromOffset(8, forteInfoTop + 44)
-		detailMeta.Size = UDim2.new(1, -16, 0, 20)
-		levelText.Position = UDim2.fromOffset(8, forteInfoTop + 72)
-		levelText.Size = UDim2.new(1, -16, 0, 25)
-		levelBarBack.Position = UDim2.fromOffset(8, forteInfoTop + 101)
-		levelBarBack.Size = UDim2.new(1, -16, 0, 7)
+		-- Match the identity information's exact positions over the artwork
+		-- used by Overview and Weapons; leave all Forte content unchanged.
+		local forteImageHeight = left.AbsoluteSize.X * 0.6
+		local forteContentDrop = forteImageHeight * 0.055
+		local forteIdentityDrop = forteImageHeight * 0.12
+		local forteLevelDrop = forteImageHeight * 0.10
+		detailName.Position = UDim2.fromOffset(8, forteImageHeight * 0.19 + forteContentDrop + forteIdentityDrop)
+		detailMeta.Position = UDim2.fromOffset(8, forteImageHeight * 0.29 + forteContentDrop)
+		levelBarBack.Position = UDim2.fromOffset(8, forteImageHeight * 0.46 + forteContentDrop + forteLevelDrop)
+		levelText.Position = UDim2.fromOffset(8, forteImageHeight * 0.51 + forteContentDrop + forteLevelDrop)
 		local forteProgress = isInspectingSubskill and 1
 			or (maxLevel > 1 and math.clamp((focusedSkillLevel - 1) / (maxLevel - 1), 0, 1) or 1)
 		levelBar.Size = UDim2.new(forteProgress, 0, 1, 0)
 		levelBar.Visible = true
 		levelShimmer.Visible = forteProgress > 0.015 and not isInspectingSubskill
 		levelBarBack.Visible = true
-		forteSubskillIndicators.Position = UDim2.fromOffset(8, forteInfoTop + 119)
+		forteSubskillIndicators.Position = UDim2.fromOffset(8, forteImageHeight * 0.72 + forteContentDrop)
 		forteSubskillIndicators.Size = UDim2.fromOffset(76, 34)
 		for subIndex = 1, 2 do
 			forteSubskillIndicatorImages[subIndex].Image = isSubskillActive(subIndex)
