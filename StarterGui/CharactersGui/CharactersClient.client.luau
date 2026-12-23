@@ -3469,6 +3469,17 @@ local function showCharacter(key)
 	detailName.Text = string.upper(info.Name or key)
 	detailMeta.Text = tostring(info.Rarity or "—") .. "★"
 	elementName.Text = string.upper(tostring(info.Element or "UNKNOWN"))
+	local elementTextColors = {
+		Fusion = Color3.fromRGB(255, 133, 76),
+		Glacio = Color3.fromRGB(119, 205, 255),
+		Electro = Color3.fromRGB(190, 135, 255),
+		Aero = Color3.fromRGB(112, 220, 190),
+		Spectro = Color3.fromRGB(255, 218, 125),
+		Havoc = Color3.fromRGB(225, 119, 174),
+	}
+	local elementKey = tostring(info.Element or "")
+	local elementColor = elementTextColors[elementKey] or COLORS.Muted
+	elementName.TextColor3 = elementColor
 	elementIcon.Image = Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
 	elementIcon.Visible = elementIcon.Image ~= ""
 	-- Fade the identity into place whenever the selected Resonator changes.
