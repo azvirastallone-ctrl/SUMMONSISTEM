@@ -949,6 +949,7 @@ end
 
 local function weaponActionButton(textValue, iconKey, fallbackGlyph, callback, enabled, parent)
 	local button = actionButton(textValue, callback, enabled, parent)
+	if parent then button.ZIndex = parent.ZIndex + 1 end
 	button.Size = UDim2.new(1, -8, 0, 46)
 	button.BackgroundColor3 = enabled == false and Color3.fromRGB(39, 48, 58) or Color3.fromRGB(225, 232, 239)
 	button.TextColor3 = enabled == false and COLORS.Muted or Color3.fromRGB(8, 15, 23)
