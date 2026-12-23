@@ -181,6 +181,20 @@ local left = create("Frame", {
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
+-- A quiet translucent glass surface groups the identity and attribute stack
+-- without becoming a heavy opaque card over the character artwork.
+local overviewGlass = create("Frame", {
+	Name = "OverviewGlassPanel",
+	Position = UDim2.fromOffset(0, 0),
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.fromRGB(5, 10, 17),
+	BackgroundTransparency = 0.66,
+	BorderSizePixel = 0,
+	ZIndex = 1,
+}, left)
+corner(overviewGlass, 6)
+stroke(overviewGlass, Color3.fromRGB(190, 207, 222), 0.88)
+
 -- The source artwork has a 100:60 aspect ratio. Its height is derived
 -- from its actual rendered width, never from the panel's height.
 local overviewIdentityBackdrop = create("ImageLabel", {
@@ -478,19 +492,17 @@ local function updateOverviewIdentityLayout()
 	overviewIdentityBackdrop.Size = UDim2.new(1, 0, 0, imageHeight)
 	-- Give each identity row its own breathing room across the artwork.
 	-- Move the identity information downward as one group, preserving its spacing.
-	local contentDrop = imageHeight * 0.055
-	-- Element and character name sit noticeably lower within the identity artwork.
-	local identityDrop = imageHeight * 0.12
-	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop)
-	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.045 + contentDrop + identityDrop)
-	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
+	local contentDrop = imageHeight * 0.025
+	-- Compact identity hierarchy: element, name, level, then ascension markers.
+	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.055 + contentDrop)
+	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.055 + contentDrop)
+	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
-	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.36 + contentDrop)
-	local levelDrop = imageHeight * 0.10
-	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop)
-	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.51 + contentDrop + levelDrop)
-	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.55 + contentDrop + levelDrop)
-	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
+	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.33 + contentDrop)
+	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.37 + contentDrop)
+	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.42 + contentDrop)
+	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.45 + contentDrop)
+	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.54 + contentDrop)
 	statusLine.Position = UDim2.fromOffset(8, imageHeight - 1)
 	statContent.Position = UDim2.fromOffset(0, imageHeight)
 	statContent.Size = UDim2.new(1, 0, 1, -imageHeight)
@@ -541,7 +553,7 @@ local upgradeCharacterButton = create("TextButton", {
 	Size = UDim2.new(1, -20, 0, 46),
 	BackgroundColor3 = Color3.fromRGB(224, 232, 240),
 	BackgroundTransparency = 0,
-	Text = "UPGRADE CHARACTER",
+	Text = "SUBIR DE NIVEL",
 	TextColor3 = Color3.fromRGB(8, 15, 23),
 	TextSize = 12,
 	Font = Enum.Font.GothamBold,
@@ -779,12 +791,24 @@ local ascensionPlannerButton = create("TextButton", {
 	Size = UDim2.fromOffset(178, 36),
 	BackgroundColor3 = Color3.fromRGB(14, 25, 38),
 	BackgroundTransparency = 0.18,
-	Text = "✧  ASCENSION PLANNER",
+	Text = "✧  PLAN DE MEJORA",
 	TextColor3 = COLORS.Text, TextSize = 10,
 	Font = Enum.Font.GothamBold, BorderSizePixel = 0, ZIndex = 95,
 }, top)
 corner(ascensionPlannerButton, 18)
 stroke(ascensionPlannerButton, Color3.fromRGB(169, 197, 219), 0.72)
+ascensionPlannerButton.MouseEnter:Connect(function()
+	TweenService:Create(ascensionPlannerButton, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+		BackgroundTransparency = 0.04,
+		BackgroundColor3 = Color3.fromRGB(28, 43, 59),
+	}):Play()
+end)
+ascensionPlannerButton.MouseLeave:Connect(function()
+	TweenService:Create(ascensionPlannerButton, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+		BackgroundTransparency = 0.18,
+		BackgroundColor3 = Color3.fromRGB(14, 25, 38),
+	}):Play()
+end)
 
 local characterKeys = {}
 for key, info in pairs(Assets.CharacterInfo or {}) do
@@ -807,6 +831,7 @@ local activeSection = "Overview"
 local archiveData = {Characters = {}, Weapons = {}, UnlockedSkins = {}, Echoes = {}}
 local currentTrack = nil
 local currentModel = nil
+local stageCameraTween = nil
 local refreshGrid
 
 local function getImage(_key, _presentation)
@@ -1001,10 +1026,25 @@ local function renderViewport(key)
 	local distanceMultiplier = tonumber(cameraProfile.DistanceMultiplier) or 2.15
 	local focus = boundsCFrame.Position + Vector3.new(0, boundsSize.Y * focusHeight, 0)
 	local distance = largest * distanceMultiplier
-	viewportCamera.CFrame = CFrame.new(
+	local targetCameraCFrame = CFrame.new(
 		focus + Vector3.new(distance * horizontalOffset, boundsSize.Y * verticalOffset, distance),
 		focus
 	)
+	if stageCameraTween then
+		stageCameraTween:Cancel()
+		stageCameraTween = nil
+	end
+	-- Each selected Resonator enters with a restrained cinematic camera push.
+	viewportCamera.CFrame = CFrame.new(
+		focus + Vector3.new(distance * horizontalOffset * 1.08, boundsSize.Y * (verticalOffset + 0.025), distance * 1.16),
+		focus
+	)
+	stageCameraTween = TweenService:Create(
+		viewportCamera,
+		TweenInfo.new(0.58, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+		{CFrame = targetCameraCFrame}
+	)
+	stageCameraTween:Play()
 	characterViewport.Visible = true
 	modelUnavailable.Visible = false
 
@@ -1453,7 +1493,7 @@ local function renderOverview(key, info, owned)
 		renderSection(key)
 	end)
 
-	local roleHeader = overviewSectionHeader("COMBAT ROLES", function()
+	local roleHeader = overviewSectionHeader("COMBAT STYLE", function()
 		overviewPage = "Role"
 		renderSection(key)
 	end)
@@ -1466,6 +1506,10 @@ local function renderOverview(key, info, owned)
 	}, content)
 	local roleList = type(role) == "table" and role or {role}
 	local roleIcons = ((Assets.CharacterUI or {}).RoleIcons or {})
+	local roleGlyphs = {
+		["Main DPS"] = "⚔", ["Sub DPS"] = "✧", Support = "✦",
+		Sustain = "✚", Tank = "⬡", Nuke = "✹", Farm = "◇", Summon = "◈",
+	}
 	for index, roleName in ipairs(roleList) do
 		local normalized = tostring(roleName):gsub("%s+", "")
 		local roleButton = create("TextButton", {
@@ -1490,7 +1534,7 @@ local function renderOverview(key, info, owned)
 			ScaleType = Enum.ScaleType.Fit,
 		}, roleButton)
 		if roleIcon.Image == "" then
-			local fallback = label(roleButton, "✦", 19, COLORS.Text, Enum.Font.GothamBold)
+			local fallback = label(roleButton, roleGlyphs[tostring(roleName)] or "✦", 19, COLORS.Text, Enum.Font.GothamBold)
 			fallback.Size = UDim2.fromScale(1, 1)
 			fallback.TextXAlignment = Enum.TextXAlignment.Center
 		end
@@ -1500,11 +1544,14 @@ local function renderOverview(key, info, owned)
 		end)
 	end
 
+	local isMaxLevel = level >= maxLevel
+	upgradeCharacterButton.Text = isMaxLevel and "MAX REACHED" or "SUBIR DE NIVEL"
 	upgradeCharacterButton.Visible = true
-	upgradeCharacterButton.Active = owned ~= nil
-	upgradeCharacterButton.AutoButtonColor = owned ~= nil
-	upgradeCharacterButton.BackgroundTransparency = owned ~= nil and 0 or 0.35
-	upgradeCharacterButton.TextColor3 = owned ~= nil and Color3.fromRGB(8, 15, 23) or COLORS.Muted
+	upgradeCharacterButton.Active = owned ~= nil and not isMaxLevel
+	upgradeCharacterButton.AutoButtonColor = owned ~= nil and not isMaxLevel
+	upgradeCharacterButton.BackgroundTransparency = owned ~= nil and (isMaxLevel and 0.16 or 0) or 0.35
+	upgradeCharacterButton.BackgroundColor3 = isMaxLevel and Color3.fromRGB(45, 55, 65) or Color3.fromRGB(224, 232, 240)
+	upgradeCharacterButton.TextColor3 = owned ~= nil and (isMaxLevel and Color3.fromRGB(205, 216, 226) or Color3.fromRGB(8, 15, 23)) or COLORS.Muted
 	
 	
 end
