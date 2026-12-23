@@ -347,7 +347,7 @@ Assets.CharacterUI = {
 	},
 	SectionIcons = {
 		Overview = "99878431897713",
-		Weapon = "",
+		Weapon = "133276723759314",
 		Forte = "",
 		ResonanceChain = "",
 		Echoes = "",
