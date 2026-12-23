@@ -1454,6 +1454,14 @@ local function renderCombatRole(key, info)
 end
 
 local function renderOverview(key, info, owned)
+	-- Overview and Weapons share the same left identity column. Remove the
+	-- weapon-only ascension row before rebuilding Overview so it can never
+	-- remain layered over the character's six ascension stars.
+	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
+	if weaponStars then weaponStars:Destroy() end
+	rarityText.Visible = true
+	statusLine.Visible = true
+
 	local stats = getDisplayStats(key, owned)
 	local level = owned and (tonumber(owned.Level) or 1) or 1
 	-- Overview always displays progression against the character's absolute
