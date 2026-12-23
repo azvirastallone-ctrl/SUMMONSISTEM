@@ -477,8 +477,8 @@ local elementIcon = create("ImageLabel", {
 }, left)
 
 local elementName = label(left, "ELEMENT", 16, COLORS.Muted, Enum.Font.GothamSemibold)
-elementName.Position = UDim2.new(0, 40, 0.035, 0)
-elementName.Size = UDim2.new(1, -48, 0, 29)
+elementName.Position = UDim2.new(0, 68, 0.035, 0)
+elementName.Size = UDim2.new(1, -76, 0, 29)
 
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
 ownership.Position = UDim2.new(0, 8, 0.31, 0)
@@ -496,10 +496,10 @@ local function updateOverviewIdentityLayout()
 	-- Restore the original vertical spacing of the identity and ascension
 	-- information above the stats; only Combat Role's layout is being refined.
 	local identityDrop = imageHeight * 0.12
-	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.045 + contentDrop + identityDrop)
+	elementName.Position = UDim2.fromOffset(68, imageHeight * 0.045 + contentDrop + identityDrop)
 	-- Center both element symbols vertically against the element-name text.
 	-- The larger base may extend beyond the panel bounds without being clipped.
-	elementIcon.Position = UDim2.fromOffset(-18, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
+	elementIcon.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
 	elementIconBase.Position = UDim2.fromOffset(elementIcon.Position.X.Offset - 13.5, elementIcon.Position.Y.Offset - 13.5)
 	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
