@@ -273,7 +273,8 @@ local function BuildCharacterStats(characterKey, progress)
 				local value = parsedBase
 				if statKey == "HP" or statKey == "ATK" or statKey == "DEF" then
 					local curveGrowth = math.max(0, getCurveRatio(statKey, level) - 1)
-					local ascensionScaledGrowth = curveGrowth * (levelRate / referenceRate)
+					local statScale = math.max(0, tonumber((progression.StatGrowthScale or {})[statKey]) or 1)
+					local ascensionScaledGrowth = curveGrowth * (levelRate / referenceRate) * statScale
 					value = parsedBase * (1 + ascensionScaledGrowth + ascensionMultiplier)
 				end
 				local suffix = type(baseValue) == "string" and baseValue:match("%%$") and "%" or ""
