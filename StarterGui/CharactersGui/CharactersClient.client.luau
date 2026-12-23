@@ -2083,7 +2083,7 @@ local function renderWeapons(key, owned)
 	local weaponStars = create("Frame", {
 		Name = "WeaponAscensionStars",
 		Position = UDim2.fromOffset(8, 0),
-		Size = UDim2.new(1, -16, 0, 32),
+		Size = UDim2.new(1, -16, 0, 40),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 5,
@@ -2095,8 +2095,8 @@ local function renderWeapons(key, owned)
 	for index = 1, 6 do
 		local star = create("ImageLabel", {
 			Name = "AscensionStar" .. index,
-			Position = UDim2.fromOffset((index - 1) * 31, 0),
-			Size = UDim2.fromOffset(30, 30),
+			Position = UDim2.fromOffset((index - 1) * 39, 0),
+			Size = UDim2.fromOffset(38, 38),
 			BackgroundTransparency = 1,
 			Image = "rbxassetid://135488461111112",
 			ScaleType = Enum.ScaleType.Fit,
