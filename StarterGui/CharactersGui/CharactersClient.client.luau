@@ -3030,7 +3030,8 @@ local function renderResonance(key, owned)
 		panelArtwork.Parent = body
 	end
 	panelArtwork.Position = UDim2.new(0.075, 0, 0.025, 0)
-	panelArtwork.Size = UDim2.new(0.47, 0, 0.92, 0)
+	-- Match the information column bounds exactly; the artwork must not spill into the Resonance constellation.
+	panelArtwork.Size = UDim2.new(0.235, 0, 0.92, 0)
 	panelArtwork.ScaleType = Enum.ScaleType.Stretch
 	local panelImageId = Assets.Image((Assets.CharacterUI or {}).ResonancePanel or "")
 	panelArtwork.Image = panelImageId
