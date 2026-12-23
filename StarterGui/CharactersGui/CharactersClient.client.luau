@@ -454,9 +454,10 @@ detailMeta.Visible = false
 
 local elementIconBase = create("ImageLabel", {
 	Name = "ElementIconBase",
-	Position = UDim2.new(0, -5.5, 0.035, -13.5),
-	Size = UDim2.fromOffset(54, 54),
+	Position = UDim2.new(0, -18.5, 0.035, -26.5),
+	Size = UDim2.fromOffset(81, 81),
 	BackgroundTransparency = 1,
+	ImageTransparency = 0.6,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 	Visible = false,
@@ -465,8 +466,8 @@ local elementIconBase = create("ImageLabel", {
 
 local elementIcon = create("ImageLabel", {
 	Name = "ElementIcon",
-	Position = UDim2.new(0, 8, 0.035, 0),
-	Size = UDim2.fromOffset(27, 27),
+	Position = UDim2.new(0, -5.5, 0.035, -13.5),
+	Size = UDim2.fromOffset(54, 54),
 	BackgroundTransparency = 1,
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
