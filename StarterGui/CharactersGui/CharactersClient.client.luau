@@ -1103,6 +1103,16 @@ local function getStatParts(stats, statKey)
 	return base ~= nil and tostring(base) or "—", bonus ~= nil and tostring(bonus) or "0", total
 end
 
+local function getDisplayStats(characterKey, owned)
+	local definition = Config.CharacterStats[characterKey] or {}
+	local stats = table.clone(definition)
+	if owned and type(owned.Stats) == "table" then
+		stats.Base = owned.Stats.Base or stats.Base
+		stats.Bonus = owned.Stats.Bonus or stats.Bonus
+	end
+	return stats
+end
+
 local function clearContext()
 	for _, child in ipairs(contextContent:GetChildren()) do
 		if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then child:Destroy() end
@@ -1162,9 +1172,9 @@ local function contextButton(text, callback, enabled)
 	return button
 end
 
-local function renderMoreStats(key)
+local function renderMoreStats(key, owned)
 	openDetailPanel("More Stats", "RESONATOR ARCHIVE  /  COMPLETE COMBAT ATTRIBUTES")
-	local stats = Config.CharacterStats[key] or {}
+	local stats = getDisplayStats(key, owned)
 	local function display(value)
 		if value == nil then return "—" end
 		if type(value) == "number" then return formatNumber(value) end
@@ -1285,6 +1295,7 @@ local function renderUpgrade(key, owned)
 	sectionLabel("UPGRADE CHARACTER", COLORS.Text)
 	
 	local stats = Config.CharacterStats[key] or {}
+	local currentStats = getDisplayStats(key, owned)
 	local level = tonumber(owned.Level) or 1
 	local maxLevel = tonumber(owned.MaxLevel) or 15
 	local ascension = tonumber(owned.Ascension) or 0
@@ -1321,8 +1332,8 @@ local function renderUpgrade(key, owned)
 		local amount = tonumber(growth[statKey])
 		if amount then
 			hasGrowth = true
-			local base = tonumber((stats.Base and stats.Base[statKey]) or stats[statKey]) or 0
-			infoRow(statKey .. " / NEXT LEVEL", formatNumber(base + amount * level))
+			local currentValue = tonumber((currentStats.Base and currentStats.Base[statKey]) or (stats.Base and stats.Base[statKey]) or 0) or 0
+			infoRow(statKey .. " / NEXT LEVEL", formatNumber(currentValue + amount))
 		end
 	end
 	
@@ -1330,7 +1341,8 @@ local function renderUpgrade(key, owned)
 	local nextAscension = ascension + 1
 	if nextAscension <= 6 then
 		local requirement = (Config.Progression.AscensionCosts or {})[nextAscension] or {}
-		local requiredLevel = nextAscension == 6 and 90 or nextAscension * 15
+		local caps = (Config.Progression or {}).LevelCapByAscension or {20, 40, 60, 80, 100, 120, 140}
+		local requiredLevel = tonumber(caps[ascension + 1]) or level
 		sectionLabel(nextAscension == 6 and "LIMIT BREAK" or ("ASCENSION " .. nextAscension), COLORS.Gold)
 		infoRow("REQUIRED LEVEL", requiredLevel)
 		infoRow("CURRENT LEVEL", level)
@@ -1439,11 +1451,12 @@ local function renderCombatRole(key, info)
 end
 
 local function renderOverview(key, info, owned)
-	local stats = Config.CharacterStats[key] or {}
+	local stats = getDisplayStats(key, owned)
 	local level = owned and (tonumber(owned.Level) or 1) or 1
 	-- Overview always displays progression against the character's absolute
 	-- level ceiling. Ascension caps remain temporary gates handled by Upgrade.
-	local maxLevel = 90
+	local levelCaps = (Config.Progression or {}).LevelCapByAscension or {20, 40, 60, 80, 100, 120, 140}
+	local maxLevel = tonumber(levelCaps[#levelCaps]) or 140
 	levelText.RichText = true
 	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %s</b></font> <font color="#AAB5C1">/ %s</font>', tostring(level), tostring(maxLevel))
 	local overallProgress = maxLevel > 1 and math.clamp((level - 1) / (maxLevel - 1), 0, 1) or 1
@@ -1451,7 +1464,7 @@ local function renderOverview(key, info, owned)
 	levelShimmer.Visible = overallProgress > 0.015 and level < maxLevel
 	levelBar.BackgroundTransparency = overallProgress <= 0 and 1 or 0
 	maxLevelBadge.Visible = owned ~= nil and level >= maxLevel and maxLevelBadge.Image ~= ""
-	if overviewPage == "MoreStats" then renderMoreStats(key) return end
+	if overviewPage == "MoreStats" then renderMoreStats(key, owned) return end
 	if overviewPage == "Role" then renderCombatRole(key, info) return end
 	if overviewPage == "Upgrade" then renderUpgrade(key, owned) return end
 
