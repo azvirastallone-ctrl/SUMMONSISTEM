@@ -1505,8 +1505,9 @@ local function renderOverview(key, info, owned)
 	local roleStrip = create("Frame", {
 		Name = "CombatRoleIcons",
 		Size = UDim2.new(1, -4, 0, 43),
-		BackgroundColor3 = Color3.fromRGB(145, 160, 176),
-		BackgroundTransparency = 0.48,
+		-- Match the exact stat-row surface; only the vertical fade differs.
+		BackgroundColor3 = Color3.fromRGB(22, 32, 42),
+		BackgroundTransparency = 0.56,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 	}, content)
@@ -1514,14 +1515,13 @@ local function renderOverview(key, info, owned)
 	create("UIGradient", {
 		Rotation = 90,
 		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.12),
-			NumberSequenceKeypoint.new(0.48, 0.48),
+			NumberSequenceKeypoint.new(0, 0),
 			NumberSequenceKeypoint.new(1, 1),
 		}),
 	}, roleStrip)
 	create("UIStroke", {
-		Color = Color3.fromRGB(205, 219, 232),
-		Transparency = 0.9,
+		Color = Color3.fromRGB(142, 164, 183),
+		Transparency = 0.98,
 		Thickness = 1,
 	}, roleStrip)
 	local roleList = type(role) == "table" and role or {role}
