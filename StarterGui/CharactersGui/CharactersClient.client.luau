@@ -2416,9 +2416,13 @@ local function renderForte(key, owned)
 		levelText.Visible = true
 		levelBarBack.Visible = true
 		rarityText.Visible = false
+		-- Weapon ascension stars are a separate object; remove them when entering
+		-- Forte so this section shows only its two subskill indicators.
+		local weaponStars = left:FindFirstChild("WeaponAscensionStars")
+		if weaponStars then weaponStars:Destroy() end
 		forteSubskillIndicators.Visible = true
-		-- Match the identity information's exact positions over the artwork
-		-- used by Overview and Weapons; leave all Forte content unchanged.
+		-- Match the indicator centers to the two leftmost ascension-star slots.
+		-- The 30px icons sit centered inside the original 38px positions.
 		local forteImageHeight = left.AbsoluteSize.X * 0.6
 		local forteContentDrop = forteImageHeight * 0.055
 		local forteIdentityDrop = forteImageHeight * 0.12
@@ -2434,8 +2438,9 @@ local function renderForte(key, owned)
 		levelShimmer.Visible = forteProgress > 0.015 and not isInspectingSubskill
 		levelBarBack.Visible = true
 		forteSubskillIndicators.Position = UDim2.fromOffset(8, forteImageHeight * 0.72 + forteContentDrop)
-		forteSubskillIndicators.Size = UDim2.fromOffset(76, 34)
+		forteSubskillIndicators.Size = UDim2.fromOffset(73, 38)
 		for subIndex = 1, 2 do
+			forteSubskillIndicatorImages[subIndex].Position = UDim2.fromOffset((subIndex - 1) * 39 + 4, 4)
 			forteSubskillIndicatorImages[subIndex].Image = isSubskillActive(subIndex)
 				and "rbxassetid://88188668939637"
 				or "rbxassetid://93389591005326"
