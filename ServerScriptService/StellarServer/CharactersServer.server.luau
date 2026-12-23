@@ -222,10 +222,17 @@ local function BuildCharacterStats(characterKey, progress)
 
 	local baseStats = type(definition.Base) == "table" and definition.Base or {}
 	local bonusStats = type(definition.Bonus) == "table" and definition.Bonus or {}
-	local growth = type(definition.GrowthPerLevel) == "table" and definition.GrowthPerLevel or {}
-	local ascensionRate = math.max(0, tonumber((Config.Progression or {}).AscensionStatBonusRate) or 0)
+	local progression = Config.Progression or {}
+	local levelRate = math.max(0, tonumber(progression.LevelStatBonusRate) or 0.016)
+	local ascensionRate = math.max(0, tonumber(progression.AscensionStatBonusRate) or 0.035)
+	local limitBreakRate = math.max(0, tonumber(progression.LimitBreakStatBonusRate) or 0.10)
 	local levelOffset = math.max(0, (tonumber(progress.Level) or 1) - 1)
 	local ascensionCount = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
+	local standardAscensions = math.min(ascensionCount, 5)
+	local ascensionMultiplier = standardAscensions * ascensionRate
+	if ascensionCount >= 6 then
+		ascensionMultiplier += limitBreakRate
+	end
 
 	local function numeric(value)
 		if type(value) == "number" then return value end
@@ -239,8 +246,7 @@ local function BuildCharacterStats(characterKey, progress)
 		if parsedBase ~= nil then
 			local value = parsedBase
 			if statKey == "HP" or statKey == "ATK" or statKey == "DEF" then
-				value += (numeric(growth[statKey]) or 0) * levelOffset
-				value += parsedBase * ascensionRate * ascensionCount
+				value = parsedBase * (1 + levelRate * levelOffset + ascensionMultiplier)
 			end
 			local suffix = type(baseValue) == "string" and baseValue:match("%%$") and "%" or ""
 			effectiveBase[statKey] = suffix ~= "" and (string.format("%.1f", value) .. suffix) or math.floor(value + 0.5)
