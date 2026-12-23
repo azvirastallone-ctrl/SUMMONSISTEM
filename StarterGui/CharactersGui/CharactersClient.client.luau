@@ -549,7 +549,7 @@ local upgradeCharacterButton = create("TextButton", {
 	AutoButtonColor = true,
 	Visible = false,
 }, left)
-corner(upgradeCharacterButton, 5)
+corner(upgradeCharacterButton, 14)
 upgradeCharacterButton.MouseButton1Click:Connect(function()
 	if selectedKey then
 		overviewPage = "Upgrade"
@@ -1490,6 +1490,12 @@ local function renderOverview(key, info, owned)
 		renderSection(key)
 	end)
 
+	-- Small breathing gap separates Combat Role from the final stat row.
+	create("Frame", {
+		Name = "CombatRoleTopSpacing",
+		Size = UDim2.new(1, 0, 0, 8),
+		BackgroundTransparency = 1,
+	}, content)
 	local roleHeader = overviewSectionHeader("Combat Role", function()
 		overviewPage = "Role"
 		renderSection(key)
