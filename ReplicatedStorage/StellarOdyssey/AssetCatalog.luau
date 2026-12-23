@@ -310,6 +310,15 @@ Assets.Elements = {
 	Havoc = "",
 }
 
+-- Element artwork variants are shared across every character of that element.
+-- Overview layers the bright symbol over a larger base silhouette.
+Assets.ElementForms = {
+	Electro = {
+		Base = "115354398274277",
+		Bright = "111793085384761",
+	},
+}
+
 --========================================================
 -- CHARACTER ARCHIVE UI ICONS
 -- Add Roblox image asset IDs here when each symbol is ready.
