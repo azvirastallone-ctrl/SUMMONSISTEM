@@ -1402,7 +1402,13 @@ local function renderOverview(key, info, owned)
 		AutoButtonColor = true,
 	}, content)
 	corner(moreStatsButton, 12)
-	stroke(moreStatsButton, Color3.fromRGB(255, 255, 255), 0.5)
+	create("UIStroke", {
+		Name = "MoreStatsBorder",
+		Color = Color3.fromRGB(255, 255, 255),
+		Transparency = 0.5,
+		Thickness = 1,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	}, moreStatsButton)
 	local dotsHolder = create("Frame", {
 		Name = "DotsHolder",
 		AnchorPoint = Vector2.new(0.5, 0.5),
