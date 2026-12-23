@@ -2152,15 +2152,16 @@ local function renderWeapons(key, owned)
 	-- information above it gets its own space, so long passive descriptions
 	-- can never push Switch / Upgrade out of the reference positions.
 	local imageHeight = left.AbsoluteSize.X * 0.6
-	local actionDockHeight = 56
+	local actionDockHeight = 46
 	local actionDockBottom = 10
 	statContent.Position = UDim2.fromOffset(0, imageHeight + 16)
 	statContent.Size = UDim2.new(1, 0, 1, -(imageHeight + 16 + actionDockHeight + actionDockBottom))
 	weaponActionDock = create("Frame", {
 		Name = "WeaponActionDock",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 8, 1, -10),
-		Size = UDim2.new(1, -16, 0, actionDockHeight),
+		-- Match the exact bottom inset and bounds of Overview's Upgrade button.
+		Position = UDim2.new(0, 10, 1, -8),
+		Size = UDim2.new(1, -20, 0, actionDockHeight),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 8,
@@ -3615,6 +3616,11 @@ function renderSection(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
+	-- Weapon actions are persistent children of the shared left panel. Hide
+	-- them on every other section before that section starts rendering.
+	if weaponActionDock then
+		weaponActionDock.Visible = activeSection == "Weapons"
+	end
 
 	-- Reset the shared identity column before rendering any section. Each
 	-- section must opt into only its own fields; no previous tab may leave
