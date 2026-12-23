@@ -3819,10 +3819,10 @@ local function makeTab(sectionKey)
 		Name = "SectionIcon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = isOverviewArtwork and UDim2.fromScale(1, 1) or UDim2.fromScale(0.62, 0.62),
+		Size = isOverviewArtwork and UDim2.fromScale(selected and 1.12 or 1, selected and 1.12 or 1) or UDim2.fromScale(selected and 0.70 or 0.62, selected and 0.70 or 0.62),
 		BackgroundTransparency = 1,
 		Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]),
-		ImageColor3 = isOverviewArtwork and Color3.fromRGB(255, 255, 255) or (selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199)),
+		ImageColor3 = selected and Color3.fromRGB(255, 205, 105) or (isOverviewArtwork and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199)),
 		ScaleType = Enum.ScaleType.Fit,
 	}, button)
 	-- White idle trace stays beside each tab; only the selected tab receives moving filaments.
@@ -3851,7 +3851,14 @@ local function makeTab(sectionKey)
 				tabButton.BackgroundTransparency = isOverviewArtworkTab and 1 or (isSelected and 0.08 or 0.42)
 				tabButton.TextColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196)
 				local icon = tabButton:FindFirstChild("SectionIcon")
-				if icon then icon.ImageColor3 = isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or (isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199)) end
+				if icon then
+					local baseScale = isOverviewArtworkTab and 1 or 0.62
+					local targetScale = baseScale * (isSelected and 1.12 or 1)
+					icon.ImageColor3 = isSelected and Color3.fromRGB(255, 205, 105) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
+					TweenService:Create(icon, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+						Size = UDim2.fromScale(targetScale, targetScale),
+					}):Play()
+				end
 				local tabStroke = tabButton:FindFirstChildOfClass("UIStroke")
 				if tabStroke then
 					tabStroke.Color = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171)
@@ -4069,7 +4076,11 @@ local function arrangeSectionNavigation()
 		local icon = button:FindFirstChild("SectionIcon")
 		if icon then
 			icon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name])
-			icon.ImageColor3 = button.Name == "Overview" and Color3.fromRGB(255, 255, 255) or (button.Name == activeSection and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199))
+			local isSelected = button.Name == activeSection
+			local isOverviewArtworkTab = button.Name == "Overview"
+			local baseScale = isOverviewArtworkTab and 1 or 0.62
+			icon.ImageColor3 = isSelected and Color3.fromRGB(255, 205, 105) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
+			icon.Size = UDim2.fromScale(baseScale * (isSelected and 1.12 or 1), baseScale * (isSelected and 1.12 or 1))
 		end
 	end
 end
