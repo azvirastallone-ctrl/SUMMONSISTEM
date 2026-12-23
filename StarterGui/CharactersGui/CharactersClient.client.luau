@@ -223,9 +223,10 @@ corner(levelBar, 4)
 local levelFillGradient = create("UIGradient", {
 	Rotation = 0,
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(177, 119, 48)),
-		ColorSequenceKeypoint.new(0.48, Color3.fromRGB(255, 224, 151)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 247, 216)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(205, 151, 66)),
+		ColorSequenceKeypoint.new(0.34, Color3.fromRGB(235, 190, 105)),
+		ColorSequenceKeypoint.new(0.7, Color3.fromRGB(255, 229, 169)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 250, 232)),
 	}),
 }, levelBar)
 
