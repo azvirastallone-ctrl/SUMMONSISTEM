@@ -1673,13 +1673,13 @@ local weaponOverlayBody = create("Frame", {
 
 local function weaponProgressFor(weaponKey)
 	return (archiveData.WeaponProgress or {})[weaponKey] or {
-		Level = 1, Ascension = 0, Rank = 1, MaxLevel = 20, BaseATK = 0,
+		Level = 1, Ascension = 0, Rank = 1, MaxLevel = 15, BaseATK = 0,
 		SecondaryStatName = "—", SecondaryStatValue = "—",
 	}
 end
 
 local function weaponLevelCap(ascension)
-	local caps = ((Config.WeaponProgression or {}).LevelCapByAscension) or {20,30,40,50,60,70,80,90}
+	local caps = ((Config.WeaponProgression or {}).LevelCapByAscension) or {15,30,45,60,75,90}
 	return caps[math.clamp(tonumber(ascension) or 0, 0, #caps - 1) + 1] or 20
 end
 
@@ -1920,7 +1920,7 @@ local function openWeaponUpgrade(key)
 	corner(details, 4)
 	stroke(details, Color3.fromRGB(143, 164, 184), 0.86)
 	weaponOverlayText(details, info.Name or weaponKey, UDim2.fromOffset(18, 16), UDim2.new(1, -36, 0, 30), 18, COLORS.Gold, Enum.Font.GothamBold)
-	weaponOverlayText(details, "Lv. " .. progress.Level .. "   /   " .. cap .. "       ASCENSION " .. progress.Ascension .. "/7", UDim2.fromOffset(18, 52), UDim2.new(1, -36, 0, 24), 12, COLORS.Text, Enum.Font.GothamMedium)
+	weaponOverlayText(details, "Lv. " .. progress.Level .. "   /   " .. cap .. "       ASCENSION " .. progress.Ascension .. "/6", UDim2.fromOffset(18, 52), UDim2.new(1, -36, 0, 24), 12, COLORS.Text, Enum.Font.GothamMedium)
 	weaponOverlayText(details, "ATK       " .. formatNumber(progress.BaseATK), UDim2.fromOffset(18, 88), UDim2.new(1, -36, 0, 28), 14, COLORS.Text, Enum.Font.GothamSemibold)
 	weaponOverlayText(details, tostring(progress.SecondaryStatName) .. "       " .. tostring(progress.SecondaryStatValue), UDim2.fromOffset(18, 120), UDim2.new(1, -36, 0, 28), 13, COLORS.Text, Enum.Font.GothamMedium)
 
@@ -2092,7 +2092,7 @@ local function renderWeapons(key, owned)
 	local contentDrop = imageHeight * 0.055
 	weaponStars.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
 	local weaponStarImages = {}
-	for index = 1, 7 do
+	for index = 1, 6 do
 		local star = create("ImageLabel", {
 			Name = "AscensionStar" .. index,
 			Position = UDim2.fromOffset((index - 1) * 31, 0),
@@ -2126,7 +2126,7 @@ local function renderWeapons(key, owned)
 		levelBar.Size = UDim2.new(levelProgress, 0, 1, 0)
 		levelBar.BackgroundTransparency = levelProgress <= 0 and 1 or 0
 		levelShimmer.Visible = levelProgress > 0.015 and level < maxLevel
-		local ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 7)
+		local ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
 		for index, star in ipairs(weaponStarImages) do
 			star.Image = index <= ascension
 				and "rbxassetid://83079228713200"
@@ -3880,7 +3880,7 @@ local SECTION_ICONS = {
 }
 local SECTION_TITLES = {
 	Overview = "Overview",
-	Weapon = "Weapon",
+	Weapon = "Weapons",
 	Forte = "Forte",
 	ResonanceChain = "Resonance Chain",
 	Echoes = "Echo",
@@ -3922,8 +3922,9 @@ sectionHeaderSubtitle.ZIndex = 81
 local function updateSectionHeader(sectionKey)
 	sectionHeaderTitle.Text = string.upper(SECTION_TITLES[sectionKey] or sectionKey)
 	sectionHeaderIcon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey])
-	sectionHeaderSubtitle.Text = sectionKey == "ResonanceChain" and "RESONANCE DUPLICATES  /  SEQUENCES"
-		or (sectionKey == "Forte" and "SKILL TREE  /  RESONANCE TALENTS" or "RESONATOR ARCHIVE")
+	sectionHeaderSubtitle.Text = sectionKey == "Weapon" and "WEAPON ARCHIVE  /  ASCENSION  •  RANK"
+		or (sectionKey == "ResonanceChain" and "RESONANCE DUPLICATES  /  SEQUENCES"
+		or (sectionKey == "Forte" and "SKILL TREE  /  RESONANCE TALENTS" or "RESONATOR ARCHIVE"))
 end
 
 local sectionWaveSet = nil
@@ -3933,12 +3934,12 @@ local sectionWaveSeparation = sectionWaveTarget
 local function makeTab(sectionKey)
 	local selected = activeSection == sectionKey
 	local hasSectionArtwork = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]) ~= ""
-	local isOverviewArtwork = sectionKey == "Overview" and hasSectionArtwork
+	local isArtworkSection = (sectionKey == "Overview" or sectionKey == "Weapon") and hasSectionArtwork
 	local button = create("TextButton", {
 		Name = sectionKey,
 		Size = UDim2.fromOffset(46, 46),
 		BackgroundColor3 = selected and Color3.fromRGB(53, 48, 37) or Color3.fromRGB(7, 13, 20),
-		BackgroundTransparency = isOverviewArtwork and 1 or (selected and 0.08 or 0.42),
+		BackgroundTransparency = isArtworkSection and 1 or (selected and 0.08 or 0.42),
 		Text = hasSectionArtwork and "" or (SECTION_ICONS[sectionKey] or "◇"),
 		TextColor3 = selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196),
 		TextSize = 22,
@@ -3948,28 +3949,28 @@ local function makeTab(sectionKey)
 	}, tabs)
 	button:SetAttribute("SectionTitle", SECTION_TITLES[sectionKey] or sectionKey)
 	corner(button, 48)
-	local outline = stroke(button, selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171), isOverviewArtwork and 1 or (selected and 0.22 or 0.84))
+	local outline = stroke(button, selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171), isArtworkSection and 1 or (selected and 0.22 or 0.84))
 	local sectionIcon = create("ImageLabel", {
 		Name = "SectionIcon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = isOverviewArtwork and UDim2.fromScale((selected and 1.12 or 1) * 1.15, (selected and 1.12 or 1) * 1.15) or UDim2.fromScale((selected and 0.70 or 0.62) * 1.15, (selected and 0.70 or 0.62) * 1.15),
+		Size = isArtworkSection and UDim2.fromScale((selected and 1.12 or 1) * 1.15, (selected and 1.12 or 1) * 1.15) or UDim2.fromScale((selected and 0.70 or 0.62) * 1.15, (selected and 0.70 or 0.62) * 1.15),
 		BackgroundTransparency = 1,
 		Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]),
-		ImageColor3 = selected and Color3.fromRGB(255, 247, 222) or (isOverviewArtwork and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199)),
+		ImageColor3 = selected and Color3.fromRGB(255, 247, 222) or (isArtworkSection and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199)),
 		ScaleType = Enum.ScaleType.Fit,
 	}, button)
 	-- White idle trace stays beside each tab; only the selected tab receives moving filaments.
 	-- The navigation trace is now a single shared element behind the entire section list.
 
 	button.MouseEnter:Connect(function()
-		if sectionKey ~= "Overview" or not hasSectionArtwork then
+		if not isArtworkSection then
 			TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = 0.05}):Play()
 		end
 	end)
 	button.MouseLeave:Connect(function()
 		local isSelected = activeSection == sectionKey
-		if sectionKey ~= "Overview" or not hasSectionArtwork then
+		if not isArtworkSection then
 			TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = isSelected and 0.04 or 0.34}):Play()
 		end
 	end)
@@ -3980,15 +3981,15 @@ local function makeTab(sectionKey)
 		for _, tabButton in ipairs(tabs:GetChildren()) do
 			if tabButton:IsA("TextButton") then
 				local isSelected = tabButton.Name == sectionKey
-				local isOverviewArtworkTab = tabButton.Name == "Overview" and Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {}).Overview) ~= ""
+				local isArtworkSectionTab = tabButton.Name == "Overview" and Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {}).Overview) ~= ""
 				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(53, 48, 37) or Color3.fromRGB(7, 13, 20)
-				tabButton.BackgroundTransparency = isOverviewArtworkTab and 1 or (isSelected and 0.08 or 0.42)
+				tabButton.BackgroundTransparency = isArtworkSectionTab and 1 or (isSelected and 0.08 or 0.42)
 				tabButton.TextColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196)
 				local icon = tabButton:FindFirstChild("SectionIcon")
 				if icon then
-					local baseScale = (isOverviewArtworkTab and 1 or 0.62) * 1.15
+					local baseScale = (isArtworkSectionTab and 1 or 0.62) * 1.15
 					local targetScale = baseScale * (isSelected and 1.12 or 1)
-					icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
+					icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isArtworkSectionTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
 					TweenService:Create(icon, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 						Size = UDim2.fromScale(targetScale, targetScale),
 					}):Play()
@@ -3996,7 +3997,7 @@ local function makeTab(sectionKey)
 				local tabStroke = tabButton:FindFirstChildOfClass("UIStroke")
 				if tabStroke then
 					tabStroke.Color = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171)
-					tabStroke.Transparency = isOverviewArtworkTab and 1 or (isSelected and 0.22 or 0.84)
+					tabStroke.Transparency = isArtworkSectionTab and 1 or (isSelected and 0.22 or 0.84)
 				end
 			end
 		end
@@ -4211,9 +4212,9 @@ local function arrangeSectionNavigation()
 		if icon then
 			icon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name])
 			local isSelected = button.Name == activeSection
-			local isOverviewArtworkTab = button.Name == "Overview"
-			local baseScale = (isOverviewArtworkTab and 1 or 0.62) * 1.15
-			icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
+			local isArtworkSectionTab = button.Name == "Overview"
+			local baseScale = (isArtworkSectionTab and 1 or 0.62) * 1.15
+			icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isArtworkSectionTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
 			icon.Size = UDim2.fromScale(baseScale * (isSelected and 1.12 or 1), baseScale * (isSelected and 1.12 or 1))
 		end
 	end
