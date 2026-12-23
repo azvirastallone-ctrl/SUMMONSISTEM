@@ -2113,7 +2113,7 @@ local function renderWeapons(key, owned)
 			or (rarity == 4 and Color3.fromRGB(190, 164, 226) or Color3.fromRGB(151, 190, 215))
 		detailName.Text = string.upper(selectedInfo.Name or selectedWeaponKey)
 		detailName.TextColor3 = COLORS.Text
-		detailMeta.Text = string.format("%d★  •  %s", rarity, string.upper(tostring(selectedInfo.Class or selectedInfo.Type or "WEAPON")))
+		detailMeta.Text = string.format("%d★  •  %s", rarity, equipped == selectedWeaponKey and "EQUIPPED" or "NOT EQUIPPED")
 		detailMeta.TextColor3 = rarityColor
 
 		local level = math.max(1, tonumber(progress.Level) or 1)
@@ -2144,8 +2144,6 @@ local function renderWeapons(key, owned)
 		description.AutomaticSize = Enum.AutomaticSize.Y
 		description.TextWrapped = true
 		description.TextYAlignment = Enum.TextYAlignment.Top
-		local equippedText = label(content, equipped == selectedWeaponKey and "EQUIPPED" or "NOT EQUIPPED", 9, equipped == selectedWeaponKey and COLORS.Green or COLORS.Muted, Enum.Font.GothamBold)
-		equippedText.Size = UDim2.new(1, -8, 0, 18)
 		weaponActionButton("SWITCH", "Switch", "⇄", function()
 			openWeaponSwitch(key)
 		end, true)
