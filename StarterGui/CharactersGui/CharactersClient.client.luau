@@ -181,20 +181,6 @@ local left = create("Frame", {
 	BackgroundColor3 = Color3.fromRGB(8, 15, 24), BackgroundTransparency = 1,
 }, body)
 
--- A quiet translucent glass surface groups the identity and attribute stack
--- without becoming a heavy opaque card over the character artwork.
-local overviewGlass = create("Frame", {
-	Name = "OverviewGlassPanel",
-	Position = UDim2.fromOffset(0, 0),
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(5, 10, 17),
-	BackgroundTransparency = 0.66,
-	BorderSizePixel = 0,
-	ZIndex = 1,
-}, left)
-corner(overviewGlass, 6)
-stroke(overviewGlass, Color3.fromRGB(190, 207, 222), 0.88)
-
 -- The source artwork has a 100:60 aspect ratio. Its height is derived
 -- from its actual rendered width, never from the panel's height.
 local overviewIdentityBackdrop = create("ImageLabel", {
@@ -1383,17 +1369,21 @@ local function overviewDotsButton(parent, callback)
 end
 
 local function overviewSectionHeader(titleText, callback)
+	-- Compact title strip inspired by the reference: a quiet translucent
+	-- header band, with the overflow control aligned to its right edge.
 	local header = create("Frame", {
 		Size = UDim2.new(1, -8, 0, 30),
-		BackgroundTransparency = 1,
+		BackgroundColor3 = Color3.fromRGB(180, 194, 207),
+		BackgroundTransparency = 0.91,
+		BorderSizePixel = 0,
 	}, content)
-	local title = label(header, titleText, 11, COLORS.Text, Enum.Font.GothamBold)
-	title.Position = UDim2.fromOffset(0, 0)
-	title.Size = UDim2.new(1, -42, 1, 0)
+	local title = label(header, titleText, 12, Color3.fromRGB(218, 228, 237), Enum.Font.GothamMedium)
+	title.Position = UDim2.fromOffset(10, 0)
+	title.Size = UDim2.new(1, -48, 1, 0)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	local dots = overviewDotsButton(header, callback)
 	dots.AnchorPoint = Vector2.new(1, 0.5)
-	dots.Position = UDim2.new(1, 0, 0.5, 0)
+	dots.Position = UDim2.new(1, -4, 0.5, 0)
 	return header
 end
 
@@ -1497,15 +1487,15 @@ local function renderOverview(key, info, owned)
 		renderSection(key)
 	end)
 
-	local roleHeader = overviewSectionHeader("COMBAT STYLE", function()
+	local roleHeader = overviewSectionHeader("Combat Role", function()
 		overviewPage = "Role"
 		renderSection(key)
 	end)
-	roleHeader.Size = UDim2.new(1, -4, 0, 25)
+	roleHeader.Size = UDim2.new(1, -4, 0, 29)
 	local role = stats.CombatType or info.CombatRole or info.Role or info.CombatType or "UNASSIGNED"
 	local roleStrip = create("Frame", {
 		Name = "CombatRoleIcons",
-		Size = UDim2.new(1, -4, 0, 34),
+		Size = UDim2.new(1, -4, 0, 43),
 		BackgroundTransparency = 1,
 	}, content)
 	local roleList = type(role) == "table" and role or {role}
@@ -1518,27 +1508,26 @@ local function renderOverview(key, info, owned)
 		local normalized = tostring(roleName):gsub("%s+", "")
 		local roleButton = create("TextButton", {
 			Name = "Role_" .. normalized,
-			Position = UDim2.fromOffset((index - 1) * 34, 1),
-			Size = UDim2.fromOffset(30, 30),
-			BackgroundColor3 = Color3.fromRGB(19, 30, 42),
-			BackgroundTransparency = 0.34,
+			Position = UDim2.fromOffset(8 + (index - 1) * 49, 3),
+			Size = UDim2.fromOffset(39, 36),
+			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Text = "",
-			AutoButtonColor = true,
+			AutoButtonColor = false,
 		}, roleStrip)
-		corner(roleButton, 15)
 		local iconId = roleIcons[normalized] or roleIcons[tostring(roleName)] or ""
 		local roleIcon = create("ImageLabel", {
 			Name = "RoleIcon",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(21, 21),
+			Size = UDim2.fromOffset(32, 32),
 			BackgroundTransparency = 1,
 			Image = Assets.Image(iconId),
+			ImageColor3 = Color3.fromRGB(224, 232, 239),
 			ScaleType = Enum.ScaleType.Fit,
 		}, roleButton)
 		if roleIcon.Image == "" then
-			local fallback = label(roleButton, roleGlyphs[tostring(roleName)] or "✦", 19, COLORS.Text, Enum.Font.GothamBold)
+			local fallback = label(roleButton, roleGlyphs[tostring(roleName)] or "✦", 25, Color3.fromRGB(224, 232, 239), Enum.Font.GothamMedium)
 			fallback.Size = UDim2.fromScale(1, 1)
 			fallback.TextXAlignment = Enum.TextXAlignment.Center
 		end
@@ -3365,7 +3354,6 @@ function renderSection(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
-	overviewGlass.Visible = isOverview
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
 	for _, item in ipairs({detailName, elementName, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
 		item.Visible = isOverview
