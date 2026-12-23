@@ -511,6 +511,10 @@ local function updateOverviewIdentityLayout()
 	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.51 + contentDrop + levelDrop)
 	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.55 + contentDrop + levelDrop)
 	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
+	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
+	if weaponStars then
+		weaponStars.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
+	end
 	statusLine.Position = UDim2.fromOffset(8, imageHeight - 1)
 	statContent.Position = UDim2.fromOffset(0, imageHeight)
 	statContent.Size = UDim2.new(1, 0, 1, -imageHeight)
