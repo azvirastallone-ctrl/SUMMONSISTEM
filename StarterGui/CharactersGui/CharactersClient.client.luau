@@ -456,7 +456,7 @@ detailMeta.Visible = false
 local elementIconBase = create("ImageLabel", {
 	Name = "ElementIconBase",
 	Position = UDim2.new(0, -18.5, 0.035, -26.5),
-	Size = UDim2.fromOffset(81, 81),
+	Size = UDim2.fromOffset(121.5, 121.5),
 	BackgroundTransparency = 1,
 	ImageTransparency = 0.6,
 	Image = "",
@@ -500,7 +500,7 @@ local function updateOverviewIdentityLayout()
 	-- Center both element symbols vertically against the element-name text.
 	-- The larger base may extend beyond the panel bounds without being clipped.
 	elementIcon.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
-	elementIconBase.Position = UDim2.fromOffset(elementIcon.Position.X.Offset - 13.5, elementIcon.Position.Y.Offset - 13.5)
+	elementIconBase.Position = UDim2.fromOffset(elementIcon.Position.X.Offset - 33.75, elementIcon.Position.Y.Offset - 33.75)
 	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
 	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.36 + contentDrop)
