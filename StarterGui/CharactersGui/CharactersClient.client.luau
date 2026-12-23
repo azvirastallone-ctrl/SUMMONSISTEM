@@ -443,6 +443,7 @@ local right = create("Frame", {
 }, body)
 
 local detailName = label(left, "SELECT A CHARACTER", 33, COLORS.Text, Enum.Font.Oswald)
+detailName.ZIndex = 10 -- Keep the character name above the oversized element base emblem.
 detailName.Position = UDim2.new(0, 8, 0.15, 0)
 detailName.Size = UDim2.new(1, -16, 0, 47)
 detailName.TextWrapped = true
