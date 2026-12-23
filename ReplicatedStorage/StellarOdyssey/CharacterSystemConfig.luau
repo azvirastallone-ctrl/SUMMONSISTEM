@@ -166,7 +166,7 @@ Config.Progression.LevelUpCurrency = "Oro"
 
 -- Weapon progression is separate from Resonator progression.
 Config.WeaponProgression = {
-	LevelCapByAscension = {20, 30, 40, 50, 60, 70, 80, 90},
+	LevelCapByAscension = {15, 30, 45, 60, 75, 90},
 	LevelCosts = {Base = 120, PerLevel = 95},
 	ExperiencePerLevel = {Base = 500, PerLevel = 100},
 	ExperienceMaterials = {
@@ -181,7 +181,6 @@ Config.WeaponProgression = {
 		[4] = {Oro = 15000, Iron = 12, WeaponCore = 5},
 		[5] = {Oro = 24000, Iron = 18, WeaponCore = 7},
 		[6] = {Oro = 36000, Iron = 25, WeaponCore = 10},
-		[7] = {Oro = 52000, Iron = 35, WeaponCore = 14},
 	},
 	MaxRank = 5,
 	DuplicateCost = 1,
