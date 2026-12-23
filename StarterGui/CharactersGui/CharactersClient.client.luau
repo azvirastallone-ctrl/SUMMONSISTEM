@@ -3819,7 +3819,7 @@ local function makeTab(sectionKey)
 		Name = "SectionIcon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = isOverviewArtwork and UDim2.fromScale(selected and 1.12 or 1, selected and 1.12 or 1) or UDim2.fromScale(selected and 0.70 or 0.62, selected and 0.70 or 0.62),
+		Size = isOverviewArtwork and UDim2.fromScale((selected and 1.12 or 1) * 1.15, (selected and 1.12 or 1) * 1.15) or UDim2.fromScale((selected and 0.70 or 0.62) * 1.15, (selected and 0.70 or 0.62) * 1.15),
 		BackgroundTransparency = 1,
 		Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]),
 		ImageColor3 = selected and Color3.fromRGB(255, 247, 222) or (isOverviewArtwork and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199)),
@@ -3852,7 +3852,7 @@ local function makeTab(sectionKey)
 				tabButton.TextColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196)
 				local icon = tabButton:FindFirstChild("SectionIcon")
 				if icon then
-					local baseScale = isOverviewArtworkTab and 1 or 0.62
+					local baseScale = (isOverviewArtworkTab and 1 or 0.62) * 1.15
 					local targetScale = baseScale * (isSelected and 1.12 or 1)
 					icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
 					TweenService:Create(icon, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -4078,7 +4078,7 @@ local function arrangeSectionNavigation()
 			icon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name])
 			local isSelected = button.Name == activeSection
 			local isOverviewArtworkTab = button.Name == "Overview"
-			local baseScale = isOverviewArtworkTab and 1 or 0.62
+			local baseScale = (isOverviewArtworkTab and 1 or 0.62) * 1.15
 			icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
 			icon.Size = UDim2.fromScale(baseScale * (isSelected and 1.12 or 1), baseScale * (isSelected and 1.12 or 1))
 		end
