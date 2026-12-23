@@ -126,14 +126,14 @@ local function EnsureProgress(data, characterKey)
 		progress.Skills[skillKey] = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
 	end
 	progress.Ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
-	local maxLevel = (Config.Progression.LevelCapByAscension or {15,30,45,60,75,90,95})[progress.Ascension + 1] or 15
+	local maxLevel = (Config.Progression.LevelCapByAscension or {20,40,60,80,100,120,140})[progress.Ascension + 1] or 20
 	progress.Level = math.clamp(math.floor(tonumber(progress.Level) or 1), 1, maxLevel)
 	progress.Experience = math.max(0, tonumber(progress.Experience) or 0)
 	return progress
 end
 
 local function GetLevelCap(ascension)
-	return (Config.Progression.LevelCapByAscension or {15,30,45,60,75,90,95})[math.clamp(ascension, 0, 6) + 1] or 15
+	return (Config.Progression.LevelCapByAscension or {20,40,60,80,100,120,140})[math.clamp(ascension, 0, 6) + 1] or 20
 end
 
 local function GetWeaponLevelCap(ascension)
@@ -216,6 +216,47 @@ local function GetAscensionRequirements(characterKey, nextAscension)
 	return {Gold = math.max(0, math.floor(tonumber(definition.Gold) or 0)), Materials = materials}
 end
 
+local function BuildCharacterStats(characterKey, progress)
+	local definition = (Config.CharacterStats or {})[characterKey]
+	if type(definition) ~= "table" then return nil end
+
+	local baseStats = type(definition.Base) == "table" and definition.Base or {}
+	local bonusStats = type(definition.Bonus) == "table" and definition.Bonus or {}
+	local growth = type(definition.GrowthPerLevel) == "table" and definition.GrowthPerLevel or {}
+	local ascensionRate = math.max(0, tonumber((Config.Progression or {}).AscensionStatBonusRate) or 0)
+	local levelOffset = math.max(0, (tonumber(progress.Level) or 1) - 1)
+	local ascensionCount = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
+
+	local function numeric(value)
+		if type(value) == "number" then return value end
+		if type(value) == "string" then return tonumber(value:match("[-%d%.]+")) end
+		return nil
+	end
+
+	local effectiveBase = {}
+	for statKey, baseValue in pairs(baseStats) do
+		local parsedBase = numeric(baseValue)
+		if parsedBase ~= nil then
+			local value = parsedBase
+			if statKey == "HP" or statKey == "ATK" or statKey == "DEF" then
+				value += (numeric(growth[statKey]) or 0) * levelOffset
+				value += parsedBase * ascensionRate * ascensionCount
+			end
+			local suffix = type(baseValue) == "string" and baseValue:match("%%$") and "%" or ""
+			effectiveBase[statKey] = suffix ~= "" and (string.format("%.1f", value) .. suffix) or math.floor(value + 0.5)
+		else
+			effectiveBase[statKey] = baseValue
+		end
+	end
+
+	return {
+		Base = effectiveBase,
+		Bonus = bonusStats,
+		Level = progress.Level,
+		Ascension = ascensionCount,
+	}
+end
+
 local function BuildClientData(player)
 	local data = GetOwnedCharacterData(player)
 	if not data then
@@ -248,6 +289,7 @@ local function BuildClientData(player)
 				ResonanceNodeStates = type(data.ResonanceNodes[key]) == "table" and data.ResonanceNodes[key] or {},
 				Wavebands = math.max(0, math.floor(tonumber(data.ResonanceWavebands[key]) or 0)),
 				MaxLevel = GetLevelCap(progress.Ascension),
+				Stats = BuildCharacterStats(key, progress),
 			}
 		end
 	end
@@ -559,7 +601,7 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     		local progress = EnsureProgress(data, characterKey)
     		local nextAscension = progress.Ascension + 1
     		if nextAscension > 6 then return {Success = false, Error = "MaxAscension"} end
-    		local requiredLevel = nextAscension == 6 and 90 or (nextAscension * 15)
+    		local requiredLevel = GetLevelCap(progress.Ascension)
     		if progress.Level < requiredLevel then return {Success = false, Error = "RequiredLevel"} end
     		local requirements = GetAscensionRequirements(characterKey, nextAscension)
     		if not requirements then return {Success = false, Error = "AscensionNotConfigured"} end
