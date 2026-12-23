@@ -2436,12 +2436,15 @@ local function renderForte(key, owned)
 	sectionContent.BackgroundTransparency = 0.12
 	sectionContent.BackgroundColor3 = Color3.fromRGB(8, 17, 28)
 	sectionContent.BorderSizePixel = 0
-	-- The description/requirements table continues directly below the
-	-- Forte identity stack, using the same horizontal alignment and width.
-	local forteIdentityTop = left.AbsoluteSize.X * 0.6 * 0.25
-	local forteTableTop = forteIdentityTop + 151
-	sectionContent.Position = UDim2.new(0.075, 0, 0, forteTableTop)
-	sectionContent.Size = UDim2.new(0.225, 0, 1, -(forteTableTop + 12))
+	-- Place Forte's information panel directly beneath the representative
+	-- artwork in the left identity column (the same image that carries the
+	-- character name / element / level), not beneath the central 3D stage.
+	local forteArtworkHeight = left.AbsoluteSize.X * 0.6
+	local fortePanelTop = forteArtworkHeight + 8
+	sectionContent.Position = UDim2.new(left.Position.X.Scale, left.Position.X.Offset,
+		left.Position.Y.Scale, fortePanelTop)
+	sectionContent.Size = UDim2.new(left.Size.X.Scale, left.Size.X.Offset,
+		1 - left.Position.Y.Scale, -(fortePanelTop + 12))
 	sectionContent.ScrollBarThickness = 0
 	local panelStroke = sectionContent:FindFirstChildOfClass("UIStroke")
 	if panelStroke then
