@@ -69,8 +69,8 @@ Config.ForteProgression = {
 	BaseMaterialCost = 1,
 	MaterialCostPerLevel = 1,
 	ElementMaterials = {
-		Lightning = "ForteMaterial_Lightning",
-		Ice = "ForteMaterial_Ice",
+		Electro = "ForteMaterial_Electro",
+		Glacio = "ForteMaterial_Glacio",
 	},
 	-- Skill-specific combat scaling is intentionally data-driven.
 	-- Populate SkillEffects per character when exact combat specifications
