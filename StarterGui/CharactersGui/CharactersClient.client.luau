@@ -1326,14 +1326,13 @@ local function renderUpgrade(key, owned)
 	end, level < maxLevel)
 
 	sectionLabel("NEXT LEVEL PREVIEW", COLORS.Gold)
-	local growth = stats.GrowthPerLevel or {}
-	local hasGrowth = false
+	local levelRate = math.max(0, tonumber((Config.Progression or {}).LevelStatBonusRate) or 0.016)
 	for _, statKey in ipairs({"HP", "ATK", "DEF"}) do
-		local amount = tonumber(growth[statKey])
-		if amount then
-			hasGrowth = true
-			local currentValue = tonumber((currentStats.Base and currentStats.Base[statKey]) or (stats.Base and stats.Base[statKey]) or 0) or 0
-			infoRow(statKey .. " / NEXT LEVEL", formatNumber(currentValue + amount))
+		local originalBase = tonumber(stats.Base and stats.Base[statKey]) or 0
+		if originalBase > 0 then
+			local currentValue = tonumber((currentStats.Base and currentStats.Base[statKey]) or originalBase) or originalBase
+			local nextLevelValue = currentValue + originalBase * levelRate
+			infoRow(statKey .. " / NEXT LEVEL", formatNumber(nextLevelValue))
 		end
 	end
 	
@@ -1341,7 +1340,7 @@ local function renderUpgrade(key, owned)
 	local nextAscension = ascension + 1
 	if nextAscension <= 6 then
 		local requirement = (Config.Progression.AscensionCosts or {})[nextAscension] or {}
-		local caps = (Config.Progression or {}).LevelCapByAscension or {20, 40, 60, 80, 100, 120, 140}
+		local caps = (Config.Progression or {}).LevelCapByAscension or {15, 30, 45, 60, 75, 90, 95}
 		local requiredLevel = tonumber(caps[ascension + 1]) or level
 		sectionLabel(nextAscension == 6 and "LIMIT BREAK" or ("ASCENSION " .. nextAscension), COLORS.Gold)
 		infoRow("REQUIRED LEVEL", requiredLevel)
