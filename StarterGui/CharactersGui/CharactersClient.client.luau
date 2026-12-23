@@ -212,21 +212,25 @@ local levelBarBack = create("Frame", {
 corner(levelBarBack, 4)
 stroke(levelBarBack, Color3.fromRGB(225, 196, 139), 0.72)
 
+-- The dark outer capsule remains visible; the progress fill sits inset
+-- inside it, leaving a clean border and a small recessed track margin.
 local levelBar = create("Frame", {
-	Name = "LevelBar", Size = UDim2.new(0, 0, 1, 0),
-	BackgroundColor3 = Color3.fromRGB(239, 192, 104),
+	Name = "LevelBar",
+	Position = UDim2.fromOffset(2, 1),
+	Size = UDim2.new(0, 0, 1, -2),
+	BackgroundColor3 = Color3.fromRGB(255, 248, 226),
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 }, levelBarBack)
-corner(levelBar, 4)
+corner(levelBar, 3)
 
 local levelFillGradient = create("UIGradient", {
 	Rotation = 0,
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(205, 151, 66)),
-		ColorSequenceKeypoint.new(0.34, Color3.fromRGB(235, 190, 105)),
-		ColorSequenceKeypoint.new(0.7, Color3.fromRGB(255, 229, 169)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 250, 232)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 247, 222)),
+		ColorSequenceKeypoint.new(0.38, Color3.fromRGB(255, 251, 238)),
+		ColorSequenceKeypoint.new(0.72, Color3.fromRGB(255, 255, 250)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
 	}),
 }, levelBar)
 
@@ -1383,17 +1387,37 @@ local function renderOverview(key, info, owned)
 	local moreStatsButton = create("TextButton", {
 		Name = "MoreStatsButton",
 		Size = UDim2.new(1, -4, 0, 27),
-		BackgroundColor3 = Color3.fromRGB(20, 31, 43),
-		BackgroundTransparency = 0.16,
+		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+		BackgroundTransparency = 0.3,
 		BorderSizePixel = 0,
-		Text = "·  ·  ·",
-		TextColor3 = Color3.fromRGB(224, 233, 241),
-		TextSize = 18,
-		Font = Enum.Font.GothamBold,
+		Text = "",
 		AutoButtonColor = true,
 	}, content)
 	corner(moreStatsButton, 12)
-	stroke(moreStatsButton, Color3.fromRGB(164, 187, 207), 0.78)
+	stroke(moreStatsButton, Color3.fromRGB(255, 255, 255), 0.5)
+	local dotsHolder = create("Frame", {
+		Name = "DotsHolder",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(30, 14),
+		BackgroundTransparency = 1,
+	}, moreStatsButton)
+	local dotSpecs = {
+		{X = 3, Size = 5},
+		{X = 12, Size = 8},
+		{X = 23, Size = 5},
+	}
+	for index, spec in ipairs(dotSpecs) do
+		local dot = create("Frame", {
+			Name = "Dot" .. index,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(spec.X, 7),
+			Size = UDim2.fromOffset(spec.Size, spec.Size),
+			BackgroundColor3 = Color3.fromRGB(245, 248, 252),
+			BorderSizePixel = 0,
+		}, dotsHolder)
+		corner(dot, spec.Size)
+	end
 	moreStatsButton.MouseButton1Click:Connect(function()
 		overviewPage = "MoreStats"
 		renderSection(key)
