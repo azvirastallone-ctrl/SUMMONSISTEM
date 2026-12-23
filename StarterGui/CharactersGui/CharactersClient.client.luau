@@ -452,6 +452,17 @@ detailMeta.Position = UDim2.new(0, 8, 0.25, 0)
 detailMeta.Size = UDim2.new(1, -42, 0, 20)
 detailMeta.Visible = false
 
+local elementIconBase = create("ImageLabel", {
+	Name = "ElementIconBase",
+	Position = UDim2.new(0, -5.5, 0.035, -13.5),
+	Size = UDim2.fromOffset(54, 54),
+	BackgroundTransparency = 1,
+	Image = "",
+	ScaleType = Enum.ScaleType.Fit,
+	Visible = false,
+	ZIndex = 5,
+}, left)
+
 local elementIcon = create("ImageLabel", {
 	Name = "ElementIcon",
 	Position = UDim2.new(0, 8, 0.035, 0),
@@ -460,6 +471,7 @@ local elementIcon = create("ImageLabel", {
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 	Visible = false,
+	ZIndex = 6,
 }, left)
 
 local elementName = label(left, "ELEMENT", 16, COLORS.Muted, Enum.Font.GothamSemibold)
@@ -483,6 +495,7 @@ local function updateOverviewIdentityLayout()
 	-- information above the stats; only Combat Role's layout is being refined.
 	local identityDrop = imageHeight * 0.12
 	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop)
+	elementIconBase.Position = UDim2.fromOffset(elementIcon.Position.X.Offset - 13.5, elementIcon.Position.Y.Offset - 13.5)
 	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.045 + contentDrop + identityDrop)
 	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
@@ -3480,8 +3493,17 @@ local function showCharacter(key)
 	local elementKey = tostring(info.Element or "")
 	local elementColor = elementTextColors[elementKey] or COLORS.Muted
 	elementName.TextColor3 = elementColor
-	elementIcon.Image = Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
+	local elementForms = (Assets.ElementForms or {})[elementKey]
+	local brightElementAsset = elementForms and elementForms.Bright
+	local baseElementAsset = elementForms and elementForms.Base
+	if brightElementAsset and brightElementAsset ~= "" then
+		elementIcon.Image = Assets.Image(brightElementAsset)
+	else
+		elementIcon.Image = Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
+	end
+	elementIconBase.Image = Assets.Image(baseElementAsset or "")
 	elementIcon.Visible = elementIcon.Image ~= ""
+	elementIconBase.Visible = elementIcon.Visible and elementIconBase.Image ~= ""
 	-- Fade the identity into place whenever the selected Resonator changes.
 	for _, identityLabel in ipairs({detailName, elementName}) do
 		identityLabel.TextTransparency = 1
