@@ -47,19 +47,19 @@ Assets.Currency = {
 --========================================================
 
 Assets.ForteMaterials = {
-	ForteMaterial_Lightning = {
-		Name = "Lightning Forte Core",
-		Element = "Lightning",
+	ForteMaterial_Electro = {
+		Name = "Electro Forte Core",
+		Element = "Electro",
 		Rarity = 4,
 		Icon = "",
-		Description = "A material used to strengthen Lightning Resonators' Forte talents.",
+		Description = "A material used to strengthen Electro Resonators' Forte talents.",
 	},
-	ForteMaterial_Ice = {
-		Name = "Ice Forte Core",
-		Element = "Ice",
+	ForteMaterial_Glacio = {
+		Name = "Glacio Forte Core",
+		Element = "Glacio",
 		Rarity = 4,
 		Icon = "",
-		Description = "A material used to strengthen Ice Resonators' Forte talents.",
+		Description = "A material used to strengthen Glacio Resonators' Forte talents.",
 	},
 }
 
@@ -75,8 +75,8 @@ Assets.InventoryItems = {
     WeaponCore = {Name = "Weapon Core", Classification = "Uncommon", Rarity = 2, MinMissionStar = 2, Weight = 16},
     WeaponExpMedium = {Name = "Medium Weapon EXP", Classification = "Uncommon", Rarity = 2, MinMissionStar = 2, Weight = 14},
     WeaponExpLarge = {Name = "Large Weapon EXP", Classification = "Rare", Rarity = 3, MinMissionStar = 3, Weight = 8},
-    ForteMaterial_Lightning = {Name = "Lightning Forte Core", Classification = "Epic", Rarity = 4, MinMissionStar = 4, Weight = 4},
-    ForteMaterial_Ice = {Name = "Ice Forte Core", Classification = "Epic", Rarity = 4, MinMissionStar = 4, Weight = 3},
+    ForteMaterial_Electro = {Name = "Electro Forte Core", Classification = "Epic", Rarity = 4, MinMissionStar = 4, Weight = 4},
+    ForteMaterial_Glacio = {Name = "Glacio Forte Core", Classification = "Epic", Rarity = 4, MinMissionStar = 4, Weight = 3},
 }
 
 --========================================================
@@ -302,16 +302,11 @@ end
 --========================================================
 
 Assets.Elements = {
-	Lightning = "",
-	Electro = "",
-	Quantum = "",
-	Ice = "",
-	Frost = "",
-	Fire = "",
-	Aero = "",
-	Wind = "",
-	Spectro = "",
+	Fusion = "",
 	Glacio = "",
+	Electro = "",
+	Aero = "",
+	Spectro = "",
 	Havoc = "",
 }
 
@@ -379,16 +374,11 @@ Assets.CharacterUI = {
 		["COOLDOWN REDUCTION"] = "",
 	},
 	ElementIcons = {
-		Lightning = "",
-		Electro = "",
-		Quantum = "",
-		Ice = "",
-		Frost = "",
-		Fire = "",
-		Aero = "",
-		Wind = "",
-		Spectro = "",
+		Fusion = "",
 		Glacio = "",
+		Electro = "",
+		Aero = "",
+		Spectro = "",
 		Havoc = "",
 	},
 	AscensionIcons = {
@@ -459,16 +449,11 @@ Assets.FeaturedPanel = "137190262862496" -- Legacy image retained for compatibil
 --========================================================
 
 Assets.ElementPanels = {
-	Lightning = "137940245372933",
-	Electro = "",
-	Quantum = "",
-	Ice = "",
-	Frost = "",
-	Fire = "",
-	Aero = "",
-	Wind = "",
-	Spectro = "",
+	Fusion = "",
 	Glacio = "",
+	Electro = "137940245372933",
+	Aero = "",
+	Spectro = "",
 	Havoc = "",
 }
 --========================================================
@@ -500,7 +485,7 @@ Assets.CharacterInfo = {
 		Name = "Kafka",
 		Class = "Nihility",
 		Rarity = 5,
-		Element = "Lightning",
+		Element = "Electro",
 		Type = "Character",
 		Category = "Common",
 		Description = "Featured character of Stellar Odyssey.",
@@ -510,7 +495,7 @@ Assets.CharacterInfo = {
 		Name = "Seele",
 		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 5,
-		Element = "Quantum",
+		Element = "Havoc",
 		Type = "Character",
 		Category = "Common",
 		Description = "Character of Eternal Odyssey.",
@@ -520,7 +505,7 @@ Assets.CharacterInfo = {
 		Name = "March 7th",
 		Class = "Preservation",
 		Rarity = 4,
-		Element = "Ice",
+		Element = "Glacio",
 		Type = "Character",
 		Category = "Common",
 		Description = "",
@@ -530,7 +515,7 @@ Assets.CharacterInfo = {
 		Name = "Amber",
 		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 4,
-		Element = "Fire",
+		Element = "Fusion",
 		Type = "Character",
 		Category = "Common",
 		Description = "",
@@ -540,7 +525,7 @@ Assets.CharacterInfo = {
 		Name = "Baizhi",
 		Class = "", -- Set to a key from Assets.Classes.
 		Rarity = 4,
-		Element = "Ice",
+		Element = "Glacio",
 		Type = "Character",
 		Category = "Common",
 		Description = "",
