@@ -478,17 +478,20 @@ local function updateOverviewIdentityLayout()
 	overviewIdentityBackdrop.Size = UDim2.new(1, 0, 0, imageHeight)
 	-- Give each identity row its own breathing room across the artwork.
 	-- Move the identity information downward as one group, preserving its spacing.
-	local contentDrop = imageHeight * 0.025
-	-- Compact identity hierarchy: element, name, level, then ascension markers.
-	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.055 + contentDrop)
-	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.055 + contentDrop)
-	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop)
+	local contentDrop = imageHeight * 0.055
+	-- Restore the original vertical spacing of the identity and ascension
+	-- information above the stats; only Combat Role's layout is being refined.
+	local identityDrop = imageHeight * 0.12
+	elementIcon.Position = UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop)
+	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.045 + contentDrop + identityDrop)
+	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
-	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.33 + contentDrop)
-	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.37 + contentDrop)
-	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.42 + contentDrop)
-	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.45 + contentDrop)
-	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.54 + contentDrop)
+	ownership.Position = UDim2.fromOffset(8, imageHeight * 0.36 + contentDrop)
+	local levelDrop = imageHeight * 0.10
+	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop)
+	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.51 + contentDrop + levelDrop)
+	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.55 + contentDrop + levelDrop)
+	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
 	statusLine.Position = UDim2.fromOffset(8, imageHeight - 1)
 	statContent.Position = UDim2.fromOffset(0, imageHeight)
 	statContent.Size = UDim2.new(1, 0, 1, -imageHeight)
