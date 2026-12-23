@@ -2200,25 +2200,38 @@ local function renderWeapons(key, owned)
 		attributesHeader.Size = UDim2.new(1, -8, 0, 28)
 
 		local function weaponAttributeRow(titleText, valueText)
+			-- Match Overview's stat cards exactly: same translucent panel,
+			-- subtle border/accent, icon placement, and typography.
 			local row = create("Frame", {
-				Size = UDim2.new(1, -8, 0, 34),
-				BackgroundTransparency = 1,
+				Size = UDim2.new(1, -4, 0, 32),
+				BackgroundColor3 = Color3.fromRGB(22, 32, 42),
+				BackgroundTransparency = 0.56,
 				BorderSizePixel = 0,
 			}, content)
-			local statIcon = create("ImageLabel", {
+			corner(row, 3)
+			stroke(row, Color3.fromRGB(142, 164, 183), 0.98)
+			local accent = create("Frame", {
+				Position = UDim2.fromOffset(0, 6),
+				Size = UDim2.new(0, 2, 1, -12),
+				BackgroundColor3 = Color3.fromRGB(190, 211, 226),
+				BackgroundTransparency = 0.62,
+				BorderSizePixel = 0,
+			}, row)
+			corner(accent, 2)
+			create("ImageLabel", {
 				Name = "StatIcon",
-				Position = UDim2.fromOffset(4, 6),
-				Size = UDim2.fromOffset(22, 22),
+				Position = UDim2.fromOffset(7, 6),
+				Size = UDim2.fromOffset(19, 19),
 				BackgroundTransparency = 1,
 				Image = Assets.Image(((Assets.CharacterUI or {}).StatIcons or {})[titleText] or ((Assets.CharacterUI or {}).StatIcons or {})[string.upper(titleText)]),
 				ScaleType = Enum.ScaleType.Fit,
 			}, row)
-			local leftText = label(row, titleText, 15, Color3.fromRGB(224, 231, 238), Enum.Font.GothamMedium)
-			leftText.Position = UDim2.fromOffset(34, 0)
-			leftText.Size = UDim2.new(0.62, -34, 1, 0)
-			local rightText = label(row, tostring(valueText), 15, Color3.fromRGB(248, 250, 253), Enum.Font.GothamBold)
-			rightText.Position = UDim2.new(0.62, 0, 0, 0)
-			rightText.Size = UDim2.new(0.38, -8, 1, 0)
+			local leftText = label(row, titleText, 13, Color3.fromRGB(218, 226, 233), Enum.Font.GothamMedium)
+			leftText.Position = UDim2.fromOffset(32, 0)
+			leftText.Size = UDim2.new(0.60, -32, 1, 0)
+			local rightText = label(row, tostring(valueText), 14, Color3.fromRGB(248, 250, 253), Enum.Font.GothamBold)
+			rightText.Position = UDim2.new(0.60, 0, 0, 0)
+			rightText.Size = UDim2.new(0.40, -8, 1, 0)
 			rightText.TextXAlignment = Enum.TextXAlignment.Right
 			return row
 		end
