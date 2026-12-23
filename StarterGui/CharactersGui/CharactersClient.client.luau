@@ -3193,7 +3193,9 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 		makeForteTab("Detail", "SKILL DETAIL")
 
 		local selectedSubData = selectedSubskillIndex and subskillNodes[selectedSubskillIndex] or nil
-		local displayDefinition = selectedSubData and selectedSubData.Definition or entry
+		-- Main skill information stays independent from subskill information.
+		-- Subskills are inspected only after selecting their own Forte node.
+		local displayDefinition = entry
 		if forteInfoTab == "Info" then
 			local categoryText = label(contextContent, string.upper(tostring(entry.Category or entry.Type or "FORTE SKILL")),
 				9, COLORS.Gold, Enum.Font.GothamBold)
@@ -3233,13 +3235,13 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					end, canUnlock)
 				end
 			else
-				contextHeading("SUBSKILLS  /  STAT BOOSTERS")
-				for _, subData in ipairs(subskillNodes) do
-					local definition = subData.Definition
-					contextRow(tostring(definition.Name or ("SUBSKILL " .. tostring(subData.Index))),
-						subData.Unlocked and "UNLOCKED" or ("REQUIRES LV. " .. tostring(subData.RequiredLevel)),
-						tostring(definition.Description or "Select its node to view details and unlock requirements."))
-				end
+				-- No subskill is selected: show details for the main skill only.
+				contextHeading("SKILL DETAILS")
+				contextRow("CATEGORY", tostring(entry.Category or entry.Type or "FORTE SKILL"),
+					"Main Forte skill")
+				contextRow("SKILL LEVEL", string.format("%d / %d", currentLevel, maxLevel),
+					"Current level of this skill")
+				contextNote(tostring(entry.Description or "No additional skill details configured."))
 			end
 		end
 
