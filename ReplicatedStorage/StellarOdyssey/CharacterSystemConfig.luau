@@ -97,6 +97,14 @@ Config.Progression.LevelCapByAscension = {15, 30, 45, 60, 75, 90, 95}
 Config.Progression.LevelGrowthRateByAscension = {0.015, 0.019, 0.023, 0.027, 0.031, 0.035, 0.039}
 Config.Progression.AscensionStatBonusRate = 0.035
 Config.Progression.LimitBreakStatBonusRate = 0.10
+-- Per-stat tuning keeps Kafka's level-95 Limit Break target near
+-- 10.5k HP / 950 ATK / 692 DEF while preserving each reference curve's shape.
+-- Other characters scale from their own level-1 base stats.
+Config.Progression.StatGrowthScale = {
+	HP = 2.18,
+	ATK = 0.45,
+	DEF = 0.46,
+}
 Config.Progression.StatGrowthCurves = {
 	HP = {
 		-- Wuthering Waves reference curve (Yangyang), normalized to level 1.
