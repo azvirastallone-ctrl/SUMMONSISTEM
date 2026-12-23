@@ -3829,11 +3829,15 @@ local function makeTab(sectionKey)
 	-- The navigation trace is now a single shared element behind the entire section list.
 
 	button.MouseEnter:Connect(function()
-		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = 0.05}):Play()
+		if sectionKey ~= "Overview" or not hasSectionArtwork then
+			TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = 0.05}):Play()
+		end
 	end)
 	button.MouseLeave:Connect(function()
 		local isSelected = activeSection == sectionKey
-		TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = isSelected and 0.04 or 0.34}):Play()
+		if sectionKey ~= "Overview" or not hasSectionArtwork then
+			TweenService:Create(button, TweenInfo.new(0.13), {BackgroundTransparency = isSelected and 0.04 or 0.34}):Play()
+		end
 	end)
 	button.MouseButton1Click:Connect(function()
 		activeSection = sectionKey
@@ -3842,15 +3846,16 @@ local function makeTab(sectionKey)
 		for _, tabButton in ipairs(tabs:GetChildren()) do
 			if tabButton:IsA("TextButton") then
 				local isSelected = tabButton.Name == sectionKey
+				local isOverviewArtworkTab = tabButton.Name == "Overview" and Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {}).Overview) ~= ""
 				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(53, 48, 37) or Color3.fromRGB(7, 13, 20)
-				tabButton.BackgroundTransparency = isSelected and 0.08 or 0.42
+				tabButton.BackgroundTransparency = isOverviewArtworkTab and 1 or (isSelected and 0.08 or 0.42)
 				tabButton.TextColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196)
 				local icon = tabButton:FindFirstChild("SectionIcon")
-				if icon then icon.ImageColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199) end
+				if icon then icon.ImageColor3 = isOverviewArtworkTab and Color3.fromRGB(255, 255, 255) or (isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199)) end
 				local tabStroke = tabButton:FindFirstChildOfClass("UIStroke")
 				if tabStroke then
 					tabStroke.Color = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171)
-					tabStroke.Transparency = isSelected and 0.22 or 0.84
+					tabStroke.Transparency = isOverviewArtworkTab and 1 or (isSelected and 0.22 or 0.84)
 				end
 			end
 		end
@@ -4064,7 +4069,7 @@ local function arrangeSectionNavigation()
 		local icon = button:FindFirstChild("SectionIcon")
 		if icon then
 			icon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name])
-			icon.ImageColor3 = button.Name == activeSection and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199)
+			icon.ImageColor3 = button.Name == "Overview" and Color3.fromRGB(255, 255, 255) or (button.Name == activeSection and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199))
 		end
 	end
 end
