@@ -2064,7 +2064,9 @@ local function renderWeapons(key, owned)
 	detailMeta.Visible = true
 	levelText.Visible = true
 	levelBarBack.Visible = true
-	statusLine.Visible = true
+	-- This divider belongs exclusively to the character Overview layout.
+	-- Weapons has its own ascension markers and must not inherit Overview chrome.
+	statusLine.Visible = false
 	rarityText.Visible = false
 	maxLevelBadge.Visible = false
 
@@ -3537,7 +3539,20 @@ function renderSection(key)
 	-- Only the character presentation is refreshed for the selected section.
 	stageArtwork.Visible = false
 	stageBackground.Visible = false
-	renderViewport(key)
+	if activeSection == "Weapon" then
+		-- Weapons is an independent equipment view: never mount the character
+		-- model/placeholder behind its identity and progression information.
+		characterViewport.Visible = false
+		modelUnavailable.Visible = false
+		if stageCameraTween then
+			stageCameraTween:Cancel()
+			stageCameraTween = nil
+		end
+		for _, child in ipairs(viewportWorld:GetChildren()) do child:Destroy() end
+		currentModel = nil
+	else
+		renderViewport(key)
+	end
 	if activeSection == "Overview" then
 		renderOverview(key, info, owned)
 	elseif activeSection == "Weapon" then
