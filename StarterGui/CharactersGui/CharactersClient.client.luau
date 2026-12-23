@@ -3305,22 +3305,37 @@ local function renderResonance(key, owned)
 	local previousUnlocked = selectedResonanceNode == 1 or nodeStates[tostring(selectedResonanceNode - 1)] == true
 	local canActivate = owned ~= nil and wavebands > 0 and previousUnlocked and not selectedUnlocked
 
+	-- Keep the duplicate artwork in the exact original information-panel slot:
+	-- same content width, same 82px height and same first layout position.
+	-- The old centered number overlay is intentionally gone; this is the only image.
+	local headerArtworkId = Assets.Image((Assets.CharacterUI or {}).ResonancePanelHeader or "")
+	local headerArtwork = create("ImageLabel", {
+		Name = "ResonanceHeaderArtwork",
+		Size = UDim2.new(1, -12, 0, 82),
+		BackgroundTransparency = 1,
+		Image = headerArtworkId,
+		ImageTransparency = 0,
+		ScaleType = Enum.ScaleType.Fit,
+		LayoutOrder = 1,
+		ZIndex = 6,
+	}, content)
+
 	local sequenceName = label(content, tostring(nodeInfo.Name or nodeNames[selectedResonanceNode]), 17, pale, Enum.Font.GothamBold)
 	sequenceName.Size = UDim2.new(1, -12, 0, 42)
 	sequenceName.TextWrapped = true
 	sequenceName.TextYAlignment = Enum.TextYAlignment.Top
-	sequenceName.LayoutOrder = 1
+	sequenceName.LayoutOrder = 2
 
 	local sequenceMeta = label(content, "SEQUENCE  " .. roman[selectedResonanceNode] .. "   /   " .. (selectedUnlocked and "ACTIVATED" or "NOT ACTIVATED"), 8, gold, Enum.Font.GothamBold)
 	sequenceMeta.Size = UDim2.new(1, -12, 0, 18)
-	sequenceMeta.LayoutOrder = 2
+	sequenceMeta.LayoutOrder = 3
 
 	local divider = create("Frame", {
 		Size = UDim2.new(1, -12, 0, 1),
 		BackgroundColor3 = Color3.fromRGB(156, 177, 194),
 		BackgroundTransparency = 0.72,
 		BorderSizePixel = 0,
-		LayoutOrder = 3,
+		LayoutOrder = 4,
 	}, content)
 
 	local descriptionText = nodeInfo.Description
@@ -3332,7 +3347,7 @@ local function renderResonance(key, owned)
 	description.AutomaticSize = Enum.AutomaticSize.Y
 	description.TextWrapped = true
 	description.TextYAlignment = Enum.TextYAlignment.Top
-	description.LayoutOrder = 4
+	description.LayoutOrder = 5
 
 	local function addEffectGroup(titleText, entries, order)
 		local heading = label(content, titleText, 9, gold, Enum.Font.GothamBold)
