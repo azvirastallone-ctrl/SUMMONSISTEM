@@ -462,7 +462,7 @@ local elementIconBase = create("ImageLabel", {
 	Image = "",
 	ScaleType = Enum.ScaleType.Fit,
 	Visible = false,
-	ZIndex = 5,
+	ZIndex = 1,
 }, left)
 
 local elementIcon = create("ImageLabel", {
