@@ -978,6 +978,10 @@ local function ownedInfo(key)
 end
 
 local function renderViewport(key)
+	if stageCameraTween then
+		stageCameraTween:Cancel()
+		stageCameraTween = nil
+	end
 	if currentTrack then
 		pcall(function() currentTrack:Stop() currentTrack:Destroy() end)
 		currentTrack = nil
@@ -3361,6 +3365,7 @@ function renderSection(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
+	overviewGlass.Visible = isOverview
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
 	for _, item in ipairs({detailName, elementName, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
 		item.Visible = isOverview
