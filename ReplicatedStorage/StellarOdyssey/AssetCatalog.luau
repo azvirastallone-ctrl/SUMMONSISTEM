@@ -327,8 +327,8 @@ Assets.ElementForms = {
 Assets.CharacterUI = {
 	-- Shared artwork for the six Resonance Chain node positions.
 	-- Each image is reused by every character; grayscale originals are recommended.
-	ResonancePanel = "84803582695281", -- Shared duplicate artwork behind the selected sequence information panel.
-	ResonancePanelHeader = "", -- No separate header image; the panel artwork is the single shared image.
+	ResonancePanel = "", -- No wide background artwork; keep the duplicate image inside its original header slot.
+	ResonancePanelHeader = "84803582695281", -- Single shared duplicate artwork in the original sequence-header position.
 	ResonanceNumbers = { -- One number/emblem image for each selected duplicate sequence.
 		[1] = "",
 		[2] = "",
