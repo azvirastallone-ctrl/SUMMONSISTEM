@@ -235,11 +235,12 @@ corner(levelBar, 3)
 
 local levelFillGradient = create("UIGradient", {
 	Rotation = 0,
+	-- A clearly visible warm-gold fill, rather than the previous near-white tint.
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 247, 222)),
-		ColorSequenceKeypoint.new(0.38, Color3.fromRGB(255, 251, 238)),
-		ColorSequenceKeypoint.new(0.72, Color3.fromRGB(255, 255, 250)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(190, 126, 35)),
+		ColorSequenceKeypoint.new(0.38, Color3.fromRGB(239, 184, 75)),
+		ColorSequenceKeypoint.new(0.72, Color3.fromRGB(255, 218, 119)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 239, 184)),
 	}),
 }, levelBar)
 
@@ -2435,7 +2436,11 @@ local function renderForte(key, owned)
 		-- Starting at Lv. 1 must display a visible amount instead of an empty bar.
 		local forteProgress = isInspectingSubskill and 1
 			or math.clamp(focusedSkillLevel / maxLevel, 0, 1)
-		levelBar.Size = UDim2.new(forteProgress, 0, 1, 0)
+		-- Animate the gold fill as the selected Forte skill's level changes.
+		local forteFillTween = TweenService:Create(levelBar,
+			TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			{Size = UDim2.new(forteProgress, 0, 1, 0)})
+		forteFillTween:Play()
 		levelBar.Visible = true
 		levelShimmer.Visible = forteProgress > 0.015 and not isInspectingSubskill
 		levelBarBack.Visible = true
