@@ -89,7 +89,10 @@ Config.ForteProgression = {
 
 -- Character leveling and ascension economy.
 -- Item keys below are inventory identifiers, not asset IDs.
-Config.Progression.LevelCapByAscension = {15, 30, 45, 60, 75, 90, 95}
+Config.Progression.LevelCapByAscension = {20, 40, 60, 80, 100, 120, 140}
+-- Ascension grants an additional base-stat increase, separate from level growth.
+-- The rate is applied to each character's original HP/ATK/DEF for every ascension.
+Config.Progression.AscensionStatBonusRate = 0.035
 Config.Progression.LevelCosts = {
 	Base = 250,
 	PerLevel = 175,
