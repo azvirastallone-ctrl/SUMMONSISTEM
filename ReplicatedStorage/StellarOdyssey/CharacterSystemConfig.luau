@@ -96,14 +96,16 @@ Config.Progression.LevelCapByAscension = {15, 30, 45, 60, 75, 90, 95}
 -- Standard ascension and Limit Break bonuses remain separate from level growth.
 Config.Progression.LevelGrowthRateByAscension = {0.015, 0.019, 0.023, 0.027, 0.031, 0.035, 0.039}
 Config.Progression.AscensionStatBonusRate = 0.035
-Config.Progression.LimitBreakStatBonusRate = 0.10
--- Per-stat tuning keeps Kafka's level-95 Limit Break target near
--- 10.5k HP / 950 ATK / 692 DEF while preserving each reference curve's shape.
+-- Limit Break is a distinct endgame power spike after the normal level-90 cap.
+Config.Progression.LimitBreakStatBonusRate = 0.20
+-- Tuned so Kafka reaches approximately 10.5k HP / 950 ATK / 700 DEF
+-- at level 90 before Limit Break. Level 95 then receives the stronger
+-- 3.9% growth coefficient and the separate 20% Limit Break bonus.
 -- Other characters scale from their own level-1 base stats.
 Config.Progression.StatGrowthScale = {
-	HP = 2.18,
-	ATK = 0.45,
-	DEF = 0.46,
+	HP = 2.60,
+	ATK = 0.615,
+	DEF = 0.637,
 }
 Config.Progression.StatGrowthCurves = {
 	HP = {
