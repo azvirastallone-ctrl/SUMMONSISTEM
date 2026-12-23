@@ -499,7 +499,7 @@ local function updateOverviewIdentityLayout()
 	elementName.Position = UDim2.fromOffset(40, imageHeight * 0.045 + contentDrop + identityDrop)
 	-- Center both element symbols vertically against the element-name text.
 	-- The larger base may extend beyond the panel bounds without being clipped.
-	elementIcon.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
+	elementIcon.Position = UDim2.fromOffset(-18, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
 	elementIconBase.Position = UDim2.fromOffset(elementIcon.Position.X.Offset - 13.5, elementIcon.Position.Y.Offset - 13.5)
 	detailName.Position = UDim2.fromOffset(8, imageHeight * 0.19 + contentDrop + identityDrop)
 	detailMeta.Position = UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop)
