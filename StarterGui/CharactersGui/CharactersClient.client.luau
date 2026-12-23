@@ -1657,6 +1657,7 @@ end
 local selectedWeaponKey = nil
 local selectedSkillKey = nil
 local selectedSubskillIndex = nil
+local forteInfoTab = "Info"
 local forteLastSelectedIndex = 1
 local forteCurrentRotation = nil
 local selectedEchoSlot = "Cost4"
@@ -3131,56 +3132,128 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			end)
 		end
 
-		contextHeading("SUBSKILLS  /  STAT BOOSTERS")
-		for _, subData in ipairs(subskillNodes) do
-			local definition = subData.Definition
-			contextRow(tostring(definition.Name or ("SUBSKILL " .. tostring(subData.Index))),
-				subData.Unlocked and "UNLOCKED" or ("REQUIRES SKILL LV." .. tostring(subData.RequiredLevel)),
-				tostring(definition.Description or "Select the node above the skill to view its details and unlock requirements."))
-		end
+		-- Compact WuWa-inspired information panel: small title, two tabs,
+		-- readable skill text, and materials / upgrade requirements at the bottom.
+		local skillHeader = create("Frame", {
+			Size = UDim2.new(1, -6, 0, 42),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+		}, contextContent)
+		local skillHeaderTitle = label(skillHeader,
+			selectedSubskillIndex and tostring(subskillNodes[selectedSubskillIndex].Definition.Name or "SUBSKILL")
+				or tostring(entry.Name or entry.Key or "FORTE SKILL"),
+			13, COLORS.Text, Enum.Font.GothamBold)
+		skillHeaderTitle.Position = UDim2.fromOffset(0, 1)
+		skillHeaderTitle.Size = UDim2.new(1, -48, 0, 20)
+		local skillHeaderLevel = label(skillHeader, "Lv. " .. tostring(currentLevel) .. " / " .. tostring(maxLevel),
+			10, COLORS.Muted, Enum.Font.GothamMedium)
+		skillHeaderLevel.Position = UDim2.new(1, -84, 0, 3)
+		skillHeaderLevel.Size = UDim2.fromOffset(84, 18)
+		skillHeaderLevel.TextXAlignment = Enum.TextXAlignment.Right
 
-		if selectedSubskillIndex then
-			local subData = subskillNodes[selectedSubskillIndex]
-			local definition = subData.Definition
-			contextHeading("BOOSTEO  /  " .. (subData.Unlocked and "ACTIVO" or "INACTIVO"))
-			contextHeading(tostring(definition.Name or ("SUBSKILL " .. tostring(selectedSubskillIndex))))
-			contextRow("BOOSTEO", subData.Unlocked and "ACTIVO" or "INACTIVO",
-				"Nivel del boosteo: 1 / 1")
-			contextNote(tostring(definition.Description or "Character-specific stat booster description not configured yet."))
-			contextRow("STAT BOOSTER", tostring(definition.Stat or "Not configured"),
-				"Current: " .. tostring(definition.Value or "—") .. "  |  Next: " .. tostring(definition.NextValue or "—"))
-			if subData.Unlocked then
-				contextRow("STATUS", "ACTIVO", "This stat booster is active.")
+		local tabBar = create("Frame", {
+			Size = UDim2.new(1, -6, 0, 32),
+			BackgroundColor3 = Color3.fromRGB(12, 22, 33),
+			BackgroundTransparency = 0.28,
+			BorderSizePixel = 0,
+		}, contextContent)
+		local tabLayout = create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 3),
+		}, tabBar)
+		local function makeForteTab(tabKey, tabText)
+			local active = forteInfoTab == tabKey
+			local tab = create("TextButton", {
+				Size = UDim2.new(0.5, -2, 1, 0),
+				BackgroundColor3 = active and Color3.fromRGB(43, 62, 79) or Color3.fromRGB(17, 29, 41),
+				BackgroundTransparency = active and 0.12 or 0.58,
+				BorderSizePixel = 0,
+				Text = tabText,
+				TextColor3 = active and COLORS.Text or COLORS.Muted,
+				TextSize = 11,
+				Font = Enum.Font.GothamBold,
+				AutoButtonColor = true,
+			}, tabBar)
+			if active then
+				local underline = create("Frame", {
+					AnchorPoint = Vector2.new(0.5, 1),
+					Position = UDim2.new(0.5, 0, 1, 0),
+					Size = UDim2.new(0.72, 0, 0, 2),
+					BackgroundColor3 = COLORS.Gold,
+					BorderSizePixel = 0,
+				}, tab)
+			end
+			tab.Activated:Connect(function()
+				forteInfoTab = tabKey
+				renderSection(key)
+			end)
+		end
+		makeForteTab("Info", "SKILL INFO")
+		makeForteTab("Detail", "SKILL DETAIL")
+
+		local selectedSubData = selectedSubskillIndex and subskillNodes[selectedSubskillIndex] or nil
+		local displayDefinition = selectedSubData and selectedSubData.Definition or entry
+		if forteInfoTab == "Info" then
+			local categoryText = label(contextContent, string.upper(tostring(entry.Category or entry.Type or "FORTE SKILL")),
+				9, COLORS.Gold, Enum.Font.GothamBold)
+			categoryText.Size = UDim2.new(1, -8, 0, 18)
+			local descriptionTitle = label(contextContent, "DESCRIPTION", 10, COLORS.Text, Enum.Font.GothamBold)
+			descriptionTitle.Size = UDim2.new(1, -8, 0, 20)
+			local descriptionText = label(contextContent, tostring(displayDefinition.Description or entry.Description or "No skill description configured."),
+				10, COLORS.Muted, Enum.Font.Gotham)
+			descriptionText.Size = UDim2.new(1, -8, 0, 0)
+			descriptionText.AutomaticSize = Enum.AutomaticSize.Y
+			descriptionText.TextWrapped = true
+			descriptionText.TextYAlignment = Enum.TextYAlignment.Top
+		else
+			if selectedSubData then
+				local sub = selectedSubData
+				contextHeading("SUBSKILL  /  " .. (sub.Unlocked and "UNLOCKED" or "LOCKED"))
+				contextNote(tostring(sub.Definition.Description or "No subskill description configured."))
+				contextRow("STAT BOOSTER", tostring(sub.Definition.Stat or "Not configured"),
+					"Current: " .. tostring(sub.Definition.Value or "—") .. "  |  Next: " .. tostring(sub.Definition.NextValue or "—"))
+				if not sub.Unlocked then
+					contextHeading("UNLOCK REQUIREMENTS")
+					contextRow("SKILL LEVEL", string.format("%d / %d", currentLevel, sub.RequiredLevel),
+						currentLevel >= sub.RequiredLevel and "Requirement met" or "Upgrade the main skill first")
+					contextRow(materialName, string.format("%d / %d", sub.MaterialOwned, sub.MaterialCount),
+						sub.MaterialOwned >= sub.MaterialCount and "Material available" or "Missing material")
+					local canUnlock = currentLevel >= sub.RequiredLevel and materialKey ~= nil and sub.MaterialOwned >= sub.MaterialCount
+					contextButton("UNLOCK SUBSKILL", function()
+						local success, reason = requestAction("UnlockSubskill", {
+							Character = key, Skill = entry.Key, Subskill = sub.Index,
+						})
+						if success then
+							selectedSubskillIndex = sub.Index
+							renderSection(key)
+						else
+							warn("[Characters] Subskill unlock failed:", reason)
+						end
+					end, canUnlock)
+				end
 			else
-				contextHeading("UNLOCK REQUIREMENTS")
-				contextRow("SKILL LEVEL", string.format("%d / %d", currentLevel, subData.RequiredLevel),
-					currentLevel >= subData.RequiredLevel and "Requirement met" or "Upgrade the main skill first")
-				contextRow(materialName, string.format("%d / %d", subData.MaterialOwned, subData.MaterialCount),
-					subData.MaterialOwned >= subData.MaterialCount and "Material available" or "Missing material")
-				local canUnlock = currentLevel >= subData.RequiredLevel and materialKey ~= nil and subData.MaterialOwned >= subData.MaterialCount
-				contextButton("UNLOCK SUBSKILL", function()
-					local success, reason = requestAction("UnlockSubskill", {
-						Character = key, Skill = entry.Key, Subskill = subData.Index,
-					})
-					if success then
-						selectedSubskillIndex = subData.Index
-						renderSection(key)
-					else
-						warn("[Characters] Subskill unlock failed:", reason)
-						contextNote("Unlock failed: " .. tostring(reason or "Unknown error"))
-					end
-				end, canUnlock)
+				contextHeading("SUBSKILLS  /  STAT BOOSTERS")
+				for _, subData in ipairs(subskillNodes) do
+					local definition = subData.Definition
+					contextRow(tostring(definition.Name or ("SUBSKILL " .. tostring(subData.Index))),
+						subData.Unlocked and "UNLOCKED" or ("REQUIRES LV. " .. tostring(subData.RequiredLevel)),
+						tostring(definition.Description or "Select its node to view details and unlock requirements."))
+				end
 			end
 		end
 
-		contextHeading("NEXT LEVEL REQUIREMENTS")
+		local requirementHeader = label(contextContent, "NEXT LEVEL REQUIREMENTS", 10, COLORS.Text, Enum.Font.GothamBold)
+		requirementHeader.Size = UDim2.new(1, -8, 0, 22)
 		if currentLevel >= maxLevel then
-			contextRow("STATUS", "MAX LEVEL", "This skill has reached its maximum level.")
+			contextNote("MAX LEVEL  •  This skill has reached its maximum level.")
 		else
-			contextRow("ORO", string.format("%s / %s", formatNumber(goldOwned), formatNumber(goldCost)),
-				goldOwned >= goldCost and "Sufficient Oro" or "Not enough Oro")
-			contextRow(materialName, string.format("%d / %d", materialOwned, materialCost),
-				materialOwned >= materialCost and "Material available" or "Missing material")
+			local materialLine = label(contextContent,
+				string.format("%s   %d / %d       •       ORO   %s / %s",
+					materialName, materialOwned, materialCost, formatNumber(goldOwned), formatNumber(goldCost)),
+				10, COLORS.Muted, Enum.Font.GothamMedium)
+			materialLine.Size = UDim2.new(1, -8, 0, 30)
+			materialLine.TextWrapped = true
 			local canUpgrade = materialKey ~= nil and goldOwned >= goldCost and materialOwned >= materialCost
 			contextButton("UPGRADE  →  LV." .. tostring(nextLevel), function()
 				local success, reason = requestAction("UpgradeSkill", {
@@ -3191,7 +3264,6 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					renderSection(key)
 				else
 					warn("[Characters] Forte upgrade failed:", reason)
-					contextNote("Upgrade failed: " .. tostring(reason or "Unknown error"))
 				end
 			end, canUpgrade)
 		end
