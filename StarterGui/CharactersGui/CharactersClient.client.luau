@@ -2305,13 +2305,17 @@ local function renderForte(key, owned)
 	left.Visible = true
 	left.BackgroundTransparency = 1
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
-	for _, item in ipairs({detailName, detailMeta, elementIcon, levelText, levelBarBack, rarityText, statusLine}) do
+	for _, item in ipairs({detailName, detailMeta, elementIcon, elementIconBase, elementName, levelText, levelBarBack, rarityText, statusLine}) do
 		item.Visible = false
 	end
 	ownership.Visible = false
 	upgradeCharacterButton.Visible = false
 	statHeader.Visible = false
 	statContent.Visible = false
+	-- Forte uses the same left identity-artwork column as Overview and Weapons.
+	-- Its own name, level and two subskill indicators are populated below.
+	overviewIdentityBackdrop.Visible = true
+	updateOverviewIdentityLayout()
 
 	sectionContent.Visible = false
 	sectionContent.BackgroundTransparency = 0.12
@@ -2341,6 +2345,56 @@ local function renderForte(key, owned)
 		if entry.Key == selectedSkillKey then
 			selectedIndex = index
 			break
+		end
+	end
+
+	-- Reuse the shared identity column so Forte information follows the
+	-- exact same artwork alignment as Overview and Weapons.
+	local focusedSkillInfo = selectedIndex and getSkillInfo(entries[selectedIndex].Key) or nil
+	local focusedSkillLevel = selectedIndex
+		and math.clamp(math.floor(tonumber(skills[entries[selectedIndex].Key]) or 1), 1, maxLevel) or 1
+	local focusedSubskillStates = selectedIndex
+		and ((owned and owned.Subskills and owned.Subskills[entries[selectedIndex].Key]) or {}) or {}
+	local function isSubskillActive(subIndex)
+		local savedState = focusedSubskillStates[tostring(subIndex)]
+		if savedState == nil then savedState = focusedSubskillStates[subIndex] end
+		return savedState == true or (type(savedState) == "table" and savedState.Unlocked == true)
+	end
+
+	if focusedSkillInfo then
+		local isInspectingSubskill = selectedSubskillIndex ~= nil
+		local selectedSubskill = isInspectingSubskill and focusedSkillInfo.Subskills[selectedSubskillIndex] or nil
+		detailName.Text = isInspectingSubskill
+			and tostring((selectedSubskill and selectedSubskill.Name) or ("Subskill " .. tostring(selectedSubskillIndex)))
+			or focusedSkillInfo.Name
+		detailMeta.Text = isInspectingSubskill
+			and ("BOOSTEO  •  " .. (isSubskillActive(selectedSubskillIndex) and "ACTIVO" or "INACTIVO"))
+			or (focusedSkillInfo.Category ~= "" and focusedSkillInfo.Category or (entries[selectedIndex].Group or "FORTE"))
+		levelText.Text = isInspectingSubskill and "Lv. 1 / 1"
+			or string.format("Lv. %d / %d", focusedSkillLevel, maxLevel)
+		detailName.Visible = true
+		detailMeta.Visible = true
+		levelText.Visible = true
+		rarityText.Visible = true
+		detailName.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25)
+		detailName.Size = UDim2.new(1, -16, 0, 42)
+		detailName.TextSize = 27
+		detailMeta.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25 + 44)
+		detailMeta.Size = UDim2.new(1, -16, 0, 20)
+		levelText.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25 + 72)
+		levelText.Size = UDim2.new(1, -16, 0, 25)
+		rarityText.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25 + 108)
+		rarityText.Size = UDim2.fromOffset(76, 34)
+		for subIndex = 1, 6 do
+			local star = ascensionStarImages[subIndex]
+			star.Visible = subIndex <= 2
+			if subIndex <= 2 then
+				star.Position = UDim2.fromOffset((subIndex - 1) * 34, 0)
+				star.Size = UDim2.fromOffset(30, 30)
+				star.Image = isSubskillActive(subIndex)
+					and "rbxassetid://88188668939637"
+					or "rbxassetid://93389591005326"
+			end
 		end
 	end
 
@@ -2950,13 +3004,15 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 		if selectedSubskillIndex then
 			local subData = subskillNodes[selectedSubskillIndex]
 			local definition = subData.Definition
-			contextHeading("SUBSKILL DETAILS  /  " .. tostring(selectedSubskillIndex))
+			contextHeading("BOOSTEO  /  " .. (subData.Unlocked and "ACTIVO" or "INACTIVO"))
 			contextHeading(tostring(definition.Name or ("SUBSKILL " .. tostring(selectedSubskillIndex))))
+			contextRow("BOOSTEO", subData.Unlocked and "ACTIVO" or "INACTIVO",
+				"Nivel del boosteo: 1 / 1")
 			contextNote(tostring(definition.Description or "Character-specific stat booster description not configured yet."))
 			contextRow("STAT BOOSTER", tostring(definition.Stat or "Not configured"),
 				"Current: " .. tostring(definition.Value or "—") .. "  |  Next: " .. tostring(definition.NextValue or "—"))
 			if subData.Unlocked then
-				contextRow("STATUS", "UNLOCKED", "This stat booster is active.")
+				contextRow("STATUS", "ACTIVO", "This stat booster is active.")
 			else
 				contextHeading("UNLOCK REQUIREMENTS")
 				contextRow("SKILL LEVEL", string.format("%d / %d", currentLevel, subData.RequiredLevel),
