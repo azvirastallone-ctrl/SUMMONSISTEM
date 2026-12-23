@@ -1108,6 +1108,7 @@ local function getDisplayStats(characterKey, owned)
 	local stats = table.clone(definition)
 	if owned and type(owned.Stats) == "table" then
 		stats.Base = owned.Stats.Base or stats.Base
+		stats.NextLevel = owned.Stats.NextLevel or stats.NextLevel
 		stats.Bonus = owned.Stats.Bonus or stats.Bonus
 	end
 	return stats
@@ -1326,12 +1327,11 @@ local function renderUpgrade(key, owned)
 	end, level < maxLevel)
 
 	sectionLabel("NEXT LEVEL PREVIEW", COLORS.Gold)
-	local levelRate = math.max(0, tonumber((Config.Progression or {}).LevelStatBonusRate) or 0.016)
+	local nextLevelStats = currentStats.NextLevel or {}
 	for _, statKey in ipairs({"HP", "ATK", "DEF"}) do
-		local originalBase = tonumber(stats.Base and stats.Base[statKey]) or 0
-		if originalBase > 0 then
-			local currentValue = tonumber((currentStats.Base and currentStats.Base[statKey]) or originalBase) or originalBase
-			local nextLevelValue = currentValue + originalBase * levelRate
+		local currentValue = tonumber(currentStats.Base and currentStats.Base[statKey]) or 0
+		local nextLevelValue = tonumber(nextLevelStats[statKey])
+		if currentValue > 0 and nextLevelValue then
 			infoRow(statKey .. " / NEXT LEVEL", formatNumber(nextLevelValue))
 		end
 	end
