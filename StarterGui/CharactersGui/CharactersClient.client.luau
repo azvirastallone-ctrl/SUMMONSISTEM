@@ -289,7 +289,7 @@ local rarityText = create("Frame", {
 	Size = UDim2.new(1, -16, 0, 40),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
-})
+}, left)
 local ascensionStarImages = {}
 for index = 1, 6 do
 	local star = create("ImageLabel", {
