@@ -2050,20 +2050,77 @@ local function renderWeapons(key, owned)
 		selectedWeaponKey = equipped or weaponKeys[1]
 	end
 
+	-- Reuse the Overview identity stack, but replace character-only details
+	-- with weapon identity and progression.
+	elementName.Visible = false
+	elementIcon.Visible = false
+	elementIconBase.Visible = false
+	ownership.Visible = false
+	detailName.Visible = true
+	detailMeta.Visible = true
+	levelText.Visible = true
+	levelBarBack.Visible = true
+	statusLine.Visible = true
+	rarityText.Visible = false
+	maxLevelBadge.Visible = false
+
+	local oldWeaponStars = left:FindFirstChild("WeaponAscensionStars")
+	if oldWeaponStars then oldWeaponStars:Destroy() end
+	local weaponStars = create("Frame", {
+		Name = "WeaponAscensionStars",
+		Position = UDim2.fromOffset(8, 0),
+		Size = UDim2.new(1, -16, 0, 32),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 5,
+	}, left)
+	local imageHeight = left.AbsoluteSize.X * 0.6
+	local contentDrop = imageHeight * 0.055
+	weaponStars.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
+	local weaponStarImages = {}
+	for index = 1, 7 do
+		local star = create("ImageLabel", {
+			Name = "AscensionStar" .. index,
+			Position = UDim2.fromOffset((index - 1) * 31, 0),
+			Size = UDim2.fromOffset(30, 30),
+			BackgroundTransparency = 1,
+			Image = "rbxassetid://135488461111112",
+			ScaleType = Enum.ScaleType.Fit,
+			ZIndex = 6,
+		}, weaponStars)
+		weaponStarImages[index] = star
+	end
+
 	local selectedInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
 	local progress = selectedWeaponKey and weaponProgressFor(selectedWeaponKey)
-	sectionLabel("WEAPON", COLORS.Text)
 	if selectedInfo and progress then
 		local rarity = tonumber(selectedInfo.Rarity) or 3
 		local rarityColor = rarity >= 5 and Color3.fromRGB(242, 205, 132)
-			or (rarity == 4 and Color3.fromRGB(170, 139, 222) or Color3.fromRGB(126, 177, 211))
-		local weaponName = label(content, selectedInfo.Name or selectedWeaponKey, 17, rarityColor, Enum.Font.GothamBold)
-		weaponName.Size = UDim2.new(1, -8, 0, 25)
-		local weaponLevel = label(content, "Lv. " .. progress.Level .. "/" .. progress.MaxLevel, 11, COLORS.Text, Enum.Font.GothamMedium)
-		weaponLevel.Size = UDim2.new(1, -8, 0, 20)
-		local ascension = label(content, string.rep("◇  ", 7 - (progress.Ascension or 0)) .. string.rep("◆  ", progress.Ascension or 0), 12, COLORS.Muted, Enum.Font.GothamBold)
-		ascension.Size = UDim2.new(1, -8, 0, 22)
-		infoRow("ATK", formatNumber(progress.BaseATK))
+			or (rarity == 4 and Color3.fromRGB(190, 164, 226) or Color3.fromRGB(151, 190, 215))
+		detailName.Text = string.upper(selectedInfo.Name or selectedWeaponKey)
+		detailName.TextColor3 = COLORS.Text
+		detailMeta.Text = string.format("%d★  •  %s", rarity, string.upper(tostring(selectedInfo.Class or selectedInfo.Type or "WEAPON")))
+		detailMeta.TextColor3 = rarityColor
+
+		local level = math.max(1, tonumber(progress.Level) or 1)
+		local maxLevel = math.max(level, tonumber(progress.MaxLevel) or weaponLevelCap(progress.Ascension))
+		local experience = math.max(0, tonumber(progress.Experience) or 0)
+		local nextExperience = math.max(1, tonumber(progress.NextExperience) or 1)
+		local levelProgress = level >= maxLevel and 1 or math.clamp(experience / nextExperience, 0, 1)
+		levelText.RichText = true
+		levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %d</b></font> <font color="#AAB5C1">/ %d</font>', level, maxLevel)
+		levelBar.Size = UDim2.new(levelProgress, 0, 1, 0)
+		levelBar.BackgroundTransparency = levelProgress <= 0 and 1 or 0
+		levelShimmer.Visible = levelProgress > 0.015 and level < maxLevel
+		local ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 7)
+		for index, star in ipairs(weaponStarImages) do
+			star.Image = index <= ascension
+				and "rbxassetid://83079228713200"
+				or "rbxassetid://135488461111112"
+		end
+
+		sectionLabel("WEAPON ATTRIBUTES", COLORS.Text)
+		infoRow("BASE ATK", formatNumber(progress.BaseATK))
 		infoRow(progress.SecondaryStatName or selectedInfo.SecondaryStatName or "SECONDARY STAT", progress.SecondaryStatValue or "—")
 		sectionLabel("WEAPON SKILL", COLORS.Gold)
 		local skillTitle = label(content, "Rank " .. tostring(progress.Rank) .. "  " .. tostring(selectedInfo.PassiveName or "Weapon Passive"), 11, COLORS.Text, Enum.Font.GothamBold)
@@ -2083,11 +2140,17 @@ local function renderWeapons(key, owned)
 			openWeaponUpgrade(key)
 		end, true)
 	else
+		detailName.Text = "NO WEAPON"
+		detailMeta.Text = "EQUIP OR OBTAIN A WEAPON"
+		detailName.Visible = true
+		detailMeta.Visible = true
+		levelText.Visible = false
+		levelBarBack.Visible = false
+		weaponStars.Visible = false
 		note("No weapon is available.")
 	end
 
-	-- Keep the character stage clear while browsing equipment as well.
-	-- Weapon art can be added to its own dedicated presentation later.
+	-- Keep the character stage clear while browsing equipment.
 	stageArtwork.Image = ""
 	stageArtwork.Visible = false
 	stageBackground.Image = ""
@@ -3423,7 +3486,7 @@ function renderSection(key)
 	statContent.Visible = true
 	-- In Overview, the stats list begins exactly below the identity artwork.
 	-- Keep the Element-to-Ascension information aligned to the artwork's 5:3 bounds.
-	if isOverview then
+	if isOverview or activeSection == "Weapon" then
 		updateOverviewIdentityLayout()
 	else
 		statContent.Position = UDim2.fromOffset(0, 0)
@@ -3455,6 +3518,10 @@ function renderSection(key)
 	stageArtwork.Visible = false
 	stageBackground.Image = ""
 	stageBackground.Visible = false
+	-- Overview and Weapons share the same responsive identity-artwork layout.
+	overviewIdentityBackdrop.Image = activeSection == "Weapon"
+		and "rbxassetid://118848102812843"
+		or "rbxassetid://104797898370497"
 	local owned = ownedInfo(key)
 	clearContent()
 	clearContext()
