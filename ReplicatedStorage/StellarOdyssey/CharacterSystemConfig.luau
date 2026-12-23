@@ -90,9 +90,12 @@ Config.ForteProgression = {
 -- Character leveling and ascension economy.
 -- Item keys below are inventory identifiers, not asset IDs.
 Config.Progression.LevelCapByAscension = {15, 30, 45, 60, 75, 90, 95}
--- Ascension grants an additional base-stat increase, separate from level growth.
--- The rate is applied to each character's original HP/ATK/DEF for every ascension.
+-- Universal character stat progression. Every level adds the same percentage
+-- of each character's ORIGINAL base HP/ATK/DEF, preserving their stat identity.
+-- Five standard ascensions grant 3.5% each; Limit Break grants its own larger bonus.
+Config.Progression.LevelStatBonusRate = 0.016
 Config.Progression.AscensionStatBonusRate = 0.035
+Config.Progression.LimitBreakStatBonusRate = 0.10
 Config.Progression.LevelCosts = {
 	Base = 250,
 	PerLevel = 175,
@@ -224,14 +227,14 @@ Config.CharacterStats = {
 		CombatType = "Main DPS",
 		Base = {HP = 1086, ATK = 679, DEF = 485, CritRate = "5.0%", CritDamage = "50.0%", EnergyRegen = "100.0%"},
 		Bonus = {HP = 0, ATK = 0, DEF = 0, CritRate = "0.0%", CritDamage = "0.0%", EnergyRegen = "0.0%"},
-		GrowthPerLevel = {HP = 35, ATK = 22, DEF = 16},
+		-- Legacy values retained for old data compatibility; progression now uses universal percentages.
 		AscensionBonuses = {},
 	},
 	March7th = {
 		CombatType = "Support",
 		Base = {HP = 1058, ATK = 511, DEF = 573, CritRate = "5.0%", CritDamage = "50.0%", EnergyRegen = "100.0%"},
 		Bonus = {HP = 0, ATK = 0, DEF = 0, CritRate = "0.0%", CritDamage = "0.0%", EnergyRegen = "0.0%"},
-		GrowthPerLevel = {HP = 34, ATK = 17, DEF = 19},
+		-- Legacy values retained for old data compatibility; progression now uses universal percentages.
 		AscensionBonuses = {},
 	},
 	-- Per Resonator schema:
