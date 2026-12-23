@@ -477,6 +477,7 @@ local elementIcon = create("ImageLabel", {
 }, left)
 
 local elementName = label(left, "ELEMENT", 16, COLORS.Muted, Enum.Font.GothamSemibold)
+elementName.ZIndex = 10 -- Keep the element name above the oversized base emblem.
 elementName.Position = UDim2.new(0, 68, 0.035, 0)
 elementName.Size = UDim2.new(1, -76, 0, 29)
 
