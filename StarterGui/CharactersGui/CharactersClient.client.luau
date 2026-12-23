@@ -3798,12 +3798,14 @@ local sectionWaveSeparation = sectionWaveTarget
 
 local function makeTab(sectionKey)
 	local selected = activeSection == sectionKey
+	local hasSectionArtwork = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]) ~= ""
+	local isOverviewArtwork = sectionKey == "Overview" and hasSectionArtwork
 	local button = create("TextButton", {
 		Name = sectionKey,
 		Size = UDim2.fromOffset(46, 46),
 		BackgroundColor3 = selected and Color3.fromRGB(53, 48, 37) or Color3.fromRGB(7, 13, 20),
-		BackgroundTransparency = selected and 0.08 or 0.42,
-		Text = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]) ~= "" and "" or (SECTION_ICONS[sectionKey] or "◇"),
+		BackgroundTransparency = isOverviewArtwork and 1 or (selected and 0.08 or 0.42),
+		Text = hasSectionArtwork and "" or (SECTION_ICONS[sectionKey] or "◇"),
 		TextColor3 = selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196),
 		TextSize = 22,
 		Font = Enum.Font.GothamMedium,
@@ -3812,15 +3814,15 @@ local function makeTab(sectionKey)
 	}, tabs)
 	button:SetAttribute("SectionTitle", SECTION_TITLES[sectionKey] or sectionKey)
 	corner(button, 48)
-	local outline = stroke(button, selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171), selected and 0.22 or 0.84)
+	local outline = stroke(button, selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(130, 153, 171), isOverviewArtwork and 1 or (selected and 0.22 or 0.84))
 	local sectionIcon = create("ImageLabel", {
 		Name = "SectionIcon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.62, 0.62),
+		Size = isOverviewArtwork and UDim2.fromScale(1, 1) or UDim2.fromScale(0.62, 0.62),
 		BackgroundTransparency = 1,
 		Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]),
-		ImageColor3 = selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199),
+		ImageColor3 = isOverviewArtwork and Color3.fromRGB(255, 255, 255) or (selected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(168, 184, 199)),
 		ScaleType = Enum.ScaleType.Fit,
 	}, button)
 	-- White idle trace stays beside each tab; only the selected tab receives moving filaments.
