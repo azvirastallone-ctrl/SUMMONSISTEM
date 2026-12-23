@@ -138,7 +138,7 @@ end
 
 local function GetWeaponLevelCap(ascension)
 	local progression = Config.WeaponProgression or {}
-	return (progression.LevelCapByAscension or {20,30,40,50,60,70,80,90})[math.clamp(ascension, 0, 7) + 1] or 15
+	return (progression.LevelCapByAscension or {15,30,45,60,75,90})[math.clamp(ascension, 0, 6) + 1] or 15
 end
 
 local function EnsureWeaponProgress(data, weaponKey)
@@ -153,7 +153,7 @@ local function EnsureWeaponProgress(data, weaponKey)
 		}
 		data.WeaponProgress[weaponKey] = progress
 	end
-	progress.Ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 7)
+	progress.Ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
 	progress.Level = math.clamp(math.floor(tonumber(progress.Level) or 1), 1, GetWeaponLevelCap(progress.Ascension))
 	progress.Rank = math.clamp(math.floor(tonumber(progress.Rank) or 1), 1, (Config.WeaponProgression or {}).MaxRank or 5)
 	progress.Experience = math.max(0, tonumber(progress.Experience) or 0)
