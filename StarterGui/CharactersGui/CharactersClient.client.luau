@@ -3457,6 +3457,19 @@ local function showCharacter(key)
 	elementName.Text = string.upper(tostring(info.Element or "UNKNOWN"))
 	elementIcon.Image = Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
 	elementIcon.Visible = elementIcon.Image ~= ""
+	-- Fade the identity into place whenever the selected Resonator changes.
+	for _, identityLabel in ipairs({detailName, elementName}) do
+		identityLabel.TextTransparency = 1
+		TweenService:Create(identityLabel, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			TextTransparency = 0,
+		}):Play()
+	end
+	if elementIcon.Visible then
+		elementIcon.ImageTransparency = 1
+		TweenService:Create(elementIcon, TweenInfo.new(0.38, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			ImageTransparency = 0,
+		}):Play()
+	end
 	-- Character art stays hidden until its unique illustration/model assets are registered.
 	local owned = ownedInfo(key)
 	ownership.Text = owned and ("OWNED  •  " .. tostring(owned.Copies or 1) .. " COPIES") or "NOT OWNED  •  PREVIEW"
