@@ -2321,8 +2321,12 @@ local function renderForte(key, owned)
 	sectionContent.BackgroundTransparency = 0.12
 	sectionContent.BackgroundColor3 = Color3.fromRGB(8, 17, 28)
 	sectionContent.BorderSizePixel = 0
-	sectionContent.Position = UDim2.new(0.065, 0, 0.225, 0)
-	sectionContent.Size = UDim2.new(0.195, 0, 0.56, 0)
+	-- The description/requirements table continues directly below the
+	-- Forte identity stack, using the same horizontal alignment and width.
+	local forteIdentityTop = left.AbsoluteSize.X * 0.6 * 0.25
+	local forteTableTop = forteIdentityTop + 151
+	sectionContent.Position = UDim2.new(0.075, 0, 0, forteTableTop)
+	sectionContent.Size = UDim2.new(0.225, 0, 1, -(forteTableTop + 12))
 	sectionContent.ScrollBarThickness = 0
 	local panelStroke = sectionContent:FindFirstChildOfClass("UIStroke")
 	if panelStroke then
@@ -2375,15 +2379,25 @@ local function renderForte(key, owned)
 		detailName.Visible = true
 		detailMeta.Visible = true
 		levelText.Visible = true
+		levelBarBack.Visible = true
 		rarityText.Visible = true
-		detailName.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25)
+		local forteInfoTop = left.AbsoluteSize.X * 0.6 * 0.25
+		detailName.Position = UDim2.fromOffset(8, forteInfoTop)
 		detailName.Size = UDim2.new(1, -16, 0, 42)
 		detailName.TextSize = 27
-		detailMeta.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25 + 44)
+		detailMeta.Position = UDim2.fromOffset(8, forteInfoTop + 44)
 		detailMeta.Size = UDim2.new(1, -16, 0, 20)
-		levelText.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25 + 72)
+		levelText.Position = UDim2.fromOffset(8, forteInfoTop + 72)
 		levelText.Size = UDim2.new(1, -16, 0, 25)
-		rarityText.Position = UDim2.fromOffset(8, left.AbsoluteSize.X * 0.6 * 0.25 + 108)
+		levelBarBack.Position = UDim2.fromOffset(8, forteInfoTop + 101)
+		levelBarBack.Size = UDim2.new(1, -16, 0, 7)
+		local forteProgress = isInspectingSubskill and 1
+			or (maxLevel > 1 and math.clamp((focusedSkillLevel - 1) / (maxLevel - 1), 0, 1) or 1)
+		levelBar.Size = UDim2.new(forteProgress, 0, 1, 0)
+		levelBar.Visible = true
+		levelShimmer.Visible = forteProgress > 0.015 and not isInspectingSubskill
+		levelBarBack.Visible = true
+		rarityText.Position = UDim2.fromOffset(8, forteInfoTop + 119)
 		rarityText.Size = UDim2.fromOffset(76, 34)
 		for subIndex = 1, 6 do
 			local star = ascensionStarImages[subIndex]
