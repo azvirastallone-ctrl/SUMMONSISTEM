@@ -2152,7 +2152,7 @@ local function renderWeapons(key, owned)
 	-- information above it gets its own space, so long passive descriptions
 	-- can never push Switch / Upgrade out of the reference positions.
 	local imageHeight = left.AbsoluteSize.X * 0.6
-	local actionDockHeight = 104
+	local actionDockHeight = 56
 	local actionDockBottom = 10
 	statContent.Position = UDim2.fromOffset(0, imageHeight + 16)
 	statContent.Size = UDim2.new(1, 0, 1, -(imageHeight + 16 + actionDockHeight + actionDockBottom))
@@ -2237,13 +2237,18 @@ local function renderWeapons(key, owned)
 		description.TextWrapped = true
 		description.TextYAlignment = Enum.TextYAlignment.Top
 
-		weaponActionButton("SWITCH", "Switch", "⇄", function()
+		local switchButton = weaponActionButton("SWITCH", "Switch", "⇄", function()
 			openWeaponSwitch(key)
-		end, true, weaponActionDock).Position = UDim2.fromOffset(0, 0)
-		weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
+		end, true, weaponActionDock)
+		switchButton.Position = UDim2.new(0, 0, 0, 0)
+		switchButton.Size = UDim2.new(0.5, -5, 0, 46)
+
+		local upgradeButton = weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
 			weaponUpgradeTab = "Level"
 			openWeaponUpgrade(key)
-		end, true, weaponActionDock).Position = UDim2.fromOffset(0, 52)
+		end, true, weaponActionDock)
+		upgradeButton.Position = UDim2.new(0.5, 5, 0, 0)
+		upgradeButton.Size = UDim2.new(0.5, -5, 0, 46)
 	else
 		if weaponActionDock then
 			weaponActionDock.Visible = false
