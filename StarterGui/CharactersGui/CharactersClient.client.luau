@@ -1505,8 +1505,25 @@ local function renderOverview(key, info, owned)
 	local roleStrip = create("Frame", {
 		Name = "CombatRoleIcons",
 		Size = UDim2.new(1, -4, 0, 43),
-		BackgroundTransparency = 1,
+		BackgroundColor3 = Color3.fromRGB(145, 160, 176),
+		BackgroundTransparency = 0.48,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
 	}, content)
+	corner(roleStrip, 6)
+	create("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.12),
+			NumberSequenceKeypoint.new(0.48, 0.48),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, roleStrip)
+	create("UIStroke", {
+		Color = Color3.fromRGB(205, 219, 232),
+		Transparency = 0.9,
+		Thickness = 1,
+	}, roleStrip)
 	local roleList = type(role) == "table" and role or {role}
 	local roleIcons = ((Assets.CharacterUI or {}).RoleIcons or {})
 	local roleGlyphs = {
