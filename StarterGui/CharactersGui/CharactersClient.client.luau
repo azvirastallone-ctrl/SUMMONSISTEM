@@ -304,6 +304,29 @@ for index = 1, 6 do
 	ascensionStarImages[index] = star
 end
 
+-- Forte's two boost indicators are independent from Overview's six ascension stars.
+-- Keeping separate ImageLabels prevents section changes from reusing or mutating the
+-- character's ascension artwork.
+local forteSubskillIndicators = create("Frame", {
+	Name = "ForteSubskillIndicators",
+	Position = UDim2.fromOffset(8, 0),
+	Size = UDim2.fromOffset(76, 34),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	Visible = false,
+}, left)
+local forteSubskillIndicatorImages = {}
+for index = 1, 2 do
+	forteSubskillIndicatorImages[index] = create("ImageLabel", {
+		Name = "ForteSubskillIndicator" .. index,
+		Position = UDim2.fromOffset((index - 1) * 34, 0),
+		Size = UDim2.fromOffset(30, 30),
+		BackgroundTransparency = 1,
+		Image = "rbxassetid://93389591005326",
+		ScaleType = Enum.ScaleType.Fit,
+	}, forteSubskillIndicators)
+end
+
 local statusLine = create("Frame", {
 	Position = UDim2.fromOffset(8, 0), Size = UDim2.new(1, -16, 0, 1),
 	BackgroundColor3 = COLORS.Line, BackgroundTransparency = 0.42,
@@ -1459,8 +1482,19 @@ local function renderOverview(key, info, owned)
 	-- remain layered over the character's six ascension stars.
 	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
 	if weaponStars then weaponStars:Destroy() end
+	forteSubskillIndicators.Visible = false
 	rarityText.Visible = true
 	statusLine.Visible = true
+
+	-- Restore the six real ascension icons whenever Overview is rendered.
+	-- Forte indicators have their own objects and can never overwrite these.
+	local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
+	for index, star in ipairs(ascensionStarImages) do
+		star.Visible = true
+		star.Image = index <= ascension
+			and "rbxassetid://83079228713200"
+			or "rbxassetid://135488461111112"
+	end
 
 	local stats = getDisplayStats(key, owned)
 	local level = owned and (tonumber(owned.Level) or 1) or 1
@@ -2076,6 +2110,7 @@ local function renderWeapons(key, owned)
 	-- Weapons has its own ascension markers and must not inherit Overview chrome.
 	statusLine.Visible = false
 	rarityText.Visible = false
+	forteSubskillIndicators.Visible = false
 	maxLevelBadge.Visible = false
 
 	local oldWeaponStars = left:FindFirstChild("WeaponAscensionStars")
@@ -2305,7 +2340,7 @@ local function renderForte(key, owned)
 	left.Visible = true
 	left.BackgroundTransparency = 1
 	left.Size = UDim2.new(0.225, 0, 0.91, 0)
-	for _, item in ipairs({detailName, detailMeta, elementIcon, elementIconBase, elementName, levelText, levelBarBack, rarityText, statusLine}) do
+	for _, item in ipairs({detailName, detailMeta, elementIcon, elementIconBase, elementName, levelText, levelBarBack, rarityText, statusLine, forteSubskillIndicators}) do
 		item.Visible = false
 	end
 	ownership.Visible = false
@@ -2380,7 +2415,8 @@ local function renderForte(key, owned)
 		detailMeta.Visible = true
 		levelText.Visible = true
 		levelBarBack.Visible = true
-		rarityText.Visible = true
+		rarityText.Visible = false
+		forteSubskillIndicators.Visible = true
 		local forteInfoTop = left.AbsoluteSize.X * 0.6 * 0.25
 		detailName.Position = UDim2.fromOffset(8, forteInfoTop)
 		detailName.Size = UDim2.new(1, -16, 0, 42)
@@ -2397,18 +2433,12 @@ local function renderForte(key, owned)
 		levelBar.Visible = true
 		levelShimmer.Visible = forteProgress > 0.015 and not isInspectingSubskill
 		levelBarBack.Visible = true
-		rarityText.Position = UDim2.fromOffset(8, forteInfoTop + 119)
-		rarityText.Size = UDim2.fromOffset(76, 34)
-		for subIndex = 1, 6 do
-			local star = ascensionStarImages[subIndex]
-			star.Visible = subIndex <= 2
-			if subIndex <= 2 then
-				star.Position = UDim2.fromOffset((subIndex - 1) * 34, 0)
-				star.Size = UDim2.fromOffset(30, 30)
-				star.Image = isSubskillActive(subIndex)
-					and "rbxassetid://88188668939637"
-					or "rbxassetid://93389591005326"
-			end
+		forteSubskillIndicators.Position = UDim2.fromOffset(8, forteInfoTop + 119)
+		forteSubskillIndicators.Size = UDim2.fromOffset(76, 34)
+		for subIndex = 1, 2 do
+			forteSubskillIndicatorImages[subIndex].Image = isSubskillActive(subIndex)
+				and "rbxassetid://88188668939637"
+				or "rbxassetid://93389591005326"
 		end
 	end
 
@@ -3675,6 +3705,7 @@ local function showCharacter(key)
 			and "rbxassetid://83079228713200"
 			or "rbxassetid://135488461111112"
 	end
+	forteSubskillIndicators.Visible = false
 	renderSection(key)
 	if refreshGrid then refreshGrid() end
 end
