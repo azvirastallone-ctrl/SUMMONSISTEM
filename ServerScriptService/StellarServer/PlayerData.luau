@@ -322,6 +322,21 @@ local function MergeDefaults(data)
 		data.Inventory = {}
 	end
 
+	-- Rename legacy Forte inventory keys to the current element system.
+	-- Keep existing quantities and merge them if both old and new keys exist.
+	local legacyElectro = tonumber(data.Inventory.ForteMaterial_Lightning) or 0
+	local currentElectro = tonumber(data.Inventory.ForteMaterial_Electro) or 0
+	if legacyElectro > 0 then
+		data.Inventory.ForteMaterial_Electro = currentElectro + legacyElectro
+		data.Inventory.ForteMaterial_Lightning = nil
+	end
+	local legacyGlacio = tonumber(data.Inventory.ForteMaterial_Ice) or 0
+	local currentGlacio = tonumber(data.Inventory.ForteMaterial_Glacio) or 0
+	if legacyGlacio > 0 then
+		data.Inventory.ForteMaterial_Glacio = currentGlacio + legacyGlacio
+		data.Inventory.ForteMaterial_Ice = nil
+	end
+
 	-- Expand older save files without resetting existing summon inventory.
 	local expandableTables = {
 		"CharacterProgress",
@@ -398,8 +413,8 @@ local function MergeDefaults(data)
 		-- This is a temporary test supply, not the final gameplay drop/reward source.
 		if data.TestForteMaterialsGranted ~= true then
 			data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
-			data.Inventory.ForteMaterial_Lightning = math.max(600, tonumber(data.Inventory.ForteMaterial_Lightning) or 0)
-			data.Inventory.ForteMaterial_Ice = math.max(600, tonumber(data.Inventory.ForteMaterial_Ice) or 0)
+			data.Inventory.ForteMaterial_Electro = math.max(600, tonumber(data.Inventory.ForteMaterial_Electro) or 0)
+			data.Inventory.ForteMaterial_Glacio = math.max(600, tonumber(data.Inventory.ForteMaterial_Glacio) or 0)
 			data.TestForteMaterialsGranted = true
 		end
 	
