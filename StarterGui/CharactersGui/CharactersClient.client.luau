@@ -1352,81 +1352,195 @@ local function renderMoreStats(key, owned)
 end
 
 local function renderUpgrade(key, owned)
-	openDetailPanel("Upgrade Character", "RESONATOR ARCHIVE  /  LEVELS  •  ASCENSION  •  LIMIT BREAK")
-	sectionLabel("UPGRADE CHARACTER", COLORS.Text)
-	
+	openDetailPanel("Upgrades and Ascensions", "RESONATOR ARCHIVE  /  CHARACTER PROGRESSION")
 	local stats = Config.CharacterStats[key] or {}
 	local currentStats = getDisplayStats(key, owned)
 	local level = tonumber(owned.Level) or 1
-	local maxLevel = tonumber(owned.MaxLevel) or 15
-	local ascension = tonumber(owned.Ascension) or 0
-	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
-	local costs = Config.Progression.LevelCosts or {Base = 250, PerLevel = 175}
-	local targetBox = create("TextBox", {
-		Size = UDim2.new(1, -8, 0, 38), BackgroundColor3 = COLORS.Panel3,
-		TextColor3 = COLORS.Text, PlaceholderColor3 = COLORS.Muted,
-		Text = tostring(math.min(maxLevel, level + 1)), PlaceholderText = "Target level",
-		TextSize = 13, Font = Enum.Font.GothamBold, ClearTextOnFocus = false,
-	}, content)
-	corner(targetBox, 6)
-	local costLabel = label(content, "ORO REQUIRED: —  |  AVAILABLE: " .. formatNumber(oro), 10, COLORS.Muted, Enum.Font.GothamBold)
-	costLabel.Size = UDim2.new(1, -8, 0, 22)
-	local function updateCost()
-		local target = math.floor(tonumber(targetBox.Text) or 0)
-		if target <= level or target > maxLevel then costLabel.Text = "TARGET MUST BE " .. (level + 1) .. " - " .. maxLevel return end
-		local total = 0
-		for nextLevel = level + 1, target do total += math.floor((tonumber(costs.Base) or 0) + nextLevel * (tonumber(costs.PerLevel) or 0)) end
-		costLabel.Text = "ORO REQUIRED: " .. formatNumber(total) .. "  |  AVAILABLE: " .. formatNumber(oro)
-	end
-	targetBox:GetPropertyChangedSignal("Text"):Connect(updateCost)
-	updateCost()
-	actionButton("CONFIRM LEVEL UP", function()
-		local target = math.floor(tonumber(targetBox.Text) or 0)
-		local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = target})
-		if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
-	end, level < maxLevel)
-
-	sectionLabel("NEXT LEVEL PREVIEW", COLORS.Gold)
-	local nextLevelStats = currentStats.NextLevel or {}
-	for _, statKey in ipairs({"HP", "ATK", "DEF"}) do
-		local currentValue = tonumber(currentStats.Base and currentStats.Base[statKey]) or 0
-		local nextLevelValue = tonumber(nextLevelStats[statKey])
-		if currentValue > 0 and nextLevelValue then
-			infoRow(statKey .. " / NEXT LEVEL", formatNumber(nextLevelValue))
-		end
-	end
-	
-
+	local ascension = math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6)
+	local caps = (Config.Progression or {}).LevelCapByAscension or {15, 30, 45, 60, 75, 90, 95}
+	local absoluteMax = tonumber(caps[#caps]) or 95
+	local levelCap = tonumber(owned.MaxLevel) or tonumber(caps[ascension + 1]) or absoluteMax
+	levelCap = math.min(levelCap, absoluteMax)
 	local nextAscension = ascension + 1
-	if nextAscension <= 6 then
-		local requirement = (Config.Progression.AscensionCosts or {})[nextAscension] or {}
-		local caps = (Config.Progression or {}).LevelCapByAscension or {15, 30, 45, 60, 75, 90, 95}
-		local requiredLevel = tonumber(caps[ascension + 1]) or level
-		sectionLabel(nextAscension == 6 and "LIMIT BREAK" or ("ASCENSION " .. nextAscension), COLORS.Gold)
-		infoRow("REQUIRED LEVEL", requiredLevel)
-		infoRow("CURRENT LEVEL", level)
-		infoRow("ORO REQUIRED", formatNumber(requirement.Gold or 0))
-		local inventory = archiveData.Inventory or {}
+	local canAscend = nextAscension <= 6
+	local atLevelCap = level >= levelCap
+	local showingAscension = atLevelCap and canAscend
+	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
+	local inventory = archiveData.Inventory or {}
+	local costs = Config.Progression.LevelCosts or {Base = 120, PerLevel = 95}
+	local requirement = canAscend and ((Config.Progression.AscensionCosts or {})[nextAscension] or {}) or {}
+	local nextLevel = math.min(level + 1, absoluteMax)
+	local nextLevelStats = currentStats.NextLevel or {}
+	local ascensionEffects = canAscend and ((stats.AscensionBonuses or {})[nextAscension] or {}) or {}
+
+	-- The reference artwork is isolated to this progression screen only.
+	local progressionBackground = create("ImageLabel", {
+		Name = "UpgradeAscensionBackground",
+		LayoutOrder = -100,
+		Position = UDim2.fromOffset(-8, -8),
+		Size = UDim2.new(1, 16, 0, 650),
+		BackgroundTransparency = 1,
+		Image = "rbxassetid://121427358712808",
+		ImageTransparency = 0.12,
+		ScaleType = Enum.ScaleType.Crop,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, content)
+	progressionBackground.Active = false
+
+	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
+	heading.Size = UDim2.new(1, -12, 0, 32)
+	heading.TextXAlignment = Enum.TextXAlignment.Left
+	heading.ZIndex = 2
+
+	local rankTitle = label(content, "ASCENSION RANK  " .. tostring(ascension), 15, COLORS.Text, Enum.Font.GothamBold)
+	rankTitle.Size = UDim2.new(1, -12, 0, 28)
+	rankTitle.ZIndex = 2
+	local rankRow = create("Frame", {
+		Size = UDim2.new(1, -12, 0, 28),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	}, content)
+	local rankLayout = create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 9),
+	}, rankRow)
+	for index = 1, 6 do
+		local pip = label(rankRow, "◇", 23, index <= ascension and Color3.fromRGB(239, 224, 183) or Color3.fromRGB(116, 130, 145), Enum.Font.GothamBold)
+		pip.Size = UDim2.fromOffset(22, 26)
+		pip.TextXAlignment = Enum.TextXAlignment.Center
+		pip.ZIndex = 2
+	end
+
+	local levelHeader = create("Frame", {
+		Size = UDim2.new(1, -12, 0, 36),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	}, content)
+	local levelLabel = label(levelHeader, "LEVEL  " .. tostring(level), 14, COLORS.Text, Enum.Font.GothamBold)
+	levelLabel.Size = UDim2.new(0.48, 0, 1, 0)
+	levelLabel.TextXAlignment = Enum.TextXAlignment.Left
+	levelLabel.ZIndex = 2
+	local nextLabel = label(levelHeader, showingAscension and "ASCENSION  →  RANK " .. tostring(nextAscension) or ("→  " .. tostring(nextLevel) .. " / " .. tostring(absoluteMax)), 14, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
+	nextLabel.Position = UDim2.new(0.48, 0, 0, 0)
+	nextLabel.Size = UDim2.new(0.52, 0, 1, 0)
+	nextLabel.TextXAlignment = Enum.TextXAlignment.Right
+	nextLabel.ZIndex = 2
+
+	local function statPreviewRow(statKey, displayName, currentValue, nextValue)
+		local row = create("Frame", {
+			Size = UDim2.new(1, -12, 0, 32),
+			BackgroundColor3 = Color3.fromRGB(18, 30, 43),
+			BackgroundTransparency = 0.58,
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		}, content)
+		local name = label(row, displayName, 12, Color3.fromRGB(222, 230, 238), Enum.Font.GothamMedium)
+		name.Position = UDim2.fromOffset(10, 0)
+		name.Size = UDim2.new(0.27, -10, 1, 0)
+		name.ZIndex = 3
+		local current = label(row, formatNumber(currentValue or 0), 13, COLORS.Text, Enum.Font.GothamBold)
+		current.Position = UDim2.new(0.28, 0, 0, 0)
+		current.Size = UDim2.new(0.27, -4, 1, 0)
+		current.TextXAlignment = Enum.TextXAlignment.Right
+		current.ZIndex = 3
+		local arrow = label(row, "»", 16, Color3.fromRGB(205, 215, 225), Enum.Font.GothamBold)
+		arrow.Position = UDim2.new(0.56, 0, 0, 0)
+		arrow.Size = UDim2.new(0.10, 0, 1, 0)
+		arrow.TextXAlignment = Enum.TextXAlignment.Center
+		arrow.ZIndex = 3
+		local preview = label(row, nextValue ~= nil and formatNumber(nextValue) or "—", 13, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
+		preview.Position = UDim2.new(0.66, 0, 0, 0)
+		preview.Size = UDim2.new(0.32, -5, 1, 0)
+		preview.TextXAlignment = Enum.TextXAlignment.Right
+		preview.ZIndex = 3
+	end
+
+	local baseStats = currentStats.Base or {}
+	local statNames = {{ "HP", "BASE HP" }, { "ATK", "BASE ATK" }, { "DEF", "BASE DEF" }}
+	for _, entry in ipairs(statNames) do
+		local statKey, displayName = entry[1], entry[2]
+		local currentValue = tonumber(baseStats[statKey] or currentStats[statKey]) or 0
+		local previewValue
+		if showingAscension then
+			local bonus = tonumber(ascensionEffects[statKey] or ascensionEffects[string.lower(statKey)]) or 0
+			previewValue = currentValue + bonus
+		else
+			previewValue = tonumber(nextLevelStats[statKey])
+		end
+		statPreviewRow(statKey, displayName, currentValue, previewValue)
+	end
+
+	if showingAscension then
+		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Text, Enum.Font.GothamBold)
+		materialsTitle.Size = UDim2.new(1, -12, 0, 24)
+		materialsTitle.ZIndex = 2
+		local materialRow = create("Frame", {
+			Size = UDim2.new(1, -12, 0, 82),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		}, content)
+		local materialEntries = {}
 		local flowerKey = (Config.Progression.CharacterFlowers or {})[key] or (key .. "Flower")
 		local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
-		infoRow("CHARACTER FLOWER", tostring(inventory[flowerKey] or 0) .. " / " .. flowerCount)
+		if flowerCount > 0 then table.insert(materialEntries, {flowerKey, flowerCount, tonumber(inventory[flowerKey]) or 0}) end
 		for itemKey, amount in pairs(requirement.Materials or {}) do
-			if itemKey ~= flowerKey then infoRow(itemKey, tostring(inventory[itemKey] or 0) .. " / " .. amount) end
+			if itemKey ~= flowerKey then table.insert(materialEntries, {itemKey, amount, tonumber(inventory[itemKey]) or 0}) end
 		end
-		sectionLabel("ASCENSION EFFECT PREVIEW", COLORS.Gold)
-		local ascensionEffects = (stats.AscensionBonuses or {})[nextAscension]
-		local effectCount = 0
-		for statName, amount in pairs(ascensionEffects or {}) do
-			infoRow("+" .. string.upper(tostring(statName)), tostring(amount))
-			effectCount += 1
+		table.sort(materialEntries, function(a, b) return a[1] < b[1] end)
+		local slotWidth = math.min(76, math.floor((materialRow.AbsoluteSize.X > 0 and materialRow.AbsoluteSize.X or 300) / math.max(#materialEntries, 1)) - 8)
+		for index, item in ipairs(materialEntries) do
+			local slot = create("Frame", {
+				Position = UDim2.new(0, (index - 1) * (slotWidth + 8), 0, 0),
+				Size = UDim2.fromOffset(slotWidth, 76),
+				BackgroundColor3 = Color3.fromRGB(10, 20, 31),
+				BackgroundTransparency = 0.20,
+				BorderSizePixel = 0,
+				ZIndex = 2,
+			}, materialRow)
+			corner(slot, 3)
+			local materialName = label(slot, string.upper(item[1]), 8, COLORS.Text, Enum.Font.GothamBold)
+			materialName.Position = UDim2.fromOffset(3, 5)
+			materialName.Size = UDim2.new(1, -6, 0, 34)
+			materialName.TextWrapped = true
+			materialName.TextTruncate = Enum.TextTruncate.AtEnd
+			materialName.TextXAlignment = Enum.TextXAlignment.Center
+			materialName.ZIndex = 3
+			local count = label(slot, tostring(item[3]) .. " / " .. tostring(item[2]), 10, item[3] >= item[2] and Color3.fromRGB(241, 211, 115) or Color3.fromRGB(224, 139, 139), Enum.Font.GothamBold)
+			count.AnchorPoint = Vector2.new(0.5, 1)
+			count.Position = UDim2.new(0.5, 0, 1, -5)
+			count.Size = UDim2.new(1, -4, 0, 18)
+			count.TextXAlignment = Enum.TextXAlignment.Center
+			count.ZIndex = 3
 		end
-		
-		actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND RESONATOR", function()
+		local price = label(content, "COST   ◉  " .. formatNumber(requirement.Gold or 0) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
+		price.Size = UDim2.new(1, -12, 0, 26)
+		price.TextXAlignment = Enum.TextXAlignment.Center
+		price.ZIndex = 2
+		local enoughMaterials = true
+		for _, item in ipairs(materialEntries) do if item[3] < item[2] then enoughMaterials = false end end
+		local canPay = oro >= (tonumber(requirement.Gold) or 0)
+		local requiredLevel = tonumber(caps[ascension + 1]) or level
+		actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND CHARACTER", function()
 			local ok, err = requestAction("AscendCharacter", {Character = key})
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
-		end, level >= requiredLevel)
+		end, level >= requiredLevel and enoughMaterials and canPay)
 	else
-		sectionLabel("MAXIMUM ASCENSION REACHED", COLORS.Green)
+		local targetLevel = math.min(level + 1, levelCap)
+		local levelCost = math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
+		local price = label(content, "COST   ◉  " .. formatNumber(levelCost) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
+		price.Size = UDim2.new(1, -12, 0, 26)
+		price.TextXAlignment = Enum.TextXAlignment.Center
+		price.ZIndex = 2
+		actionButton("UPGRADE LEVEL  →  " .. tostring(targetLevel), function()
+			local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = targetLevel})
+			if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
+		end, level < levelCap and oro >= levelCost)
 	end
 	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
 end
