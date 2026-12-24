@@ -1384,7 +1384,7 @@ local function renderUpgrade(key, owned)
 	-- Overview / Weapons / Forte. Keep its original 5:3 sizing and position.
 	local previousBackground = left:FindFirstChild("UpgradeAscensionBackground")
 	if previousBackground then previousBackground:Destroy() end
-	overviewIdentityBackdrop.Image = "rbxassetid://121427358712808"
+	overviewIdentityBackdrop.Image = "rbxassetid://87324714972628"
 	overviewIdentityBackdrop.ScaleType = Enum.ScaleType.Stretch
 	overviewIdentityBackdrop.Visible = true
 	updateOverviewIdentityLayout()
@@ -1394,10 +1394,17 @@ local function renderUpgrade(key, owned)
 	overviewIdentityBackdrop.Visible = true
 	local characterInfo = Assets.GetCharacterInfo(key) or {}
 	detailName.Text = string.upper(characterInfo.Name or key)
+	-- Put the rank on the same identity row as the character name; it is text only,
+	-- with no element emblem or elemental tint.
+	detailName.Position = UDim2.fromOffset(8, detailName.Position.Y.Offset)
+	detailName.Size = UDim2.new(0.57, -8, 0, 34)
+	detailName.TextSize = 25
+	detailName.TextWrapped = false
 	elementName.Text = "ASCENSION RANK  " .. tostring(ascension)
-	-- Align the rank label with the character name (Kafka artwork starts at x=8),
-	-- keeping its current vertical position and using the fixed progression gold.
-	elementName.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset)
+	elementName.Position = UDim2.new(0.57, 0, 0, detailName.Position.Y.Offset + 5)
+	elementName.Size = UDim2.new(0.43, -8, 0, 24)
+	elementName.TextSize = 12
+	elementName.TextXAlignment = Enum.TextXAlignment.Right
 	elementName.TextColor3 = COLORS.Gold
 	for _, item in ipairs({detailName, elementName, rarityText, statusLine, levelText, levelBarBack}) do
 		item.Visible = true
@@ -1413,7 +1420,12 @@ local function renderUpgrade(key, owned)
 			or "rbxassetid://135488461111112"
 	end
 	levelText.RichText = true
-	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %s</b></font> <font color="#AAB5C1">/ %s</font>', tostring(level), tostring(absoluteMax))
+	local nextDisplayLevel = showingAscension and math.min(level + 1, tonumber(caps[ascension + 2]) or absoluteMax) or nextLevel
+	local nextDisplayCap = showingAscension and (tonumber(caps[ascension + 2]) or absoluteMax) or levelCap
+	levelText.Text = string.format(
+		'<font color="#FFFFFF"><b>%s / %s</b></font> <font color="#AAB5C1">→</font> <font color="#F1D373"><b>%s / %s</b></font>',
+		tostring(level), tostring(levelCap), tostring(nextDisplayLevel), tostring(nextDisplayCap)
+	)
 	local levelProgress = absoluteMax > 1 and math.clamp((level - 1) / (absoluteMax - 1), 0, 1) or 1
 	levelBar.Size = UDim2.new(levelProgress, 0, 1, 0)
 	levelShimmer.Visible = levelProgress > 0.015 and level < absoluteMax
@@ -1455,7 +1467,7 @@ local function renderUpgrade(key, owned)
 		current.ZIndex = 3
 		local arrow = label(row, "»", 16, Color3.fromRGB(205, 215, 225), Enum.Font.GothamBold)
 		arrow.Position = UDim2.new(0.56, 0, 0, 0)
-		arrow.Size = UDim2.new(0.10, 0, 1, 0)
+		arrow.Size = UDim2.new(0.08, 0, 1, 0)
 		arrow.TextXAlignment = Enum.TextXAlignment.Center
 		arrow.ZIndex = 3
 		local preview = label(row, nextValue ~= nil and formatNumber(nextValue) or "—", 13, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
@@ -1481,7 +1493,7 @@ local function renderUpgrade(key, owned)
 	end
 
 	if showingAscension then
-		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Text, Enum.Font.GothamBold)
+		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Gold, Enum.Font.GothamBold)
 		materialsTitle.LayoutOrder = 4
 		materialsTitle.Size = UDim2.new(1, -12, 0, 24)
 		materialsTitle.ZIndex = 2
@@ -3923,9 +3935,9 @@ function renderSection(key)
 	if isOverview and overviewPage == "Upgrade" then
 		sectionHeaderTitle.Text = "UPGRADES AND ASCENSIONS"
 		sectionHeaderSubtitle.Text = "CHARACTER PROGRESSION  /  LEVEL & ASCENSION"
-		sectionHeaderIcon.Visible = false
-		sectionHeaderTitle.Position = UDim2.fromOffset(0, 1)
-		sectionHeaderTitle.Size = UDim2.new(1, -8, 0, 28)
+		sectionHeaderIcon.Visible = true
+		sectionHeaderTitle.Position = UDim2.fromOffset(38, 1)
+		sectionHeaderTitle.Size = UDim2.new(1, -38, 0, 28)
 	else
 		sectionHeaderIcon.Visible = true
 		sectionHeaderTitle.Position = UDim2.fromOffset(38, 1)
