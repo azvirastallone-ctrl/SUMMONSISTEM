@@ -1580,6 +1580,8 @@ local function renderUpgrade(key, owned)
 			if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
 		end
 	end
+	local previousBackButton = left:FindFirstChild("UpgradeBackToOverview")
+	if previousBackButton then previousBackButton:Destroy() end
 	local backToOverview = create("TextButton", {
 		Name = "UpgradeBackToOverview",
 		AnchorPoint = Vector2.new(0.5, 1),
