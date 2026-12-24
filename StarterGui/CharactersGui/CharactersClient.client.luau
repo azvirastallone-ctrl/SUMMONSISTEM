@@ -1438,7 +1438,7 @@ local function renderUpgrade(key, owned)
 	local identityHeight = left.AbsoluteSize.X * 0.6
 	statusLine.Visible = true
 	statContent.Position = UDim2.fromOffset(0, identityHeight)
-	statContent.Size = UDim2.new(1, 0, 1, -identityHeight - 78)
+	statContent.Size = UDim2.new(1, 0, 1, -identityHeight - (showingAscension and 188 or 78))
 	statContent.ZIndex = 2
 	statContent.ScrollingEnabled = true
 	statContent.ScrollBarThickness = 2
@@ -1497,13 +1497,23 @@ local function renderUpgrade(key, owned)
 	end
 
 	if showingAscension then
-		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Gold, Enum.Font.GothamBold)
-		materialsTitle.LayoutOrder = 4
-		materialsTitle.Size = UDim2.new(1, -12, 0, 24)
-		materialsTitle.ZIndex = 2
+		local oldMaterialTitle = left:FindFirstChild("AscensionMaterialsTitle")
+		if oldMaterialTitle then oldMaterialTitle:Destroy() end
+		local oldMaterialRow = left:FindFirstChild("AscensionMaterialsRow")
+		if oldMaterialRow then oldMaterialRow:Destroy() end
+		-- Pin the material requirement block directly above the fixed action button,
+		-- matching the bottom-anchored ascension layout used by Wuthering Waves.
+		local materialsTitle = label(left, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Gold, Enum.Font.GothamBold)
+		materialsTitle.Name = "AscensionMaterialsTitle"
+		materialsTitle.AnchorPoint = Vector2.new(0, 1)
+		materialsTitle.Position = UDim2.new(0, 8, 1, -157)
+		materialsTitle.Size = UDim2.new(1, -16, 0, 22)
+		materialsTitle.ZIndex = 4
 		local materialRow = create("Frame", {
-			Size = UDim2.new(1, -12, 0, 82),
-			LayoutOrder = 5,
+			Name = "AscensionMaterialsRow",
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 6, 1, -77),
+			Size = UDim2.new(1, -12, 0, 76),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
