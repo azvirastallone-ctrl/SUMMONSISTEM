@@ -63,7 +63,7 @@ Config.ForteSkills = {
 -- Independent Forte progression. Materials are shared by Element, while
 -- every character and every skill keeps its own level (1-10).
 Config.ForteProgression = {
-	MaxLevel = 10,
+	MaxLevel = 14,
 	BaseGoldCost = 750,
 	GoldCostPerLevel = 425,
 	BaseMaterialCost = 1,
