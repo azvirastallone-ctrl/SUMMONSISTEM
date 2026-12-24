@@ -1453,7 +1453,7 @@ local function renderUpgrade(key, owned)
 	levelLabel.Size = UDim2.new(0.48, 0, 1, 0)
 	levelLabel.TextXAlignment = Enum.TextXAlignment.Left
 	levelLabel.ZIndex = 2
-	local nextLabel = label(levelHeader, showingAscension and "ASCENSION  →  RANK " .. tostring(nextAscension) or ("→  " .. tostring(nextLevel) .. " / " .. tostring(absoluteMax)), 14, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
+	local nextLabel = label(levelHeader, "→  " .. tostring(nextLevel) .. " / 95", 14, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
 	nextLabel.Position = UDim2.new(0.48, 0, 0, 0)
 	nextLabel.Size = UDim2.new(0.52, 0, 1, 0)
 	nextLabel.TextXAlignment = Enum.TextXAlignment.Right
@@ -1581,15 +1581,19 @@ local function renderUpgrade(key, owned)
 			if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
 		end
 	end
-	local backToOverview = label(content, "‹  BACK TO OVERVIEW", 10, COLORS.Muted, Enum.Font.GothamMedium)
-	backToOverview.Size = UDim2.new(1, -12, 0, 22)
-	backToOverview.TextXAlignment = Enum.TextXAlignment.Center
-	backToOverview.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			overviewPage = "Summary"
-			upgradeOverviewCallback = nil
-			renderSection(key)
-		end
+	local backToOverview = create("TextButton", {
+		Size = UDim2.new(1, -12, 0, 22),
+		BackgroundTransparency = 1,
+		Text = "‹  BACK TO OVERVIEW",
+		TextColor3 = COLORS.Muted,
+		TextSize = 10,
+		Font = Enum.Font.GothamMedium,
+		AutoButtonColor = false,
+	}, content)
+	backToOverview.Activated:Connect(function()
+		overviewPage = "Summary"
+		upgradeOverviewCallback = nil
+		renderSection(key)
 	end)
 end
 
@@ -3916,6 +3920,11 @@ function renderSection(key)
 	if weaponOverlay.Visible then hideWeaponOverlay() end
 	detailOverlay.Visible = false
 	content = statContent
+	upgradeOverviewCallback = nil
+	if activeSection ~= "Overview" or overviewPage ~= "Upgrade" then
+		local progressionBackground = left:FindFirstChild("UpgradeAscensionBackground")
+		if progressionBackground then progressionBackground:Destroy() end
+	end
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
