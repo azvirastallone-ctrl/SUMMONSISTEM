@@ -2484,58 +2484,19 @@ local function renderForte(key, owned)
 		return savedState == true or (type(savedState) == "table" and savedState.Unlocked == true)
 	end
 
-	if focusedSkillInfo then
-		local isInspectingSubskill = selectedSubskillIndex ~= nil
-		local selectedSubskill = isInspectingSubskill and focusedSkillInfo.Subskills[selectedSubskillIndex] or nil
-		detailName.Text = isInspectingSubskill
-			and tostring((selectedSubskill and selectedSubskill.Name) or ("Subskill " .. tostring(selectedSubskillIndex)))
-			or focusedSkillInfo.Name
-		detailMeta.Text = isInspectingSubskill
-			and ("BOOSTEO  •  " .. (isSubskillActive(selectedSubskillIndex) and "ACTIVO" or "INACTIVO"))
-			or (focusedSkillInfo.Category ~= "" and focusedSkillInfo.Category or (entries[selectedIndex].Group or "FORTE"))
-		levelText.Text = isInspectingSubskill and "Lv. 1 / 1"
-			or string.format("Lv. %d / %d", focusedSkillLevel, maxLevel)
-		detailName.Visible = true
-		detailMeta.Visible = true
-		levelText.Visible = true
-		levelBarBack.Visible = true
-		rarityText.Visible = false
-		-- Weapon ascension stars are a separate object; remove them when entering
-		-- Forte so this section shows only its two subskill indicators.
-		local weaponStars = left:FindFirstChild("WeaponAscensionStars")
-		if weaponStars then weaponStars:Destroy() end
-		forteSubskillIndicators.Visible = true
-		-- Match the indicator centers to the two leftmost ascension-star slots.
-		-- The 30px icons sit centered inside the original 38px positions.
-		local forteImageHeight = left.AbsoluteSize.X * 0.6
-		local forteContentDrop = forteImageHeight * 0.055
-		local forteIdentityDrop = forteImageHeight * 0.12
-		local forteLevelDrop = forteImageHeight * 0.10
-		detailName.Position = UDim2.fromOffset(8, forteImageHeight * 0.19 + forteContentDrop + forteIdentityDrop)
-		detailMeta.Position = UDim2.fromOffset(8, forteImageHeight * 0.29 + forteContentDrop)
-		levelBarBack.Position = UDim2.fromOffset(8, forteImageHeight * 0.46 + forteContentDrop + forteLevelDrop)
-		levelText.Position = UDim2.fromOffset(8, forteImageHeight * 0.51 + forteContentDrop + forteLevelDrop)
-		-- Show the current skill level as a proportion of its level cap.
-		-- Starting at Lv. 1 must display a visible amount instead of an empty bar.
-		local forteProgress = isInspectingSubskill and 1
-			or math.clamp(focusedSkillLevel / maxLevel, 0, 1)
-		-- Animate the gold fill as the selected Forte skill's level changes.
-		local forteFillTween = TweenService:Create(levelBar,
-			TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-			{Size = UDim2.new(forteProgress, 0, 1, 0)})
-		forteFillTween:Play()
-		levelBar.Visible = true
-		levelShimmer.Visible = forteProgress > 0.015 and not isInspectingSubskill
-		levelBarBack.Visible = true
-		forteSubskillIndicators.Position = UDim2.fromOffset(8, forteImageHeight * 0.72 + forteContentDrop)
-		forteSubskillIndicators.Size = UDim2.fromOffset(73, 38)
-		for subIndex = 1, 2 do
-			forteSubskillIndicatorImages[subIndex].Position = UDim2.fromOffset((subIndex - 1) * 39 + 4, 4)
-			forteSubskillIndicatorImages[subIndex].Image = isSubskillActive(subIndex)
-				and "rbxassetid://88188668939637"
-				or "rbxassetid://93389591005326"
-		end
+	-- In Forte, the representative character artwork is the only content
+	-- retained in the identity column above the Info / Details panel.
+	-- Hide every character/skill label, level bar and subskill marker there;
+	-- skill information is shown exclusively below the two tabs.
+	for _, item in ipairs({
+		detailName, detailMeta, elementIcon, elementIconBase, elementName,
+		levelText, levelBarBack, levelBar, levelShimmer, rarityText, statusLine,
+		forteSubskillIndicators,
+	}) do
+		item.Visible = false
 	end
+	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
+	if weaponStars then weaponStars:Destroy() end
 
 	local gold = Color3.fromRGB(238, 207, 151)
 	local pale = Color3.fromRGB(232, 239, 246)
