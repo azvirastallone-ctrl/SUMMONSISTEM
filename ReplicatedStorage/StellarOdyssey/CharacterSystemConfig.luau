@@ -74,6 +74,7 @@ Config.ForteProgression = {
 			Ability3 = 5, Passive = 5,
 			Ultimate = 6,
 		},
+	},
 	BaseGoldCost = 750,
 	GoldCostPerLevel = 425,
 	BaseMaterialCost = 1,
