@@ -2406,7 +2406,7 @@ local function renderForte(key, owned)
 		end
 		return {Name = fallback[1], Description = fallback[2], Category = "", Icon = "", Subskills = {}}
 	end
-	local maxLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 10), 1, 10)
+	local maxLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 14), 1, 14)
 	local groupForSkill = {}
 	for _, group in ipairs(FORTE_GROUPS) do
 		for _, skillKey in ipairs(group.Skills) do groupForSkill[skillKey] = group.Name end
@@ -2492,22 +2492,50 @@ local function renderForte(key, owned)
 		return savedState == true or (type(savedState) == "table" and savedState.Unlocked == true)
 	end
 
-	-- The artwork column displays the focused FORTE skill, not character identity:
-	-- selected skill name, its level/progress bar, and its two subskill markers.
-	-- Character name, element and rarity are intentionally hidden in this section.
-	detailName.Text = string.upper(tostring(focusedSkillInfo and focusedSkillInfo.Name or entries[selectedIndex or 1].Key))
+	-- The artwork column shows the selected main skill or selected subskill.
+	-- Main skills show their Forte rank; subskills show their activation state.
+	local isFocusedSubskill = selectedSubskillIndex ~= nil
+	local focusedSubskill = isFocusedSubskill and focusedSubskillStates
+		and (focusedSubskillStates[tostring(selectedSubskillIndex)] or focusedSubskillStates[selectedSubskillIndex]) or nil
+	local subskillIsActive = isFocusedSubskill and isSubskillActive(selectedSubskillIndex) or false
+	local focusedSubskillDefinition = isFocusedSubskill and focusedSkillInfo
+		and focusedSkillInfo.Subskills[selectedSubskillIndex] or nil
+	local focusedDisplayName = isFocusedSubskill
+		and tostring((focusedSubskillDefinition and focusedSubskillDefinition.Name) or ("SUBSKILL " .. tostring(selectedSubskillIndex)))
+		or tostring(focusedSkillInfo and focusedSkillInfo.Name or entries[selectedIndex or 1].Key)
+	local function getForteRank(level)
+		if level <= 2 then return 1 end
+		if level <= 4 then return 2 end
+		if level <= 6 then return 3 end
+		if level <= 8 then return 4 end
+		if level <= 10 then return 5 end
+		if level <= 12 then return 6 end
+		return 7
+	end
+	detailName.Text = string.upper(focusedDisplayName)
 	detailName.Visible = true
-	detailMeta.Visible = false
+	detailMeta.Position = UDim2.fromOffset(8, math.max(0, detailName.Position.Y.Offset - 19))
+	detailMeta.Text = isFocusedSubskill and (subskillIsActive and "ACTIVE" or "INACTIVE")
+		or ("RANK " .. tostring(getForteRank(focusedSkillLevel)))
+	detailMeta.TextColor3 = isFocusedSubskill and (subskillIsActive and COLORS.Green or COLORS.Muted) or COLORS.Gold
+	detailMeta.Visible = true
 	elementIcon.Visible = false
 	elementIconBase.Visible = false
 	elementName.Visible = false
 	levelText.RichText = true
-	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %d</b></font> <font color="#AAB5C1">/ %d</font>', focusedSkillLevel, maxLevel)
+	if isFocusedSubskill then
+		levelText.Text = subskillIsActive
+			and '<font color="#FFFFFF"><b>Lv. 1</b></font> <font color="#AAB5C1">/ 1</font>'
+			or '<font color="#FFFFFF"><b>Lv. 0</b></font> <font color="#AAB5C1">/ 1</font>'
+	else
+		levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %d</b></font> <font color="#AAB5C1">/ %d</font>', focusedSkillLevel, maxLevel)
+	end
 	levelText.Visible = true
 	levelBarBack.Visible = true
 	levelBar.Visible = true
-	levelShimmer.Visible = focusedSkillLevel < maxLevel
-	local forteProgress = math.clamp(focusedSkillLevel / maxLevel, 0, 1)
+	levelShimmer.Visible = not isFocusedSubskill and focusedSkillLevel < maxLevel
+	local forteProgress = isFocusedSubskill and (subskillIsActive and 1 or 0)
+		or math.clamp(focusedSkillLevel / maxLevel, 0, 1)
 	levelBar.Size = UDim2.new(forteProgress, 0, 1, 0)
 	levelBar.BackgroundTransparency = forteProgress <= 0 and 1 or 0
 	rarityText.Visible = false
