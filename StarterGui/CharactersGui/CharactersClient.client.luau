@@ -1431,6 +1431,10 @@ local function renderUpgrade(key, owned)
 	levelShimmer.Visible = levelProgress > 0.015 and level < absoluteMax
 	levelBar.BackgroundTransparency = levelProgress <= 0 and 1 or 0
 	updateOverviewIdentityLayout()
+	-- The responsive Overview layout recalculates default positions; reapply the
+	-- compact name + rank row after that pass so both remain horizontally aligned.
+	detailName.Position = UDim2.fromOffset(8, detailName.Position.Y.Offset)
+	elementName.Position = UDim2.new(0.57, 0, 0, detailName.Position.Y.Offset + 5)
 	local identityHeight = left.AbsoluteSize.X * 0.6
 	statusLine.Visible = true
 	statContent.Position = UDim2.fromOffset(0, identityHeight)
