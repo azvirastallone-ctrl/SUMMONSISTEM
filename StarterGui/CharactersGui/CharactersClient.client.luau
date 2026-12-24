@@ -612,6 +612,31 @@ upgradeCharacterButton.MouseButton1Click:Connect(function()
 	end
 end)
 
+-- Forte keeps its contextual action in the exact same fixed left-column
+-- position as Overview's character-upgrade button. It is hidden everywhere
+-- except Forte and its label/action are set for the current selected node.
+local forteActionCallback = nil
+local forteActionButton = create("TextButton", {
+	Name = "ForteActionButton",
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 10, 1, -8),
+	Size = UDim2.new(1, -20, 0, 46),
+	BackgroundColor3 = Color3.fromRGB(224, 232, 240),
+	BackgroundTransparency = 0,
+	Text = "UPGRADE",
+	TextColor3 = Color3.fromRGB(8, 15, 23),
+	TextSize = 12,
+	Font = Enum.Font.GothamBold,
+	AutoButtonColor = true,
+	Visible = false,
+}, left)
+corner(forteActionButton, 14)
+forteActionButton.Activated:Connect(function()
+	if forteActionCallback and forteActionButton.Active then
+		forteActionCallback()
+	end
+end)
+
 -- Full-screen detail workspace: More Stats, Combat Style and Upgrade Character
 -- are separate translucent screens, not nested in the compact overview column.
 local detailOverlay = create("Frame", {
@@ -3237,7 +3262,14 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 					contextRow(materialName, string.format("%d / %d", sub.MaterialOwned, sub.MaterialCount),
 						sub.MaterialOwned >= sub.MaterialCount and "Material available" or "Missing material")
 					local canUnlock = currentLevel >= sub.RequiredLevel and materialKey ~= nil and sub.MaterialOwned >= sub.MaterialCount
-					contextButton("UNLOCK SUBSKILL", function()
+					forteActionButton.Text = "ACTIVATE SUBSKILL"
+					forteActionButton.Visible = true
+					forteActionButton.Active = canUnlock
+					forteActionButton.AutoButtonColor = canUnlock
+					forteActionButton.BackgroundTransparency = canUnlock and 0 or 0.35
+					forteActionButton.BackgroundColor3 = canUnlock and Color3.fromRGB(224, 232, 240) or Color3.fromRGB(45, 55, 65)
+					forteActionButton.TextColor3 = canUnlock and Color3.fromRGB(8, 15, 23) or COLORS.Muted
+					forteActionCallback = function()
 						local success, reason = requestAction("UnlockSubskill", {
 							Character = key, Skill = entry.Key, Subskill = sub.Index,
 						})
@@ -3247,7 +3279,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 						else
 							warn("[Characters] Subskill unlock failed:", reason)
 						end
-					end, canUnlock)
+					end
 				end
 			else
 				-- No subskill is selected: show details for the main skill only.
@@ -3272,7 +3304,14 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 			materialLine.Size = UDim2.new(1, -8, 0, 30)
 			materialLine.TextWrapped = true
 			local canUpgrade = materialKey ~= nil and goldOwned >= goldCost and materialOwned >= materialCost
-			contextButton("UPGRADE  →  LV." .. tostring(nextLevel), function()
+			forteActionButton.Text = "UPGRADE  →  LV." .. tostring(nextLevel)
+			forteActionButton.Visible = true
+			forteActionButton.Active = canUpgrade
+			forteActionButton.AutoButtonColor = canUpgrade
+			forteActionButton.BackgroundTransparency = canUpgrade and 0 or 0.35
+			forteActionButton.BackgroundColor3 = canUpgrade and Color3.fromRGB(224, 232, 240) or Color3.fromRGB(45, 55, 65)
+			forteActionButton.TextColor3 = canUpgrade and Color3.fromRGB(8, 15, 23) or COLORS.Muted
+			forteActionCallback = function()
 				local success, reason = requestAction("UpgradeSkill", {
 					Character = key,
 					Skill = entry.Key,
@@ -3282,7 +3321,7 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 				else
 					warn("[Characters] Forte upgrade failed:", reason)
 				end
-			end, canUpgrade)
+			end
 		end
 	else
 		sectionContent.Visible = false
@@ -3721,6 +3760,8 @@ function renderSection(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
+	forteActionButton.Visible = false
+	forteActionCallback = nil
 	-- Weapon actions are persistent children of the shared left panel. Hide
 	-- them on every other section before that section starts rendering.
 	if weaponActionDock then
