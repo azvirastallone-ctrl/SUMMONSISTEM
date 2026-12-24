@@ -310,8 +310,9 @@ end
 -- character's ascension artwork.
 local forteSubskillIndicators = create("Frame", {
 	Name = "ForteSubskillIndicators",
+	-- This row is aligned to the same ascension-star slot used by Overview/Weapons.
 	Position = UDim2.fromOffset(8, 0),
-	Size = UDim2.fromOffset(76, 34),
+	Size = UDim2.fromOffset(82, 38),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	Visible = false,
@@ -320,7 +321,8 @@ local forteSubskillIndicatorImages = {}
 for index = 1, 2 do
 	forteSubskillIndicatorImages[index] = create("ImageLabel", {
 		Name = "ForteSubskillIndicator" .. index,
-		Position = UDim2.fromOffset((index - 1) * 34, 0),
+		-- Center each 30px marker inside the matching 38px star slot (39px pitch).
+		Position = UDim2.fromOffset(4 + (index - 1) * 39, 4),
 		Size = UDim2.fromOffset(30, 30),
 		BackgroundTransparency = 1,
 		Image = "rbxassetid://93389591005326",
@@ -534,7 +536,13 @@ local function updateOverviewIdentityLayout()
 	levelBarBack.Position = UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop)
 	levelText.Position = UDim2.fromOffset(8, imageHeight * 0.51 + contentDrop + levelDrop)
 	maxLevelBadge.Position = UDim2.new(1, -8, 0, imageHeight * 0.55 + contentDrop + levelDrop)
-	rarityText.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
+	local ascensionRowPosition = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
+	rarityText.Position = ascensionRowPosition
+	-- Forte's two indicators occupy the exact same row as Overview's ascension
+	-- stars and the weapon ascension stars, not an independent arbitrary offset.
+	if forteSubskillIndicators then
+		forteSubskillIndicators.Position = ascensionRowPosition
+	end
 	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
 	if weaponStars then
 		weaponStars.Position = UDim2.fromOffset(8, imageHeight * 0.72 + contentDrop)
