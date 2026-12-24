@@ -1391,6 +1391,14 @@ local function renderUpgrade(key, owned)
 	}, left)
 	progressionBackground.Active = false
 
+	-- Replace the old Overview identity/element header with the progression
+	-- heading and rank indicators while keeping the same Overview panel.
+	overviewIdentityBackdrop.Visible = false
+	for _, item in ipairs({detailName, elementName, elementIcon, elementIconBase, rarityText, statusLine, levelText, levelBarBack, maxLevelBadge}) do
+		item.Visible = false
+	end
+	for _, star in ipairs(ascensionStarImages) do star.Visible = false end
+
 	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
 	heading.Size = UDim2.new(1, -12, 0, 32)
 	heading.TextXAlignment = Enum.TextXAlignment.Left
