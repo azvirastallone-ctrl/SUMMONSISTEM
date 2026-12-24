@@ -1517,7 +1517,7 @@ local function renderUpgrade(key, owned)
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
-		}, content)
+		}, left)
 		local materialEntries = {}
 		local flowerKey = (Config.Progression.CharacterFlowers or {})[key] or (key .. "Flower")
 		local flowerCount = (Config.Progression.AscensionFlowerCount or {})[nextAscension] or 0
