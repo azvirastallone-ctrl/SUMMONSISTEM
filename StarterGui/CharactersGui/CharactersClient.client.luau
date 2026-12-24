@@ -1398,34 +1398,29 @@ local function renderUpgrade(key, owned)
 	end
 	for _, star in ipairs(ascensionStarImages) do star.Visible = false end
 	statContent.Position = UDim2.fromOffset(0, 0)
-	statContent.Size = UDim2.new(1, 0, 1, -62)
+	-- Reserve a fixed footer for the action button and return link below it.
+	statContent.Size = UDim2.new(1, 0, 1, -104)
 	statContent.ZIndex = 2
 	statContent.ScrollingEnabled = true
 	statContent.ScrollBarThickness = 2
 	statContent.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	upgradeCharacterButton.Visible = true
 	upgradeCharacterButton.AnchorPoint = Vector2.new(0, 1)
-	upgradeCharacterButton.Position = UDim2.new(0, 10, 1, -8)
-	upgradeCharacterButton.Size = UDim2.new(1, -20, 0, 46)
+	upgradeCharacterButton.Position = UDim2.new(0, 10, 1, -34)
+	upgradeCharacterButton.Size = UDim2.new(1, -20, 0, 42)
 	upgradeCharacterButton.Text = showingAscension and "ASCEND CHARACTER" or ("UPGRADE  →  LV. " .. tostring(math.min(level + 1, absoluteMax)))
 	upgradeCharacterButton.Active = false
 	upgradeCharacterButton.AutoButtonColor = false
 
-	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
-	heading.LayoutOrder = 1
-	heading.Size = UDim2.new(1, -12, 0, 32)
-	heading.TextXAlignment = Enum.TextXAlignment.Left
-	heading.ZIndex = 2
-
 	local rankTitle = label(content, "ASCENSION RANK  " .. tostring(ascension), 15, COLORS.Text, Enum.Font.GothamBold)
-	rankTitle.LayoutOrder = 2
+	rankTitle.LayoutOrder = 1
 	rankTitle.Size = UDim2.new(1, -12, 0, 28)
 	rankTitle.ZIndex = 2
 	local rankRow = create("Frame", {
 		Size = UDim2.new(1, -12, 0, 28),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		LayoutOrder = 3,
+		LayoutOrder = 2,
 		ZIndex = 2,
 	}, content)
 	local rankLayout = create("UIListLayout", {
@@ -1445,7 +1440,7 @@ local function renderUpgrade(key, owned)
 		Size = UDim2.new(1, -12, 0, 36),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		LayoutOrder = 4,
+		LayoutOrder = 3,
 		ZIndex = 2,
 	}, content)
 	local levelLabel = label(levelHeader, "LEVEL  " .. tostring(level), 14, COLORS.Text, Enum.Font.GothamBold)
@@ -1461,7 +1456,7 @@ local function renderUpgrade(key, owned)
 	local function statPreviewRow(statKey, displayName, currentValue, nextValue)
 		local row = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 32),
-			LayoutOrder = 5 + (statKey == "HP" and 0 or statKey == "ATK" and 1 or 2),
+			LayoutOrder = 4 + (statKey == "HP" and 0 or statKey == "ATK" and 1 or 2),
 			BackgroundColor3 = Color3.fromRGB(18, 30, 43),
 			BackgroundTransparency = 0.58,
 			BorderSizePixel = 0,
@@ -1505,12 +1500,12 @@ local function renderUpgrade(key, owned)
 
 	if showingAscension then
 		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Text, Enum.Font.GothamBold)
-		materialsTitle.LayoutOrder = 8
+		materialsTitle.LayoutOrder = 7
 		materialsTitle.Size = UDim2.new(1, -12, 0, 24)
 		materialsTitle.ZIndex = 2
 		local materialRow = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 82),
-			LayoutOrder = 9,
+			LayoutOrder = 8,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
@@ -1550,7 +1545,7 @@ local function renderUpgrade(key, owned)
 			count.ZIndex = 3
 		end
 		local price = label(content, "COST   ◉  " .. formatNumber(requirement.Gold or 0) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
-		price.LayoutOrder = 10
+		price.LayoutOrder = 9
 		price.Size = UDim2.new(1, -12, 0, 26)
 		price.TextXAlignment = Enum.TextXAlignment.Center
 		price.ZIndex = 2
@@ -1586,15 +1581,18 @@ local function renderUpgrade(key, owned)
 		end
 	end
 	local backToOverview = create("TextButton", {
-		Size = UDim2.new(1, -12, 0, 22),
-		LayoutOrder = 11,
+		Name = "UpgradeBackToOverview",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -3),
+		Size = UDim2.new(1, -20, 0, 22),
 		BackgroundTransparency = 1,
-		Text = "‹  BACK TO OVERVIEW",
+		Text = "‹  RETURN TO OVERVIEW",
 		TextColor3 = COLORS.Muted,
 		TextSize = 10,
 		Font = Enum.Font.GothamMedium,
 		AutoButtonColor = false,
-	}, content)
+		ZIndex = 3,
+	}, left)
 	backToOverview.Activated:Connect(function()
 		overviewPage = "Summary"
 		upgradeOverviewCallback = nil
@@ -3933,6 +3931,18 @@ function renderSection(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
+	updateSectionHeader(activeSection)
+	if isOverview and overviewPage == "Upgrade" then
+		sectionHeaderTitle.Text = "UPGRADES AND ASCENSIONS"
+		sectionHeaderSubtitle.Text = "CHARACTER PROGRESSION  /  LEVEL & ASCENSION"
+		sectionHeaderIcon.Visible = false
+		sectionHeaderTitle.Position = UDim2.fromOffset(0, 1)
+		sectionHeaderTitle.Size = UDim2.new(1, -8, 0, 28)
+	else
+		sectionHeaderIcon.Visible = true
+		sectionHeaderTitle.Position = UDim2.fromOffset(38, 1)
+		sectionHeaderTitle.Size = UDim2.new(1, -38, 0, 28)
+	end
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
 	forteActionButton.Visible = false
 	forteActionCallback = nil
