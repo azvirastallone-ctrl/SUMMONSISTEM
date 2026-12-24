@@ -1518,9 +1518,12 @@ local function renderUpgrade(key, owned)
 		table.sort(materialEntries, function(a, b) return a[1] < b[1] end)
 		local availableWidth = left.AbsoluteSize.X - 28
 		local slotWidth = math.max(48, math.min(76, math.floor((availableWidth - math.max(0, #materialEntries - 1) * 8) / math.max(#materialEntries, 1))))
+		local materialGap = 8
+		local materialGroupWidth = #materialEntries * slotWidth + math.max(0, #materialEntries - 1) * materialGap
+		local materialStartX = math.max(0, ((left.AbsoluteSize.X - 12) - materialGroupWidth) / 2)
 		for index, item in ipairs(materialEntries) do
 			local slot = create("Frame", {
-				Position = UDim2.new(0, (index - 1) * (slotWidth + 8), 0, 0),
+				Position = UDim2.new(0, materialStartX + (index - 1) * (slotWidth + materialGap), 0, 0),
 				Size = UDim2.fromOffset(slotWidth, 76),
 				BackgroundColor3 = Color3.fromRGB(10, 20, 31),
 				BackgroundTransparency = 0.20,
