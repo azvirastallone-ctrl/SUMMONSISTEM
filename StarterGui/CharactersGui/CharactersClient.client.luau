@@ -1389,10 +1389,10 @@ local function renderUpgrade(key, owned)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Image = "rbxassetid://121427358712808",
-		ImageTransparency = 0.12,
+		ImageTransparency = 0.04,
 		ScaleType = Enum.ScaleType.Crop,
 		BorderSizePixel = 0,
-		ZIndex = 0,
+		ZIndex = 1,
 	}, left)
 	progressionBackground.Active = false
 
@@ -1405,6 +1405,7 @@ local function renderUpgrade(key, owned)
 	for _, star in ipairs(ascensionStarImages) do star.Visible = false end
 	statContent.Position = UDim2.fromOffset(0, 0)
 	statContent.Size = UDim2.new(1, 0, 1, -62)
+	statContent.ZIndex = 2
 	statContent.ScrollingEnabled = true
 	statContent.ScrollBarThickness = 2
 	statContent.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -1417,17 +1418,20 @@ local function renderUpgrade(key, owned)
 	upgradeCharacterButton.AutoButtonColor = false
 
 	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
+	heading.LayoutOrder = 1
 	heading.Size = UDim2.new(1, -12, 0, 32)
 	heading.TextXAlignment = Enum.TextXAlignment.Left
 	heading.ZIndex = 2
 
 	local rankTitle = label(content, "ASCENSION RANK  " .. tostring(ascension), 15, COLORS.Text, Enum.Font.GothamBold)
+	rankTitle.LayoutOrder = 2
 	rankTitle.Size = UDim2.new(1, -12, 0, 28)
 	rankTitle.ZIndex = 2
 	local rankRow = create("Frame", {
 		Size = UDim2.new(1, -12, 0, 28),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		LayoutOrder = 3,
 		ZIndex = 2,
 	}, content)
 	local rankLayout = create("UIListLayout", {
@@ -1447,6 +1451,7 @@ local function renderUpgrade(key, owned)
 		Size = UDim2.new(1, -12, 0, 36),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		LayoutOrder = 4,
 		ZIndex = 2,
 	}, content)
 	local levelLabel = label(levelHeader, "LEVEL  " .. tostring(level), 14, COLORS.Text, Enum.Font.GothamBold)
@@ -1462,6 +1467,7 @@ local function renderUpgrade(key, owned)
 	local function statPreviewRow(statKey, displayName, currentValue, nextValue)
 		local row = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 32),
+			LayoutOrder = 7 + (statKey == "HP" and 0 or statKey == "ATK" and 1 or 2),
 			BackgroundColor3 = Color3.fromRGB(18, 30, 43),
 			BackgroundTransparency = 0.58,
 			BorderSizePixel = 0,
@@ -1505,10 +1511,12 @@ local function renderUpgrade(key, owned)
 
 	if showingAscension then
 		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Text, Enum.Font.GothamBold)
+		materialsTitle.LayoutOrder = 5
 		materialsTitle.Size = UDim2.new(1, -12, 0, 24)
 		materialsTitle.ZIndex = 2
 		local materialRow = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 82),
+			LayoutOrder = 6,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
@@ -1548,6 +1556,7 @@ local function renderUpgrade(key, owned)
 			count.ZIndex = 3
 		end
 		local price = label(content, "COST   ◉  " .. formatNumber(requirement.Gold or 0) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
+		price.LayoutOrder = 10
 		price.Size = UDim2.new(1, -12, 0, 26)
 		price.TextXAlignment = Enum.TextXAlignment.Center
 		price.ZIndex = 2
@@ -1583,6 +1592,7 @@ local function renderUpgrade(key, owned)
 	end
 	local backToOverview = create("TextButton", {
 		Size = UDim2.new(1, -12, 0, 22),
+		LayoutOrder = 11,
 		BackgroundTransparency = 1,
 		Text = "‹  BACK TO OVERVIEW",
 		TextColor3 = COLORS.Muted,
