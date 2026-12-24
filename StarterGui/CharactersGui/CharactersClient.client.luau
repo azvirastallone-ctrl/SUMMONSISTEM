@@ -1374,18 +1374,19 @@ local function renderUpgrade(key, owned)
 	local ascensionEffects = canAscend and ((stats.AscensionBonuses or {})[nextAscension] or {}) or {}
 
 	-- The reference artwork is isolated to this progression screen only.
+	local previousBackground = detailPanel:FindFirstChild("UpgradeAscensionBackground")
+	if previousBackground then previousBackground:Destroy() end
 	local progressionBackground = create("ImageLabel", {
 		Name = "UpgradeAscensionBackground",
-		LayoutOrder = -100,
-		Position = UDim2.fromOffset(-8, -8),
-		Size = UDim2.new(1, 16, 0, 650),
+		Position = UDim2.fromOffset(24, 78),
+		Size = UDim2.new(1, -48, 1, -102),
 		BackgroundTransparency = 1,
 		Image = "rbxassetid://121427358712808",
 		ImageTransparency = 0.12,
 		ScaleType = Enum.ScaleType.Crop,
 		BorderSizePixel = 0,
-		ZIndex = 0,
-	}, content)
+		ZIndex = 121,
+	}, detailPanel)
 	progressionBackground.Active = false
 
 	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
