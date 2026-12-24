@@ -60,10 +60,20 @@ Config.ForteSkills = {
 	March7th = {},
 }
 
--- Independent Forte progression. Materials are shared by Element, while
--- every character and every skill keeps its own level (1-10).
+-- Independent Forte progression. Every skill has eight ranks across levels 1-16.
+-- Ranks 2-7 are gated by character ascension; rank 8 is gated by duplicates.
 Config.ForteProgression = {
-	MaxLevel = 14,
+	MaxLevel = 16,
+	RankUnlocks = {
+		AscensionByRank = {[2] = 1, [3] = 2, [4] = 3, [5] = 4, [6] = 5, [7] = 6},
+		DuplicateBySkill = {
+			CounterAttack = 1, Attack1 = 1,
+			Attack2 = 2, Attack3 = 2,
+			Attack4 = 3, Attack5 = 3,
+			Ability1 = 4, Ability2 = 4,
+			Ability3 = 5, Passive = 5,
+			Ultimate = 6,
+		},
 	BaseGoldCost = 750,
 	GoldCostPerLevel = 425,
 	BaseMaterialCost = 1,
