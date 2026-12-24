@@ -2488,12 +2488,14 @@ local function renderForte(key, owned)
 	-- retained in the identity column above the Info / Details panel.
 	-- Hide every character/skill label, level bar and subskill marker there;
 	-- skill information is shown exclusively below the two tabs.
-	for _, item in ipairs({
-		detailName, detailMeta, elementIcon, elementIconBase, elementName,
-		levelText, levelBarBack, levelBar, levelShimmer, rarityText, statusLine,
-		forteSubskillIndicators,
-	}) do
-		item.Visible = false
+	-- Keep the representative artwork itself, but remove every UI layer
+	-- that is drawn over or beneath it in the left identity column. This also
+	-- catches fields such as ownership / max-level badges that are not part
+	-- of the skill tabs and were missed by the earlier explicit list.
+	for _, item in ipairs(left:GetDescendants()) do
+		if item:IsA("GuiObject") and item ~= overviewIdentityBackdrop then
+			item.Visible = false
+		end
 	end
 	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
 	if weaponStars then weaponStars:Destroy() end
