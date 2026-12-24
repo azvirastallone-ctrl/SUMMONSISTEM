@@ -2484,19 +2484,18 @@ local function renderForte(key, owned)
 		return savedState == true or (type(savedState) == "table" and savedState.Unlocked == true)
 	end
 
-	-- In Forte, the representative character artwork is the only content
-	-- retained in the identity column above the Info / Details panel.
-	-- Hide every character/skill label, level bar and subskill marker there;
-	-- skill information is shown exclusively below the two tabs.
-	-- Keep the representative artwork itself, but remove every UI layer
-	-- that is drawn over or beneath it in the left identity column. This also
-	-- catches fields such as ownership / max-level badges that are not part
-	-- of the skill tabs and were missed by the earlier explicit list.
-	for _, item in ipairs(left:GetDescendants()) do
-		if item:IsA("GuiObject") and item ~= overviewIdentityBackdrop then
-			item.Visible = false
-		end
+	-- Keep the character identity information on its representative artwork:
+	-- name, element, level, progression bar and ascension indicators belong here.
+	-- Only the redundant skill summary above the Info / Detail tabs is removed
+	-- from the separate Forte information panel below.
+	for _, item in ipairs({
+		detailName, detailMeta, elementIcon, elementIconBase, elementName,
+		levelText, levelBarBack, levelBar, levelShimmer, rarityText, statusLine,
+		forteSubskillIndicators, maxLevelBadge,
+	}) do
+		item.Visible = true
 	end
+	ownership.Visible = false
 	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
 	if weaponStars then weaponStars:Destroy() end
 
@@ -2843,12 +2842,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 		local effects = getForteEffectLines(key, entry.Key, currentLevel)
 
 		sectionContent.Visible = true
-		contextHeading("FORTE  /  SKILL DETAILS")
-		contextHeading(info.Name)
-		contextRow("CATEGORY", info.Category ~= "" and info.Category or entry.Group)
-		contextRow("SKILL LEVEL", string.format("%d / %d", currentLevel, maxLevel))
-		contextHeading("DESCRIPTION")
-		contextNote(info.Description ~= "" and info.Description or "Description pending.")
+		-- The tabs are the first content in this panel. Do not render the
+		-- duplicate skill title/category/level/description above them.
 
 		local subskillStates = (owned and owned.Subskills and owned.Subskills[entry.Key]) or {}
 		local subskillUnlocks = forteConfig.SubskillUnlocks or {}
