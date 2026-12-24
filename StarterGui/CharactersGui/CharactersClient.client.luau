@@ -2406,7 +2406,7 @@ local function renderForte(key, owned)
 		end
 		return {Name = fallback[1], Description = fallback[2], Category = "", Icon = "", Subskills = {}}
 	end
-	local maxLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 14), 1, 14)
+	local maxLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 16), 1, 16)
 	local groupForSkill = {}
 	for _, group in ipairs(FORTE_GROUPS) do
 		for _, skillKey in ipairs(group.Skills) do groupForSkill[skillKey] = group.Name end
@@ -2510,7 +2510,8 @@ local function renderForte(key, owned)
 		if level <= 8 then return 4 end
 		if level <= 10 then return 5 end
 		if level <= 12 then return 6 end
-		return 7
+		if level <= 14 then return 7 end
+		return 8
 	end
 	detailName.Text = string.upper(focusedDisplayName)
 	detailName.Visible = true
