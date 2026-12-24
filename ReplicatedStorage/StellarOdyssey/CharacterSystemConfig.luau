@@ -174,6 +174,14 @@ Config.Progression.CharacterFlowers = {
 }
 Config.Progression.AscensionFlowerCount = {[1] = 2, [2] = 4, [3] = 6, [4] = 8, [5] = 12, [6] = 20}
 Config.Progression.LevelUpCurrency = "Oro"
+-- Character EXP uses the same three universal EXP materials as weapon upgrades.
+-- Values are intentionally shared so inventory stacks remain consistent.
+Config.Progression.ExperiencePerLevel = {Base = 500, PerLevel = 100}
+Config.Progression.ExperienceMaterials = {
+	WeaponExpSmall = 100,
+	WeaponExpMedium = 500,
+	WeaponExpLarge = 2000,
+}
 
 -- Weapon progression is separate from Resonator progression.
 Config.WeaponProgression = {
