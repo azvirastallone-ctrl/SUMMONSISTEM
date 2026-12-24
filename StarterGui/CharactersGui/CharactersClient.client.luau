@@ -2484,16 +2484,31 @@ local function renderForte(key, owned)
 		return savedState == true or (type(savedState) == "table" and savedState.Unlocked == true)
 	end
 
-	-- Keep the character identity information on its representative artwork:
-	-- name, element, level, progression bar and ascension indicators belong here.
-	-- Only the redundant skill summary above the Info / Detail tabs is removed
-	-- from the separate Forte information panel below.
-	for _, item in ipairs({
-		detailName, detailMeta, elementIcon, elementIconBase, elementName,
-		levelText, levelBarBack, levelBar, levelShimmer, rarityText, statusLine,
-		forteSubskillIndicators, maxLevelBadge,
-	}) do
-		item.Visible = true
+	-- The artwork column displays the focused FORTE skill, not character identity:
+	-- selected skill name, its level/progress bar, and its two subskill markers.
+	-- Character name, element and rarity are intentionally hidden in this section.
+	detailName.Text = string.upper(tostring(focusedSkillInfo and focusedSkillInfo.Name or entries[selectedIndex or 1].Key))
+	detailName.Visible = true
+	detailMeta.Visible = false
+	elementIcon.Visible = false
+	elementIconBase.Visible = false
+	elementName.Visible = false
+	levelText.RichText = true
+	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %d</b></font> <font color="#AAB5C1">/ %d</font>', focusedSkillLevel, maxLevel)
+	levelText.Visible = true
+	levelBarBack.Visible = true
+	levelBar.Visible = true
+	levelShimmer.Visible = focusedSkillLevel < maxLevel
+	local forteProgress = math.clamp(focusedSkillLevel / maxLevel, 0, 1)
+	levelBar.Size = UDim2.new(forteProgress, 0, 1, 0)
+	levelBar.BackgroundTransparency = forteProgress <= 0 and 1 or 0
+	rarityText.Visible = false
+	statusLine.Visible = false
+	maxLevelBadge.Visible = false
+	forteSubskillIndicators.Visible = true
+	for subIndex = 1, 2 do
+		forteSubskillIndicatorImages[subIndex].Image = isSubskillActive(subIndex)
+			and "rbxassetid://88188668939637" or "rbxassetid://93389591005326"
 	end
 	ownership.Visible = false
 	local weaponStars = left:FindFirstChild("WeaponAscensionStars")
