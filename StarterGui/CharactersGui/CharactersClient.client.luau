@@ -1461,7 +1461,7 @@ local function renderUpgrade(key, owned)
 	local function statPreviewRow(statKey, displayName, currentValue, nextValue)
 		local row = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 32),
-			LayoutOrder = 7 + (statKey == "HP" and 0 or statKey == "ATK" and 1 or 2),
+			LayoutOrder = 5 + (statKey == "HP" and 0 or statKey == "ATK" and 1 or 2),
 			BackgroundColor3 = Color3.fromRGB(18, 30, 43),
 			BackgroundTransparency = 0.58,
 			BorderSizePixel = 0,
@@ -1505,12 +1505,12 @@ local function renderUpgrade(key, owned)
 
 	if showingAscension then
 		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Text, Enum.Font.GothamBold)
-		materialsTitle.LayoutOrder = 5
+		materialsTitle.LayoutOrder = 8
 		materialsTitle.Size = UDim2.new(1, -12, 0, 24)
 		materialsTitle.ZIndex = 2
 		local materialRow = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 82),
-			LayoutOrder = 6,
+			LayoutOrder = 9,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
@@ -1571,6 +1571,7 @@ local function renderUpgrade(key, owned)
 		local targetLevel = math.min(level + 1, levelCap)
 		local levelCost = math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
 		local price = label(content, "COST   ◉  " .. formatNumber(levelCost) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
+		price.LayoutOrder = 10
 		price.Size = UDim2.new(1, -12, 0, 26)
 		price.TextXAlignment = Enum.TextXAlignment.Center
 		price.ZIndex = 2
