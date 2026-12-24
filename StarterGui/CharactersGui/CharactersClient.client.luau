@@ -565,8 +565,8 @@ local sectionContent = create("ScrollingFrame", {
 	Visible = false,
 	Position = UDim2.new(0.705, 0, 0.13, 0),
 	Size = UDim2.new(0.205, 0, 0.76, 0),
-	BackgroundColor3 = Color3.fromRGB(5, 10, 16),
-	BackgroundTransparency = 0.10,
+	-- Keep the Forte/context content floating directly over the character background.
+	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 2,
 	ScrollBarImageColor3 = Color3.fromRGB(177, 199, 216),
@@ -574,8 +574,6 @@ local sectionContent = create("ScrollingFrame", {
 	CanvasSize = UDim2.new(),
 	ClipsDescendants = true,
 }, body)
-corner(sectionContent, 5)
-stroke(sectionContent, Color3.fromRGB(150, 170, 188), 0.82)
 local content = statContent
 local contextContent = sectionContent
 create("UIPadding", {
