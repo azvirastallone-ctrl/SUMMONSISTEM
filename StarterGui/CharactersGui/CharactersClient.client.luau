@@ -505,8 +505,8 @@ local elementIcon = create("ImageLabel", {
 
 local elementName = label(left, "ELEMENT", 16, COLORS.Muted, Enum.Font.GothamSemibold)
 elementName.ZIndex = 10 -- Keep the element name above the oversized base emblem.
-elementName.Position = UDim2.new(0, 62, 0.035, 0)
-elementName.Size = UDim2.new(1, -70, 0, 29)
+elementName.Position = UDim2.new(0, 68, 0.035, 0)
+elementName.Size = UDim2.new(1, -76, 0, 29)
 
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
 ownership.Position = UDim2.new(0, 8, 0.31, 0)
@@ -524,7 +524,7 @@ local function updateOverviewIdentityLayout()
 	-- Restore the original vertical spacing of the identity and ascension
 	-- information above the stats; only Combat Role's layout is being refined.
 	local identityDrop = imageHeight * 0.12
-	elementName.Position = UDim2.fromOffset(62, imageHeight * 0.045 + contentDrop + identityDrop)
+	elementName.Position = UDim2.fromOffset(68, imageHeight * 0.045 + contentDrop + identityDrop)
 	-- Center both element symbols vertically against the element-name text.
 	-- The larger base may extend beyond the panel bounds without being clipped.
 	elementIcon.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
@@ -2388,6 +2388,9 @@ local function renderWeapons(key, owned)
 		local rarityColor = rarity >= 5 and Color3.fromRGB(242, 205, 132)
 			or (rarity == 4 and Color3.fromRGB(190, 164, 226) or Color3.fromRGB(151, 190, 215))
 		detailName.Text = string.upper(selectedInfo.Name or selectedWeaponKey)
+		detailName.TextSize = 38
+		detailName.Size = UDim2.new(1, -16, 0, 54)
+		detailName.TextWrapped = true
 		detailName.TextColor3 = COLORS.Text
 		detailMeta.Text = string.format("%d★  •  %s", rarity, equipped == selectedWeaponKey and "EQUIPPED" or "NOT EQUIPPED")
 		detailMeta.TextColor3 = rarityColor
@@ -3979,11 +3982,27 @@ function renderSection(key)
 	-- section must opt into only its own fields; no previous tab may leave
 	-- character or weapon labels, icons, bars, or badges behind.
 	detailName.Text = string.upper(info.Name or key)
+	-- Reapply the large identity typography on every section render; Upgrade
+	-- temporarily uses a compact name/rank row and must not leak that size.
+	detailName.TextSize = 38
+	detailName.Size = UDim2.new(1, -16, 0, 54)
+	detailName.TextWrapped = true
 	elementName.Text = string.upper(tostring(info.Element or "UNKNOWN"))
+	elementName.TextSize = 16
+	elementName.TextXAlignment = Enum.TextXAlignment.Left
 	local elementKey = tostring(info.Element or "")
 	local elementForms = (Assets.ElementForms or {})[elementKey]
 	local brightElementAsset = elementForms and elementForms.Bright
 	local baseElementAsset = elementForms and elementForms.Base
+	local elementTextColors = {
+		Fusion = Color3.fromRGB(255, 133, 76),
+		Glacio = Color3.fromRGB(119, 205, 255),
+		Electro = Color3.fromRGB(190, 135, 255),
+		Aero = Color3.fromRGB(112, 220, 190),
+		Spectro = Color3.fromRGB(255, 218, 125),
+		Havoc = Color3.fromRGB(225, 119, 174),
+	}
+	elementName.TextColor3 = elementTextColors[elementKey] or COLORS.Muted
 	elementIcon.Image = brightElementAsset and brightElementAsset ~= ""
 		and Assets.Image(brightElementAsset)
 		or Assets.Image(((Assets.CharacterUI or {}).ElementIcons or {})[info.Element] or (Assets.Elements or {})[info.Element])
