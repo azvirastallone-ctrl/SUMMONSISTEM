@@ -2692,6 +2692,17 @@ local function renderForte(key, owned)
 		for _, pip in ipairs(nodePips) do
 			pip.Image.ImageTransparency = 1 - initialVisibility
 		end
+
+		-- Allow every visible Forte node to be selected directly. The previous
+		-- carousel only moved through the arrow controls and never connected
+		-- the node buttons to the skill-selection state.
+		node.Activated:Connect(function()
+			if index == selectedIndex then return end
+			selectedSkillKey = entry.Key
+			selectedSubskillIndex = nil
+			renderSection(key)
+		end)
+
 		table.insert(nodeButtons, {
 			Button = node, Glyph = glyph, BaseImage = baseImage, SkillImage = skillImage,
 			Pips = nodePips, Index = index,
