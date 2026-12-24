@@ -3907,6 +3907,8 @@ function renderSection(key)
 	content = statContent
 	upgradeOverviewCallback = nil
 	if activeSection ~= "Overview" or overviewPage ~= "Upgrade" then
+		local previousUpgradeReturn = left:FindFirstChild("UpgradeBackToOverview")
+		if previousUpgradeReturn then previousUpgradeReturn:Destroy() end
 		local progressionBackground = left:FindFirstChild("UpgradeAscensionBackground")
 		if progressionBackground then progressionBackground:Destroy() end
 	end
