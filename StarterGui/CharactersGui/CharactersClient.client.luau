@@ -3944,6 +3944,10 @@ function renderSection(key)
 		if previousUpgradeReturn then previousUpgradeReturn:Destroy() end
 		local progressionBackground = left:FindFirstChild("UpgradeAscensionBackground")
 		if progressionBackground then progressionBackground:Destroy() end
+		local oldMaterialTitle = left:FindFirstChild("AscensionMaterialsTitle")
+		if oldMaterialTitle then oldMaterialTitle:Destroy() end
+		local oldMaterialRow = left:FindFirstChild("AscensionMaterialsRow")
+		if oldMaterialRow then oldMaterialRow:Destroy() end
 	end
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
