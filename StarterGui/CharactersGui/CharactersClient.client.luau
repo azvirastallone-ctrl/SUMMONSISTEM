@@ -1389,79 +1389,52 @@ local function renderUpgrade(key, owned)
 	overviewIdentityBackdrop.Visible = true
 	updateOverviewIdentityLayout()
 
-	-- Replace the old Overview identity/element header with the progression
-	-- heading and rank indicators while keeping the same Overview panel.
-	-- Keep the shared artwork visible behind the progression content.
+	-- Reuse the exact Overview identity stack: character name, rank in the
+	-- element-name slot, six ascension icons, level text and the original bar.
 	overviewIdentityBackdrop.Visible = true
-	for _, item in ipairs({detailName, elementName, elementIcon, elementIconBase, rarityText, statusLine, levelText, levelBarBack, maxLevelBadge, ownership}) do
-		item.Visible = false
+	local characterInfo = Assets.GetCharacterInfo(key) or {}
+	detailName.Text = string.upper(characterInfo.Name or key)
+	elementName.Text = "ASCENSION RANK  " .. tostring(ascension)
+	for _, item in ipairs({detailName, elementName, rarityText, statusLine, levelText, levelBarBack}) do
+		item.Visible = true
 	end
-	for _, star in ipairs(ascensionStarImages) do star.Visible = false end
-	statContent.Position = UDim2.fromOffset(0, 0)
-	statContent.Size = UDim2.new(1, 0, 1, -62)
+	elementIcon.Visible = false
+	elementIconBase.Visible = false
+	ownership.Visible = false
+	maxLevelBadge.Visible = false
+	for index, star in ipairs(ascensionStarImages) do
+		star.Visible = true
+		star.Image = index <= ascension
+			and "rbxassetid://83079228713200"
+			or "rbxassetid://135488461111112"
+	end
+	levelText.RichText = true
+	levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %s</b></font> <font color="#AAB5C1">/ %s</font>', tostring(level), tostring(absoluteMax))
+	local levelProgress = absoluteMax > 1 and math.clamp((level - 1) / (absoluteMax - 1), 0, 1) or 1
+	levelBar.Size = UDim2.new(levelProgress, 0, 1, 0)
+	levelShimmer.Visible = levelProgress > 0.015 and level < absoluteMax
+	levelBar.BackgroundTransparency = levelProgress <= 0 and 1 or 0
+	updateOverviewIdentityLayout()
+	local identityHeight = left.AbsoluteSize.X * 0.6
+	statusLine.Visible = true
+	statContent.Position = UDim2.fromOffset(0, identityHeight)
+	statContent.Size = UDim2.new(1, 0, 1, -identityHeight - 78)
 	statContent.ZIndex = 2
 	statContent.ScrollingEnabled = true
 	statContent.ScrollBarThickness = 2
 	statContent.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	upgradeCharacterButton.Visible = true
-	upgradeCharacterButton.AnchorPoint = Vector2.new(0, 1)
-	upgradeCharacterButton.Position = UDim2.new(0, 10, 1, -8)
-	upgradeCharacterButton.Size = UDim2.new(1, -20, 0, 46)
+	upgradeCharacterButton.AnchorPoint = Vector2.new(0.5, 1)
+	upgradeCharacterButton.Position = UDim2.new(0.5, 0, 1, -27)
+	upgradeCharacterButton.Size = UDim2.new(1, -20, 0, 42)
 	upgradeCharacterButton.Text = showingAscension and "ASCEND CHARACTER" or ("UPGRADE  →  LV. " .. tostring(math.min(level + 1, absoluteMax)))
 	upgradeCharacterButton.Active = false
 	upgradeCharacterButton.AutoButtonColor = false
 
-	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
-	heading.LayoutOrder = 1
-	heading.Size = UDim2.new(1, -12, 0, 32)
-	heading.TextXAlignment = Enum.TextXAlignment.Left
-	heading.ZIndex = 2
-
-	local rankTitle = label(content, "ASCENSION RANK  " .. tostring(ascension), 15, COLORS.Text, Enum.Font.GothamBold)
-	rankTitle.LayoutOrder = 2
-	rankTitle.Size = UDim2.new(1, -12, 0, 28)
-	rankTitle.ZIndex = 2
-	local rankRow = create("Frame", {
-		Size = UDim2.new(1, -12, 0, 28),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		LayoutOrder = 3,
-		ZIndex = 2,
-	}, content)
-	local rankLayout = create("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Left,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-		Padding = UDim.new(0, 9),
-	}, rankRow)
-	for index = 1, 6 do
-		local pip = label(rankRow, "◇", 23, index <= ascension and Color3.fromRGB(239, 224, 183) or Color3.fromRGB(116, 130, 145), Enum.Font.GothamBold)
-		pip.Size = UDim2.fromOffset(22, 26)
-		pip.TextXAlignment = Enum.TextXAlignment.Center
-		pip.ZIndex = 2
-	end
-
-	local levelHeader = create("Frame", {
-		Size = UDim2.new(1, -12, 0, 36),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		LayoutOrder = 4,
-		ZIndex = 2,
-	}, content)
-	local levelLabel = label(levelHeader, "LEVEL  " .. tostring(level), 14, COLORS.Text, Enum.Font.GothamBold)
-	levelLabel.Size = UDim2.new(0.48, 0, 1, 0)
-	levelLabel.TextXAlignment = Enum.TextXAlignment.Left
-	levelLabel.ZIndex = 2
-	local nextLabel = label(levelHeader, "→  " .. tostring(nextLevel) .. " / 95", 14, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
-	nextLabel.Position = UDim2.new(0.48, 0, 0, 0)
-	nextLabel.Size = UDim2.new(0.52, 0, 1, 0)
-	nextLabel.TextXAlignment = Enum.TextXAlignment.Right
-	nextLabel.ZIndex = 2
-
 	local function statPreviewRow(statKey, displayName, currentValue, nextValue)
 		local row = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 32),
-			LayoutOrder = 7 + (statKey == "HP" and 0 or statKey == "ATK" and 1 or 2),
+			LayoutOrder = 1 + (statKey == "HP" and 0 or statKey == "ATK" and 1 or 2),
 			BackgroundColor3 = Color3.fromRGB(18, 30, 43),
 			BackgroundTransparency = 0.58,
 			BorderSizePixel = 0,
@@ -1505,12 +1478,12 @@ local function renderUpgrade(key, owned)
 
 	if showingAscension then
 		local materialsTitle = label(content, "ASCENSION MATERIALS REQUIRED", 11, COLORS.Text, Enum.Font.GothamBold)
-		materialsTitle.LayoutOrder = 5
+		materialsTitle.LayoutOrder = 4
 		materialsTitle.Size = UDim2.new(1, -12, 0, 24)
 		materialsTitle.ZIndex = 2
 		local materialRow = create("Frame", {
 			Size = UDim2.new(1, -12, 0, 82),
-			LayoutOrder = 6,
+			LayoutOrder = 5,
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
@@ -1550,7 +1523,7 @@ local function renderUpgrade(key, owned)
 			count.ZIndex = 3
 		end
 		local price = label(content, "COST   ◉  " .. formatNumber(requirement.Gold or 0) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
-		price.LayoutOrder = 10
+		price.LayoutOrder = 6
 		price.Size = UDim2.new(1, -12, 0, 26)
 		price.TextXAlignment = Enum.TextXAlignment.Center
 		price.ZIndex = 2
@@ -1571,6 +1544,7 @@ local function renderUpgrade(key, owned)
 		local targetLevel = math.min(level + 1, levelCap)
 		local levelCost = math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
 		local price = label(content, "COST   ◉  " .. formatNumber(levelCost) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
+		price.LayoutOrder = 6
 		price.Size = UDim2.new(1, -12, 0, 26)
 		price.TextXAlignment = Enum.TextXAlignment.Center
 		price.ZIndex = 2
@@ -1584,16 +1558,21 @@ local function renderUpgrade(key, owned)
 			if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
 		end
 	end
+	local previousBackButton = left:FindFirstChild("UpgradeBackToOverview")
+	if previousBackButton then previousBackButton:Destroy() end
 	local backToOverview = create("TextButton", {
-		Size = UDim2.new(1, -12, 0, 22),
-		LayoutOrder = 11,
+		Name = "UpgradeBackToOverview",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -3),
+		Size = UDim2.new(1, -20, 0, 20),
 		BackgroundTransparency = 1,
 		Text = "‹  BACK TO OVERVIEW",
 		TextColor3 = COLORS.Muted,
 		TextSize = 10,
 		Font = Enum.Font.GothamMedium,
 		AutoButtonColor = false,
-	}, content)
+		ZIndex = 3,
+	}, left)
 	backToOverview.Activated:Connect(function()
 		overviewPage = "Summary"
 		upgradeOverviewCallback = nil
@@ -3920,6 +3899,8 @@ local function renderResonance(key, owned)
 	footer.TextWrapped = true
 	footer.LayoutOrder = 18
 end
+local sectionHeaderTitle, sectionHeaderSubtitle, sectionHeaderIcon, updateSectionHeader
+
 function renderSection(key)
 	if weaponOverlay.Visible then hideWeaponOverlay() end
 	detailOverlay.Visible = false
@@ -3932,6 +3913,18 @@ function renderSection(key)
 	local info = Assets.GetCharacterInfo(key)
 	if not info then return end
 	local isOverview = activeSection == "Overview"
+	if updateSectionHeader then updateSectionHeader(activeSection) end
+	if isOverview and overviewPage == "Upgrade" then
+		sectionHeaderTitle.Text = "UPGRADES AND ASCENSIONS"
+		sectionHeaderSubtitle.Text = "CHARACTER PROGRESSION  /  LEVEL & ASCENSION"
+		sectionHeaderIcon.Visible = false
+		sectionHeaderTitle.Position = UDim2.fromOffset(0, 1)
+		sectionHeaderTitle.Size = UDim2.new(1, -8, 0, 28)
+	else
+		sectionHeaderIcon.Visible = true
+		sectionHeaderTitle.Position = UDim2.fromOffset(38, 1)
+		sectionHeaderTitle.Size = UDim2.new(1, -38, 0, 28)
+	end
 	upgradeCharacterButton.Visible = isOverview and overviewPage == "Summary"
 	forteActionButton.Visible = false
 	forteActionCallback = nil
@@ -4366,7 +4359,7 @@ local sectionHeader = create("Frame", {
 	BackgroundTransparency = 1,
 	ZIndex = 80,
 }, body)
-local sectionHeaderIcon = create("ImageLabel", {
+sectionHeaderIcon = create("ImageLabel", {
 	Name = "SectionHeaderIcon",
 	Position = UDim2.fromOffset(0, 0),
 	Size = UDim2.fromOffset(30, 30),
@@ -4376,18 +4369,18 @@ local sectionHeaderIcon = create("ImageLabel", {
 	ScaleType = Enum.ScaleType.Fit,
 	ZIndex = 81,
 }, sectionHeader)
-local sectionHeaderTitle = label(sectionHeader, "OVERVIEW", 18, Color3.fromRGB(245, 248, 255), Enum.Font.GothamBold)
+sectionHeaderTitle = label(sectionHeader, "OVERVIEW", 18, Color3.fromRGB(245, 248, 255), Enum.Font.GothamBold)
 sectionHeaderTitle.Position = UDim2.fromOffset(38, 1)
 sectionHeaderTitle.Size = UDim2.new(1, -38, 0, 28)
 sectionHeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
 sectionHeaderTitle.ZIndex = 81
-local sectionHeaderSubtitle = label(sectionHeader, "RESONATOR ARCHIVE", 8, Color3.fromRGB(164, 180, 194), Enum.Font.GothamMedium)
+sectionHeaderSubtitle = label(sectionHeader, "RESONATOR ARCHIVE", 8, Color3.fromRGB(164, 180, 194), Enum.Font.GothamMedium)
 sectionHeaderSubtitle.Position = UDim2.fromOffset(39, 25)
 sectionHeaderSubtitle.Size = UDim2.new(1, -39, 0, 12)
 sectionHeaderSubtitle.TextXAlignment = Enum.TextXAlignment.Left
 sectionHeaderSubtitle.ZIndex = 81
 
-local function updateSectionHeader(sectionKey)
+updateSectionHeader = function(sectionKey)
 	sectionHeaderTitle.Text = string.upper(SECTION_TITLES[sectionKey] or sectionKey)
 	sectionHeaderIcon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey])
 	sectionHeaderSubtitle.Text = sectionKey == "Weapon" and "WEAPON ARCHIVE  /  ASCENSION  •  RANK"
