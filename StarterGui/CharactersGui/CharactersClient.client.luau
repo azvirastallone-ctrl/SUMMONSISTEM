@@ -1565,11 +1565,25 @@ local function renderUpgrade(key, owned)
 		local canPay = oro >= (tonumber(requirement.Gold) or 0)
 		local requiredLevel = tonumber(caps[ascension + 1]) or level
 		upgradeCharacterButton.Text = nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND CHARACTER"
-		upgradeCharacterButton.Active = level >= requiredLevel and enoughMaterials and canPay
+		-- Keep the button clickable when materials are missing so the feedback
+		-- appears directly on the button instead of in a separate note.
+		upgradeCharacterButton.Active = level >= requiredLevel and (not enoughMaterials or canPay)
 		upgradeCharacterButton.AutoButtonColor = upgradeCharacterButton.Active
 		upgradeCharacterButton.BackgroundColor3 = upgradeCharacterButton.Active and Color3.fromRGB(224, 232, 240) or Color3.fromRGB(45, 55, 65)
 		upgradeCharacterButton.TextColor3 = upgradeCharacterButton.Active and Color3.fromRGB(8, 15, 23) or COLORS.Muted
+		local defaultAscensionButtonText = upgradeCharacterButton.Text
 		upgradeOverviewCallback = function()
+			if not enoughMaterials then
+				upgradeCharacterButton.Text = "NOT ENOUGH MATERIALS"
+				upgradeCharacterButton.TextColor3 = Color3.fromRGB(235, 76, 76)
+				task.delay(1.6, function()
+					if upgradeCharacterButton.Parent and upgradeCharacterButton.Text == "NOT ENOUGH MATERIALS" then
+						upgradeCharacterButton.Text = defaultAscensionButtonText
+						upgradeCharacterButton.TextColor3 = upgradeCharacterButton.Active and Color3.fromRGB(8, 15, 23) or COLORS.Muted
+					end
+				end)
+				return
+			end
 			local ok, err = requestAction("AscendCharacter", {Character = key})
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
 		end
