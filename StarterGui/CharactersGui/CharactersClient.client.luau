@@ -1352,7 +1352,9 @@ local function renderMoreStats(key, owned)
 end
 
 local function renderUpgrade(key, owned)
-	openDetailPanel("Upgrades and Ascensions", "RESONATOR ARCHIVE  /  CHARACTER PROGRESSION")
+	-- This is the existing Overview content area, not a separate detail screen.
+	-- Keep every upgrade/ascension control inside the same left panel.
+	content = statContent
 	local stats = Config.CharacterStats[key] or {}
 	local currentStats = getDisplayStats(key, owned)
 	local level = tonumber(owned.Level) or 1
@@ -1373,20 +1375,20 @@ local function renderUpgrade(key, owned)
 	local nextLevelStats = currentStats.NextLevel or {}
 	local ascensionEffects = canAscend and ((stats.AscensionBonuses or {})[nextAscension] or {}) or {}
 
-	-- The reference artwork is isolated to this progression screen only.
-	local previousBackground = detailPanel:FindFirstChild("UpgradeAscensionBackground")
+	-- Swap the existing Overview artwork while its progression view is active.
+	local previousBackground = left:FindFirstChild("UpgradeAscensionBackground")
 	if previousBackground then previousBackground:Destroy() end
 	local progressionBackground = create("ImageLabel", {
 		Name = "UpgradeAscensionBackground",
-		Position = UDim2.fromOffset(24, 78),
-		Size = UDim2.new(1, -48, 1, -102),
+		Position = UDim2.fromScale(0, 0),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Image = "rbxassetid://121427358712808",
 		ImageTransparency = 0.12,
 		ScaleType = Enum.ScaleType.Crop,
 		BorderSizePixel = 0,
-		ZIndex = 121,
-	}, detailPanel)
+		ZIndex = 0,
+	}, left)
 	progressionBackground.Active = false
 
 	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
@@ -1543,7 +1545,10 @@ local function renderUpgrade(key, owned)
 			if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
 		end, level < levelCap and oro >= levelCost)
 	end
-	actionButton("BACK TO OVERVIEW", function() overviewPage = "Summary" renderSection(key) end, true)
+	actionButton("‹  BACK TO OVERVIEW", function()
+		overviewPage = "Summary"
+		renderSection(key)
+	end, true)
 end
 
 local ROLE_DESCRIPTIONS = {
