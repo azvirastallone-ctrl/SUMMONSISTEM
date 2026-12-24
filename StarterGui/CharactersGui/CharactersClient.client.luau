@@ -468,10 +468,10 @@ local right = create("Frame", {
 	Visible = false,
 }, body)
 
-local detailName = label(left, "SELECT A CHARACTER", 33, COLORS.Text, Enum.Font.Oswald)
+local detailName = label(left, "SELECT A CHARACTER", 38, COLORS.Text, Enum.Font.Oswald)
 detailName.ZIndex = 10 -- Keep the character name above the oversized element base emblem.
 detailName.Position = UDim2.new(0, 8, 0.15, 0)
-detailName.Size = UDim2.new(1, -16, 0, 47)
+detailName.Size = UDim2.new(1, -16, 0, 54)
 detailName.TextWrapped = true
 detailName.TextTruncate = Enum.TextTruncate.AtEnd
 
@@ -505,8 +505,8 @@ local elementIcon = create("ImageLabel", {
 
 local elementName = label(left, "ELEMENT", 16, COLORS.Muted, Enum.Font.GothamSemibold)
 elementName.ZIndex = 10 -- Keep the element name above the oversized base emblem.
-elementName.Position = UDim2.new(0, 68, 0.035, 0)
-elementName.Size = UDim2.new(1, -76, 0, 29)
+elementName.Position = UDim2.new(0, 62, 0.035, 0)
+elementName.Size = UDim2.new(1, -70, 0, 29)
 
 local ownership = label(left, "CHARACTER PREVIEW", 9, COLORS.Muted, Enum.Font.GothamMedium)
 ownership.Position = UDim2.new(0, 8, 0.31, 0)
@@ -524,7 +524,7 @@ local function updateOverviewIdentityLayout()
 	-- Restore the original vertical spacing of the identity and ascension
 	-- information above the stats; only Combat Role's layout is being refined.
 	local identityDrop = imageHeight * 0.12
-	elementName.Position = UDim2.fromOffset(68, imageHeight * 0.045 + contentDrop + identityDrop)
+	elementName.Position = UDim2.fromOffset(62, imageHeight * 0.045 + contentDrop + identityDrop)
 	-- Center both element symbols vertically against the element-name text.
 	-- The larger base may extend beyond the panel bounds without being clipped.
 	elementIcon.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset + (elementName.Size.Y.Offset - elementIcon.Size.Y.Offset) / 2)
@@ -1397,8 +1397,8 @@ local function renderUpgrade(key, owned)
 	-- Put the rank on the same identity row as the character name; it is text only,
 	-- with no element emblem or elemental tint.
 	detailName.Position = UDim2.fromOffset(8, detailName.Position.Y.Offset)
-	detailName.Size = UDim2.new(0.57, -8, 0, 34)
-	detailName.TextSize = 25
+	detailName.Size = UDim2.new(0.57, -8, 0, 40)
+	detailName.TextSize = 30
 	detailName.TextWrapped = false
 	elementName.Text = "ASCENSION RANK  " .. tostring(ascension)
 	elementName.Position = UDim2.new(0.57, 0, 0, detailName.Position.Y.Offset + 5)
@@ -2719,6 +2719,8 @@ local function renderForte(key, owned)
 		return 8
 	end
 	detailName.Text = string.upper(focusedDisplayName)
+	detailName.TextSize = 38
+	detailName.Size = UDim2.new(1, -16, 0, 54)
 	detailName.Visible = true
 	detailMeta.Position = UDim2.fromOffset(8, math.max(0, detailName.Position.Y.Offset - 19))
 	detailMeta.Text = isFocusedSubskill and (subskillIsActive and "ACTIVE" or "INACTIVE")
