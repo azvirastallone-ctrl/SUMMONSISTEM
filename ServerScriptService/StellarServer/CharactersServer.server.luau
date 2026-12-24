@@ -635,7 +635,56 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     		end
     		return {Success = true, Data = BuildClientData(player)}
     
-    	elseif action == "LevelUp" then
+    	elseif action == "AddCharacterExperience" then
+		local progress = EnsureProgress(data, characterKey)
+		local cap = GetLevelCap(progress.Ascension)
+		if progress.Level >= cap then return {Success = false, Error = "CharacterLevelCapReached"} end
+		local allowed = (Config.Progression or {}).ExperienceMaterials or {}
+		local materials = type(payload.Materials) == "table" and payload.Materials or {}
+		local expGain, oldItems = 0, {}
+		for itemKey, expValue in pairs(allowed) do
+			local amount = math.floor(tonumber(materials[itemKey]) or 0)
+			if amount < 0 or amount > 99 then return {Success = false, Error = "InvalidMaterialAmount"} end
+			if amount > 0 then
+				if (tonumber(data.Inventory[itemKey]) or 0) < amount then
+					return {Success = false, Error = "MissingMaterial:" .. itemKey}
+				end
+				oldItems[itemKey] = data.Inventory[itemKey]
+				expGain += amount * math.floor(tonumber(expValue) or 0)
+			end
+		end
+		if expGain <= 0 then return {Success = false, Error = "NoCharacterExperienceSelected"} end
+		local oldLevel, oldExp, oldOro = progress.Level, progress.Experience, data.Oro
+		local newLevel = progress.Level
+		local newExp = progress.Experience + expGain
+		local expConfig = (Config.Progression or {}).ExperiencePerLevel or {}
+		local function expRequired(level)
+			return math.max(1, math.floor((tonumber(expConfig.Base) or 500) + level * (tonumber(expConfig.PerLevel) or 100)))
+		end
+		while newLevel < cap and newExp >= expRequired(newLevel) do
+			newExp -= expRequired(newLevel)
+			newLevel += 1
+		end
+		if newLevel >= cap then newExp = 0 end
+		local oroCost = 0
+		local levelCosts = (Config.Progression or {}).LevelCosts or {}
+		for targetLevel = oldLevel + 1, newLevel do
+			oroCost += math.floor((tonumber(levelCosts.Base) or 0) + targetLevel * (tonumber(levelCosts.PerLevel) or 0))
+		end
+		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
+		progress.Level, progress.Experience = newLevel, newExp
+		data.Oro = (tonumber(data.Oro) or 0) - oroCost
+		for itemKey in pairs(oldItems) do
+			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - math.floor(tonumber(materials[itemKey]) or 0)
+		end
+		if not PlayerData.Save(player) then
+			progress.Level, progress.Experience, data.Oro = oldLevel, oldExp, oldOro
+			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+	
+	elseif action == "LevelUp" then
     		local progress = EnsureProgress(data, characterKey)
     		local target = tonumber(payload.TargetLevel)
     		if not target or target ~= math.floor(target) then return {Success = false, Error = "InvalidTargetLevel"} end
