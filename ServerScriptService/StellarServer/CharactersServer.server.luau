@@ -121,7 +121,7 @@ local function EnsureProgress(data, characterKey)
 	for _, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
 		progress.Subskills[skillKey] = type(progress.Subskills[skillKey]) == "table" and progress.Subskills[skillKey] or {}
 	end
-	local maxSkillLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 10), 1, 10)
+	local maxSkillLevel = math.clamp(math.floor(tonumber((Config.ForteProgression or {}).MaxLevel) or 16), 1, 16)
 	for _, skillKey in ipairs(Config.Progression.SkillKeys) do
 		progress.Skills[skillKey] = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
 	end
@@ -584,10 +584,27 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     		if not validSkill then return {Success = false, Error = "InvalidSkill"} end
     
     		local forte = Config.ForteProgression or {}
-    		local maxSkillLevel = math.clamp(math.floor(tonumber(forte.MaxLevel) or 10), 1, 10)
+    		local maxSkillLevel = math.clamp(math.floor(tonumber(forte.MaxLevel) or 16), 1, 16)
     		local currentLevel = math.clamp(math.floor(tonumber(progress.Skills[skillKey]) or 1), 1, maxSkillLevel)
     		if currentLevel >= maxSkillLevel then return {Success = false, Error = "SkillMaxLevel"} end
-    
+
+		local nextLevel = currentLevel + 1
+		local nextRank = math.ceil(nextLevel / 2)
+		local rankUnlocks = forte.RankUnlocks or {}
+		if nextRank >= 2 and nextRank <= 7 then
+			local requiredAscension = tonumber((rankUnlocks.AscensionByRank or {})[nextRank]) or (nextRank - 1)
+			if progress.Ascension < requiredAscension then
+				return {Success = false, Error = "ForteAscensionRequired:" .. tostring(requiredAscension)}
+			end
+		elseif nextRank == 8 then
+			local requiredDuplicates = tonumber((rankUnlocks.DuplicateBySkill or {})[skillKey])
+			if not requiredDuplicates then return {Success = false, Error = "ForteDuplicateRequirementMissing"} end
+			local ownedCopies = math.max(1, math.floor(tonumber(data.Characters[characterKey]) or 1))
+			if ownedCopies - 1 < requiredDuplicates then
+				return {Success = false, Error = "ForteDuplicateRequired:" .. tostring(requiredDuplicates)}
+			end
+		end
+
     		local characterInfo = Assets.CharacterInfo[characterKey]
     		local element = characterInfo and characterInfo.Element
     		local materialKey = (forte.ElementMaterials or {})[element]
