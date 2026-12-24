@@ -1391,7 +1391,8 @@ local function renderUpgrade(key, owned)
 
 	-- Replace the old Overview identity/element header with the progression
 	-- heading and rank indicators while keeping the same Overview panel.
-	overviewIdentityBackdrop.Visible = false
+	-- Keep the shared artwork visible behind the progression content.
+	overviewIdentityBackdrop.Visible = true
 	for _, item in ipairs({detailName, elementName, elementIcon, elementIconBase, rarityText, statusLine, levelText, levelBarBack, maxLevelBadge, ownership}) do
 		item.Visible = false
 	end
