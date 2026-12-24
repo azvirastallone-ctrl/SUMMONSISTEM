@@ -2697,7 +2697,15 @@ local function renderForte(key, owned)
 		-- carousel only moved through the arrow controls and never connected
 		-- the node buttons to the skill-selection state.
 		node.Activated:Connect(function()
-			if index == selectedIndex then return end
+			-- Clicking the focused main skill while a subskill is open
+			-- returns to the main skill details instead of doing nothing.
+			if index == selectedIndex then
+				if selectedSubskillIndex ~= nil then
+					selectedSubskillIndex = nil
+					renderSection(key)
+				end
+				return
+			end
 			selectedSkillKey = entry.Key
 			selectedSubskillIndex = nil
 			renderSection(key)
