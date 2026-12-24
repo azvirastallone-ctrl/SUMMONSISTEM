@@ -1655,7 +1655,7 @@ local function renderUpgrade(key, owned)
 			amount.TextXAlignment = Enum.TextXAlignment.Center
 			amount.ZIndex = 3
 			local minus = create("TextButton", {
-				Position = UDim2.new(0.81, 0, 0.5, -12),
+				Position = UDim2.new(0.75, 0, 0.5, -12),
 				Size = UDim2.fromOffset(24, 24),
 				BackgroundColor3 = Color3.fromRGB(38, 51, 65),
 				BorderSizePixel = 0,
@@ -1673,7 +1673,7 @@ local function renderUpgrade(key, owned)
 				renderSection(key)
 			end)
 			local plus = create("TextButton", {
-				Position = UDim2.new(0.81, 28, 0.5, -12),
+				Position = UDim2.new(0.87, 0, 0.5, -12),
 				Size = UDim2.fromOffset(24, 24),
 				BackgroundColor3 = Color3.fromRGB(38, 51, 65),
 				BorderSizePixel = 0,
@@ -1709,7 +1709,7 @@ local function renderUpgrade(key, owned)
 		levelPreview.TextXAlignment = Enum.TextXAlignment.Center
 		levelPreview.ZIndex = 2
 		upgradeCharacterButton.Text = selectedEXP > 0 and ("USE EXP  →  LV. " .. tostring(projectedLevel)) or "SELECT EXP BOTTLES"
-		upgradeCharacterButton.Active = selectedEXP > 0 and projectedLevel > level and oro >= oroCost
+		upgradeCharacterButton.Active = selectedEXP > 0 and oro >= oroCost
 		upgradeCharacterButton.AutoButtonColor = upgradeCharacterButton.Active
 		upgradeCharacterButton.BackgroundColor3 = upgradeCharacterButton.Active and Color3.fromRGB(224, 232, 240) or Color3.fromRGB(45, 55, 65)
 		upgradeCharacterButton.TextColor3 = upgradeCharacterButton.Active and Color3.fromRGB(8, 15, 23) or COLORS.Muted
