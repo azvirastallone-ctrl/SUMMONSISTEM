@@ -1380,21 +1380,14 @@ local function renderUpgrade(key, owned)
 	local ascensionRate = tonumber(Config.Progression.AscensionStatBonusRate) or 0.035
 	local limitBreakRate = tonumber(Config.Progression.LimitBreakStatBonusRate) or 0.20
 
-	-- Swap the existing Overview artwork while its progression view is active.
+	-- Replace the artwork in the exact same responsive image slot used by
+	-- Overview / Weapons / Forte. Keep its original 5:3 sizing and position.
 	local previousBackground = left:FindFirstChild("UpgradeAscensionBackground")
 	if previousBackground then previousBackground:Destroy() end
-	local progressionBackground = create("ImageLabel", {
-		Name = "UpgradeAscensionBackground",
-		Position = UDim2.fromScale(0, 0),
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Image = "rbxassetid://121427358712808",
-		ImageTransparency = 0.04,
-		ScaleType = Enum.ScaleType.Crop,
-		BorderSizePixel = 0,
-		ZIndex = 1,
-	}, left)
-	progressionBackground.Active = false
+	overviewIdentityBackdrop.Image = "rbxassetid://121427358712808"
+	overviewIdentityBackdrop.ScaleType = Enum.ScaleType.Stretch
+	overviewIdentityBackdrop.Visible = true
+	updateOverviewIdentityLayout()
 
 	-- Replace the old Overview identity/element header with the progression
 	-- heading and rank indicators while keeping the same Overview panel.
