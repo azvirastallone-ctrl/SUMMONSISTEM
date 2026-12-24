@@ -1397,8 +1397,8 @@ local function renderUpgrade(key, owned)
 	-- Put the rank on the same identity row as the character name; it is text only,
 	-- with no element emblem or elemental tint.
 	detailName.Position = UDim2.fromOffset(8, detailName.Position.Y.Offset)
-	detailName.Size = UDim2.new(0.57, -8, 0, 40)
-	detailName.TextSize = 30
+	detailName.Size = UDim2.new(0.57, -8, 0, 54)
+	detailName.TextSize = 38
 	detailName.TextWrapped = false
 	elementName.Text = "ASCENSION RANK  " .. tostring(ascension)
 	elementName.Position = UDim2.new(0.57, 0, 0, detailName.Position.Y.Offset + 5)
@@ -1600,9 +1600,11 @@ local function renderUpgrade(key, owned)
 		Size = UDim2.new(1, -20, 0, 20),
 		BackgroundTransparency = 1,
 		Text = "‹  BACK TO OVERVIEW",
-		TextColor3 = COLORS.Muted,
-		TextSize = 10,
-		Font = Enum.Font.GothamMedium,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 11,
+		Font = Enum.Font.GothamBold,
+		TextStrokeColor3 = Color3.fromRGB(12, 18, 26),
+		TextStrokeTransparency = 0.55,
 		AutoButtonColor = false,
 		ZIndex = 3,
 	}, left)
