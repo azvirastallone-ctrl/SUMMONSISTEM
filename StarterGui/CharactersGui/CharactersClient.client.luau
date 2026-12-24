@@ -603,8 +603,12 @@ local upgradeCharacterButton = create("TextButton", {
 	Visible = false,
 }, left)
 corner(upgradeCharacterButton, 14)
+local upgradeOverviewCallback = nil
 upgradeCharacterButton.MouseButton1Click:Connect(function()
-	if selectedKey then
+	if not selectedKey then return end
+	if overviewPage == "Upgrade" then
+		if upgradeOverviewCallback then upgradeOverviewCallback() end
+	else
 		overviewPage = "Upgrade"
 		renderSection(selectedKey)
 	end
@@ -1373,7 +1377,8 @@ local function renderUpgrade(key, owned)
 	local requirement = canAscend and ((Config.Progression.AscensionCosts or {})[nextAscension] or {}) or {}
 	local nextLevel = math.min(level + 1, absoluteMax)
 	local nextLevelStats = currentStats.NextLevel or {}
-	local ascensionEffects = canAscend and ((stats.AscensionBonuses or {})[nextAscension] or {}) or {}
+	local ascensionRate = tonumber(Config.Progression.AscensionStatBonusRate) or 0.035
+	local limitBreakRate = tonumber(Config.Progression.LimitBreakStatBonusRate) or 0.20
 
 	-- Swap the existing Overview artwork while its progression view is active.
 	local previousBackground = left:FindFirstChild("UpgradeAscensionBackground")
@@ -1394,10 +1399,22 @@ local function renderUpgrade(key, owned)
 	-- Replace the old Overview identity/element header with the progression
 	-- heading and rank indicators while keeping the same Overview panel.
 	overviewIdentityBackdrop.Visible = false
-	for _, item in ipairs({detailName, elementName, elementIcon, elementIconBase, rarityText, statusLine, levelText, levelBarBack, maxLevelBadge}) do
+	for _, item in ipairs({detailName, elementName, elementIcon, elementIconBase, rarityText, statusLine, levelText, levelBarBack, maxLevelBadge, ownership}) do
 		item.Visible = false
 	end
 	for _, star in ipairs(ascensionStarImages) do star.Visible = false end
+	statContent.Position = UDim2.fromOffset(0, 0)
+	statContent.Size = UDim2.new(1, 0, 1, -62)
+	statContent.ScrollingEnabled = true
+	statContent.ScrollBarThickness = 2
+	statContent.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	upgradeCharacterButton.Visible = true
+	upgradeCharacterButton.AnchorPoint = Vector2.new(0, 1)
+	upgradeCharacterButton.Position = UDim2.new(0, 10, 1, -8)
+	upgradeCharacterButton.Size = UDim2.new(1, -20, 0, 46)
+	upgradeCharacterButton.Text = showingAscension and "ASCEND CHARACTER" or ("UPGRADE  →  LV. " .. tostring(math.min(level + 1, absoluteMax)))
+	upgradeCharacterButton.Active = false
+	upgradeCharacterButton.AutoButtonColor = false
 
 	local heading = label(content, "UPGRADES AND ASCENSIONS", 17, COLORS.Text, Enum.Font.GothamBold)
 	heading.Size = UDim2.new(1, -12, 0, 32)
@@ -1478,8 +1495,8 @@ local function renderUpgrade(key, owned)
 		local currentValue = tonumber(baseStats[statKey] or currentStats[statKey]) or 0
 		local previewValue
 		if showingAscension then
-			local bonus = tonumber(ascensionEffects[statKey] or ascensionEffects[string.lower(statKey)]) or 0
-			previewValue = currentValue + bonus
+			local rate = nextAscension >= 6 and limitBreakRate or ascensionRate
+			previewValue = currentValue * (1 + rate)
 		else
 			previewValue = tonumber(nextLevelStats[statKey])
 		end
@@ -1504,7 +1521,8 @@ local function renderUpgrade(key, owned)
 			if itemKey ~= flowerKey then table.insert(materialEntries, {itemKey, amount, tonumber(inventory[itemKey]) or 0}) end
 		end
 		table.sort(materialEntries, function(a, b) return a[1] < b[1] end)
-		local slotWidth = math.min(76, math.floor((materialRow.AbsoluteSize.X > 0 and materialRow.AbsoluteSize.X or 300) / math.max(#materialEntries, 1)) - 8)
+		local availableWidth = left.AbsoluteSize.X - 28
+		local slotWidth = math.max(48, math.min(76, math.floor((availableWidth - math.max(0, #materialEntries - 1) * 8) / math.max(#materialEntries, 1))))
 		for index, item in ipairs(materialEntries) do
 			local slot = create("Frame", {
 				Position = UDim2.new(0, (index - 1) * (slotWidth + 8), 0, 0),
@@ -1537,10 +1555,15 @@ local function renderUpgrade(key, owned)
 		for _, item in ipairs(materialEntries) do if item[3] < item[2] then enoughMaterials = false end end
 		local canPay = oro >= (tonumber(requirement.Gold) or 0)
 		local requiredLevel = tonumber(caps[ascension + 1]) or level
-		actionButton(nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND CHARACTER", function()
+		upgradeCharacterButton.Text = nextAscension == 6 and "UNLOCK LIMIT BREAK" or "ASCEND CHARACTER"
+		upgradeCharacterButton.Active = level >= requiredLevel and enoughMaterials and canPay
+		upgradeCharacterButton.AutoButtonColor = upgradeCharacterButton.Active
+		upgradeCharacterButton.BackgroundColor3 = upgradeCharacterButton.Active and Color3.fromRGB(224, 232, 240) or Color3.fromRGB(45, 55, 65)
+		upgradeCharacterButton.TextColor3 = upgradeCharacterButton.Active and Color3.fromRGB(8, 15, 23) or COLORS.Muted
+		upgradeOverviewCallback = function()
 			local ok, err = requestAction("AscendCharacter", {Character = key})
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
-		end, level >= requiredLevel and enoughMaterials and canPay)
+		end
 	else
 		local targetLevel = math.min(level + 1, levelCap)
 		local levelCost = math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
@@ -1548,15 +1571,26 @@ local function renderUpgrade(key, owned)
 		price.Size = UDim2.new(1, -12, 0, 26)
 		price.TextXAlignment = Enum.TextXAlignment.Center
 		price.ZIndex = 2
-		actionButton("UPGRADE LEVEL  →  " .. tostring(targetLevel), function()
+		upgradeCharacterButton.Text = "UPGRADE  →  LV. " .. tostring(targetLevel)
+		upgradeCharacterButton.Active = level < levelCap and oro >= levelCost
+		upgradeCharacterButton.AutoButtonColor = upgradeCharacterButton.Active
+		upgradeCharacterButton.BackgroundColor3 = upgradeCharacterButton.Active and Color3.fromRGB(224, 232, 240) or Color3.fromRGB(45, 55, 65)
+		upgradeCharacterButton.TextColor3 = upgradeCharacterButton.Active and Color3.fromRGB(8, 15, 23) or COLORS.Muted
+		upgradeOverviewCallback = function()
 			local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = targetLevel})
 			if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
-		end, level < levelCap and oro >= levelCost)
+		end
 	end
-	actionButton("‹  BACK TO OVERVIEW", function()
-		overviewPage = "Summary"
-		renderSection(key)
-	end, true)
+	local backToOverview = label(content, "‹  BACK TO OVERVIEW", 10, COLORS.Muted, Enum.Font.GothamMedium)
+	backToOverview.Size = UDim2.new(1, -12, 0, 22)
+	backToOverview.TextXAlignment = Enum.TextXAlignment.Center
+	backToOverview.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			overviewPage = "Summary"
+			upgradeOverviewCallback = nil
+			renderSection(key)
+		end
+	end)
 end
 
 local ROLE_DESCRIPTIONS = {
