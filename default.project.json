@@ -1,0 +1,50 @@
+{
+  "name": "GachaLegends",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "$path": "ReplicatedStorage"
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$path": "ServerScriptService"
+    },
+    "StarterGui": {
+      "$className": "StarterGui",
+      "CharactersGui": {
+        "$className": "ScreenGui",
+        "$path": "StarterGui/CharactersGui"
+      },
+      "SummonGui": {
+        "$className": "ScreenGui",
+        "$path": "StarterGui/SummonGui"
+      },
+      "ShopGui": {
+        "$className": "ScreenGui",
+        "$path": "StarterGui/ShopGui"
+      },
+      "MatchGui": {
+        "$className": "ScreenGui",
+        "$path": "StarterGui/MatchGui"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$path": "StarterPlayer/StarterPlayerScripts"
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "Interactions": {
+        "$className": "Folder",
+        "SummonPart": {
+          "$className": "Part",
+          "$path": "Workspace/Interactions/SummonPart"
+        }
+      }
+    }
+  }
+}
