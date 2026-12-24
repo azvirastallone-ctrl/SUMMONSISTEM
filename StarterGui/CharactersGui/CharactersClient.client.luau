@@ -1395,6 +1395,10 @@ local function renderUpgrade(key, owned)
 	local characterInfo = Assets.GetCharacterInfo(key) or {}
 	detailName.Text = string.upper(characterInfo.Name or key)
 	elementName.Text = "ASCENSION RANK  " .. tostring(ascension)
+	-- Align the rank label with the character name (Kafka artwork starts at x=8),
+	-- keeping its current vertical position and using the fixed progression gold.
+	elementName.Position = UDim2.fromOffset(8, elementName.Position.Y.Offset)
+	elementName.TextColor3 = COLORS.Gold
 	for _, item in ipairs({detailName, elementName, rarityText, statusLine, levelText, levelBarBack}) do
 		item.Visible = true
 	end
