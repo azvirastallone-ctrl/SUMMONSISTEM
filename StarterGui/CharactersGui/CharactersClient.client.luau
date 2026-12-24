@@ -3153,22 +3153,8 @@ nextButton.Activated:Connect(function() moveSelection(-1) end)
 
 		-- Compact WuWa-inspired information panel: small title, two tabs,
 		-- readable skill text, and materials / upgrade requirements at the bottom.
-		local skillHeader = create("Frame", {
-			Size = UDim2.new(1, -6, 0, 42),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-		}, contextContent)
-		local skillHeaderTitle = label(skillHeader,
-			selectedSubskillIndex and tostring(subskillNodes[selectedSubskillIndex].Definition.Name or "SUBSKILL")
-				or tostring(entry.Name or entry.Key or "FORTE SKILL"),
-			13, COLORS.Text, Enum.Font.GothamBold)
-		skillHeaderTitle.Position = UDim2.fromOffset(0, 1)
-		skillHeaderTitle.Size = UDim2.new(1, -48, 0, 20)
-		local skillHeaderLevel = label(skillHeader, "Lv. " .. tostring(currentLevel) .. " / " .. tostring(maxLevel),
-			10, COLORS.Muted, Enum.Font.GothamMedium)
-		skillHeaderLevel.Position = UDim2.new(1, -84, 0, 3)
-		skillHeaderLevel.Size = UDim2.fromOffset(84, 18)
-		skillHeaderLevel.TextXAlignment = Enum.TextXAlignment.Right
+		-- Keep the two tabs at the top of the panel; omit the separate
+		-- skill-name / level header that previously appeared above them.
 
 		local tabBar = create("Frame", {
 			Size = UDim2.new(1, -6, 0, 32),
