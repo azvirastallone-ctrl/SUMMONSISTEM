@@ -1355,6 +1355,9 @@ local function renderMoreStats(key, owned)
 	end, true)
 end
 
+local characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+local characterExpSelectionKey = nil
+
 local function renderUpgrade(key, owned)
 	-- This is the existing Overview content area, not a separate detail screen.
 	-- Keep every upgrade/ascension control inside the same left panel.
@@ -1588,21 +1591,142 @@ local function renderUpgrade(key, owned)
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
 		end
 	else
-		local targetLevel = math.min(level + 1, levelCap)
-		local levelCost = math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
-		local price = label(content, "COST   ◉  " .. formatNumber(levelCost) .. " ORO", 12, COLORS.Text, Enum.Font.GothamBold)
-		price.LayoutOrder = 6
-		price.Size = UDim2.new(1, -12, 0, 26)
-		price.TextXAlignment = Enum.TextXAlignment.Center
-		price.ZIndex = 2
-		upgradeCharacterButton.Text = "UPGRADE  →  LV. " .. tostring(targetLevel)
-		upgradeCharacterButton.Active = level < levelCap and oro >= levelCost
+		if characterExpSelectionKey ~= key then
+			characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+			characterExpSelectionKey = key
+		end
+		local expDefinitions = {
+			{Key = "WeaponExpSmall", Name = "SMALL EXP BOTTLE", EXP = 100, Tint = Color3.fromRGB(118, 190, 235)},
+			{Key = "WeaponExpMedium", Name = "MEDIUM EXP BOTTLE", EXP = 500, Tint = Color3.fromRGB(169, 139, 232)},
+			{Key = "WeaponExpLarge", Name = "LARGE EXP BOTTLE", EXP = 2000, Tint = Color3.fromRGB(238, 190, 112)},
+		}
+		local expConfig = (Config.Progression or {}).ExperiencePerLevel or {}
+		local function expRequired(targetLevel)
+			return math.max(1, math.floor((tonumber(expConfig.Base) or 500) + targetLevel * (tonumber(expConfig.PerLevel) or 100)))
+		end
+		local selectedEXP = 0
+		for _, definition in ipairs(expDefinitions) do
+			local have = math.max(0, math.floor(tonumber(inventory[definition.Key]) or 0))
+			local chosen = math.clamp(math.floor(tonumber(characterExpSelection[definition.Key]) or 0), 0, math.min(have, 99))
+			characterExpSelection[definition.Key] = chosen
+			selectedEXP += chosen * definition.EXP
+		end
+		local projectedLevel = level
+		local projectedEXP = (tonumber(owned.Experience) or 0) + selectedEXP
+		while projectedLevel < levelCap and projectedEXP >= expRequired(projectedLevel) do
+			projectedEXP -= expRequired(projectedLevel)
+			projectedLevel += 1
+		end
+		if projectedLevel >= levelCap then projectedEXP = 0 end
+		local oroCost = 0
+		for targetLevel = level + 1, projectedLevel do
+			oroCost += math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
+		end
+		local expHeader = label(content, "CHARACTER EXP MATERIALS", 11, COLORS.Gold, Enum.Font.GothamBold)
+		expHeader.LayoutOrder = 5
+		expHeader.Size = UDim2.new(1, -12, 0, 22)
+		expHeader.ZIndex = 2
+		for index, definition in ipairs(expDefinitions) do
+			local have = math.max(0, math.floor(tonumber(inventory[definition.Key]) or 0))
+			local chosen = characterExpSelection[definition.Key]
+			local row = create("Frame", {
+				Name = "CharacterExp_" .. definition.Key,
+				Size = UDim2.new(1, -12, 0, 36),
+				LayoutOrder = 5 + index,
+				BackgroundColor3 = Color3.fromRGB(12, 25, 39),
+				BackgroundTransparency = 0.22,
+				BorderSizePixel = 0,
+				ZIndex = 2,
+			}, content)
+			corner(row, 5)
+			local bottleMark = label(row, "◆", 14, definition.Tint, Enum.Font.GothamBold)
+			bottleMark.Position = UDim2.fromOffset(7, 0)
+			bottleMark.Size = UDim2.fromOffset(20, 36)
+			bottleMark.TextXAlignment = Enum.TextXAlignment.Center
+			bottleMark.ZIndex = 3
+			local itemName = label(row, definition.Name .. "  +" .. formatNumber(definition.EXP), 9, COLORS.Text, Enum.Font.GothamBold)
+			itemName.Position = UDim2.fromOffset(31, 0)
+			itemName.Size = UDim2.new(0.52, -31, 1, 0)
+			itemName.TextTruncate = Enum.TextTruncate.AtEnd
+			itemName.ZIndex = 3
+			local amount = label(row, tostring(chosen) .. " / " .. tostring(have), 10, COLORS.Muted, Enum.Font.GothamMedium)
+			amount.Position = UDim2.new(0.57, 0, 0, 0)
+			amount.Size = UDim2.new(0.22, 0, 1, 0)
+			amount.TextXAlignment = Enum.TextXAlignment.Center
+			amount.ZIndex = 3
+			local minus = create("TextButton", {
+				Position = UDim2.new(0.81, 0, 0.5, -12),
+				Size = UDim2.fromOffset(24, 24),
+				BackgroundColor3 = Color3.fromRGB(38, 51, 65),
+				BorderSizePixel = 0,
+				Text = "−",
+				TextColor3 = COLORS.Text,
+				TextSize = 16,
+				Font = Enum.Font.GothamBold,
+				AutoButtonColor = true,
+				Active = chosen > 0,
+				ZIndex = 4,
+			}, row)
+			corner(minus, 12)
+			minus.Activated:Connect(function()
+				characterExpSelection[definition.Key] = math.max(0, chosen - 1)
+				renderSection(key)
+			end)
+			local plus = create("TextButton", {
+				Position = UDim2.new(0.81, 28, 0.5, -12),
+				Size = UDim2.fromOffset(24, 24),
+				BackgroundColor3 = Color3.fromRGB(38, 51, 65),
+				BorderSizePixel = 0,
+				Text = "+",
+				TextColor3 = COLORS.Text,
+				TextSize = 16,
+				Font = Enum.Font.GothamBold,
+				AutoButtonColor = true,
+				Active = chosen < math.min(have, 99),
+				ZIndex = 4,
+			}, row)
+			corner(plus, 12)
+			plus.Activated:Connect(function()
+				characterExpSelection[definition.Key] = math.min(have, 99, chosen + 1)
+				renderSection(key)
+			end)
+		end
+		local currentRequired = expRequired(level)
+		local currentEXP = tonumber(owned.Experience) or 0
+		local expSummary = label(content,
+			"EXP  " .. formatNumber(currentEXP) .. " / " .. formatNumber(currentRequired) .. "   +" .. formatNumber(selectedEXP),
+			10, COLORS.Muted, Enum.Font.GothamMedium)
+		expSummary.LayoutOrder = 9
+		expSummary.Size = UDim2.new(1, -12, 0, 22)
+		expSummary.TextXAlignment = Enum.TextXAlignment.Center
+		expSummary.ZIndex = 2
+		local levelPreview = label(content,
+			"Lv. " .. tostring(level) .. "  »  Lv. " .. tostring(projectedLevel)
+				.. "      ORO  " .. formatNumber(oroCost),
+			11, COLORS.Gold, Enum.Font.GothamBold)
+		levelPreview.LayoutOrder = 10
+		levelPreview.Size = UDim2.new(1, -12, 0, 24)
+		levelPreview.TextXAlignment = Enum.TextXAlignment.Center
+		levelPreview.ZIndex = 2
+		upgradeCharacterButton.Text = selectedEXP > 0 and ("USE EXP  →  LV. " .. tostring(projectedLevel)) or "SELECT EXP BOTTLES"
+		upgradeCharacterButton.Active = selectedEXP > 0 and projectedLevel > level and oro >= oroCost
 		upgradeCharacterButton.AutoButtonColor = upgradeCharacterButton.Active
 		upgradeCharacterButton.BackgroundColor3 = upgradeCharacterButton.Active and Color3.fromRGB(224, 232, 240) or Color3.fromRGB(45, 55, 65)
 		upgradeCharacterButton.TextColor3 = upgradeCharacterButton.Active and Color3.fromRGB(8, 15, 23) or COLORS.Muted
 		upgradeOverviewCallback = function()
-			local ok, err = requestAction("LevelUp", {Character = key, TargetLevel = targetLevel})
-			if ok then refreshGrid() renderSection(key) else note("Level up failed: " .. tostring(err)) end
+			if selectedEXP <= 0 then return end
+			if oro < oroCost then
+				note("Not enough Oro for the selected EXP.")
+				return
+			end
+			local ok, err = requestAction("AddCharacterExperience", {Character = key, Materials = characterExpSelection})
+			if ok then
+				characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+				refreshGrid()
+				renderSection(key)
+			else
+				note("EXP upgrade failed: " .. tostring(err))
+			end
 		end
 	end
 	local previousBackButton = left:FindFirstChild("UpgradeBackToOverview")
