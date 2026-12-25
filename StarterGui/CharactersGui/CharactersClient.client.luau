@@ -4226,6 +4226,17 @@ function renderSection(key)
 	overviewIdentityBackdrop.Image = sectionArtworkId
 	overviewIdentityBackdrop.Visible = sectionArtworkId ~= ""
 	local owned = ownedInfo(key)
+	-- Remove the pinned character EXP bottle tiles whenever the archive
+	-- rebuilds a section. Upgrade recreates them only when that view is active.
+	local staleExpTitle = left:FindFirstChild("CharacterExpMaterialsTitle")
+	if staleExpTitle then staleExpTitle:Destroy() end
+	local staleExpRow = left:FindFirstChild("CharacterExpMaterialsRow")
+	if staleExpRow then staleExpRow:Destroy() end
+	-- Do not carry a pending bottle selection into another section/page.
+	if activeSection ~= "Overview" or overviewPage ~= "Upgrade" then
+		characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+		characterExpSelectionKey = nil
+	end
 	clearContent()
 	clearContext()
 	sectionContent.Visible = activeSection ~= "Overview" and activeSection ~= "Weapon"
