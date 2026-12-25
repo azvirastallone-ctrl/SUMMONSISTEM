@@ -4482,8 +4482,8 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 	}, rosterScroll)
 
 	local main = create("Frame", {
-		Name = "PlannerMainColumn", Position = UDim2.new(0.295, 0, 0, 96),
-		Size = UDim2.new(0.675, 0, 1, -120),
+		Name = "PlannerMainColumn", Position = UDim2.new(0.295, 0, 0, 112),
+		Size = UDim2.new(0.675, 0, 1, -136),
 		BackgroundTransparency = 1, ZIndex = 132,
 	}, screen)
 
@@ -4549,11 +4549,17 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 	for _, characterKey in ipairs(characterKeys) do
 		if ownedInfo(characterKey) then table.insert(ownedKeys, characterKey) else table.insert(previewKeys, characterKey) end
 	end
-	local featuredKeys = {}
-	for index = 1, math.min(6, #characterKeys) do table.insert(featuredKeys, characterKeys[index]) end
+	local featuredKeys, featuredSet, remainingOwned, remainingPreview = {}, {}, {}, {}
+	for index = 1, math.min(8, #characterKeys) do
+		local key = characterKeys[index]
+		table.insert(featuredKeys, key)
+		featuredSet[key] = true
+	end
+	for _, key in ipairs(ownedKeys) do if not featuredSet[key] then table.insert(remainingOwned, key) end end
+	for _, key in ipairs(previewKeys) do if not featuredSet[key] then table.insert(remainingPreview, key) end end
 	addRosterGroup("FOCUS RESONATORS", featuredKeys, 1)
-	addRosterGroup("RESONATORS  •  OWNED", ownedKeys, 2)
-	if #previewKeys > 0 then addRosterGroup("PREVIEW", previewKeys, 3) end
+	if #remainingOwned > 0 then addRosterGroup("RESONATORS", remainingOwned, 2) end
+	if #remainingPreview > 0 then addRosterGroup("PREVIEW", remainingPreview, 3) end
 
 	local function makeInfoPanel(name, titleValue, position, size)
 		local frame = makePanel(main, name, position, size, C.panel, 0.015)
@@ -4575,8 +4581,10 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			makeText(tile, weaponInfo and string.sub(weaponInfo.Name or weaponKey, 1, 16) or "—",
 				UDim2.fromOffset(4, 4), UDim2.new(1, -8, 1, -8), 10, C.white, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 		end
-		makeText(tile, labelText or (weaponInfo and ("Lv. " .. tostring((weaponProgressFor(weaponKey) or {}).Level or 1)) or "—"),
-			UDim2.new(0, 2, 1, -22), UDim2.new(1, -4, 0, 20), 10, C.white, Enum.Font.GothamBold, Enum.TextXAlignment.Center).BackgroundColor3 = C.navy
+		local tileLabel = makeText(tile, labelText or (weaponInfo and ("Lv. " .. tostring((weaponProgressFor(weaponKey) or {}).Level or 1)) or "—"),
+			UDim2.new(0, 2, 1, -22), UDim2.new(1, -4, 0, 20), 10, C.white, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
+		tileLabel.BackgroundColor3 = C.navy
+		tileLabel.BackgroundTransparency = 0.08
 	end
 
 	local function drawSkillDiamonds(parent, owned)
@@ -4603,6 +4611,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			local levelLabel = makeText(holder, "Lv." .. tostring(value) .. "/10",
 				UDim2.new(0, 0, 0, 65), UDim2.new(1, 0, 0, 20), 11, C.gold, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 			levelLabel.BackgroundColor3 = C.navy
+			levelLabel.BackgroundTransparency = 0.04
 			corner(levelLabel, 9)
 		end
 	end
@@ -4635,7 +4644,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 
 		-- Tabs and active underline.
 		local tabs = create("Frame", {
-			Name = "PlannerTabs", Position = UDim2.new(0, 0, 0, 48),
+			Name = "PlannerTabs", Position = UDim2.new(0, 0, 0, 62),
 			Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, ZIndex = 133,
 		}, main)
 		local tabNames = {"OVERVIEW", "RESONATOR", "WEAPONS", "ECHOES", "SKILLS"}
@@ -4663,7 +4672,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			drawPlanner()
 		end, Color3.fromRGB(199, 213, 220))
 
-		local topY = 144
+		local topY = 202
 		if activeTab == "OVERVIEW" then
 			-- Current/recommended weapon block and five diamond skill icons.
 			local weaponPanel = makeInfoPanel("WeaponOverview", "Current Weapon   /   Recommended Weapon",
@@ -4672,7 +4681,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 			if equippedWeapon and Assets.GetWeaponInfo(equippedWeapon) then
 				drawWeaponTile(weaponPanel, equippedWeapon, 0.035, 1, nil)
 				makeText(weaponPanel, "›", UDim2.new(0, 101, 0, 65), UDim2.fromOffset(26, 30), 24, C.muted, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
-				drawWeaponTile(weaponPanel, equippedWeapon, 0.43, 1, "EQUIPPED")
+				makeText(weaponPanel, "Recommended weapon data is not configured yet", UDim2.new(0.47, 0, 0, 53), UDim2.new(0.49, -8, 0, 42), 11, C.muted, Enum.Font.GothamMedium)
 			else
 				makeText(weaponPanel, "No weapon equipped", UDim2.fromOffset(14, 54), UDim2.new(0.46, -14, 0, 36), 12, C.muted, Enum.Font.GothamMedium)
 				makeText(weaponPanel, "Recommended weapon data unavailable", UDim2.new(0.50, 0, 0, 54), UDim2.new(0.48, -8, 0, 36), 11, C.muted, Enum.Font.GothamMedium)
@@ -4683,15 +4692,15 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 
 			-- Echoes: reserved for actual equipped Echo data, never fabricated.
 			local echoPanel = makeInfoPanel("EchoOverview", "Current Echoes",
-				UDim2.new(0, 0, 0, topY + 162), UDim2.new(0.68, -5, 0, 132))
+				UDim2.new(0, 0, 0, topY + 172), UDim2.new(0.68, -5, 0, 160))
 			local recommendedEchoPanel = makeInfoPanel("RecommendedEchoes", "Recommended Echoes",
-				UDim2.new(0.68, 5, 0, topY + 162), UDim2.new(0.32, -5, 0, 132))
+				UDim2.new(0.68, 5, 0, topY + 172), UDim2.new(0.32, -5, 0, 160))
 			makeText(echoPanel, "No equipped Echo data available yet",
 				UDim2.fromOffset(14, 47), UDim2.new(1, -28, 0, 38), 12, C.muted, Enum.Font.GothamMedium)
 			makeText(recommendedEchoPanel, "Recommendations will appear here",
 				UDim2.fromOffset(12, 47), UDim2.new(1, -24, 0, 44), 11, C.muted, Enum.Font.GothamMedium)
 			local lineup = makeInfoPanel("RecommendedLineup", "Recommended Lineup (Beta)",
-				UDim2.new(0, 0, 0, topY + 302), UDim2.new(1, 0, 1, -(topY + 308)))
+				UDim2.new(0, 0, 0, topY + 340), UDim2.new(1, 0, 1, -(topY + 346)))
 			makeText(lineup, "Lineup recommendations are not connected yet",
 				UDim2.fromOffset(16, 48), UDim2.new(1, -32, 0, 36), 13, C.ink, Enum.Font.GothamSemibold)
 			makeText(lineup, "DATA SOURCE  •  PENDING INTEGRATION",
