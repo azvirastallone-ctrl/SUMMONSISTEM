@@ -43,6 +43,7 @@ local DEFAULT_DATA = {
 	TestWeaponProgressionGranted = false,
 	TestWeaponExpGranted = false,
 	TestCharacterExpBottlesGranted = false,
+	TestMaxExperienceMaterialsGranted = false,
 	TestForteMaterialsGranted = false,
 	Oro = 0,
 	Astralitas = 0,
@@ -417,6 +418,20 @@ local function MergeDefaults(data)
 				data.Inventory[itemKey] = math.max(30, tonumber(data.Inventory[itemKey]) or 0)
 			end
 			data.TestCharacterExpBottlesGranted = true
+		end
+
+		-- Temporary high-volume EXP stock for testing both full progression curves.
+		-- A separate flag ensures existing players also receive the new test supply.
+		if data.TestMaxExperienceMaterialsGranted ~= true then
+			data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+			for _, itemKey in ipairs({"CharacterExp500", "CharacterExp1000", "CharacterExp3000", "CharacterExp8000", "CharacterExp20000"}) do
+				data.Inventory[itemKey] = math.max(99, tonumber(data.Inventory[itemKey]) or 0)
+			end
+			for _, itemKey in ipairs({"WeaponExpSmall", "WeaponExpMedium", "WeaponExpLarge"}) do
+				data.Inventory[itemKey] = math.max(1100, tonumber(data.Inventory[itemKey]) or 0)
+			end
+			data.Oro = math.max(10000000, tonumber(data.Oro) or 0)
+			data.TestMaxExperienceMaterialsGranted = true
 		end
 
 		-- One-time development grant for testing the independent Forte tree.
