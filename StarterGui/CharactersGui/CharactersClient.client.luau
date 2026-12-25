@@ -1644,7 +1644,8 @@ local function renderUpgrade(key, owned)
 			AnchorPoint = Vector2.new(0.5, 1),
 			Position = UDim2.new(0.5, 0, 1, -173),
 			Size = UDim2.new(0.82, 0, 0, 20),
-			BackgroundColor3 = Color3.fromRGB(37, 48, 61),
+			BackgroundColor3 = Color3.fromRGB(18, 29, 40),
+			BackgroundTransparency = 0.08,
 			BorderSizePixel = 0,
 			Text = "AUTO SELECT",
 			TextColor3 = COLORS.Text,
@@ -1653,7 +1654,8 @@ local function renderUpgrade(key, owned)
 			AutoButtonColor = true,
 			ZIndex = 4,
 		}, left)
-		corner(autoSelect, 3)
+		corner(autoSelect, 5)
+		stroke(autoSelect, Color3.fromRGB(142, 164, 183), 0.78)
 		local expMaterialRow = create("Frame", {
 			Name = "CharacterExpMaterialsRow",
 			AnchorPoint = Vector2.new(0.5, 1),
