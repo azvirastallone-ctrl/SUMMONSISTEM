@@ -172,8 +172,10 @@ local function GetWeaponLevelCost(currentLevel, targetLevel)
 end
 
 local function GetWeaponExpRequired(level)
-	local costs = (Config.WeaponProgression or {}).ExperiencePerLevel or {}
-	return math.max(1, math.floor((tonumber(costs.Base) or 500) + level * (tonumber(costs.PerLevel) or 100)))
+	local progression = Config.WeaponProgression or {}
+	local caps = progression.LevelCapByAscension or {15, 30, 45, 60, 75, 90}
+	local absoluteMax = tonumber(caps[#caps]) or 90
+	return Config.GetExperienceRequired(level, absoluteMax, progression.ExperiencePerLevel)
 end
 
 local function BuildWeaponStats(weaponKey, progress)
@@ -660,9 +662,10 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		local oldLevel, oldExp, oldOro = progress.Level, progress.Experience, data.Oro
 		local newLevel = progress.Level
 		local newExp = progress.Experience + expGain
-		local expConfig = (Config.Progression or {}).ExperiencePerLevel or {}
+		local characterCaps = Config.Progression.LevelCapByAscension or {15, 30, 45, 60, 75, 90, 95}
+		local absoluteMax = tonumber(characterCaps[#characterCaps]) or 95
 		local function expRequired(level)
-			return math.max(1, math.floor((tonumber(expConfig.Base) or 500) + level * (tonumber(expConfig.PerLevel) or 100)))
+			return Config.GetExperienceRequired(level, absoluteMax, Config.Progression.ExperiencePerLevel)
 		end
 		while newLevel < cap and newExp >= expRequired(newLevel) do
 			newExp -= expRequired(newLevel)
@@ -771,7 +774,7 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     		local expGain, oldItems = 0, {}
     		for itemKey, expValue in pairs(allowed) do
     			local amount = math.floor(tonumber(materials[itemKey]) or 0)
-    			if amount < 0 or amount > 20 then return {Success = false, Error = "InvalidMaterialAmount"} end
+    			if amount < 0 or amount > 1100 then return {Success = false, Error = "InvalidMaterialAmount"} end
     			if amount > 0 then
     				if (tonumber(data.Inventory[itemKey]) or 0) < amount then
     					return {Success = false, Error = "MissingMaterial:" .. itemKey}
