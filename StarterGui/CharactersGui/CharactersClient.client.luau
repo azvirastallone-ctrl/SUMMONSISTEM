@@ -4944,7 +4944,7 @@ local function arrangeSectionNavigation()
 		if icon then
 			icon.Image = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name])
 			local isSelected = button.Name == activeSection
-			local isArtworkSectionTab = button.Name == "Overview"
+			local isArtworkSectionTab = (button.Name == "Overview" or button.Name == "Weapon" or button.Name == "Forte") and Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[button.Name]) ~= ""
 			local baseScale = (isArtworkSectionTab and 1 or 0.62) * 1.15
 			icon.ImageColor3 = isSelected and Color3.fromRGB(255, 247, 222) or (isArtworkSectionTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(168, 184, 199))
 			icon.Size = UDim2.fromScale(baseScale * (isSelected and 1.12 or 1), baseScale * (isSelected and 1.12 or 1))
