@@ -1642,7 +1642,7 @@ local function renderUpgrade(key, owned)
 		local autoSelect = create("TextButton", {
 			Name = "CharacterExpAutoSelect",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -173),
+			Position = UDim2.new(0.5, 0, 1, -182),
 			Size = UDim2.new(0.82, 0, 0, 20),
 			BackgroundColor3 = Color3.fromRGB(8, 15, 23),
 			BackgroundTransparency = 0.08,
