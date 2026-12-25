@@ -1635,14 +1635,14 @@ local function renderUpgrade(key, owned)
 		local expTitle = label(left, "SELECT MATERIAL", 12, COLORS.Text, Enum.Font.GothamBold)
 		expTitle.Name = "CharacterExpMaterialsTitle"
 		expTitle.AnchorPoint = Vector2.new(0.5, 1)
-		expTitle.Position = UDim2.new(0.5, 0, 1, -174)
+		expTitle.Position = UDim2.new(0.5, 0, 1, -194)
 		expTitle.Size = UDim2.new(1, -16, 0, 20)
 		expTitle.TextXAlignment = Enum.TextXAlignment.Center
 		expTitle.ZIndex = 4
 		local autoSelect = create("TextButton", {
 			Name = "CharacterExpAutoSelect",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -153),
+			Position = UDim2.new(0.5, 0, 1, -173),
 			Size = UDim2.new(0.82, 0, 0, 20),
 			BackgroundColor3 = Color3.fromRGB(37, 48, 61),
 			BorderSizePixel = 0,
@@ -1657,7 +1657,7 @@ local function renderUpgrade(key, owned)
 		local expMaterialRow = create("Frame", {
 			Name = "CharacterExpMaterialsRow",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -55),
+			Position = UDim2.new(0.5, 0, 1, -75),
 			Size = UDim2.new(1, -22, 0, 96),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
