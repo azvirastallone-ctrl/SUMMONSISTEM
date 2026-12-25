@@ -227,14 +227,7 @@ local function BuildCharacterStats(characterKey, progress)
 	local ascensionRate = math.max(0, tonumber(progression.AscensionStatBonusRate) or 0.035)
 	local limitBreakRate = math.max(0, tonumber(progression.LimitBreakStatBonusRate) or 0.10)
 	local ascensionCount = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
-	local standardAscensions = math.min(ascensionCount, 5)
-	local ascensionMultiplier = standardAscensions * ascensionRate
-	if ascensionCount >= 6 then
-		ascensionMultiplier += limitBreakRate
-	end
 	local currentLevel = math.max(1, math.floor(tonumber(progress.Level) or 1))
-	local levelRate = math.max(0, tonumber(rateByAscension[ascensionCount + 1]) or 0.015)
-	local referenceRate = math.max(0.0001, tonumber(rateByAscension[1]) or 0.015)
 
 	local function numeric(value)
 		if type(value) == "number" then return value end
@@ -265,7 +258,15 @@ local function BuildCharacterStats(characterKey, progress)
 		return (tonumber(last.Value) or firstValue) / firstValue
 	end
 
-	local function calculateAtLevel(level)
+	local function calculateAtLevel(level, targetAscension)
+		targetAscension = math.clamp(math.floor(tonumber(targetAscension) or ascensionCount), 0, 6)
+		local standardAscensions = math.min(targetAscension, 5)
+		local ascensionMultiplier = standardAscensions * ascensionRate
+		if targetAscension >= 6 then
+			ascensionMultiplier += limitBreakRate
+		end
+		local levelRate = math.max(0, tonumber(rateByAscension[targetAscension + 1]) or 0.015)
+		local referenceRate = math.max(0.0001, tonumber(rateByAscension[1]) or 0.015)
 		local effectiveBase = {}
 		for statKey, baseValue in pairs(baseStats) do
 			local parsedBase = numeric(baseValue)
@@ -288,13 +289,15 @@ local function BuildCharacterStats(characterKey, progress)
 
 	local maxLevel = GetLevelCap(ascensionCount)
 	local nextLevel = math.min(maxLevel, currentLevel + 1)
+	local nextAscension = ascensionCount < 6 and calculateAtLevel(currentLevel, ascensionCount + 1) or nil
 	return {
-		Base = calculateAtLevel(currentLevel),
-		NextLevel = calculateAtLevel(nextLevel),
+		Base = calculateAtLevel(currentLevel, ascensionCount),
+		NextLevel = calculateAtLevel(nextLevel, ascensionCount),
+		NextAscension = nextAscension,
 		Bonus = bonusStats,
 		Level = currentLevel,
 		Ascension = ascensionCount,
-		LevelGrowthRate = levelRate,
+		LevelGrowthRate = math.max(0, tonumber(rateByAscension[ascensionCount + 1]) or 0.015),
 	}
 end
 
