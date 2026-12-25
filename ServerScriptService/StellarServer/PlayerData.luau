@@ -42,6 +42,7 @@ local DEFAULT_DATA = {
 	RosterResetV1 = false,
 	TestWeaponProgressionGranted = false,
 	TestWeaponExpGranted = false,
+	TestCharacterExpBottlesGranted = false,
 	TestForteMaterialsGranted = false,
 	Oro = 0,
 	Astralitas = 0,
@@ -409,6 +410,15 @@ local function MergeDefaults(data)
 			data.TestWeaponExpGranted = true
 		end
 	
+		-- Temporary one-time test stock for the five Resonator EXP bottle tiers.
+		if data.TestCharacterExpBottlesGranted ~= true then
+			data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+			for _, itemKey in ipairs({"CharacterExp500", "CharacterExp1000", "CharacterExp3000", "CharacterExp8000", "CharacterExp20000"}) do
+				data.Inventory[itemKey] = math.max(30, tonumber(data.Inventory[itemKey]) or 0)
+			end
+			data.TestCharacterExpBottlesGranted = true
+		end
+
 		-- One-time development grant for testing the independent Forte tree.
 		-- This is a temporary test supply, not the final gameplay drop/reward source.
 		if data.TestForteMaterialsGranted ~= true then
