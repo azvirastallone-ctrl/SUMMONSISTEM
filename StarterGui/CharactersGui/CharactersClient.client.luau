@@ -1635,14 +1635,14 @@ local function renderUpgrade(key, owned)
 		local expTitle = label(left, "SELECT MATERIAL", 12, COLORS.Text, Enum.Font.GothamBold)
 		expTitle.Name = "CharacterExpMaterialsTitle"
 		expTitle.AnchorPoint = Vector2.new(0.5, 1)
-		expTitle.Position = UDim2.new(0.5, 0, 1, -151)
+		expTitle.Position = UDim2.new(0.5, 0, 1, -174)
 		expTitle.Size = UDim2.new(1, -16, 0, 20)
 		expTitle.TextXAlignment = Enum.TextXAlignment.Center
 		expTitle.ZIndex = 4
 		local autoSelect = create("TextButton", {
 			Name = "CharacterExpAutoSelect",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -130),
+			Position = UDim2.new(0.5, 0, 1, -153),
 			Size = UDim2.new(0.82, 0, 0, 20),
 			BackgroundColor3 = Color3.fromRGB(37, 48, 61),
 			BorderSizePixel = 0,
@@ -4261,6 +4261,8 @@ function renderSection(key)
 	if staleExpTitle then staleExpTitle:Destroy() end
 	local staleExpRow = left:FindFirstChild("CharacterExpMaterialsRow")
 	if staleExpRow then staleExpRow:Destroy() end
+	local staleExpAutoSelect = left:FindFirstChild("CharacterExpAutoSelect")
+	if staleExpAutoSelect then staleExpAutoSelect:Destroy() end
 	-- Do not carry a pending bottle selection into another section/page.
 	if activeSection ~= "Overview" or overviewPage ~= "Upgrade" then
 		characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
