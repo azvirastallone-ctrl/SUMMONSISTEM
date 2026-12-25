@@ -1632,7 +1632,7 @@ local function renderUpgrade(key, owned)
 		if oldExpTitle then oldExpTitle:Destroy() end
 		local oldExpRow = left:FindFirstChild("CharacterExpMaterialsRow")
 		if oldExpRow then oldExpRow:Destroy() end
-		local expTitle = label(left, "SELECT MATERIAL", 12, COLORS.Text, Enum.Font.GothamBold)
+		local expTitle = label(left, "SELECT MATERIAL", 12, COLORS.Gold, Enum.Font.GothamBold)
 		expTitle.Name = "CharacterExpMaterialsTitle"
 		expTitle.AnchorPoint = Vector2.new(0.5, 1)
 		expTitle.Position = UDim2.new(0.5, 0, 1, -194)
@@ -1644,7 +1644,7 @@ local function renderUpgrade(key, owned)
 			AnchorPoint = Vector2.new(0.5, 1),
 			Position = UDim2.new(0.5, 0, 1, -173),
 			Size = UDim2.new(0.82, 0, 0, 20),
-			BackgroundColor3 = Color3.fromRGB(18, 29, 40),
+			BackgroundColor3 = Color3.fromRGB(8, 15, 23),
 			BackgroundTransparency = 0.08,
 			BorderSizePixel = 0,
 			Text = "AUTO SELECT",
@@ -1655,7 +1655,7 @@ local function renderUpgrade(key, owned)
 			ZIndex = 4,
 		}, left)
 		corner(autoSelect, 5)
-		stroke(autoSelect, Color3.fromRGB(142, 164, 183), 0.78)
+		stroke(autoSelect, Color3.fromRGB(166, 188, 207), 0.42)
 		local expMaterialRow = create("Frame", {
 			Name = "CharacterExpMaterialsRow",
 			AnchorPoint = Vector2.new(0.5, 1),
