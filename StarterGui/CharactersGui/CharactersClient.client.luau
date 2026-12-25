@@ -1635,7 +1635,7 @@ local function renderUpgrade(key, owned)
 		local expTitle = label(left, "SELECT MATERIAL", 12, COLORS.Gold, Enum.Font.GothamBold)
 		expTitle.Name = "CharacterExpMaterialsTitle"
 		expTitle.AnchorPoint = Vector2.new(0.5, 1)
-		expTitle.Position = UDim2.new(0.5, 0, 1, -194)
+		expTitle.Position = UDim2.new(0.5, 0, 1, -210)
 		expTitle.Size = UDim2.new(1, -16, 0, 20)
 		expTitle.TextXAlignment = Enum.TextXAlignment.Center
 		expTitle.ZIndex = 4
