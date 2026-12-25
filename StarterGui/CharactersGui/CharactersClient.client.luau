@@ -1499,6 +1499,11 @@ local function renderUpgrade(key, owned)
 		statPreviewRow(statKey, displayName, currentValue, previewValue)
 	end
 
+	local previousExpTitle = left:FindFirstChild("CharacterExpMaterialsTitle")
+	if previousExpTitle then previousExpTitle:Destroy() end
+	local previousExpRow = left:FindFirstChild("CharacterExpMaterialsRow")
+	if previousExpRow then previousExpRow:Destroy() end
+
 	if showingAscension then
 		local oldMaterialTitle = left:FindFirstChild("AscensionMaterialsTitle")
 		if oldMaterialTitle then oldMaterialTitle:Destroy() end
