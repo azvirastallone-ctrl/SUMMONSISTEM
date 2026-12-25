@@ -177,6 +177,30 @@ Config.Progression.LevelUpCurrency = "Oro"
 -- Character EXP uses the same three universal EXP materials as weapon upgrades.
 -- Values are intentionally shared so inventory stacks remain consistent.
 Config.Progression.ExperiencePerLevel = {Base = 500, PerLevel = 100}
+Config.Progression.TotalExperienceToMax = 2692400
+
+-- Normalize the original increasing curve to an exact full-progression EXP budget.
+function Config.GetExperienceRequired(currentLevel, absoluteMaxLevel, curve)
+	currentLevel = math.floor(tonumber(currentLevel) or 1)
+	absoluteMaxLevel = math.max(2, math.floor(tonumber(absoluteMaxLevel) or 2))
+	curve = type(curve) == "table" and curve or Config.Progression.ExperiencePerLevel
+	local base = tonumber(curve.Base) or 500
+	local perLevel = tonumber(curve.PerLevel) or 100
+	local totalRaw = 0
+	for level = 1, absoluteMaxLevel - 1 do totalRaw += math.max(1, math.floor(base + level * perLevel)) end
+	local targetTotal = math.max(1, math.floor(tonumber(Config.Progression.TotalExperienceToMax) or 2692400))
+	if currentLevel >= absoluteMaxLevel then return 1 end
+	local raw = math.max(1, math.floor(base + currentLevel * perLevel))
+	if currentLevel == absoluteMaxLevel - 1 then
+		local previousTotal = 0
+		for level = 1, absoluteMaxLevel - 2 do
+			local previousRaw = math.max(1, math.floor(base + level * perLevel))
+			previousTotal += math.floor(previousRaw * targetTotal / totalRaw)
+		end
+		return math.max(1, targetTotal - previousTotal)
+	end
+	return math.max(1, math.floor(raw * targetTotal / totalRaw))
+end
 Config.Progression.ExperienceMaterials = {
 	CharacterExp500 = 500,
 	CharacterExp1000 = 1000,
@@ -190,6 +214,7 @@ Config.WeaponProgression = {
 	LevelCapByAscension = {15, 30, 45, 60, 75, 90},
 	LevelCosts = {Base = 120, PerLevel = 95},
 	ExperiencePerLevel = {Base = 500, PerLevel = 100},
+	TotalExperienceToMax = 2692400,
 	ExperienceMaterials = {
 		WeaponExpSmall = 100,
 		WeaponExpMedium = 500,
