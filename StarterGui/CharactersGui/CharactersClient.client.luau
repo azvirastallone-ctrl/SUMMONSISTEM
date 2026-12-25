@@ -4380,62 +4380,240 @@ end
 
 
 ascensionPlannerButton.MouseButton1Click:Connect(function()
-	openDetailPanel("Ascension Planner", "RESONATOR ARCHIVE  /  ASCENSION PROGRESSION OVERVIEW")
-	sectionLabel("CHARACTER ASCENSION STATUS", COLORS.Text)
-	local plannedCount = 0
-	for _, characterKey in ipairs(characterKeys) do
-		local characterInfo = Assets.GetCharacterInfo(characterKey)
-		local owned = ownedInfo(characterKey)
-		if owned then
-			plannedCount += 1
-			local ascension = math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6)
-			local row = create("TextButton", {
-				Size = UDim2.new(1, -8, 0, 54),
-				BackgroundColor3 = Color3.fromRGB(17, 29, 42),
-				BackgroundTransparency = 0.35,
-				BorderSizePixel = 0,
-				Text = "",
-				AutoButtonColor = true,
-			}, detailScroll)
-			local portrait = create("ImageLabel", {
-				Position = UDim2.fromOffset(8, 5), Size = UDim2.fromOffset(44, 44),
-				BackgroundTransparency = 1, Image = getImage(characterKey),
-				ScaleType = Enum.ScaleType.Crop,
-			}, row)
-			corner(portrait, 22)
-			local name = label(row, string.upper(characterInfo and characterInfo.Name or characterKey), 12, COLORS.Text, Enum.Font.GothamBold)
-			name.Position = UDim2.fromOffset(62, 4)
-			name.Size = UDim2.new(0.48, -62, 0, 22)
-			local stageText = label(row, "ASCENSION  " .. ascension .. " / 6", 9, COLORS.Muted, Enum.Font.GothamMedium)
-			stageText.Position = UDim2.fromOffset(62, 27)
-			stageText.Size = UDim2.new(0.48, -62, 0, 17)
-			local progress = label(row, string.rep("◆", ascension) .. string.rep("◇", 6 - ascension), 17, COLORS.Gold, Enum.Font.GothamBold)
-			progress.AnchorPoint = Vector2.new(1, 0.5)
-			progress.Position = UDim2.new(1, -12, 0.5, 0)
-			progress.Size = UDim2.new(0.42, 0, 0, 24)
-			progress.TextXAlignment = Enum.TextXAlignment.Right
-			row.MouseButton1Click:Connect(function()
-				detailOverlay.Visible = false
-				activeSection = "Overview"
-				for _, tabButton in ipairs(tabs:GetChildren()) do
-					if tabButton:IsA("TextButton") then
-						local selectedTab = tabButton.Name == "Overview"
-						tabButton.BackgroundTransparency = selectedTab and 0.02 or 0.42
-						local mark = tabButton:FindFirstChild("ActiveMark")
-						if mark then mark.Size = UDim2.new(0, 4, 0, selectedTab and 34 or 0) end
-						local icon = tabButton:FindFirstChild("SectionIcon")
-						if icon then icon.ImageColor3 = selectedTab and Color3.fromRGB(242, 248, 255) or Color3.fromRGB(168, 184, 199) end
-					end
-				end
-				showCharacter(characterKey)
-				overviewPage = "Upgrade"
-				renderSection(characterKey)
-			end)
+	openDetailPanel("Ascension Planner", "RESONATOR ASCENSION PLANNER  /  CHARACTER OVERVIEW")
+
+	-- The planner uses its own responsive dashboard layout inside the existing
+	-- Characters detail workspace. Remove the vertical-list layout first.
+	detailScroll.AutomaticCanvasSize = Enum.AutomaticSize.None
+	detailScroll.CanvasSize = UDim2.fromScale(1, 1)
+	for _, child in ipairs(detailScroll:GetChildren()) do
+		if child:IsA("UIListLayout") or child:IsA("UIPadding") then
+			child:Destroy()
 		end
 	end
-	if plannedCount == 0 then
-		note("No owned Resonators are available for the ascension planner yet.")
+
+	local palette = {
+		Panel = Color3.fromRGB(211, 222, 228),
+		PanelDark = Color3.fromRGB(20, 31, 43),
+		Ink = Color3.fromRGB(23, 39, 50),
+		MutedInk = Color3.fromRGB(78, 98, 109),
+		Gold = Color3.fromRGB(238, 199, 91),
+		Line = Color3.fromRGB(154, 176, 188),
+	}
+	local planner = create("Frame", {
+		Name = "AscensionPlannerDashboard",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 123,
+	}, detailScroll)
+
+	local function panel(parent, name, position, size, background)
+		local frame = create("Frame", {
+			Name = name, Position = position, Size = size,
+			BackgroundColor3 = background or palette.Panel,
+			BackgroundTransparency = 0.025, BorderSizePixel = 0,
+			ZIndex = 124,
+		}, parent)
+		corner(frame, 5)
+		stroke(frame, palette.Line, 0.58)
+		return frame
 	end
+	local function text(parent, value, position, size, fontSize, color, font)
+		local item = label(parent, value, fontSize or 13, color or palette.Ink, font or Enum.Font.GothamSemibold)
+		item.Position = position
+		item.Size = size
+		item.ZIndex = 126
+		return item
+	end
+	local function clearPlannerBody()
+		for _, child in ipairs(planner:GetChildren()) do
+			if child.Name ~= "PlannerRoster" then child:Destroy() end
+		end
+	end
+
+	local roster = create("ScrollingFrame", {
+		Name = "PlannerRoster", Position = UDim2.new(0, 0, 0, 0),
+		Size = UDim2.new(0.285, -10, 1, -4),
+		BackgroundColor3 = Color3.fromRGB(10, 20, 31),
+		BackgroundTransparency = 0.20, BorderSizePixel = 0,
+		ScrollBarThickness = 3, ScrollBarImageColor3 = palette.Line,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ZIndex = 124,
+	}, planner)
+	corner(roster, 5)
+	stroke(roster, palette.Line, 0.78)
+	create("UIPadding", {
+		PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
+		PaddingLeft = UDim.new(0, 9), PaddingRight = UDim.new(0, 9),
+	}, roster)
+	create("UIGridLayout", {
+		CellSize = UDim2.new(0.5, -6, 0, 104),
+		CellPadding = UDim2.fromOffset(7, 7),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, roster)
+
+	local right = create("Frame", {
+		Name = "PlannerMain", Position = UDim2.new(0.285, 2, 0, 0),
+		Size = UDim2.new(0.715, -2, 1, -4),
+		BackgroundTransparency = 1, ZIndex = 124,
+	}, planner)
+
+	local focusedKey = selectedKey or characterKeys[1]
+	for _, characterKey in ipairs(characterKeys) do
+		local info = Assets.GetCharacterInfo(characterKey)
+		local owned = ownedInfo(characterKey)
+		local card = create("TextButton", {
+			Name = "Roster_" .. characterKey,
+			BackgroundColor3 = characterKey == focusedKey and Color3.fromRGB(69, 79, 73) or Color3.fromRGB(30, 43, 55),
+			BackgroundTransparency = characterKey == focusedKey and 0.02 or 0.16,
+			BorderSizePixel = 0, Text = "", AutoButtonColor = true, ZIndex = 125,
+		}, roster)
+		corner(card, 5)
+		if characterKey == focusedKey then stroke(card, palette.Gold, 0.12) end
+		local art = ((Assets.Characters or {})[characterKey] or {}).Portrait or ""
+		local portrait = create("ImageLabel", {
+			Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -29),
+			BackgroundColor3 = Color3.fromRGB(15, 24, 33), BackgroundTransparency = 0.1,
+			BorderSizePixel = 0, Image = Assets.Image(art), ScaleType = Enum.ScaleType.Crop,
+			ZIndex = 126,
+		}, card)
+		corner(portrait, 4)
+		local status = text(card, owned and "CURRENT" or "PREVIEW",
+			UDim2.new(0, 5, 1, -43), UDim2.new(1, -10, 0, 16), 9,
+			owned and palette.Gold or Color3.fromRGB(126, 201, 238), Enum.Font.GothamBold)
+		status.BackgroundColor3 = Color3.fromRGB(9, 17, 25)
+		status.BackgroundTransparency = 0.08
+		status.TextXAlignment = Enum.TextXAlignment.Center
+		local name = text(card, info and info.Name or characterKey,
+			UDim2.new(0, 3, 1, -25), UDim2.new(1, -6, 0, 20), 11,
+			Color3.fromRGB(245, 248, 250), Enum.Font.GothamBold)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		card.Activated:Connect(function()
+			focusedKey = characterKey
+			drawFocusedCharacter()
+		end)
+	end
+
+	local activePlannerTab = "OVERVIEW"
+	local function drawFocusedCharacter()
+		clearPlannerBody()
+		local info = Assets.GetCharacterInfo(focusedKey) or {}
+		local owned = ownedInfo(focusedKey)
+		local level = owned and tonumber(owned.Level) or 1
+		local ascension = owned and math.clamp(math.floor(tonumber(owned.Ascension) or 0), 0, 6) or 0
+		local copies = owned and tonumber(owned.Copies) or 0
+		local header = panel(right, "FocusedResonator", UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 48), Color3.fromRGB(13, 23, 34))
+		local portrait = create("ImageLabel", {
+			Position = UDim2.fromOffset(7, 4), Size = UDim2.fromOffset(40, 40),
+			BackgroundTransparency = 1,
+			Image = Assets.Image((((Assets.Characters or {})[focusedKey] or {}).Portrait) or ""),
+			ScaleType = Enum.ScaleType.Crop, ZIndex = 126,
+		}, header)
+		corner(portrait, 20)
+		text(header, info.Name or focusedKey, UDim2.fromOffset(57, 3), UDim2.new(0.48, -57, 0, 27), 19, Color3.fromRGB(244, 248, 251), Enum.Font.GothamBold)
+		text(header, string.upper(tostring(info.Element or "UNKNOWN")) .. (owned and "  •  OWNED" or "  •  PREVIEW"),
+			UDim2.fromOffset(59, 28), UDim2.new(0.60, -59, 0, 15), 9, palette.Gold, Enum.Font.GothamMedium)
+		local remove = create("TextButton", {
+			AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
+			Size = UDim2.new(0, 174, 0, 31), BackgroundColor3 = Color3.fromRGB(28, 39, 50),
+			BackgroundTransparency = 0.05, BorderSizePixel = 0,
+			Text = "★  REMOVE FOCUS", TextColor3 = Color3.fromRGB(231, 238, 243),
+			TextSize = 10, Font = Enum.Font.GothamBold, ZIndex = 126,
+		}, header)
+		corner(remove, 16)
+		remove.Activated:Connect(function()
+			focusedKey = selectedKey or characterKeys[1]
+			drawFocusedCharacter()
+		end)
+
+		local tabs = panel(right, "PlannerTabs", UDim2.new(0, 0, 0, 54), UDim2.new(1, 0, 0, 38), Color3.fromRGB(13, 23, 34))
+		local tabNames = {"OVERVIEW", "RESONATOR", "WEAPONS", "ECHOES", "SKILLS"}
+		for index, tabName in ipairs(tabNames) do
+			local tab = create("TextButton", {
+				Position = UDim2.new((index - 1) / #tabNames, 0, 0, 0),
+				Size = UDim2.new(1 / #tabNames, 0, 1, 0),
+				BackgroundTransparency = 1, BorderSizePixel = 0,
+				Text = tabName, TextColor3 = tabName == activePlannerTab and Color3.fromRGB(248, 250, 252) or Color3.fromRGB(166, 185, 198),
+				TextSize = 11, Font = Enum.Font.GothamBold, ZIndex = 126,
+			}, tabs)
+			if tabName == activePlannerTab then
+				local mark = create("Frame", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0), Size = UDim2.new(0.72, 0, 0, 3), BackgroundColor3 = palette.Gold, BorderSizePixel = 0, ZIndex = 127}, tab)
+			end
+			tab.Activated:Connect(function()
+				activePlannerTab = tabName
+				drawFocusedCharacter()
+			end)
+		end
+
+		local summary = panel(right, "LevelSummary", UDim2.new(0, 0, 0, 98), UDim2.new(1, 0, 0, 42), Color3.fromRGB(202, 215, 222))
+		text(summary, "Lv. " .. tostring(level), UDim2.fromOffset(14, 0), UDim2.new(0, 110, 1, 0), 15, palette.Ink, Enum.Font.GothamBold)
+		text(summary, "✦  RESONANCE CHAIN  " .. tostring(copies) .. "     •     ASCENSION " .. tostring(ascension) .. "/6",
+			UDim2.fromOffset(125, 0), UDim2.new(1, -260, 1, 0), 13, palette.Ink, Enum.Font.GothamBold)
+		local status = text(summary, owned and "CURRENT" or "PREVIEW",
+			UDim2.new(1, -112, 0, 0), UDim2.new(0, 98, 1, 0), 10, palette.Ink, Enum.Font.GothamBold)
+		status.TextXAlignment = Enum.TextXAlignment.Right
+
+		local bodyTop = 148
+		local function infoPanel(name, titleValue, position, size)
+			local frame = panel(right, name, position, size, Color3.fromRGB(204, 217, 224))
+			text(frame, titleValue, UDim2.fromOffset(10, 5), UDim2.new(1, -20, 0, 25), 15, palette.Ink, Enum.Font.GothamBold)
+			return frame
+		end
+		if activePlannerTab == "OVERVIEW" then
+			local weaponPanel = infoPanel("WeaponPanel", "CURRENT WEAPON  /  RECOMMENDED", UDim2.new(0, 0, 0, bodyTop), UDim2.new(0.53, -5, 0, 142))
+			local equippedWeapon = owned and owned.EquippedWeapon
+			local weaponInfo = equippedWeapon and Assets.GetWeaponInfo(equippedWeapon)
+			text(weaponPanel, weaponInfo and weaponInfo.Name or "No weapon equipped",
+				UDim2.fromOffset(12, 42), UDim2.new(1, -24, 0, 24), 13, palette.Ink, Enum.Font.GothamBold)
+			local weaponProgress = equippedWeapon and weaponProgressFor(equippedWeapon)
+			text(weaponPanel, weaponProgress and ("Lv. " .. tostring(weaponProgress.Level) .. "   •   RANK " .. tostring(weaponProgress.Rank)) or "Equip a weapon to display its progression",
+				UDim2.fromOffset(12, 72), UDim2.new(1, -24, 0, 25), 11, palette.MutedInk, Enum.Font.GothamMedium)
+			local skillPanel = infoPanel("SkillPanel", "SKILLS", UDim2.new(0.53, 5, 0, bodyTop), UDim2.new(0.47, -5, 0, 142))
+			local skillKeys = {"Attack1", "Attack2", "Attack3", "Ultimate", "Passive"}
+			local skillData = owned and (owned.SkillLevels or owned.Skills) or {}
+			for index, skillKey in ipairs(skillKeys) do
+				local value = type(skillData) == "table" and (skillData[skillKey] or 1) or 1
+				text(skillPanel, skillKey .. "   Lv." .. tostring(type(value) == "table" and (value.Level or 1) or value),
+					UDim2.fromOffset(12, 37 + (index - 1) * 19), UDim2.new(1, -24, 0, 18), 10, palette.Ink, Enum.Font.GothamSemibold)
+			end
+			local echoes = infoPanel("EchoesPanel", "CURRENT ECHOES  /  RECOMMENDED ECHOES",
+				UDim2.new(0, 0, 0, bodyTop + 150), UDim2.new(1, 0, 0, 112))
+			text(echoes, "Echo equipment data will appear here when the Echo loadout is available.",
+				UDim2.fromOffset(12, 43), UDim2.new(1, -24, 0, 40), 11, palette.MutedInk, Enum.Font.Gotham)
+			local lineup = infoPanel("LineupPanel", "RECOMMENDED LINEUP",
+				UDim2.new(0, 0, 0, bodyTop + 270), UDim2.new(1, 0, 0, 92))
+			text(lineup, "Recommended team compositions",
+				UDim2.fromOffset(12, 43), UDim2.new(1, -24, 0, 25), 11, palette.MutedInk, Enum.Font.Gotham)
+		else
+			local section = infoPanel("PlannerSection", activePlannerTab,
+				UDim2.new(0, 0, 0, bodyTop), UDim2.new(1, 0, 0, 250))
+			local descriptions = {
+				RESONATOR = "Resonator level, ascension requirements and resonance chain progression.",
+				WEAPONS = "Current weapon and available weapon progression.",
+				ECHOES = "Current Echo loadout and recommended Echo setup.",
+				SKILLS = "Forte skill levels and skill progression.",
+			}
+			text(section, descriptions[activePlannerTab] or "Character progression",
+				UDim2.fromOffset(12, 43), UDim2.new(1, -24, 0, 42), 11, palette.MutedInk, Enum.Font.Gotham)
+			if activePlannerTab == "RESONATOR" then
+				text(section, "LEVEL  " .. tostring(level) .. "     ASCENSION  " .. tostring(ascension) .. " / 6",
+					UDim2.fromOffset(12, 92), UDim2.new(1, -24, 0, 26), 14, palette.Ink, Enum.Font.GothamBold)
+			elseif activePlannerTab == "WEAPONS" then
+				text(section, equippedWeapon and tostring(equippedWeapon) or "No equipped weapon",
+					UDim2.fromOffset(12, 92), UDim2.new(1, -24, 0, 26), 13, palette.Ink, Enum.Font.GothamBold)
+			elseif activePlannerTab == "SKILLS" then
+				local skillData = owned and (owned.SkillLevels or owned.Skills) or {}
+				for index, skillKey in ipairs(Config.Progression.SkillKeys or {}) do
+					local value = type(skillData) == "table" and (skillData[skillKey] or 1) or 1
+					text(section, skillKey .. "   Lv." .. tostring(type(value) == "table" and (value.Level or 1) or value),
+						UDim2.fromOffset(12, 88 + (index - 1) * 19), UDim2.new(1, -24, 0, 18), 10, palette.Ink, Enum.Font.GothamSemibold)
+				end
+			end
+		end
+	end
+
+	if not focusedKey then focusedKey = characterKeys[1] end
+	drawFocusedCharacter()
 end)
 
 local function cycleCharacter(direction)
