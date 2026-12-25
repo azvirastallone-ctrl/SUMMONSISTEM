@@ -1610,7 +1610,7 @@ local function renderUpgrade(key, owned)
 		}
 		local expConfig = (Config.Progression or {}).ExperiencePerLevel or {}
 		local function expRequired(targetLevel)
-			return math.max(1, math.floor((tonumber(expConfig.Base) or 500) + targetLevel * (tonumber(expConfig.PerLevel) or 100)))
+			return Config.GetExperienceRequired(targetLevel, absoluteMax, expConfig)
 		end
 		local selectedEXP = 0
 		for _, definition in ipairs(expDefinitions) do
@@ -1752,8 +1752,15 @@ local function renderUpgrade(key, owned)
 			end
 		end
 		autoSelect.Activated:Connect(function()
-			local remainingEXP = math.max(0, (levelCap - level) * expRequired(level))
-			for _, definition in ipairs(expDefinitions) do
+			local remainingEXP = math.max(0, (function()
+				local total = 0
+				for targetLevel = level, absoluteMax - 1 do total += expRequired(targetLevel) end
+				return total - (tonumber(owned.Experience) or 0)
+			end)())
+			local autoDefinitions = table.clone(expDefinitions)
+			table.sort(autoDefinitions, function(a, b) return a.EXP > b.EXP end)
+			for _, definition in ipairs(expDefinitions) do characterExpSelection[definition.Key] = 0 end
+			for _, definition in ipairs(autoDefinitions) do
 				local have = math.max(0, math.floor(tonumber(inventory[definition.Key]) or 0))
 				local amount = math.min(have, 99, math.ceil(remainingEXP / definition.EXP))
 				characterExpSelection[definition.Key] = amount
@@ -2087,7 +2094,7 @@ local selectedEchoSlot = "Cost4"
 local selectedResonanceNode = 1
 local selectedSkinKey = nil
 local weaponUpgradeTab = "Level"
-local weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
+local weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 local weaponOverlayMode = nil
 
 -- Separate weapon Switch / Upgrade workspaces. They replace the data panel
@@ -2399,7 +2406,7 @@ local function openWeaponUpgrade(key)
 			local selectedEXP = 0
 			for index, definition in ipairs(materialDefinitions) do
 				local have = tonumber(inventory[definition.Key]) or 0
-				local chosen = math.clamp(math.floor(tonumber(weaponExpSelection[definition.Key]) or 0), 0, math.min(have, 20))
+				local chosen = math.clamp(math.floor(tonumber(weaponExpSelection[definition.Key]) or 0), 0, math.min(have, 1100))
 				weaponExpSelection[definition.Key] = chosen
 				selectedEXP += chosen * definition.EXP
 				local y = 32 + (index - 1) * 43
@@ -2410,15 +2417,18 @@ local function openWeaponUpgrade(key)
 					openWeaponUpgrade(key)
 				end, chosen > 0)
 				weaponButton(materialPanel, "+", UDim2.new(0.88, 0, 0, y), UDim2.new(0.09, 0, 0, 28), function()
-					weaponExpSelection[definition.Key] = math.min(have, 20, chosen + 1)
+					weaponExpSelection[definition.Key] = math.min(have, 1100, chosen + 1)
 					openWeaponUpgrade(key)
 				end, chosen < math.min(have, 20))
 			end
 			local projectedLevel = progress.Level
 			local projectedEXP = (tonumber(progress.Experience) or 0) + selectedEXP
-			local expConfig = ((Config.WeaponProgression or {}).ExperiencePerLevel) or {}
+			local weaponProgression = Config.WeaponProgression or {}
+			local weaponCaps = weaponProgression.LevelCapByAscension or {15, 30, 45, 60, 75, 90}
+			local absoluteWeaponMax = tonumber(weaponCaps[#weaponCaps]) or 90
+			local expConfig = weaponProgression.ExperiencePerLevel or {}
 			local function expRequired(level)
-				return math.max(1, math.floor((tonumber(expConfig.Base) or 500) + level * (tonumber(expConfig.PerLevel) or 100)))
+				return Config.GetExperienceRequired(level, absoluteWeaponMax, expConfig)
 			end
 			while projectedLevel < cap and projectedEXP >= expRequired(projectedLevel) do
 				projectedEXP -= expRequired(projectedLevel)
