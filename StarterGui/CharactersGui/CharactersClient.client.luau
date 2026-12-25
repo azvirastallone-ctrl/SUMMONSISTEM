@@ -1356,7 +1356,7 @@ local function renderMoreStats(key, owned)
 	end, true)
 end
 
-local characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+local characterExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 local characterExpSelectionKey = nil
 
 local function renderUpgrade(key, owned)
@@ -1598,13 +1598,15 @@ local function renderUpgrade(key, owned)
 		end
 	else
 		if characterExpSelectionKey ~= key then
-			characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+			characterExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 			characterExpSelectionKey = key
 		end
 		local expDefinitions = {
-			{Key = "WeaponExpSmall", Name = "SMALL EXP BOTTLE", EXP = 100, Tint = Color3.fromRGB(118, 190, 235)},
-			{Key = "WeaponExpMedium", Name = "MEDIUM EXP BOTTLE", EXP = 500, Tint = Color3.fromRGB(169, 139, 232)},
-			{Key = "WeaponExpLarge", Name = "LARGE EXP BOTTLE", EXP = 2000, Tint = Color3.fromRGB(238, 190, 112)},
+			{Key = "CharacterExp500", Name = "500 EXP", EXP = 500, Image = "120124755693014"},
+			{Key = "CharacterExp1000", Name = "1,000 EXP", EXP = 1000, Image = "115457885257763"},
+			{Key = "CharacterExp3000", Name = "3,000 EXP", EXP = 3000, Image = "78437758888301"},
+			{Key = "CharacterExp8000", Name = "8,000 EXP", EXP = 8000, Image = "98027063652076"},
+			{Key = "CharacterExp20000", Name = "20,000 EXP", EXP = 20000, Image = "105911600700940"},
 		}
 		local expConfig = (Config.Progression or {}).ExperiencePerLevel or {}
 		local function expRequired(targetLevel)
@@ -1628,7 +1630,8 @@ local function renderUpgrade(key, owned)
 		for targetLevel = level + 1, projectedLevel do
 			oroCost += math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
 		end
-		-- HSR-style material selector: title, auto-select and three compact item cards.
+		-- Wuthering Waves-style XP selector: tap a bottle to add one;
+		-- once a stack has more than one selected, its top-right minus badge removes one.
 		local oldExpTitle = left:FindFirstChild("CharacterExpMaterialsTitle")
 		if oldExpTitle then oldExpTitle:Destroy() end
 		local oldExpRow = left:FindFirstChild("CharacterExpMaterialsRow")
@@ -1661,18 +1664,19 @@ local function renderUpgrade(key, owned)
 			Name = "CharacterExpMaterialsRow",
 			AnchorPoint = Vector2.new(0.5, 1),
 			Position = UDim2.new(0.5, 0, 1, -75),
-			Size = UDim2.new(1, -22, 0, 96),
+			Size = UDim2.new(1, -18, 0, 96),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
 		}, left)
-		local expGap = 7
-		local expSlotWidth = math.max(48, math.min(76, math.floor((left.AbsoluteSize.X - 36 - expGap * 2) / 3)))
-		local expGroupWidth = expSlotWidth * 3 + expGap * 2
+		local expGap = 5
+		local expSlotWidth = math.max(38, math.min(54, math.floor((left.AbsoluteSize.X - 18 - expGap * 4) / 5)))
+		local expGroupWidth = expSlotWidth * 5 + expGap * 4
 		local expStartX = math.max(0, (expMaterialRow.AbsoluteSize.X - expGroupWidth) / 2)
 		for index, definition in ipairs(expDefinitions) do
 			local have = math.max(0, math.floor(tonumber(inventory[definition.Key]) or 0))
-			local chosen = characterExpSelection[definition.Key]
+			local chosen = math.clamp(math.floor(tonumber(characterExpSelection[definition.Key]) or 0), 0, math.min(have, 99))
+			characterExpSelection[definition.Key] = chosen
 			local slot = create("Frame", {
 				Name = "CharacterExp_" .. definition.Key,
 				Position = UDim2.fromOffset(expStartX + (index - 1) * (expSlotWidth + expGap), 0),
@@ -1680,67 +1684,72 @@ local function renderUpgrade(key, owned)
 				BackgroundColor3 = Color3.fromRGB(17, 25, 38),
 				BackgroundTransparency = 0.08,
 				BorderSizePixel = 0,
+				ClipsDescendants = false,
 				ZIndex = 2,
 			}, expMaterialRow)
-			corner(slot, 3)
-			local edge = create("UIStroke", {Color = chosen > 0 and definition.Tint or Color3.fromRGB(83, 96, 111), Transparency = chosen > 0 and 0.12 or 0.45, Thickness = 1}, slot)
-			-- Temporary bottle illustration built from UI shapes until final item art is supplied.
-			local bottleNeck = create("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 9),
-				Size = UDim2.fromOffset(10, 10), BackgroundColor3 = definition.Tint,
-				BorderSizePixel = 0, Rotation = 0, ZIndex = 3,
+			corner(slot, 4)
+			create("UIStroke", {
+				Color = chosen > 0 and COLORS.Gold or Color3.fromRGB(83, 96, 111),
+				Transparency = chosen > 0 and 0.12 or 0.45,
+				Thickness = chosen > 0 and 1.4 or 1,
 			}, slot)
-			corner(bottleNeck, 2)
-			local bottleBody = create("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 17),
-				Size = UDim2.fromOffset(25, 34), BackgroundColor3 = definition.Tint,
-				BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 3,
+			local bottleImage = create("ImageLabel", {
+				Name = "BottleIcon",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.new(0.5, 0, 0, 5),
+				Size = UDim2.new(1, -6, 0, 54),
+				BackgroundTransparency = 1,
+				Image = "rbxassetid://" .. definition.Image,
+				ScaleType = Enum.ScaleType.Fit,
+				ZIndex = 3,
 			}, slot)
-			corner(bottleBody, 6)
-			create("Frame", {
-				Position = UDim2.new(0, 5, 0, 5), Size = UDim2.new(0, 4, 1, -10),
-				BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.38,
-				BorderSizePixel = 0, ZIndex = 4,
-			}, bottleBody)
-			local bottleBand = create("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.58, 0),
-				Size = UDim2.new(1, -4, 0, 7), BackgroundColor3 = Color3.fromRGB(230, 239, 245),
-				BackgroundTransparency = 0.18, BorderSizePixel = 0, ZIndex = 4,
-			}, bottleBody)
-			corner(bottleBand, 2)
-			local expValue = label(slot, "+" .. formatNumber(definition.EXP), 8, definition.Tint, Enum.Font.GothamBold)
-			expValue.Position = UDim2.new(0, 1, 0, 53)
+			local expValue = label(slot, "+" .. formatNumber(definition.EXP), 8, COLORS.Gold, Enum.Font.GothamBold)
+			expValue.Position = UDim2.new(0, 1, 0, 59)
 			expValue.Size = UDim2.new(1, -2, 0, 12)
 			expValue.TextXAlignment = Enum.TextXAlignment.Center
 			expValue.ZIndex = 4
-			local amount = label(slot, tostring(chosen) .. "/" .. tostring(have), 9, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
-			amount.Position = UDim2.new(0, 1, 1, -18)
-			amount.Size = UDim2.new(1, -2, 0, 15)
+			local amount = label(slot, tostring(chosen) .. "/" .. tostring(have), 8, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
+			amount.Position = UDim2.new(0, 1, 1, -17)
+			amount.Size = UDim2.new(1, -2, 0, 14)
 			amount.TextXAlignment = Enum.TextXAlignment.Center
 			amount.ZIndex = 4
-			local minus = create("TextButton", {
-				Position = UDim2.new(0, 2, 1, -37), Size = UDim2.fromOffset(17, 15),
-				BackgroundColor3 = Color3.fromRGB(42, 53, 66), BorderSizePixel = 0,
-				Text = "−", TextColor3 = COLORS.Text, TextSize = 11, Font = Enum.Font.GothamBold,
-				AutoButtonColor = true, Active = chosen > 0, ZIndex = 5,
+			local addItem = create("TextButton", {
+				Name = "AddBottle",
+				Position = UDim2.new(0, 0, 0, 0),
+				Size = UDim2.new(1, 0, 1, 0),
+				BackgroundTransparency = 1,
+				Text = "",
+				AutoButtonColor = false,
+				Active = have > chosen and chosen < 99,
+				ZIndex = 5,
 			}, slot)
-			corner(minus, 2)
-			minus.Activated:Connect(function()
-				characterExpSelection[definition.Key] = math.max(0, chosen - 1)
+			addItem.Activated:Connect(function()
+				if chosen >= math.min(have, 99) then return end
+				characterExpSelection[definition.Key] = chosen + 1
 				renderSection(key)
 			end)
-			local plus = create("TextButton", {
-				AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 1, -37),
-				Size = UDim2.fromOffset(17, 15), BackgroundColor3 = Color3.fromRGB(42, 53, 66),
-				BorderSizePixel = 0, Text = "+", TextColor3 = COLORS.Text, TextSize = 11,
-				Font = Enum.Font.GothamBold, AutoButtonColor = true,
-				Active = chosen < math.min(have, 99), ZIndex = 5,
-			}, slot)
-			corner(plus, 2)
-			plus.Activated:Connect(function()
-				characterExpSelection[definition.Key] = math.min(have, 99, chosen + 1)
-				renderSection(key)
-			end)
+			if chosen > 1 then
+				local removeItem = create("TextButton", {
+					Name = "RemoveOneBottle",
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, 3, 0, -3),
+					Size = UDim2.fromOffset(19, 19),
+					BackgroundColor3 = Color3.fromRGB(8, 15, 23),
+					BorderSizePixel = 0,
+					Text = "−",
+					TextColor3 = Color3.fromRGB(255, 255, 255),
+					TextSize = 14,
+					Font = Enum.Font.GothamBold,
+					AutoButtonColor = true,
+					ZIndex = 8,
+				}, slot)
+				corner(removeItem, 4)
+				stroke(removeItem, Color3.fromRGB(205, 216, 226), 0.35)
+				removeItem.Activated:Connect(function()
+					characterExpSelection[definition.Key] = math.max(0, chosen - 1)
+					renderSection(key)
+				end)
+			end
 		end
 		autoSelect.Activated:Connect(function()
 			local remainingEXP = math.max(0, (levelCap - level) * expRequired(level))
@@ -1782,7 +1791,7 @@ local function renderUpgrade(key, owned)
 			end
 			local ok, err = requestAction("AddCharacterExperience", {Character = key, Materials = characterExpSelection})
 			if ok then
-				characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+				characterExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 				refreshGrid()
 				renderSection(key)
 			else
@@ -2078,7 +2087,7 @@ local selectedEchoSlot = "Cost4"
 local selectedResonanceNode = 1
 local selectedSkinKey = nil
 local weaponUpgradeTab = "Level"
-local weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+local weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 local weaponOverlayMode = nil
 
 -- Separate weapon Switch / Upgrade workspaces. They replace the data panel
@@ -2302,7 +2311,7 @@ local function openWeaponSwitch(key)
 		name.ZIndex = 114
 		card.Activated:Connect(function()
 			selectedWeaponKey = weaponKey
-			weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+			weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 			showSelected(weaponKey)
 		end)
 	end
@@ -2425,7 +2434,7 @@ local function openWeaponUpgrade(key)
 			weaponButton(materialPanel, "UPGRADE WEAPON", UDim2.new(0, 0, 0, 266), UDim2.new(1, -8, 0, 42), function()
 				local ok, err = requestAction("AddWeaponExperience", {Character = key, Weapon = weaponKey, Materials = weaponExpSelection})
 				if ok then
-					weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+					weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 					openWeaponUpgrade(key)
 				else
 					weaponOverlayText(materialPanel, "Upgrade failed: " .. tostring(err), UDim2.new(0, 0, 0, 314), UDim2.new(1, 0, 0, 34), 11, COLORS.Red)
@@ -4268,7 +4277,7 @@ function renderSection(key)
 	if staleExpAutoSelect then staleExpAutoSelect:Destroy() end
 	-- Do not carry a pending bottle selection into another section/page.
 	if activeSection ~= "Overview" or overviewPage ~= "Upgrade" then
-		characterExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+		characterExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 		characterExpSelectionKey = nil
 	end
 	clearContent()
@@ -4316,7 +4325,7 @@ local function showCharacter(key)
 	selectedKey = key
 	overviewPage = "Summary"
 	selectedWeaponKey = nil
-	weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+	weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 	selectedSkillKey = nil
 	selectedSubskillIndex = nil
 	forteCurrentRotation = 0
