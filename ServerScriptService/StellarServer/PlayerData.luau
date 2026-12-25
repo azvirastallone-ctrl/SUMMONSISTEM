@@ -43,6 +43,7 @@ local DEFAULT_DATA = {
 	TestWeaponProgressionGranted = false,
 	TestWeaponExpGranted = false,
 	TestCharacterExpBottlesGranted = false,
+	TestCharacterUpgradeMaterialsGranted = false,
 	TestMaxExperienceMaterialsGranted = false,
 	TestForteMaterialsGranted = false,
 	Oro = 0,
@@ -444,6 +445,36 @@ local function MergeDefaults(data)
 		end
 	
 		end
+
+
+	-- Independent one-time Characters test package.
+	-- This does not reset the roster and does not grant or modify weapon materials.
+	if data.TestCharacterUpgradeMaterialsGranted ~= true then
+		data.Inventory = type(data.Inventory) == "table" and data.Inventory or {}
+		for _, itemKey in ipairs({
+			"CharacterExp500",
+			"CharacterExp1000",
+			"CharacterExp3000",
+			"CharacterExp8000",
+			"CharacterExp20000",
+		}) do
+			data.Inventory[itemKey] = math.max(150, tonumber(data.Inventory[itemKey]) or 0)
+		end
+
+		-- Character ascension materials for the current Kafka / March 7th test roster.
+		data.Inventory.AscensionFragment = math.max(200, tonumber(data.Inventory.AscensionFragment) or 0)
+		data.Inventory.ElementCore = math.max(100, tonumber(data.Inventory.ElementCore) or 0)
+		data.Inventory.LimitBreak = math.max(5, tonumber(data.Inventory.LimitBreak) or 0)
+		data.Inventory.KafkaFlower = math.max(100, tonumber(data.Inventory.KafkaFlower) or 0)
+		data.Inventory.March7thFlower = math.max(100, tonumber(data.Inventory.March7thFlower) or 0)
+
+		-- Element-specific Forte materials for Kafka (Electro) and March 7th (Glacio).
+		data.Inventory.ForteMaterial_Electro = math.max(600, tonumber(data.Inventory.ForteMaterial_Electro) or 0)
+		data.Inventory.ForteMaterial_Glacio = math.max(600, tonumber(data.Inventory.ForteMaterial_Glacio) or 0)
+
+		data.Oro = math.max(10000000, tonumber(data.Oro) or 0)
+		data.TestCharacterUpgradeMaterialsGranted = true
+	end
 
 	-- Preserve old saves whose copies previously unlocked nodes automatically.
 	if data.ResonanceMigrationV1 ~= true then
