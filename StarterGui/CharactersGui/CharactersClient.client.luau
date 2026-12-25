@@ -4495,7 +4495,8 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 	end
 
 	local activePlannerTab = "OVERVIEW"
-	local function drawFocusedCharacter()
+	local drawFocusedCharacter
+	drawFocusedCharacter = function()
 		clearPlannerBody()
 		local info = Assets.GetCharacterInfo(focusedKey) or {}
 		local owned = ownedInfo(focusedKey)
@@ -4599,7 +4600,8 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 				text(section, "LEVEL  " .. tostring(level) .. "     ASCENSION  " .. tostring(ascension) .. " / 6",
 					UDim2.fromOffset(12, 92), UDim2.new(1, -24, 0, 26), 14, palette.Ink, Enum.Font.GothamBold)
 			elseif activePlannerTab == "WEAPONS" then
-				text(section, equippedWeapon and tostring(equippedWeapon) or "No equipped weapon",
+				local equippedWeaponKey = owned and owned.EquippedWeapon
+				text(section, equippedWeaponKey and tostring(equippedWeaponKey) or "No equipped weapon",
 					UDim2.fromOffset(12, 92), UDim2.new(1, -24, 0, 26), 13, palette.Ink, Enum.Font.GothamBold)
 			elseif activePlannerTab == "SKILLS" then
 				local skillData = owned and (owned.SkillLevels or owned.Skills) or {}
