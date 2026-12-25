@@ -4486,6 +4486,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 		Size = UDim2.new(0.675, 0, 1, -136),
 		BackgroundTransparency = 1, ZIndex = 132,
 	}, screen)
+	create("Frame", {Name = "PlannerRosterDivider", Position = UDim2.new(0.282, 0, 0, 76), Size = UDim2.new(0, 2, 1, -100), BackgroundColor3 = Color3.fromRGB(220, 231, 236), BackgroundTransparency = 0.18, BorderSizePixel = 0, ZIndex = 133}, screen)
 
 	local focusedKey = selectedKey or characterKeys[1]
 	local activeTab = "OVERVIEW"
@@ -4537,6 +4538,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 				UDim2.new(0, 2, 1, -25), UDim2.new(1, -4, 0, 21), 11, C.white, Enum.Font.GothamBold, Enum.TextXAlignment.Center)
 			card.Activated:Connect(function()
 				focusedKey = characterKey
+				refreshRosterSelection()
 				drawPlanner()
 			end)
 		end
@@ -4560,6 +4562,17 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 	addRosterGroup("FOCUS RESONATORS", featuredKeys, 1)
 	if #remainingOwned > 0 then addRosterGroup("RESONATORS", remainingOwned, 2) end
 	if #remainingPreview > 0 then addRosterGroup("PREVIEW", remainingPreview, 3) end
+
+	local function refreshRosterSelection()
+		for _, descendant in ipairs(rosterScroll:GetDescendants()) do
+			if descendant:IsA("TextButton") and string.sub(descendant.Name, 1, 7) == "Roster_" then
+				local isSelected = descendant.Name == ("Roster_" .. tostring(focusedKey))
+				descendant.BackgroundColor3 = isSelected and Color3.fromRGB(70, 79, 70) or Color3.fromRGB(29, 43, 56)
+				local outline = descendant:FindFirstChildOfClass("UIStroke")
+				if outline then outline.Color = isSelected and C.gold or C.line; outline.Transparency = isSelected and 0.08 or 0.82 end
+			end
+		end
+	end
 
 	local function makeInfoPanel(name, titleValue, position, size)
 		local frame = makePanel(main, name, position, size, C.panel, 0.015)
@@ -4730,6 +4743,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 		end
 	end
 
+	refreshRosterSelection()
 	drawPlanner()
 end)
 
