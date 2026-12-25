@@ -1173,6 +1173,7 @@ local function getDisplayStats(characterKey, owned)
 	if owned and type(owned.Stats) == "table" then
 		stats.Base = owned.Stats.Base or stats.Base
 		stats.NextLevel = owned.Stats.NextLevel or stats.NextLevel
+		stats.NextAscension = owned.Stats.NextAscension or stats.NextAscension
 		stats.Bonus = owned.Stats.Bonus or stats.Bonus
 	end
 	return stats
