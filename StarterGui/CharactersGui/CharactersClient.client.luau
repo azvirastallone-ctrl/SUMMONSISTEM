@@ -1597,6 +1597,12 @@ local function renderUpgrade(key, owned)
 			if ok then refreshGrid() renderSection(key) else note("Ascension failed: " .. tostring(err)) end
 		end
 	else
+		-- Level Up is a separate state from Ascend. Remove the pinned
+		-- ascension-only material UI so it cannot remain visible after switching.
+		local staleAscensionTitle = left:FindFirstChild("AscensionMaterialsTitle")
+		if staleAscensionTitle then staleAscensionTitle:Destroy() end
+		local staleAscensionRow = left:FindFirstChild("AscensionMaterialsRow")
+		if staleAscensionRow then staleAscensionRow:Destroy() end
 		if characterExpSelectionKey ~= key then
 			characterExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 			characterExpSelectionKey = key
