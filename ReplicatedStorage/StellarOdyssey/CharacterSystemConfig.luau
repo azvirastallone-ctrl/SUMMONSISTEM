@@ -178,9 +178,11 @@ Config.Progression.LevelUpCurrency = "Oro"
 -- Values are intentionally shared so inventory stacks remain consistent.
 Config.Progression.ExperiencePerLevel = {Base = 500, PerLevel = 100}
 Config.Progression.ExperienceMaterials = {
-	WeaponExpSmall = 100,
-	WeaponExpMedium = 500,
-	WeaponExpLarge = 2000,
+	CharacterExp500 = 500,
+	CharacterExp1000 = 1000,
+	CharacterExp3000 = 3000,
+	CharacterExp8000 = 8000,
+	CharacterExp20000 = 20000,
 }
 
 -- Weapon progression is separate from Resonator progression.
