@@ -4425,10 +4425,9 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 		item.ZIndex = 126
 		return item
 	end
+	local right
 	local function clearPlannerBody()
-		for _, child in ipairs(planner:GetChildren()) do
-			if child.Name ~= "PlannerRoster" then child:Destroy() end
-		end
+		for _, child in ipairs(right:GetChildren()) do child:Destroy() end
 	end
 
 	local roster = create("ScrollingFrame", {
@@ -4452,7 +4451,7 @@ ascensionPlannerButton.MouseButton1Click:Connect(function()
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, roster)
 
-	local right = create("Frame", {
+	right = create("Frame", {
 		Name = "PlannerMain", Position = UDim2.new(0.285, 2, 0, 0),
 		Size = UDim2.new(0.715, -2, 1, -4),
 		BackgroundTransparency = 1, ZIndex = 124,
