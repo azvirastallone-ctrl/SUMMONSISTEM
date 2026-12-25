@@ -2318,7 +2318,7 @@ local function openWeaponSwitch(key)
 		name.ZIndex = 114
 		card.Activated:Connect(function()
 			selectedWeaponKey = weaponKey
-			weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
+			weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 			showSelected(weaponKey)
 		end)
 	end
@@ -2444,7 +2444,7 @@ local function openWeaponUpgrade(key)
 			weaponButton(materialPanel, "UPGRADE WEAPON", UDim2.new(0, 0, 0, 266), UDim2.new(1, -8, 0, 42), function()
 				local ok, err = requestAction("AddWeaponExperience", {Character = key, Weapon = weaponKey, Materials = weaponExpSelection})
 				if ok then
-					weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
+					weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 					openWeaponUpgrade(key)
 				else
 					weaponOverlayText(materialPanel, "Upgrade failed: " .. tostring(err), UDim2.new(0, 0, 0, 314), UDim2.new(1, 0, 0, 34), 11, COLORS.Red)
@@ -4335,7 +4335,7 @@ local function showCharacter(key)
 	selectedKey = key
 	overviewPage = "Summary"
 	selectedWeaponKey = nil
-	weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
+	weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
 	selectedSkillKey = nil
 	selectedSubskillIndex = nil
 	forteCurrentRotation = 0
