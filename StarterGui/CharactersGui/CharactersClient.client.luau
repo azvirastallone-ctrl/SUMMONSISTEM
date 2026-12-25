@@ -1380,8 +1380,7 @@ local function renderUpgrade(key, owned)
 	local requirement = canAscend and ((Config.Progression.AscensionCosts or {})[nextAscension] or {}) or {}
 	local nextLevel = math.min(level + 1, absoluteMax)
 	local nextLevelStats = currentStats.NextLevel or {}
-	local ascensionRate = tonumber(Config.Progression.AscensionStatBonusRate) or 0.035
-	local limitBreakRate = tonumber(Config.Progression.LimitBreakStatBonusRate) or 0.20
+	local nextAscensionStats = currentStats.NextAscension or {}
 
 	-- Replace the artwork in the exact same responsive image slot used by
 	-- Overview / Weapons / Forte. Keep its original 5:3 sizing and position.
@@ -1491,8 +1490,9 @@ local function renderUpgrade(key, owned)
 		local currentValue = tonumber(baseStats[statKey] or currentStats[statKey]) or 0
 		local previewValue
 		if showingAscension then
-			local rate = nextAscension >= 6 and limitBreakRate or ascensionRate
-			previewValue = currentValue * (1 + rate)
+			-- Use the exact server-side progression formula for the next rank:
+			-- direct ascension bonus plus the stronger level-growth coefficient.
+			previewValue = tonumber(nextAscensionStats[statKey]) or currentValue
 		else
 			previewValue = tonumber(nextLevelStats[statKey])
 		end
