@@ -1754,7 +1754,7 @@ local function renderUpgrade(key, owned)
 		autoSelect.Activated:Connect(function()
 			local remainingEXP = math.max(0, (function()
 				local total = 0
-				for targetLevel = level, absoluteMax - 1 do total += expRequired(targetLevel) end
+				for targetLevel = level, levelCap - 1 do total += expRequired(targetLevel) end
 				return total - (tonumber(owned.Experience) or 0)
 			end)())
 			local autoDefinitions = table.clone(expDefinitions)
