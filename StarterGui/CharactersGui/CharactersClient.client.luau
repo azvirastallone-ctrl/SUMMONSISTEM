@@ -1627,99 +1627,128 @@ local function renderUpgrade(key, owned)
 		for targetLevel = level + 1, projectedLevel do
 			oroCost += math.floor((tonumber(costs.Base) or 0) + targetLevel * (tonumber(costs.PerLevel) or 0))
 		end
-		-- Match the compact square material tiles used by Ascension.
-		-- Keep these fixed above the Upgrade button instead of stretching them
-		-- across the scrolling stat list.
+		-- HSR-style material selector: title, auto-select and three compact item cards.
 		local oldExpTitle = left:FindFirstChild("CharacterExpMaterialsTitle")
 		if oldExpTitle then oldExpTitle:Destroy() end
 		local oldExpRow = left:FindFirstChild("CharacterExpMaterialsRow")
 		if oldExpRow then oldExpRow:Destroy() end
-		local expTitle = label(left, "CHARACTER EXP MATERIALS", 11, COLORS.Gold, Enum.Font.GothamBold)
+		local expTitle = label(left, "SELECT MATERIAL", 12, COLORS.Text, Enum.Font.GothamBold)
 		expTitle.Name = "CharacterExpMaterialsTitle"
-		expTitle.AnchorPoint = Vector2.new(0, 1)
-		expTitle.Position = UDim2.new(0, 8, 1, -157)
-		expTitle.Size = UDim2.new(1, -16, 0, 22)
+		expTitle.AnchorPoint = Vector2.new(0.5, 1)
+		expTitle.Position = UDim2.new(0.5, 0, 1, -151)
+		expTitle.Size = UDim2.new(1, -16, 0, 20)
+		expTitle.TextXAlignment = Enum.TextXAlignment.Center
 		expTitle.ZIndex = 4
+		local autoSelect = create("TextButton", {
+			Name = "CharacterExpAutoSelect",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 1, -130),
+			Size = UDim2.new(0.82, 0, 0, 20),
+			BackgroundColor3 = Color3.fromRGB(37, 48, 61),
+			BorderSizePixel = 0,
+			Text = "AUTO SELECT",
+			TextColor3 = COLORS.Text,
+			TextSize = 10,
+			Font = Enum.Font.GothamMedium,
+			AutoButtonColor = true,
+			ZIndex = 4,
+		}, left)
+		corner(autoSelect, 3)
 		local expMaterialRow = create("Frame", {
 			Name = "CharacterExpMaterialsRow",
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 6, 1, -77),
-			Size = UDim2.new(1, -12, 0, 76),
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.new(0.5, 0, 1, -55),
+			Size = UDim2.new(1, -22, 0, 96),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ZIndex = 2,
 		}, left)
-		local expGap = 8
-		local expSlotWidth = math.max(48, math.min(76, math.floor((left.AbsoluteSize.X - 28 - expGap * 2) / 3)))
+		local expGap = 7
+		local expSlotWidth = math.max(48, math.min(76, math.floor((left.AbsoluteSize.X - 36 - expGap * 2) / 3)))
 		local expGroupWidth = expSlotWidth * 3 + expGap * 2
-		local expStartX = math.max(0, ((left.AbsoluteSize.X - 12) - expGroupWidth) / 2)
+		local expStartX = math.max(0, (expMaterialRow.AbsoluteSize.X - expGroupWidth) / 2)
 		for index, definition in ipairs(expDefinitions) do
 			local have = math.max(0, math.floor(tonumber(inventory[definition.Key]) or 0))
 			local chosen = characterExpSelection[definition.Key]
 			local slot = create("Frame", {
 				Name = "CharacterExp_" .. definition.Key,
 				Position = UDim2.fromOffset(expStartX + (index - 1) * (expSlotWidth + expGap), 0),
-				Size = UDim2.fromOffset(expSlotWidth, 76),
-				BackgroundColor3 = Color3.fromRGB(10, 20, 31),
-				BackgroundTransparency = 0.20,
+				Size = UDim2.fromOffset(expSlotWidth, 96),
+				BackgroundColor3 = Color3.fromRGB(17, 25, 38),
+				BackgroundTransparency = 0.08,
 				BorderSizePixel = 0,
 				ZIndex = 2,
 			}, expMaterialRow)
 			corner(slot, 3)
-			local itemName = label(slot, definition.Name:gsub(" EXP BOTTLE", ""), 8, COLORS.Text, Enum.Font.GothamBold)
-			itemName.Position = UDim2.fromOffset(3, 4)
-			itemName.Size = UDim2.new(1, -6, 0, 24)
-			itemName.TextWrapped = true
-			itemName.TextTruncate = Enum.TextTruncate.AtEnd
-			itemName.TextXAlignment = Enum.TextXAlignment.Center
-			itemName.ZIndex = 3
-			local expValue = label(slot, "+" .. formatNumber(definition.EXP) .. " EXP", 8, definition.Tint, Enum.Font.GothamBold)
-			expValue.Position = UDim2.fromOffset(2, 29)
-			expValue.Size = UDim2.new(1, -4, 0, 12)
-			expValue.TextXAlignment = Enum.TextXAlignment.Center
-			expValue.ZIndex = 3
-			local amount = label(slot, tostring(chosen) .. " / " .. tostring(have), 9, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
-			amount.Position = UDim2.fromOffset(2, 42)
-			amount.Size = UDim2.new(1, -4, 0, 12)
-			amount.TextXAlignment = Enum.TextXAlignment.Center
-			amount.ZIndex = 3
-			local minus = create("TextButton", {
-				Position = UDim2.new(0.5, -22, 1, -18),
-				Size = UDim2.fromOffset(18, 16),
-				BackgroundColor3 = Color3.fromRGB(38, 51, 65),
-				BorderSizePixel = 0,
-				Text = "−",
-				TextColor3 = COLORS.Text,
-				TextSize = 12,
-				Font = Enum.Font.GothamBold,
-				AutoButtonColor = true,
-				Active = chosen > 0,
-				ZIndex = 4,
+			local edge = create("UIStroke", {Color = chosen > 0 and definition.Tint or Color3.fromRGB(83, 96, 111), Transparency = chosen > 0 and 0.12 or 0.45, Thickness = 1}, slot)
+			-- Temporary bottle illustration built from UI shapes until final item art is supplied.
+			local bottleNeck = create("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 9),
+				Size = UDim2.fromOffset(10, 10), BackgroundColor3 = definition.Tint,
+				BorderSizePixel = 0, Rotation = 0, ZIndex = 3,
 			}, slot)
-			corner(minus, 3)
+			corner(bottleNeck, 2)
+			local bottleBody = create("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 17),
+				Size = UDim2.fromOffset(25, 34), BackgroundColor3 = definition.Tint,
+				BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 3,
+			}, slot)
+			corner(bottleBody, 6)
+			create("Frame", {
+				Position = UDim2.new(0, 5, 0, 5), Size = UDim2.new(0, 4, 1, -10),
+				BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.38,
+				BorderSizePixel = 0, ZIndex = 4,
+			}, bottleBody)
+			local bottleBand = create("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.58, 0),
+				Size = UDim2.new(1, -4, 0, 7), BackgroundColor3 = Color3.fromRGB(230, 239, 245),
+				BackgroundTransparency = 0.18, BorderSizePixel = 0, ZIndex = 4,
+			}, bottleBody)
+			corner(bottleBand, 2)
+			local expValue = label(slot, "+" .. formatNumber(definition.EXP), 8, definition.Tint, Enum.Font.GothamBold)
+			expValue.Position = UDim2.new(0, 1, 0, 53)
+			expValue.Size = UDim2.new(1, -2, 0, 12)
+			expValue.TextXAlignment = Enum.TextXAlignment.Center
+			expValue.ZIndex = 4
+			local amount = label(slot, tostring(chosen) .. "/" .. tostring(have), 9, Color3.fromRGB(241, 211, 115), Enum.Font.GothamBold)
+			amount.Position = UDim2.new(0, 1, 1, -18)
+			amount.Size = UDim2.new(1, -2, 0, 15)
+			amount.TextXAlignment = Enum.TextXAlignment.Center
+			amount.ZIndex = 4
+			local minus = create("TextButton", {
+				Position = UDim2.new(0, 2, 1, -37), Size = UDim2.fromOffset(17, 15),
+				BackgroundColor3 = Color3.fromRGB(42, 53, 66), BorderSizePixel = 0,
+				Text = "−", TextColor3 = COLORS.Text, TextSize = 11, Font = Enum.Font.GothamBold,
+				AutoButtonColor = true, Active = chosen > 0, ZIndex = 5,
+			}, slot)
+			corner(minus, 2)
 			minus.Activated:Connect(function()
 				characterExpSelection[definition.Key] = math.max(0, chosen - 1)
 				renderSection(key)
 			end)
 			local plus = create("TextButton", {
-				Position = UDim2.new(0.5, 4, 1, -18),
-				Size = UDim2.fromOffset(18, 16),
-				BackgroundColor3 = Color3.fromRGB(38, 51, 65),
-				BorderSizePixel = 0,
-				Text = "+",
-				TextColor3 = COLORS.Text,
-				TextSize = 12,
-				Font = Enum.Font.GothamBold,
-				AutoButtonColor = true,
-				Active = chosen < math.min(have, 99),
-				ZIndex = 4,
+				AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 1, -37),
+				Size = UDim2.fromOffset(17, 15), BackgroundColor3 = Color3.fromRGB(42, 53, 66),
+				BorderSizePixel = 0, Text = "+", TextColor3 = COLORS.Text, TextSize = 11,
+				Font = Enum.Font.GothamBold, AutoButtonColor = true,
+				Active = chosen < math.min(have, 99), ZIndex = 5,
 			}, slot)
-			corner(plus, 3)
+			corner(plus, 2)
 			plus.Activated:Connect(function()
 				characterExpSelection[definition.Key] = math.min(have, 99, chosen + 1)
 				renderSection(key)
 			end)
 		end
+		autoSelect.Activated:Connect(function()
+			local remainingEXP = math.max(0, (levelCap - level) * expRequired(level))
+			for _, definition in ipairs(expDefinitions) do
+				local have = math.max(0, math.floor(tonumber(inventory[definition.Key]) or 0))
+				local amount = math.min(have, 99, math.ceil(remainingEXP / definition.EXP))
+				characterExpSelection[definition.Key] = amount
+				remainingEXP = math.max(0, remainingEXP - amount * definition.EXP)
+			end
+			renderSection(key)
+		end)
 		local currentRequired = expRequired(level)
 		local currentEXP = tonumber(owned.Experience) or 0
 		local expSummary = label(content,
