@@ -4666,7 +4666,7 @@ local sectionWaveSeparation = sectionWaveTarget
 local function makeTab(sectionKey)
 	local selected = activeSection == sectionKey
 	local hasSectionArtwork = Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[sectionKey]) ~= ""
-	local isArtworkSection = (sectionKey == "Overview" or sectionKey == "Weapon") and hasSectionArtwork
+	local isArtworkSection = (sectionKey == "Overview" or sectionKey == "Weapon" or sectionKey == "Forte") and hasSectionArtwork
 	local button = create("TextButton", {
 		Name = sectionKey,
 		Size = UDim2.fromOffset(46, 46),
@@ -4713,7 +4713,7 @@ local function makeTab(sectionKey)
 		for _, tabButton in ipairs(tabs:GetChildren()) do
 			if tabButton:IsA("TextButton") then
 				local isSelected = tabButton.Name == sectionKey
-				local isArtworkSectionTab = (tabButton.Name == "Overview" or tabButton.Name == "Weapon") and Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[tabButton.Name]) ~= ""
+				local isArtworkSectionTab = (tabButton.Name == "Overview" or tabButton.Name == "Weapon" or tabButton.Name == "Forte") and Assets.Image(((Assets.CharacterUI or {}).SectionIcons or {})[tabButton.Name]) ~= ""
 				tabButton.BackgroundColor3 = isSelected and Color3.fromRGB(53, 48, 37) or Color3.fromRGB(7, 13, 20)
 				tabButton.BackgroundTransparency = isArtworkSectionTab and 1 or (isSelected and 0.08 or 0.42)
 				tabButton.TextColor3 = isSelected and Color3.fromRGB(255, 240, 190) or Color3.fromRGB(159, 179, 196)
