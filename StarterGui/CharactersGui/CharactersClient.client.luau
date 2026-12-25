@@ -1728,7 +1728,7 @@ local function renderUpgrade(key, owned)
 				characterExpSelection[definition.Key] = chosen + 1
 				renderSection(key)
 			end)
-			if chosen > 1 then
+			if chosen > 0 then
 				local removeItem = create("TextButton", {
 					Name = "RemoveOneBottle",
 					AnchorPoint = Vector2.new(1, 0),
