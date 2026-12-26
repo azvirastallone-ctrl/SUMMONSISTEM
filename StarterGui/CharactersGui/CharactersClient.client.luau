@@ -2242,6 +2242,10 @@ local function openWeaponSwitch(key)
 	corner(detailPanel,4);stroke(detailPanel,Color3.fromRGB(143,164,184),0.84)
 
 	local function showSelected(weaponKey)
+		if selectedWeaponKey~=weaponKey then
+			weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
+			weaponFodderSelection={}
+		end
 		selectedWeaponKey=weaponKey
 		for _,child in ipairs(artStage:GetChildren()) do child:Destroy() end
 		for _,child in ipairs(detailPanel:GetChildren()) do child:Destroy() end
@@ -2353,6 +2357,12 @@ local function openWeaponUpgrade(key)
 		local count = tonumber((archiveData.Weapons or {})[candidate]) or 0
 		return math.max(0, count - (isEquippedWeapon(candidate) and 1 or 0))
 	end
+	local function selectedWeaponEXP()
+		local total=0
+		for _,def in ipairs(bottleDefs) do total+=(tonumber(weaponExpSelection[def.Key]) or 0)*def.Value end
+		for candidate,amount in pairs(weaponFodderSelection) do total+=(tonumber(amount) or 0)*getFodderExp(candidate) end
+		return total
+	end
 
 	local header = weaponOverlayText(weaponOverlayBody, "WEAPON UPGRADE", UDim2.new(0.025, 0, 0.005, 0), UDim2.new(0.52, 0, 0, 30), 19, COLORS.Text, Enum.Font.GothamBold)
 	header.ZIndex = 114
@@ -2397,7 +2407,7 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(row,def.Name,UDim2.fromOffset(50,0),UDim2.new(0.38,0,1,0),11,COLORS.Text,Enum.Font.GothamMedium)
 			weaponOverlayText(row,tostring(chosen).." / "..tostring(have),UDim2.new(0.51,0,0,0),UDim2.new(0.22,0,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
 			weaponButton(row,"−",UDim2.new(0.75,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() weaponExpSelection[def.Key]=math.max(0,chosen-1); openWeaponUpgrade(key) end,chosen>0)
-			weaponButton(row,"+",UDim2.new(0.87,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() if selectedEXP+def.Value<=remainingWeaponEXP() then weaponExpSelection[def.Key]=math.min(have,999,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and chosen<999 and selectedEXP+def.Value<=remainingWeaponEXP())
+			weaponButton(row,"+",UDim2.new(0.87,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() if selectedWeaponEXP()+def.Value<=remainingWeaponEXP() then weaponExpSelection[def.Key]=math.min(have,999,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and chosen<999 and selectedEXP+def.Value<=remainingWeaponEXP())
 		end
 		local fodderHeader=weaponOverlayText(expPanel,"WEAPONS TO CONSUME",UDim2.new(0,0,0,0),UDim2.new(1,0,0,22),11,COLORS.Gold,Enum.Font.GothamBold)
 		fodderHeader.LayoutOrder=8
@@ -2424,9 +2434,10 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(row,(candidateInfo.Name or candidate).."  +"..getFodderExp(candidate),UDim2.fromOffset(49,0),UDim2.new(0.45,0,1,0),10,COLORS.Text,Enum.Font.GothamMedium)
 			weaponOverlayText(row,tostring(chosen).." / "..tostring(have),UDim2.new(0.57,0,0,0),UDim2.new(0.18,0,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
 			weaponButton(row,"−",UDim2.new(0.77,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() weaponFodderSelection[candidate]=math.max(0,chosen-1); openWeaponUpgrade(key) end,chosen>0)
-			weaponButton(row,"+",UDim2.new(0.88,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() if selectedEXP+getFodderExp(candidate)<=remainingWeaponEXP() then weaponFodderSelection[candidate]=math.min(have,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and selectedEXP+getFodderExp(candidate)<=remainingWeaponEXP())
+			weaponButton(row,"+",UDim2.new(0.88,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() if selectedWeaponEXP()+getFodderExp(candidate)<=remainingWeaponEXP() then weaponFodderSelection[candidate]=math.min(have,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and selectedEXP+getFodderExp(candidate)<=remainingWeaponEXP())
 		end
 		local auto=weaponButton(details,"AUTO SELECT",UDim2.new(0,12,1,-100),UDim2.new(0.47,-8,0,34),function()
+			weaponFodderSelection={}
 			local remaining=remainingWeaponEXP()
 			for _,def in ipairs({bottleDefs[5],bottleDefs[4],bottleDefs[3],bottleDefs[2],bottleDefs[1]}) do
 				local amount=math.min(tonumber(inventory[def.Key]) or 0,999,math.floor(remaining/def.Value))
