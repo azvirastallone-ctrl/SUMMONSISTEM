@@ -2322,6 +2322,15 @@ local function openWeaponUpgrade(key)
 	local inventory = archiveData.Inventory or {}
 	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
 	local cap = weaponLevelCap(progress.Ascension)
+	local weaponCapsForEXP=(Config.WeaponProgression or {}).LevelCapByAscension or {15,30,45,60,75,90}
+	local absoluteWeaponMaxForEXP=tonumber(weaponCapsForEXP[#weaponCapsForEXP]) or 90
+	local function remainingWeaponEXP()
+		local remaining=-(tonumber(progress.Experience) or 0)
+		for level=progress.Level,cap-1 do
+			remaining+=Config.GetExperienceRequired(level,absoluteWeaponMaxForEXP,(Config.WeaponProgression or {}).ExperiencePerLevel or {})
+		end
+		return math.max(0,remaining)
+	end
 	local bottleDefs = {
 		{Key="CharacterExp500", Name="500 EXP", Value=500, Image="120124755693014"},
 		{Key="CharacterExp1000", Name="1,000 EXP", Value=1000, Image="115457885257763"},
@@ -2388,7 +2397,7 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(row,def.Name,UDim2.fromOffset(50,0),UDim2.new(0.38,0,1,0),11,COLORS.Text,Enum.Font.GothamMedium)
 			weaponOverlayText(row,tostring(chosen).." / "..tostring(have),UDim2.new(0.51,0,0,0),UDim2.new(0.22,0,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
 			weaponButton(row,"−",UDim2.new(0.75,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() weaponExpSelection[def.Key]=math.max(0,chosen-1); openWeaponUpgrade(key) end,chosen>0)
-			weaponButton(row,"+",UDim2.new(0.87,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() weaponExpSelection[def.Key]=math.min(have,999,chosen+1); openWeaponUpgrade(key) end,chosen<have and chosen<999)
+			weaponButton(row,"+",UDim2.new(0.87,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() if selectedEXP+def.Value<=remainingWeaponEXP() then weaponExpSelection[def.Key]=math.min(have,999,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and chosen<999 and selectedEXP+def.Value<=remainingWeaponEXP())
 		end
 		local fodderHeader=weaponOverlayText(expPanel,"WEAPONS TO CONSUME",UDim2.new(0,0,0,0),UDim2.new(1,0,0,22),11,COLORS.Gold,Enum.Font.GothamBold)
 		fodderHeader.LayoutOrder=8
@@ -2415,11 +2424,21 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(row,(candidateInfo.Name or candidate).."  +"..getFodderExp(candidate),UDim2.fromOffset(49,0),UDim2.new(0.45,0,1,0),10,COLORS.Text,Enum.Font.GothamMedium)
 			weaponOverlayText(row,tostring(chosen).." / "..tostring(have),UDim2.new(0.57,0,0,0),UDim2.new(0.18,0,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
 			weaponButton(row,"−",UDim2.new(0.77,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() weaponFodderSelection[candidate]=math.max(0,chosen-1); openWeaponUpgrade(key) end,chosen>0)
-			weaponButton(row,"+",UDim2.new(0.88,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() weaponFodderSelection[candidate]=math.min(have,chosen+1); openWeaponUpgrade(key) end,chosen<have)
+			weaponButton(row,"+",UDim2.new(0.88,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() if selectedEXP+getFodderExp(candidate)<=remainingWeaponEXP() then weaponFodderSelection[candidate]=math.min(have,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and selectedEXP+getFodderExp(candidate)<=remainingWeaponEXP())
 		end
 		local auto=weaponButton(details,"AUTO SELECT",UDim2.new(0,12,1,-100),UDim2.new(0.47,-8,0,34),function()
-			for _,def in ipairs(bottleDefs) do weaponExpSelection[def.Key]=math.min(tonumber(inventory[def.Key]) or 0,999) end
-			for _,candidate in ipairs(fodderKeys) do weaponFodderSelection[candidate]=ownedFodderCount(candidate) end
+			local remaining=remainingWeaponEXP()
+			for _,def in ipairs({bottleDefs[5],bottleDefs[4],bottleDefs[3],bottleDefs[2],bottleDefs[1]}) do
+				local amount=math.min(tonumber(inventory[def.Key]) or 0,999,math.floor(remaining/def.Value))
+				weaponExpSelection[def.Key]=amount
+				remaining-=amount*def.Value
+			end
+			for _,candidate in ipairs(fodderKeys) do
+				local expPerWeapon=getFodderExp(candidate)
+				local amount=math.min(ownedFodderCount(candidate),math.floor(remaining/expPerWeapon))
+				weaponFodderSelection[candidate]=amount
+				remaining-=amount*expPerWeapon
+			end
 			openWeaponUpgrade(key)
 		end,true)
 		auto.BackgroundColor3=Color3.fromRGB(15,25,35); auto.BackgroundTransparency=0.18; auto.TextColor3=COLORS.Text
@@ -4288,7 +4307,8 @@ local function showCharacter(key)
 	selectedKey = key
 	overviewPage = "Summary"
 	selectedWeaponKey = nil
-	weaponExpSelection = {WeaponExpSmall = 0, WeaponExpMedium = 0, WeaponExpLarge = 0}
+	weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
+	weaponFodderSelection = {}
 	selectedSkillKey = nil
 	selectedSubskillIndex = nil
 	forteCurrentRotation = 0
