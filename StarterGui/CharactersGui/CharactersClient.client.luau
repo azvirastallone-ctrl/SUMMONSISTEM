@@ -2111,7 +2111,7 @@ local weaponOverlay = create("Frame", {
 	Position = UDim2.fromScale(0, 0),
 	Size = UDim2.fromScale(1, 1),
 	BackgroundColor3 = Color3.fromRGB(3, 8, 16),
-	BackgroundTransparency = 0.38,
+	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	Active = true,
 	Visible = false,
@@ -2139,8 +2139,8 @@ corner(weaponOverlayClose, 21)
 stroke(weaponOverlayClose, Color3.fromRGB(188, 207, 223), 0.65)
 local weaponOverlayBody = create("Frame", {
 	Name = "WeaponWorkspaceBody",
-	Position = UDim2.new(0.035, 0, 0.105, 0),
-	Size = UDim2.new(0.93, 0, 0.84, 0),
+	Position = UDim2.fromScale(0, 0),
+	Size = UDim2.fromScale(1, 1),
 	BackgroundTransparency = 1,
 	ZIndex = 111,
 }, weaponOverlay)
@@ -2188,113 +2188,207 @@ local function weaponOverlayText(parent, textValue, position, size, textSize, co
 	return item
 end
 
+local savedWeaponStagePosition = stage.Position
+local savedWeaponStageSize = stage.Size
+local savedWeaponStageVisible = stage.Visible
+local savedCharacterViewportVisible = characterViewport.Visible
+local savedStageArtworkVisible = stageArtwork.Visible
+local savedStageBackgroundVisible = stageBackground.Visible
+
+local function clearWeaponWorkspace()
+	for _, child in ipairs(weaponOverlayBody:GetChildren()) do
+		if child:IsA("GuiObject") then child:Destroy() end
+	end
+end
+
+local function prepareWeaponWorkspace(mode, titleText)
+	weaponOverlayMode = mode
+	weaponOverlay.Visible = true
+	weaponOverlay.Active = true
+	weaponOverlayTitle.Text = titleText
+	weaponOverlayTitle.Visible = true
+	weaponOverlayTitle.Position = UDim2.new(0.045, 0, 0.035, 0)
+	weaponOverlayTitle.Size = UDim2.new(0.55, 0, 0, 36)
+	weaponOverlayTitle.ZIndex = 82
+	weaponOverlayClose.Visible = true
+	weaponOverlayClose.ZIndex = 83
+	weaponOverlayBody.Visible = true
+	weaponOverlayBody.ZIndex = 81
+	tabs.Visible = false
+	grid.Visible = false
+	left.Visible = false
+	sectionContent.Visible = false
+	previousCharacter.Visible = false
+	nextCharacter.Visible = false
+	clearWeaponWorkspace()
+end
+
 local function hideWeaponOverlay()
 	weaponOverlay.Visible = false
 	weaponOverlayMode = nil
+	weaponOverlayTitle.Visible = false
 	tabs.Visible = true
 	grid.Visible = true
 	left.Visible = true
 	sectionContent.Visible = false
+	stage.Position = savedWeaponStagePosition
+	stage.Size = savedWeaponStageSize
+	stage.Visible = savedWeaponStageVisible
+	characterViewport.Visible = savedCharacterViewportVisible
+	stageArtwork.Visible = savedStageArtworkVisible
+	stageBackground.Visible = savedStageBackgroundVisible
+end
+
+local function weaponRarityColor(rarity)
+	rarity = tonumber(rarity) or 3
+	if rarity >= 5 then return Color3.fromRGB(242, 205, 132) end
+	if rarity == 4 then return Color3.fromRGB(190, 164, 226) end
+	return Color3.fromRGB(151, 190, 215)
+end
+
+local function weaponArtFor(key)
+	local art = Assets.GetWeaponArt(key, "Full")
+	if art == "" then art = Assets.GetWeaponArt(key, "Artwork") end
+	if art == "" then art = Assets.GetWeaponArt(key, "Portrait") end
+	if art == "" then art = Assets.GetWeaponArt(key, "Icon") end
+	return art
 end
 
 local function openWeaponSwitch(key)
 	if not key or not Assets.GetCharacterInfo(key) then return end
-	weaponOverlayMode="Switch"
-	weaponOverlay.Visible=true
-	weaponOverlay.Active=true
-	weaponOverlayTitle.Visible=false
-	weaponOverlayBody.Visible=true
-	tabs.Visible=false
-	grid.Visible=false
-	left.Visible=false
-	sectionContent.Visible=false
-	for _,child in ipairs(weaponOverlayBody:GetChildren()) do child:Destroy() end
+	prepareWeaponWorkspace("Switch", "Weapon Switch")
+	stage.Visible = true
+	stage.Position = UDim2.new(0.255, 0, 0.02, 0)
+	stage.Size = UDim2.new(0.49, 0, 0.96, 0)
+	stageArtwork.Visible = false
+	stageBackground.Visible = true
+	renderViewport(key)
 
-	local characterInfo=Assets.GetCharacterInfo(key)
-	local characterClass=characterInfo and characterInfo.Class
-	local weaponKeys={}
-	for weaponKey,count in pairs(archiveData.Weapons or {}) do
-		local info=Assets.GetWeaponInfo(weaponKey)
-		local compatible=info and (not characterClass or characterClass=="" or not info.Class or info.Class=="" or info.Class==characterClass)
-		if (tonumber(count) or 0)>0 and compatible then table.insert(weaponKeys,weaponKey) end
+	local characterInfo = Assets.GetCharacterInfo(key)
+	local characterClass = characterInfo and characterInfo.Class
+	local weaponKeys = {}
+	for weaponKey, count in pairs(archiveData.Weapons or {}) do
+		local info = Assets.GetWeaponInfo(weaponKey)
+		local compatible = info and (not characterClass or characterClass == "" or not info.Class or info.Class == "" or info.Class == characterClass)
+		if (tonumber(count) or 0) > 0 and compatible then
+			table.insert(weaponKeys, weaponKey)
+		end
 	end
-	table.sort(weaponKeys,function(a,b)
-		local ia,ib=Assets.GetWeaponInfo(a),Assets.GetWeaponInfo(b)
-		if (tonumber(ia.Rarity) or 0)==(tonumber(ib.Rarity) or 0) then return tostring(ia.Name)<tostring(ib.Name) end
-		return (tonumber(ia.Rarity) or 0)>(tonumber(ib.Rarity) or 0)
+	table.sort(weaponKeys, function(a, b)
+		local ia, ib = Assets.GetWeaponInfo(a), Assets.GetWeaponInfo(b)
+		if (tonumber(ia.Rarity) or 0) == (tonumber(ib.Rarity) or 0) then
+			return tostring(ia.Name) < tostring(ib.Name)
+		end
+		return (tonumber(ia.Rarity) or 0) > (tonumber(ib.Rarity) or 0)
 	end)
-	local equipped=(ownedInfo(key) or {}).EquippedWeapon
-	if not selectedWeaponKey or not table.find(weaponKeys,selectedWeaponKey) then selectedWeaponKey=equipped or weaponKeys[1] end
+	local equipped = (ownedInfo(key) or {}).EquippedWeapon
+	if not selectedWeaponKey or not table.find(weaponKeys, selectedWeaponKey) then
+		selectedWeaponKey = equipped or weaponKeys[1]
+	end
 
-	weaponOverlayText(weaponOverlayBody,"WEAPON SWITCH",UDim2.new(0.025,0,0.005,0),UDim2.new(0.5,0,0,30),19,COLORS.Text,Enum.Font.GothamBold)
-	weaponOverlayText(weaponOverlayBody,"SELECT A WEAPON",UDim2.new(0.025,0,0.052,0),UDim2.new(0.23,0,0,22),11,COLORS.Muted,Enum.Font.GothamBold)
-	local listPanel=create("ScrollingFrame",{
-		Name="WeaponInventoryGrid",Position=UDim2.new(0.015,0,0.09,0),Size=UDim2.new(0.245,0,0.84,0),
-		BackgroundColor3=Color3.fromRGB(5,12,21),BackgroundTransparency=0.25,BorderSizePixel=0,
-		ScrollBarThickness=3,ScrollBarImageColor3=COLORS.Muted,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,ZIndex=112,
-	},weaponOverlayBody)
-	corner(listPanel,4);stroke(listPanel,Color3.fromRGB(143,164,184),0.88)
-	create("UIPadding",{PaddingTop=UDim.new(0,8),PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,8),PaddingBottom=UDim.new(0,8)},listPanel)
-	create("UIGridLayout",{CellSize=UDim2.new(0,92,0,112),CellPadding=UDim2.fromOffset(7,7),SortOrder=Enum.SortOrder.LayoutOrder},listPanel)
+	weaponOverlayText(weaponOverlayBody, "Select a Weapon:", UDim2.new(0.038, 0, 0.115, 0), UDim2.new(0.19, 0, 0, 28), 14, COLORS.Text, Enum.Font.GothamBold)
+	local listPanel = create("ScrollingFrame", {
+		Name = "WeaponInventoryGrid",
+		Position = UDim2.new(0.038, 0, 0.155, 0),
+		Size = UDim2.new(0.205, 0, 0.72, 0),
+		BackgroundTransparency = 1, BorderSizePixel = 0,
+		ScrollBarThickness = 3, ScrollBarImageColor3 = COLORS.Muted,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ZIndex = 82,
+	}, weaponOverlayBody)
+	create("UIGridLayout", {
+		CellSize = UDim2.new(0.305, 0, 0, 122),
+		CellPadding = UDim2.new(0.035, 0, 0, 9),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, listPanel)
 
-	local artStage=create("Frame",{Name="WeaponPreviewStage",Position=UDim2.new(0.275,0,0.04,0),Size=UDim2.new(0.43,0,0.88,0),BackgroundTransparency=1,ZIndex=112},weaponOverlayBody)
-	local detailPanel=create("Frame",{Name="WeaponSelectedDetails",AnchorPoint=Vector2.new(1,0),Position=UDim2.new(0.99,0,0.07,0),Size=UDim2.new(0.265,0,0.82,0),BackgroundColor3=Color3.fromRGB(5,12,21),BackgroundTransparency=0.34,BorderSizePixel=0,ZIndex=112},weaponOverlayBody)
-	corner(detailPanel,4);stroke(detailPanel,Color3.fromRGB(143,164,184),0.84)
+	local detailPanel = create("Frame", {
+		Name = "WeaponSelectedDetails",
+		Position = UDim2.new(0.765, 0, 0.14, 0),
+		Size = UDim2.new(0.205, 0, 0.73, 0),
+		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 82,
+	}, weaponOverlayBody)
 
 	local function showSelected(weaponKey)
-		if selectedWeaponKey~=weaponKey then
-			weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
-			weaponFodderSelection={}
+		if selectedWeaponKey ~= weaponKey then
+			weaponExpSelection = {CharacterExp500=0, CharacterExp1000=0, CharacterExp3000=0, CharacterExp8000=0, CharacterExp20000=0}
+			weaponFodderSelection = {}
 		end
-		selectedWeaponKey=weaponKey
-		for _,child in ipairs(artStage:GetChildren()) do child:Destroy() end
-		for _,child in ipairs(detailPanel:GetChildren()) do child:Destroy() end
-		local info=Assets.GetWeaponInfo(weaponKey)
-		local prog=weaponProgressFor(weaponKey)
+		selectedWeaponKey = weaponKey
+		for _, child in ipairs(detailPanel:GetChildren()) do child:Destroy() end
+		local info = Assets.GetWeaponInfo(weaponKey)
 		if not info then return end
-		local rarity=tonumber(info.Rarity) or 3
-		local rarityColor=rarity>=5 and Color3.fromRGB(242,205,132) or (rarity==4 and Color3.fromRGB(190,164,226) or Color3.fromRGB(151,190,215))
-		local full=Assets.GetWeaponArt(weaponKey,"Full")
-		if full=="" then full=Assets.GetWeaponArt(weaponKey,"Artwork") end
-		if full=="" then full=Assets.GetWeaponArt(weaponKey,"Portrait") end
-		if full=="" then full=Assets.GetWeaponArt(weaponKey,"Icon") end
-		create("ImageLabel",{Name="SelectedWeaponArtwork",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.49),Size=UDim2.fromScale(0.94,0.88),BackgroundTransparency=1,Image=full,ScaleType=Enum.ScaleType.Fit,ZIndex=113},artStage)
-		weaponOverlayText(detailPanel,string.upper(info.Name or weaponKey),UDim2.fromOffset(14,14),UDim2.new(1,-28,0,48),17,rarityColor,Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel,rarity.." STAR WEAPON   •   "..(equipped==weaponKey and "EQUIPPED" or "NOT EQUIPPED"),UDim2.fromOffset(14,64),UDim2.new(1,-28,0,24),10,COLORS.Muted,Enum.Font.GothamMedium)
-		weaponOverlayText(detailPanel,"Lv. "..prog.Level.."/"..prog.MaxLevel,UDim2.fromOffset(14,100),UDim2.new(1,-28,0,26),15,COLORS.Text,Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel,"ATK     "..formatNumber(prog.BaseATK),UDim2.fromOffset(14,136),UDim2.new(1,-28,0,24),13,COLORS.Text,Enum.Font.GothamSemibold)
-		weaponOverlayText(detailPanel,tostring(prog.SecondaryStatName or info.SecondaryStatName or "SECONDARY STAT").."     "..tostring(prog.SecondaryStatValue or "—"),UDim2.fromOffset(14,166),UDim2.new(1,-28,0,34),11,COLORS.Text,Enum.Font.GothamMedium)
-		weaponOverlayText(detailPanel,"Rank "..prog.Rank.."  "..tostring(info.PassiveName or "Weapon Skill"),UDim2.fromOffset(14,214),UDim2.new(1,-28,0,28),12,COLORS.Gold,Enum.Font.GothamBold)
-		local desc=weaponOverlayText(detailPanel,info.Description or "",UDim2.fromOffset(14,248),UDim2.new(1,-28,0,0),11,COLORS.Muted,Enum.Font.Gotham)
-		desc.AutomaticSize=Enum.AutomaticSize.Y
-		desc.TextYAlignment=Enum.TextYAlignment.Top
-		local switch=weaponButton(detailPanel,equipped==weaponKey and "CURRENTLY EQUIPPED" or "SWITCH",UDim2.new(0,12,1,-98),UDim2.new(1,-24,0,40),function()
-			local ok,err=requestAction("EquipWeapon",{Character=key,Weapon=weaponKey})
-			if ok then selectedWeaponKey=weaponKey; refreshGrid(); renderSection(key); hideWeaponOverlay()
-			else weaponOverlayText(detailPanel,err=="WeaponPathMismatch" and "This weapon belongs to a different Path." or ("Could not switch: "..tostring(err)),UDim2.new(0,12,1,-128),UDim2.new(1,-24,0,24),10,COLORS.Red) end
-		end,equipped~=weaponKey)
-		local upgrade=weaponButton(detailPanel,"UPGRADE",UDim2.new(0,12,1,-50),UDim2.new(1,-24,0,40),function()
-			weaponUpgradeTab="Level";openWeaponUpgrade(key)
-		end,true)
+		local progress = weaponProgressFor(weaponKey)
+		local rarity = tonumber(info.Rarity) or 3
+		local rarityColor = weaponRarityColor(rarity)
+
+		weaponOverlayText(detailPanel, info.Name or weaponKey, UDim2.new(0, 0, 0, 4), UDim2.new(1, 0, 0, 42), 19, rarityColor, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, rarity .. " STAR WEAPON", UDim2.new(0, 0, 0, 47), UDim2.new(1, 0, 0, 20), 10, COLORS.Muted, Enum.Font.GothamMedium)
+		weaponOverlayText(detailPanel, tostring(progress.Level) .. "/" .. tostring(progress.MaxLevel or weaponLevelCap(progress.Ascension)), UDim2.new(0, 0, 0, 78), UDim2.new(1, 0, 0, 25), 17, COLORS.Text, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, "✦  ✦  ✦  ✦  ✦", UDim2.new(0, 0, 0, 104), UDim2.new(1, 0, 0, 22), 13, rarityColor, Enum.Font.Gotham)
+		weaponOverlayText(detailPanel, "ATK", UDim2.new(0, 0, 0, 145), UDim2.new(0.5, 0, 0, 25), 13, COLORS.Text, Enum.Font.GothamSemibold)
+		local atk = weaponOverlayText(detailPanel, formatNumber(progress.BaseATK), UDim2.new(0.5, 0, 0, 145), UDim2.new(0.5, 0, 0, 25), 13, COLORS.Text, Enum.Font.GothamBold)
+		atk.TextXAlignment = Enum.TextXAlignment.Right
+		local statName = tostring(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY STAT")
+		weaponOverlayText(detailPanel, statName, UDim2.new(0, 0, 0, 176), UDim2.new(0.58, 0, 0, 24), 11, COLORS.Text, Enum.Font.GothamMedium)
+		local statValue = weaponOverlayText(detailPanel, tostring(progress.SecondaryStatValue or "—"), UDim2.new(0.58, 0, 0, 176), UDim2.new(0.42, 0, 0, 24), 11, COLORS.Text, Enum.Font.GothamBold)
+		statValue.TextXAlignment = Enum.TextXAlignment.Right
+		weaponOverlayText(detailPanel, "Rank " .. tostring(progress.Rank) .. "  " .. tostring(info.PassiveName or "Weapon Skill"), UDim2.new(0, 0, 0, 221), UDim2.new(1, 0, 0, 25), 12, COLORS.Gold, Enum.Font.GothamBold)
+		local desc = weaponOverlayText(detailPanel, info.Description or "", UDim2.new(0, 0, 0, 253), UDim2.new(1, 0, 0, 0), 11, COLORS.Muted, Enum.Font.Gotham)
+		desc.AutomaticSize = Enum.AutomaticSize.Y
+		desc.TextYAlignment = Enum.TextYAlignment.Top
+
+		weaponButton(detailPanel, equipped == weaponKey and "EQUIPPED" or "SWITCH", UDim2.new(0, 0, 1, -52), UDim2.new(0.48, -5, 0, 40), function()
+			local ok, err = requestAction("EquipWeapon", {Character=key, Weapon=weaponKey})
+			if ok then
+				selectedWeaponKey = weaponKey
+				refreshGrid()
+				hideWeaponOverlay()
+				renderSection(key)
+			else
+				weaponOverlayText(detailPanel, err == "WeaponPathMismatch" and "This weapon belongs to a different Path." or ("Could not switch: " .. tostring(err)), UDim2.new(0, 0, 1, -82), UDim2.new(1, 0, 0, 25), 10, COLORS.Red)
+			end
+		end, equipped ~= weaponKey)
+		weaponButton(detailPanel, "UPGRADE", UDim2.new(0.52, 5, 1, -52), UDim2.new(0.48, -5, 0, 40), function()
+			weaponUpgradeTab = "Level"
+			openWeaponUpgrade(key)
+		end, true)
 	end
 
-	for index,weaponKey in ipairs(weaponKeys) do
-		local info=Assets.GetWeaponInfo(weaponKey)
-		local rarity=tonumber(info.Rarity) or 3
-		local rarityColor=rarity>=5 and Color3.fromRGB(235,204,135) or (rarity==4 and Color3.fromRGB(173,146,220) or Color3.fromRGB(133,183,208))
-		local card=create("TextButton",{Name="WeaponCard_"..weaponKey,BackgroundColor3=weaponKey==equipped and Color3.fromRGB(48,63,78) or Color3.fromRGB(19,29,41),BackgroundTransparency=0.12,BorderSizePixel=0,Text="",LayoutOrder=index,ZIndex=113},listPanel)
-		corner(card,4);stroke(card,rarityColor,weaponKey==selectedWeaponKey and 0.04 or 0.48)
-		local icon=Assets.GetWeaponArt(weaponKey,"Icon")
-		create("ImageLabel",{Position=UDim2.new(0.08,0,0.03,0),Size=UDim2.new(0.84,0,0.68,0),BackgroundTransparency=1,Image=icon,ScaleType=Enum.ScaleType.Fit,ZIndex=114},card)
-		local prog=weaponProgressFor(weaponKey)
-		local name=label(card,info.Name or weaponKey,9,COLORS.Text,Enum.Font.GothamMedium)
-		name.Position=UDim2.new(0,3,0.70,0);name.Size=UDim2.new(1,-6,0,20);name.TextWrapped=true;name.TextXAlignment=Enum.TextXAlignment.Center;name.ZIndex=114
-		local level=label(card,"Lv. "..tostring(prog.Level),10,COLORS.Text,Enum.Font.GothamBold)
-		level.Position=UDim2.new(0,2,1,-18);level.Size=UDim2.new(1,-4,0,16);level.TextXAlignment=Enum.TextXAlignment.Right;level.ZIndex=114
+	for index, weaponKey in ipairs(weaponKeys) do
+		local info = Assets.GetWeaponInfo(weaponKey)
+		local rarity = tonumber(info.Rarity) or 3
+		local card = create("TextButton", {
+			Name = "WeaponCard_" .. weaponKey, Text = "",
+			BackgroundColor3 = Color3.fromRGB(30, 42, 54), BackgroundTransparency = 0.34,
+			BorderSizePixel = 0, LayoutOrder = index, ZIndex = 83,
+		}, listPanel)
+		corner(card, 3)
+		stroke(card, weaponRarityColor(rarity), weaponKey == selectedWeaponKey and 0.08 or 0.58)
+		create("ImageLabel", {
+			Position = UDim2.new(0.08, 0, 0.035, 0), Size = UDim2.new(0.84, 0, 0.72, 0),
+			BackgroundTransparency = 1, Image = Assets.GetWeaponArt(weaponKey, "Icon"),
+			ScaleType = Enum.ScaleType.Fit, ZIndex = 84,
+		}, card)
+		local progress = weaponProgressFor(weaponKey)
+		local name = label(card, info.Name or weaponKey, 9, COLORS.Text, Enum.Font.GothamMedium)
+		name.Position = UDim2.new(0, 3, 0.75, 0)
+		name.Size = UDim2.new(1, -6, 0, 18)
+		name.TextWrapped = true
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		name.ZIndex = 84
+		local level = label(card, "Lv. " .. tostring(progress.Level), 10, COLORS.Text, Enum.Font.GothamBold)
+		level.Position = UDim2.new(0, 2, 1, -18)
+		level.Size = UDim2.new(1, -4, 0, 16)
+		level.TextXAlignment = Enum.TextXAlignment.Right
+		level.ZIndex = 84
 		card.Activated:Connect(function() showSelected(weaponKey) end)
 	end
-	if selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey) then showSelected(selectedWeaponKey)
-	else weaponOverlayText(artStage,"NO COMPATIBLE WEAPONS",UDim2.fromScale(0.1,0.45),UDim2.fromScale(0.8,0.1),15,COLORS.Muted,Enum.Font.GothamBold) end
+	if selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey) then
+		showSelected(selectedWeaponKey)
+	else
+		weaponOverlayText(detailPanel, "NO COMPATIBLE WEAPONS", UDim2.new(0, 0, 0.42, 0), UDim2.new(1, 0, 0, 32), 13, COLORS.Muted, Enum.Font.GothamBold)
+	end
 end
 
 local function openWeaponUpgrade(key)
@@ -2303,22 +2397,18 @@ local function openWeaponUpgrade(key)
 		local owned = ownedInfo(key)
 		selectedWeaponKey = owned and owned.EquippedWeapon
 	end
-	weaponOverlayMode = "Upgrade"
-	weaponOverlay.Visible = true
-	weaponOverlay.Active = true
-	weaponOverlayTitle.Visible = false
-	weaponOverlayBody.Visible = true
-	tabs.Visible = false
-	grid.Visible = false
-	left.Visible = false
-	sectionContent.Visible = false
-	for _, child in ipairs(weaponOverlayBody:GetChildren()) do child:Destroy() end
-
 	local weaponKey = selectedWeaponKey
 	local info = weaponKey and Assets.GetWeaponInfo(weaponKey)
+	prepareWeaponWorkspace("Upgrade", weaponUpgradeTab == "Rank" and "Syntonize" or "Upgrade")
+	stage.Visible = false
+	characterViewport.Visible = false
+	modelUnavailable.Visible = false
+	stageArtwork.Visible = false
+	stageBackground.Visible = true
+
 	if not info then
-		weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON BEFORE UPGRADING", UDim2.new(0.12, 0, 0.12, 0), UDim2.new(0.76, 0, 0, 42), 15, COLORS.Text, Enum.Font.GothamBold)
-		weaponButton(weaponOverlayBody, "OPEN WEAPON INVENTORY", UDim2.new(0.12, 0, 0.22, 0), UDim2.new(0.32, 0, 0, 44), function() openWeaponSwitch(key) end, true)
+		weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON FIRST", UDim2.new(0.09, 0, 0.16, 0), UDim2.new(0.36, 0, 0, 34), 16, COLORS.Text, Enum.Font.GothamBold)
+		weaponButton(weaponOverlayBody, "OPEN WEAPON SWITCH", UDim2.new(0.09, 0, 0.23, 0), UDim2.new(0.24, 0, 0, 42), function() openWeaponSwitch(key) end, true)
 		return
 	end
 
@@ -2326,169 +2416,181 @@ local function openWeaponUpgrade(key)
 	local inventory = archiveData.Inventory or {}
 	local oro = tonumber((archiveData.Currencies or {}).Oro) or 0
 	local cap = weaponLevelCap(progress.Ascension)
-	local weaponCapsForEXP=(Config.WeaponProgression or {}).LevelCapByAscension or {15,30,45,60,75,90}
-	local absoluteWeaponMaxForEXP=tonumber(weaponCapsForEXP[#weaponCapsForEXP]) or 90
-	local function remainingWeaponEXP()
-		local remaining=-(tonumber(progress.Experience) or 0)
-		for level=progress.Level,cap-1 do
-			remaining+=Config.GetExperienceRequired(level,absoluteWeaponMaxForEXP,(Config.WeaponProgression or {}).ExperiencePerLevel or {})
-		end
-		return math.max(0,remaining)
-	end
 	local bottleDefs = {
-		{Key="CharacterExp500", Name="500 EXP", Value=500, Image="120124755693014"},
-		{Key="CharacterExp1000", Name="1,000 EXP", Value=1000, Image="115457885257763"},
-		{Key="CharacterExp3000", Name="3,000 EXP", Value=3000, Image="78437758888301"},
-		{Key="CharacterExp8000", Name="8,000 EXP", Value=8000, Image="98027063652076"},
-		{Key="CharacterExp20000", Name="20,000 EXP", Value=20000, Image="105911600700940"},
+		{Key="CharacterExp500", Name="500", Value=500, Image="120124755693014"},
+		{Key="CharacterExp1000", Name="1K", Value=1000, Image="115457885257763"},
+		{Key="CharacterExp3000", Name="3K", Value=3000, Image="78437758888301"},
+		{Key="CharacterExp8000", Name="8K", Value=8000, Image="98027063652076"},
+		{Key="CharacterExp20000", Name="20K", Value=20000, Image="105911600700940"},
 	}
+	local function remainingWeaponEXP()
+		local total = -(tonumber(progress.Experience) or 0)
+		local caps = (Config.WeaponProgression or {}).LevelCapByAscension or {15,30,45,60,75,90}
+		local absoluteMax = tonumber(caps[#caps]) or 90
+		for level = progress.Level, cap - 1 do
+			total += Config.GetExperienceRequired(level, absoluteMax, (Config.WeaponProgression or {}).ExperiencePerLevel or {})
+		end
+		return math.max(0, total)
+	end
 	local function isEquippedWeapon(candidate)
 		for _, equippedKey in pairs(archiveData.EquippedWeapons or {}) do
 			if equippedKey == candidate then return true end
 		end
 		return false
 	end
-	local function getFodderExp(candidate)
+	local function fodderEXP(candidate)
 		local candidateInfo = Assets.GetWeaponInfo(candidate)
 		local rarity = tonumber(candidateInfo and candidateInfo.Rarity) or 0
 		return rarity == 3 and 3000 or (rarity == 4 and 6000 or 0)
 	end
-	local function ownedFodderCount(candidate)
+	local function fodderCount(candidate)
 		local count = tonumber((archiveData.Weapons or {})[candidate]) or 0
 		return math.max(0, count - (isEquippedWeapon(candidate) and 1 or 0))
 	end
-	local function selectedWeaponEXP()
+	local fodderKeys = {}
+	for candidate in pairs(archiveData.Weapons or {}) do
+		if candidate ~= weaponKey and Assets.GetWeaponInfo(candidate) and fodderCount(candidate) > 0 and fodderEXP(candidate) > 0 then
+			table.insert(fodderKeys, candidate)
+		end
+	end
+	table.sort(fodderKeys, function(a,b)
+		local ia,ib=Assets.GetWeaponInfo(a),Assets.GetWeaponInfo(b)
+		return (tonumber(ia.Rarity) or 0) > (tonumber(ib.Rarity) or 0)
+	end)
+
+	-- Reference composition: compact identity and stats at upper-left, open
+	-- material rail at lower-left, isolated full-height weapon artwork on right.
+	local identity = weaponOverlayText(weaponOverlayBody, info.Name or weaponKey, UDim2.new(0.095,0,0.115,0), UDim2.new(0.30,0,0,34), 21, COLORS.Text, Enum.Font.GothamBold)
+	weaponOverlayText(weaponOverlayBody, "Lv."..progress.Level, UDim2.new(0.095,0,0.157,0), UDim2.new(0.12,0,0,26), 15, COLORS.Text, Enum.Font.GothamMedium)
+	local xpLine = weaponOverlayText(weaponOverlayBody, tostring(progress.Experience or 0).." / "..formatNumber(Config.GetExperienceRequired(progress.Level, (Config.WeaponProgression or {}).LevelCapByAscension[#((Config.WeaponProgression or {}).LevelCapByAscension or {90})] or 90, (Config.WeaponProgression or {}).ExperiencePerLevel or {})), UDim2.new(0.30,0,0.157,0), UDim2.new(0.095,0,0,26), 12, COLORS.Text, Enum.Font.GothamMedium)
+	xpLine.TextXAlignment = Enum.TextXAlignment.Right
+	local xpTrack = create("Frame",{Position=UDim2.new(0.095,0,0.192,0),Size=UDim2.new(0.30,0,0,5),BackgroundColor3=Color3.fromRGB(90,101,112),BackgroundTransparency=0.35,BorderSizePixel=0,ZIndex=83},weaponOverlayBody)
+	corner(xpTrack,3)
+	local xpFill = create("Frame",{Size=UDim2.new(math.clamp((tonumber(progress.Experience) or 0)/math.max(1,Config.GetExperienceRequired(progress.Level,(Config.WeaponProgression or {}).LevelCapByAscension[#((Config.WeaponProgression or {}).LevelCapByAscension or {90})] or 90,(Config.WeaponProgression or {}).ExperiencePerLevel or {})),0,1),0,1,0),BackgroundColor3=Color3.fromRGB(235,222,186),BorderSizePixel=0,ZIndex=84},xpTrack)
+	corner(xpFill,3)
+	weaponOverlayText(weaponOverlayBody,"⚔  ATK",UDim2.new(0.095,0,0.22,0),UDim2.new(0.15,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
+	local atk=weaponOverlayText(weaponOverlayBody,formatNumber(progress.BaseATK),UDim2.new(0.31,0,0.22,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);atk.TextXAlignment=Enum.TextXAlignment.Right
+	weaponOverlayText(weaponOverlayBody,"⚔  "..tostring(progress.SecondaryStatName or info.SecondaryStatName or "ATK"),UDim2.new(0.095,0,0.255,0),UDim2.new(0.20,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
+	local secondary=weaponOverlayText(weaponOverlayBody,tostring(progress.SecondaryStatValue or "—"),UDim2.new(0.31,0,0.255,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);secondary.TextXAlignment=Enum.TextXAlignment.Right
+
+	local art = create("ImageLabel", {
+		Name="WeaponUpgradeArtwork", AnchorPoint=Vector2.new(0.5,0.5),
+		Position=UDim2.new(0.73,0,0.49,0), Size=UDim2.new(0.43,0,0.72,0),
+		BackgroundTransparency=1, Image=weaponArtFor(weaponKey),
+		ScaleType=Enum.ScaleType.Fit, ZIndex=82,
+	}, weaponOverlayBody)
+
+	if weaponUpgradeTab == "Rank" then
+		weaponOverlayTitle.Text = "Syntonize"
+		weaponOverlayText(weaponOverlayBody,"Rank "..progress.Rank.."   ✦   Rank "..math.min((tonumber(progress.Rank) or 1)+1,((Config.WeaponProgression or {}).MaxRank or 5)),UDim2.new(0.095,0,0.34,0),UDim2.new(0.32,0,0,32),20,COLORS.Gold,Enum.Font.GothamBold)
+		weaponOverlayText(weaponOverlayBody,tostring(info.PassiveName or "Weapon Skill"),UDim2.new(0.095,0,0.39,0),UDim2.new(0.32,0,0,24),14,COLORS.Text,Enum.Font.GothamBold)
+		local desc=weaponOverlayText(weaponOverlayBody,info.Description or "The weapon passive improves with each rank.",UDim2.new(0.095,0,0.425,0),UDim2.new(0.32,0,0,84),13,COLORS.Muted,Enum.Font.Gotham)
+		desc.TextYAlignment=Enum.TextYAlignment.Top
+		local ownedCopies=tonumber((archiveData.Weapons or {})[weaponKey]) or 0
+		weaponOverlayText(weaponOverlayBody,"Consumes weapons of the same name",UDim2.new(0.095,0,0.66,0),UDim2.new(0.34,0,0,24),13,COLORS.Text,Enum.Font.GothamMedium)
+		local duplicateSlot=create("Frame",{Position=UDim2.new(0.205,0,0.70,0),Size=UDim2.new(0.075,0,0,112),BackgroundColor3=Color3.fromRGB(55,68,79),BackgroundTransparency=0.28,BorderSizePixel=0,ZIndex=83},weaponOverlayBody)
+		corner(duplicateSlot,3);stroke(duplicateSlot,weaponRarityColor(tonumber(info.Rarity) or 3),0.55)
+		create("ImageLabel",{Position=UDim2.new(0.08,0,0.04,0),Size=UDim2.new(0.84,0,0.70,0),BackgroundTransparency=1,Image=Assets.GetWeaponArt(weaponKey,"Icon"),ScaleType=Enum.ScaleType.Fit,ZIndex=84},duplicateSlot)
+		weaponOverlayText(duplicateSlot,"+"..math.max(0,ownedCopies-1).." available",UDim2.new(0,0,0.76,0),UDim2.new(1,0,0,22),9,COLORS.Text,Enum.Font.GothamMedium)
+		local maxRank=(Config.WeaponProgression or {}).MaxRank or 5
+		weaponButton(weaponOverlayBody,"SYNTONIZE",UDim2.new(0.095,0,0.875,0),UDim2.new(0.30,0,0,46),function()
+			local ok,err=requestAction("RefineWeapon",{Character=key,Weapon=weaponKey})
+			if ok then openWeaponUpgrade(key) else weaponOverlayText(weaponOverlayBody,"Could not syntonize: "..tostring(err),UDim2.new(0.095,0,0.83,0),UDim2.new(0.34,0,0,24),10,COLORS.Red) end
+		end,ownedCopies>=2 and (tonumber(progress.Rank) or 1)<maxRank)
+		return
+	end
+
+	local consumptionTitle=weaponOverlayText(weaponOverlayBody,"Upgrade Consumption",UDim2.new(0.095,0,0.585,0),UDim2.new(0.30,0,0,24),15,COLORS.Text,Enum.Font.GothamSemibold)
+	local chosenTotal=0
+	local function recalcChosen()
 		local total=0
 		for _,def in ipairs(bottleDefs) do total+=(tonumber(weaponExpSelection[def.Key]) or 0)*def.Value end
-		for candidate,amount in pairs(weaponFodderSelection) do total+=(tonumber(amount) or 0)*getFodderExp(candidate) end
+		for candidate,amount in pairs(weaponFodderSelection) do total+=(tonumber(amount) or 0)*fodderEXP(candidate) end
 		return total
 	end
-
-	local header = weaponOverlayText(weaponOverlayBody, "WEAPON UPGRADE", UDim2.new(0.025, 0, 0.005, 0), UDim2.new(0.52, 0, 0, 30), 19, COLORS.Text, Enum.Font.GothamBold)
-	header.ZIndex = 114
-	local nav = create("Frame", {Position=UDim2.new(0.015,0,0.065,0), Size=UDim2.new(0.075,0,0.88,0), BackgroundTransparency=1, ZIndex=112}, weaponOverlayBody)
-	weaponButton(nav, "LEVEL", UDim2.new(0,0,0.04,0), UDim2.new(1,0,0,48), function() weaponUpgradeTab="Level"; openWeaponUpgrade(key) end, weaponUpgradeTab ~= "Level")
-	weaponButton(nav, "RANK", UDim2.new(0,0,0.13,0), UDim2.new(1,0,0,48), function() weaponUpgradeTab="Rank"; openWeaponUpgrade(key) end, weaponUpgradeTab ~= "Rank")
-
-	local details = create("Frame", {
-		Name="WeaponUpgradeDetails", Position=UDim2.new(0.105,0,0.055,0), Size=UDim2.new(0.405,0,0.90,0),
-		BackgroundColor3=Color3.fromRGB(5,12,21), BackgroundTransparency=0.58, BorderSizePixel=0, ZIndex=112,
-	}, weaponOverlayBody)
-	corner(details,4); stroke(details,Color3.fromRGB(143,164,184),0.86)
-	weaponOverlayText(details, info.Name or weaponKey, UDim2.fromOffset(16,12), UDim2.new(1,-32,0,30), 18, COLORS.Text, Enum.Font.GothamBold)
-	weaponOverlayText(details, "Lv. "..progress.Level.." / "..cap.."     RANK "..progress.Rank, UDim2.fromOffset(16,44), UDim2.new(1,-32,0,22), 12, COLORS.Muted, Enum.Font.GothamMedium)
-	weaponOverlayText(details, "ATK     "..formatNumber(progress.BaseATK), UDim2.fromOffset(16,72), UDim2.new(1,-32,0,24), 14, COLORS.Text, Enum.Font.GothamSemibold)
-	weaponOverlayText(details, tostring(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY STAT").."     "..tostring(progress.SecondaryStatValue or "—"), UDim2.fromOffset(16,98), UDim2.new(1,-32,0,24), 12, COLORS.Text, Enum.Font.GothamMedium)
-
-	local art = Assets.GetWeaponArt(weaponKey,"Full")
-	if art=="" then art=Assets.GetWeaponArt(weaponKey,"Artwork") end
-	if art=="" then art=Assets.GetWeaponArt(weaponKey,"Portrait") end
-	if art=="" then art=Assets.GetWeaponArt(weaponKey,"Icon") end
-	create("ImageLabel",{Name="WeaponUpgradeArtwork",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(0.755,0,0.47,0),Size=UDim2.new(0.43,0,0.82,0),BackgroundTransparency=1,Image=art,ScaleType=Enum.ScaleType.Fit,ZIndex=112},weaponOverlayBody)
-
-	if weaponUpgradeTab == "Level" and progress.Level < cap then
-		local expPanel = create("ScrollingFrame", {
-			Name="UpgradeConsumption", Position=UDim2.new(0,12,0,132), Size=UDim2.new(1,-24,1,-144),
-			BackgroundTransparency=1, BorderSizePixel=0, ScrollBarThickness=3, ScrollBarImageColor3=COLORS.Muted,
-			CanvasSize=UDim2.new(), AutomaticCanvasSize=Enum.AutomaticSize.Y, ZIndex=113,
-		}, details)
-		create("UIListLayout",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},expPanel)
-		local bottleHeader=weaponOverlayText(expPanel,"EXP BOTTLES",UDim2.new(0,0,0,0),UDim2.new(1,0,0,22),11,COLORS.Gold,Enum.Font.GothamBold)
-		bottleHeader.LayoutOrder=1
-		local selectedEXP=0
-		for index,def in ipairs(bottleDefs) do
-			local have=tonumber(inventory[def.Key]) or 0
-			local chosen=math.clamp(math.floor(tonumber(weaponExpSelection[def.Key]) or 0),0,math.min(have,999))
-			weaponExpSelection[def.Key]=chosen
-			selectedEXP += chosen*def.Value
-			local row=create("Frame",{Name=def.Key,Size=UDim2.new(1,-4,0,48),BackgroundColor3=Color3.fromRGB(19,31,43),BackgroundTransparency=0.22,BorderSizePixel=0,LayoutOrder=index+1,ZIndex=114},expPanel)
-			corner(row,4); stroke(row,Color3.fromRGB(143,164,184),0.91)
-			create("ImageLabel",{Position=UDim2.fromOffset(5,4),Size=UDim2.fromOffset(39,39),BackgroundTransparency=1,Image="rbxassetid://"..def.Image,ScaleType=Enum.ScaleType.Fit,ZIndex=115},row)
-			weaponOverlayText(row,def.Name,UDim2.fromOffset(50,0),UDim2.new(0.38,0,1,0),11,COLORS.Text,Enum.Font.GothamMedium)
-			weaponOverlayText(row,tostring(chosen).." / "..tostring(have),UDim2.new(0.51,0,0,0),UDim2.new(0.22,0,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
-			weaponButton(row,"−",UDim2.new(0.75,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() weaponExpSelection[def.Key]=math.max(0,chosen-1); openWeaponUpgrade(key) end,chosen>0)
-			weaponButton(row,"+",UDim2.new(0.87,0,0.17,0),UDim2.new(0.10,0,0.66,0),function() if selectedWeaponEXP()+def.Value<=remainingWeaponEXP() then weaponExpSelection[def.Key]=math.min(have,999,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and chosen<999 and selectedEXP+def.Value<=remainingWeaponEXP())
+	local materialRail=create("ScrollingFrame",{
+		Name="WeaponUpgradeMaterials",Position=UDim2.new(0.095,0,0.625,0),Size=UDim2.new(0.34,0,0.20,0),
+		BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=COLORS.Muted,
+		ScrollingDirection=Enum.ScrollingDirection.X,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.X,ZIndex=83,
+	},weaponOverlayBody)
+	local railLayout=create("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder},materialRail)
+	local function makeMaterialCard(name,image,amount,amountText,onAdd,onRemove,layoutOrder)
+		local card=create("Frame",{Size=UDim2.fromOffset(68,88),BackgroundColor3=Color3.fromRGB(75,94,108),BackgroundTransparency=0.38,BorderSizePixel=0,LayoutOrder=layoutOrder or 1,ZIndex=84},materialRail)
+		corner(card,3);stroke(card,Color3.fromRGB(197,213,223),0.86)
+		create("ImageLabel",{Position=UDim2.new(0.12,0,0.04,0),Size=UDim2.new(0.76,0,0.62,0),BackgroundTransparency=1,Image=image,ScaleType=Enum.ScaleType.Fit,ZIndex=85},card)
+		weaponOverlayText(card,name,UDim2.new(0,2,0.66,0),UDim2.new(1,-4,0,16),9,COLORS.Text,Enum.Font.GothamMedium)
+		weaponOverlayText(card,amountText,UDim2.new(0,2,0.82,0),UDim2.new(1,-4,0,15),9,COLORS.Text,Enum.Font.GothamBold)
+		local add=weaponButton(card,"+",UDim2.new(0.68,0,0.02,0),UDim2.new(0.28,0,0,20),onAdd,true)
+		add.TextSize=12
+		if amount>0 then
+			local remove=weaponButton(card,"−",UDim2.new(0.04,0,0.02,0),UDim2.new(0.28,0,0,20),onRemove,true)
+			remove.TextSize=12
 		end
-		local fodderHeader=weaponOverlayText(expPanel,"WEAPONS TO CONSUME",UDim2.new(0,0,0,0),UDim2.new(1,0,0,22),11,COLORS.Gold,Enum.Font.GothamBold)
-		fodderHeader.LayoutOrder=8
-		local fodderKeys={}
-		for candidate,count in pairs(archiveData.Weapons or {}) do
-			local candidateInfo=Assets.GetWeaponInfo(candidate)
-			if candidate~=weaponKey and candidateInfo and ownedFodderCount(candidate)>0 and getFodderExp(candidate)>0 then table.insert(fodderKeys,candidate) end
-		end
-		table.sort(fodderKeys,function(a,b)
-			local ia,ib=Assets.GetWeaponInfo(a),Assets.GetWeaponInfo(b)
-			if (tonumber(ia.Rarity) or 0)==(tonumber(ib.Rarity) or 0) then return tostring(ia.Name)<tostring(ib.Name) end
-			return (tonumber(ia.Rarity) or 0)>(tonumber(ib.Rarity) or 0)
-		end)
-		for index,candidate in ipairs(fodderKeys) do
-			local candidateInfo=Assets.GetWeaponInfo(candidate)
-			local have=ownedFodderCount(candidate)
-			local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,have)
-			weaponFodderSelection[candidate]=chosen
-			selectedEXP += chosen*getFodderExp(candidate)
-			local row=create("Frame",{Name="Fodder_"..candidate,Size=UDim2.new(1,-4,0,48),BackgroundColor3=Color3.fromRGB(19,31,43),BackgroundTransparency=0.22,BorderSizePixel=0,LayoutOrder=8+index,ZIndex=114},expPanel)
-			corner(row,4); stroke(row,Color3.fromRGB(143,164,184),0.91)
-			local icon=Assets.GetWeaponArt(candidate,"Icon")
-			create("ImageLabel",{Position=UDim2.fromOffset(5,4),Size=UDim2.fromOffset(39,39),BackgroundTransparency=1,Image=icon,ScaleType=Enum.ScaleType.Fit,ZIndex=115},row)
-			weaponOverlayText(row,(candidateInfo.Name or candidate).."  +"..getFodderExp(candidate),UDim2.fromOffset(49,0),UDim2.new(0.45,0,1,0),10,COLORS.Text,Enum.Font.GothamMedium)
-			weaponOverlayText(row,tostring(chosen).." / "..tostring(have),UDim2.new(0.57,0,0,0),UDim2.new(0.18,0,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
-			weaponButton(row,"−",UDim2.new(0.77,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() weaponFodderSelection[candidate]=math.max(0,chosen-1); openWeaponUpgrade(key) end,chosen>0)
-			weaponButton(row,"+",UDim2.new(0.88,0,0.17,0),UDim2.new(0.09,0,0.66,0),function() if selectedWeaponEXP()+getFodderExp(candidate)<=remainingWeaponEXP() then weaponFodderSelection[candidate]=math.min(have,chosen+1) end; openWeaponUpgrade(key) end,chosen<have and selectedEXP+getFodderExp(candidate)<=remainingWeaponEXP())
-		end
-		local auto=weaponButton(details,"AUTO SELECT",UDim2.new(0,12,1,-100),UDim2.new(0.47,-8,0,34),function()
-			weaponFodderSelection={}
-			local remaining=remainingWeaponEXP()
-			for _,def in ipairs({bottleDefs[5],bottleDefs[4],bottleDefs[3],bottleDefs[2],bottleDefs[1]}) do
-				local amount=math.min(tonumber(inventory[def.Key]) or 0,999,math.floor(remaining/def.Value))
-				weaponExpSelection[def.Key]=amount
-				remaining-=amount*def.Value
-			end
-			for _,candidate in ipairs(fodderKeys) do
-				local expPerWeapon=getFodderExp(candidate)
-				local amount=math.min(ownedFodderCount(candidate),math.floor(remaining/expPerWeapon))
-				weaponFodderSelection[candidate]=amount
-				remaining-=amount*expPerWeapon
-			end
-			openWeaponUpgrade(key)
-		end,true)
-		auto.BackgroundColor3=Color3.fromRGB(15,25,35); auto.BackgroundTransparency=0.18; auto.TextColor3=COLORS.Text
-		weaponOverlayText(details,"TOTAL EXP  +"..formatNumber(selectedEXP),UDim2.new(0,12,1,-62),UDim2.new(0.50,-8,0,22),11,COLORS.Gold,Enum.Font.GothamBold)
-		local selectedMaterials={}
-		for _,def in ipairs(bottleDefs) do if (weaponExpSelection[def.Key] or 0)>0 then selectedMaterials[def.Key]=weaponExpSelection[def.Key] end end
-		local selectedFodder={}
-		for candidate,amount in pairs(weaponFodderSelection) do if amount>0 then selectedFodder[candidate]=amount end end
-		local expConfig=(Config.WeaponProgression or {}).ExperiencePerLevel or {}
-		local caps=(Config.WeaponProgression or {}).LevelCapByAscension or {15,30,45,60,75,90}
-		local absoluteMax=tonumber(caps[#caps]) or 90
-		local function expRequired(level) return Config.GetExperienceRequired(level,absoluteMax,expConfig) end
-		local projectedLevel=progress.Level
-		local projectedEXP=(tonumber(progress.Experience) or 0)+selectedEXP
-		while projectedLevel<cap and projectedEXP>=expRequired(projectedLevel) do projectedEXP-=expRequired(projectedLevel); projectedLevel+=1 end
-		local oroCost=0
-		for level=progress.Level+1,projectedLevel do oroCost+=weaponLevelCost(level-1) end
-		local costText=weaponOverlayText(details,"Lv. "..progress.Level.."  →  "..projectedLevel.."     ORO "..formatNumber(oroCost),UDim2.new(0.52,0,1,-62),UDim2.new(0.45,-12,0,22),10,COLORS.Text,Enum.Font.GothamBold)
-		costText.TextXAlignment=Enum.TextXAlignment.Right
-		local upgrade=weaponButton(details,"UPGRADE",UDim2.new(0.52,0,1,-100),UDim2.new(0.45,-12,0,34),function()
-			local ok,err=requestAction("AddWeaponExperience",{Character=key,Weapon=weaponKey,Materials=selectedMaterials,Weapons=selectedFodder})
-			if ok then
-				weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
-				weaponFodderSelection={}
-				openWeaponUpgrade(key)
-			else weaponOverlayText(details,"Could not upgrade: "..tostring(err),UDim2.new(0,12,1,-26),UDim2.new(1,-24,0,22),10,COLORS.Red) end
-		end,selectedEXP>0 and oro>=oroCost)
-	else
-		local rank=tonumber(progress.Rank) or 1
-		local maxRank=((Config.WeaponProgression or {}).MaxRank) or 5
-		weaponOverlayText(details,"SYNTONIZE",UDim2.fromOffset(16,142),UDim2.new(1,-32,0,24),13,COLORS.Gold,Enum.Font.GothamBold)
-		weaponOverlayText(details,"RANK "..rank.."   ✦   RANK "..math.min(rank+1,maxRank),UDim2.fromOffset(16,176),UDim2.new(1,-32,0,30),18,COLORS.Text,Enum.Font.GothamBold)
-		weaponOverlayText(details,tostring(info.PassiveName or "Weapon Skill").."\n"..tostring(info.Description or "The weapon's passive effect improves with each rank."),UDim2.fromOffset(16,214),UDim2.new(1,-32,0,118),12,COLORS.Muted,Enum.Font.Gotham)
-		weaponOverlayText(details,"Same weapon copies: "..ownedCopies.."   •   1 duplicate required",UDim2.fromOffset(16,342),UDim2.new(1,-32,0,30),11,COLORS.Text,Enum.Font.GothamMedium)
-		weaponButton(details,"SYNTONIZE",UDim2.new(0.52,0,1,-58),UDim2.new(0.45,-12,0,42),function()
-			local ok,err=requestAction("RefineWeapon",{Character=key,Weapon=weaponKey})
-			if ok then openWeaponUpgrade(key) else weaponOverlayText(details,"Could not syntonize: "..tostring(err),UDim2.new(0,12,1,-26),UDim2.new(1,-24,0,22),10,COLORS.Red) end
-		end,ownedCopies>=2 and rank<maxRank)
 	end
+	for index,def in ipairs(bottleDefs) do
+		local have=tonumber(inventory[def.Key]) or 0
+		local chosen=math.clamp(math.floor(tonumber(weaponExpSelection[def.Key]) or 0),0,math.min(have,999))
+		weaponExpSelection[def.Key]=chosen
+		makeMaterialCard(def.Name,"rbxassetid://"..def.Image,chosen,tostring(chosen).."/"..tostring(have),function()
+			if recalcChosen()+def.Value<=remainingWeaponEXP() then weaponExpSelection[def.Key]=math.min(have,999,chosen+1) end
+			openWeaponUpgrade(key)
+		end,function() weaponExpSelection[def.Key]=math.max(0,chosen-1);openWeaponUpgrade(key) end,index)
+	end
+	for index,candidate in ipairs(fodderKeys) do
+		local infoFodder=Assets.GetWeaponInfo(candidate)
+		local have=fodderCount(candidate)
+		local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,have)
+		weaponFodderSelection[candidate]=chosen
+		makeMaterialCard((infoFodder.Name or candidate),Assets.GetWeaponArt(candidate,"Icon"),chosen.."",tostring(chosen).."/"..tostring(have),function()
+			if recalcChosen()+fodderEXP(candidate)<=remainingWeaponEXP() then weaponFodderSelection[candidate]=math.min(have,chosen+1) end
+			openWeaponUpgrade(key)
+		end,function() weaponFodderSelection[candidate]=math.max(0,chosen-1);openWeaponUpgrade(key) end,5+index)
+	end
+
+	local auto=weaponButton(weaponOverlayBody,"4-Star and Below",UDim2.new(0.095,0,0.845,0),UDim2.new(0.15,0,0,32),function()
+		weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
+		weaponFodderSelection={}
+		local remaining=remainingWeaponEXP()
+		for _,def in ipairs({bottleDefs[5],bottleDefs[4],bottleDefs[3],bottleDefs[2],bottleDefs[1]}) do
+			local amount=math.min(tonumber(inventory[def.Key]) or 0,999,math.floor(remaining/def.Value))
+			weaponExpSelection[def.Key]=amount
+			remaining-=amount*def.Value
+		end
+		for _,candidate in ipairs(fodderKeys) do
+			local exp=fodderEXP(candidate)
+			local amount=math.min(fodderCount(candidate),math.floor(remaining/exp))
+			weaponFodderSelection[candidate]=amount
+			remaining-=amount*exp
+		end
+		openWeaponUpgrade(key)
+	end,true)
+	auto.BackgroundColor3=Color3.fromRGB(18,29,40);auto.BackgroundTransparency=0.22;auto.TextColor3=COLORS.Text
+	local selectedEXP=recalcChosen()
+	local caps=(Config.WeaponProgression or {}).LevelCapByAscension or {15,30,45,60,75,90}
+	local absoluteMax=tonumber(caps[#caps]) or 90
+	local projectedLevel=progress.Level
+	local projectedEXP=(tonumber(progress.Experience) or 0)+selectedEXP
+	while projectedLevel<cap and projectedEXP>=Config.GetExperienceRequired(projectedLevel,absoluteMax,(Config.WeaponProgression or {}).ExperiencePerLevel or {}) do
+		projectedEXP-=Config.GetExperienceRequired(projectedLevel,absoluteMax,(Config.WeaponProgression or {}).ExperiencePerLevel or {})
+		projectedLevel+=1
+	end
+	local oroCost=0
+	for level=progress.Level+1,projectedLevel do oroCost+=weaponLevelCost(level-1) end
+	weaponOverlayText(weaponOverlayBody,"Cost  ◉ "..formatNumber(oroCost).."     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.255,0,0.845,0),UDim2.new(0.18,0,0,32),12,COLORS.Text,Enum.Font.GothamBold)
+	local selectedMaterials={}
+	for _,def in ipairs(bottleDefs) do if (weaponExpSelection[def.Key] or 0)>0 then selectedMaterials[def.Key]=weaponExpSelection[def.Key] end end
+	local selectedFodder={}
+	for candidate,amount in pairs(weaponFodderSelection) do if amount>0 then selectedFodder[candidate]=amount end end
+	weaponButton(weaponOverlayBody,"UPGRADE",UDim2.new(0.095,0,0.895,0),UDim2.new(0.34,0,0,48),function()
+		local ok,err=requestAction("AddWeaponExperience",{Character=key,Weapon=weaponKey,Materials=selectedMaterials,Weapons=selectedFodder})
+		if ok then
+			weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
+			weaponFodderSelection={}
+			openWeaponUpgrade(key)
+		else
+			weaponOverlayText(weaponOverlayBody,"Could not upgrade: "..tostring(err),UDim2.new(0.095,0,0.86,0),UDim2.new(0.34,0,0,24),10,COLORS.Red)
+		end
+	end,selectedEXP>0 and oro>=oroCost)
 end
 
 weaponOverlayClose.Activated:Connect(function()
