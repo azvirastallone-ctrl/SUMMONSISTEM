@@ -2102,6 +2102,7 @@ local selectedSkinKey = nil
 local weaponUpgradeTab = "Level"
 local weaponExpSelection = {CharacterExp500 = 0, CharacterExp1000 = 0, CharacterExp3000 = 0, CharacterExp8000 = 0, CharacterExp20000 = 0}
 local weaponFodderSelection = {}
+local weaponMaterialDrawerOpen = false
 local weaponOverlayMode = nil
 
 -- Separate weapon Switch / Upgrade workspaces. They replace the data panel
@@ -2509,64 +2510,102 @@ local function openWeaponUpgrade(key)
 	end
 
 	local consumptionTitle=weaponOverlayText(weaponOverlayBody,"Upgrade Consumption",UDim2.new(0.095,0,0.585,0),UDim2.new(0.30,0,0,24),15,COLORS.Text,Enum.Font.GothamSemibold)
-	local chosenTotal=0
 	local function recalcChosen()
 		local total=0
 		for _,def in ipairs(bottleDefs) do total+=(tonumber(weaponExpSelection[def.Key]) or 0)*def.Value end
 		for candidate,amount in pairs(weaponFodderSelection) do total+=(tonumber(amount) or 0)*fodderEXP(candidate) end
 		return total
 	end
-	local materialRail=create("ScrollingFrame",{
-		Name="WeaponUpgradeMaterials",Position=UDim2.new(0.095,0,0.625,0),Size=UDim2.new(0.34,0,0.20,0),
-		BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,ScrollBarImageColor3=COLORS.Muted,
-		ScrollingDirection=Enum.ScrollingDirection.X,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.X,ZIndex=83,
-	},weaponOverlayBody)
-	local railLayout=create("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,7),SortOrder=Enum.SortOrder.LayoutOrder},materialRail)
-	local function makeMaterialCard(name,image,amount,amountText,onAdd,onRemove,layoutOrder)
-		local card=create("Frame",{Size=UDim2.fromOffset(68,88),BackgroundColor3=Color3.fromRGB(75,94,108),BackgroundTransparency=0.38,BorderSizePixel=0,LayoutOrder=layoutOrder or 1,ZIndex=84},materialRail)
-		corner(card,3);stroke(card,Color3.fromRGB(197,213,223),0.86)
-		create("ImageLabel",{Position=UDim2.new(0.12,0,0.04,0),Size=UDim2.new(0.76,0,0.62,0),BackgroundTransparency=1,Image=image,ScaleType=Enum.ScaleType.Fit,ZIndex=85},card)
-		weaponOverlayText(card,name,UDim2.new(0,2,0.66,0),UDim2.new(1,-4,0,16),9,COLORS.Text,Enum.Font.GothamMedium)
-		weaponOverlayText(card,amountText,UDim2.new(0,2,0.82,0),UDim2.new(1,-4,0,15),9,COLORS.Text,Enum.Font.GothamBold)
-		local add=weaponButton(card,"+",UDim2.new(0.68,0,0.02,0),UDim2.new(0.28,0,0,20),onAdd,true)
-		add.TextSize=12
-		if amount>0 then
-			local remove=weaponButton(card,"−",UDim2.new(0.04,0,0.02,0),UDim2.new(0.28,0,0,20),onRemove,true)
-			remove.TextSize=12
-		end
-	end
-	for index,def in ipairs(bottleDefs) do
-		local have=tonumber(inventory[def.Key]) or 0
-		local chosen=math.clamp(math.floor(tonumber(weaponExpSelection[def.Key]) or 0),0,math.min(have,999))
-		weaponExpSelection[def.Key]=chosen
-		makeMaterialCard(def.Name,"rbxassetid://"..def.Image,chosen,tostring(chosen).."/"..tostring(have),function()
-			if recalcChosen()+def.Value<=remainingWeaponEXP() then weaponExpSelection[def.Key]=math.min(have,999,chosen+1) end
-			openWeaponUpgrade(key)
-		end,function() weaponExpSelection[def.Key]=math.max(0,chosen-1);openWeaponUpgrade(key) end,index)
-	end
-	for index,candidate in ipairs(fodderKeys) do
-		local infoFodder=Assets.GetWeaponInfo(candidate)
-		local have=fodderCount(candidate)
-		local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,have)
-		weaponFodderSelection[candidate]=chosen
-		makeMaterialCard((infoFodder.Name or candidate),Assets.GetWeaponArt(candidate,"Icon"),chosen.."",tostring(chosen).."/"..tostring(have),function()
-			if recalcChosen()+fodderEXP(candidate)<=remainingWeaponEXP() then weaponFodderSelection[candidate]=math.min(have,chosen+1) end
-			openWeaponUpgrade(key)
-		end,function() weaponFodderSelection[candidate]=math.max(0,chosen-1);openWeaponUpgrade(key) end,5+index)
-	end
+	local selectedEXP=recalcChosen()
+	local selectedCount=0
+	for _,def in ipairs(bottleDefs) do selectedCount+=tonumber(weaponExpSelection[def.Key]) or 0 end
+	for _,amount in pairs(weaponFodderSelection) do selectedCount+=tonumber(amount) or 0 end
+	weaponOverlayText(weaponOverlayBody,selectedCount.." / 50 items selected",UDim2.new(0.095,0,0.625,0),UDim2.new(0.30,0,0,22),12,COLORS.Muted,Enum.Font.GothamMedium)
+	weaponOverlayText(weaponOverlayBody,"+"..formatNumber(selectedEXP).." EXP",UDim2.new(0.095,0,0.655,0),UDim2.new(0.30,0,0,24),16,COLORS.Gold,Enum.Font.GothamBold)
+	weaponButton(weaponOverlayBody,"SELECT MATERIALS",UDim2.new(0.095,0,0.705,0),UDim2.new(0.30,0,0,42),function()
+		weaponMaterialDrawerOpen=true
+		openWeaponUpgrade(key)
+	end,true)
 
+	if weaponMaterialDrawerOpen then
+		local drawer=create("Frame",{
+			Name="WeaponMaterialSelectionDrawer",
+			AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),
+			Size=UDim2.new(0.39,0,1,0),
+			BackgroundColor3=Color3.fromRGB(9,18,29),BackgroundTransparency=0.035,
+			BorderSizePixel=0,ZIndex=100,
+		},weaponOverlayBody)
+		stroke(drawer,Color3.fromRGB(190,205,218),0.72)
+		weaponOverlayText(drawer,"SELECT MATERIALS",UDim2.new(0.07,0,0.035,0),UDim2.new(0.72,0,0,30),18,COLORS.Text,Enum.Font.GothamBold)
+		weaponOverlayText(drawer,"Choose up to 10 of each item",UDim2.new(0.07,0,0.075,0),UDim2.new(0.78,0,0,22),11,COLORS.Muted,Enum.Font.GothamMedium)
+		weaponButton(drawer,"×",UDim2.new(0.86,0,0.025,0),UDim2.new(0.10,0,0,34),function()
+			weaponMaterialDrawerOpen=false
+			openWeaponUpgrade(key)
+		end,true)
+		local list=create("ScrollingFrame",{
+			Name="WeaponMaterialChoices",Position=UDim2.new(0.06,0,0.13,0),Size=UDim2.new(0.88,0,0.73,0),
+			BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
+			ScrollBarImageColor3=COLORS.Muted,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
+			ZIndex=101,
+		},drawer)
+		create("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder},list)
+		local function addChoice(title,image,have,chosen,order,onChange)
+			local row=create("Frame",{
+				Name="MaterialChoice_"..tostring(order),Size=UDim2.new(1,-8,0,76),
+				BackgroundColor3=Color3.fromRGB(40,56,70),BackgroundTransparency=0.28,
+				BorderSizePixel=0,LayoutOrder=order,ZIndex=102,
+			},list)
+			corner(row,4);stroke(row,Color3.fromRGB(180,198,211),0.86)
+			create("ImageLabel",{
+				Position=UDim2.new(0,8,0.08,0),Size=UDim2.fromOffset(58,58),
+				BackgroundTransparency=1,Image=image,ScaleType=Enum.ScaleType.Fit,ZIndex=103,
+			},row)
+			weaponOverlayText(row,title,UDim2.new(0,76,0.12,0),UDim2.new(0.40,0,0,22),12,COLORS.Text,Enum.Font.GothamSemibold)
+			weaponOverlayText(row,"Owned: "..tostring(have),UDim2.new(0,76,0.48,0),UDim2.new(0.40,0,0,18),10,COLORS.Muted,Enum.Font.GothamMedium)
+			local quantity=weaponOverlayText(row,tostring(chosen).."/10",UDim2.new(0.68,0,0.30,0),UDim2.new(0.17,0,0,22),12,COLORS.Gold,Enum.Font.GothamBold)
+			quantity.TextXAlignment=Enum.TextXAlignment.Center
+			weaponButton(row,"−",UDim2.new(0.62,0,0.62,0),UDim2.new(0.15,0,0,25),function()
+				onChange(math.max(0,chosen-1))
+				openWeaponUpgrade(key)
+			end,chosen>0)
+			weaponButton(row,"+",UDim2.new(0.82,0,0.62,0),UDim2.new(0.15,0,0,25),function()
+				if chosen<math.min(10,have) and recalcChosen()+((title=="") and 0 or 0)<=remainingWeaponEXP() then
+					onChange(math.min(10,have,chosen+1))
+				end
+				openWeaponUpgrade(key)
+			end,chosen<math.min(10,have))
+		end
+		for index,def in ipairs(bottleDefs) do
+			local have=tonumber(inventory[def.Key]) or 0
+			local chosen=math.clamp(math.floor(tonumber(weaponExpSelection[def.Key]) or 0),0,math.min(10,have))
+			weaponExpSelection[def.Key]=chosen
+			addChoice(def.Name.." EXP","rbxassetid://"..def.Image,have,chosen,index,function(value) weaponExpSelection[def.Key]=value end)
+		end
+		for index,candidate in ipairs(fodderKeys) do
+			local fodderInfo=Assets.GetWeaponInfo(candidate)
+			local have=fodderCount(candidate)
+			local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,math.min(10,have))
+			weaponFodderSelection[candidate]=chosen
+			addChoice(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,5+index,function(value) weaponFodderSelection[candidate]=value end)
+		end
+		weaponOverlayText(drawer,"Selected: "..tostring(selectedCount).." / 50     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.07,0,0.88,0),UDim2.new(0.86,0,0,24),12,COLORS.Gold,Enum.Font.GothamBold)
+		weaponButton(drawer,"DONE",UDim2.new(0.07,0,0.925,0),UDim2.new(0.86,0,0,42),function()
+			weaponMaterialDrawerOpen=false
+			openWeaponUpgrade(key)
+		end,true)
+	end
 	local auto=weaponButton(weaponOverlayBody,"4-Star and Below",UDim2.new(0.095,0,0.845,0),UDim2.new(0.15,0,0,32),function()
 		weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
 		weaponFodderSelection={}
 		local remaining=remainingWeaponEXP()
 		for _,def in ipairs({bottleDefs[5],bottleDefs[4],bottleDefs[3],bottleDefs[2],bottleDefs[1]}) do
-			local amount=math.min(tonumber(inventory[def.Key]) or 0,999,math.floor(remaining/def.Value))
+			local amount=math.min(tonumber(inventory[def.Key]) or 0,10,math.floor(remaining/def.Value))
 			weaponExpSelection[def.Key]=amount
 			remaining-=amount*def.Value
 		end
 		for _,candidate in ipairs(fodderKeys) do
 			local exp=fodderEXP(candidate)
-			local amount=math.min(fodderCount(candidate),math.floor(remaining/exp))
+			local amount=math.min(fodderCount(candidate),10,math.floor(remaining/exp))
 			weaponFodderSelection[candidate]=amount
 			remaining-=amount*exp
 		end
@@ -2594,6 +2633,7 @@ local function openWeaponUpgrade(key)
 		if ok then
 			weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
 			weaponFodderSelection={}
+			weaponMaterialDrawerOpen=false
 			openWeaponUpgrade(key)
 		else
 			weaponOverlayText(weaponOverlayBody,"Could not upgrade: "..tostring(err),UDim2.new(0.095,0,0.86,0),UDim2.new(0.34,0,0,24),10,COLORS.Red)
