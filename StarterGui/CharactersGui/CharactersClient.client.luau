@@ -2520,7 +2520,7 @@ local function openWeaponUpgrade(key)
 	local selectedCount=0
 	for _,def in ipairs(bottleDefs) do selectedCount+=tonumber(weaponExpSelection[def.Key]) or 0 end
 	for _,amount in pairs(weaponFodderSelection) do selectedCount+=tonumber(amount) or 0 end
-	weaponOverlayText(weaponOverlayBody,selectedCount.." / 50 items selected",UDim2.new(0.095,0,0.625,0),UDim2.new(0.30,0,0,22),12,COLORS.Muted,Enum.Font.GothamMedium)
+	weaponOverlayText(weaponOverlayBody,selectedCount.." items selected",UDim2.new(0.095,0,0.625,0),UDim2.new(0.30,0,0,22),12,COLORS.Muted,Enum.Font.GothamMedium)
 	weaponOverlayText(weaponOverlayBody,"+"..formatNumber(selectedEXP).." EXP",UDim2.new(0.095,0,0.655,0),UDim2.new(0.30,0,0,24),16,COLORS.Gold,Enum.Font.GothamBold)
 	weaponButton(weaponOverlayBody,"SELECT MATERIALS",UDim2.new(0.095,0,0.705,0),UDim2.new(0.30,0,0,42),function()
 		weaponMaterialDrawerOpen=true
@@ -2549,7 +2549,7 @@ local function openWeaponUpgrade(key)
 			ZIndex=101,
 		},drawer)
 		create("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder},list)
-		local function addChoice(title,image,have,chosen,order,onChange)
+		local function addChoice(title,image,have,chosen,order,experienceValue,onChange)
 			local row=create("Frame",{
 				Name="MaterialChoice_"..tostring(order),Size=UDim2.new(1,-8,0,76),
 				BackgroundColor3=Color3.fromRGB(40,56,70),BackgroundTransparency=0.28,
@@ -2569,7 +2569,7 @@ local function openWeaponUpgrade(key)
 				openWeaponUpgrade(key)
 			end,chosen>0)
 			weaponButton(row,"+",UDim2.new(0.82,0,0.62,0),UDim2.new(0.15,0,0,25),function()
-				if chosen<math.min(10,have) and recalcChosen()+((title=="") and 0 or 0)<=remainingWeaponEXP() then
+				if chosen<math.min(10,have) and recalcChosen()+experienceValue<=remainingWeaponEXP() then
 					onChange(math.min(10,have,chosen+1))
 				end
 				openWeaponUpgrade(key)
@@ -2579,16 +2579,16 @@ local function openWeaponUpgrade(key)
 			local have=tonumber(inventory[def.Key]) or 0
 			local chosen=math.clamp(math.floor(tonumber(weaponExpSelection[def.Key]) or 0),0,math.min(10,have))
 			weaponExpSelection[def.Key]=chosen
-			addChoice(def.Name.." EXP","rbxassetid://"..def.Image,have,chosen,index,function(value) weaponExpSelection[def.Key]=value end)
+			addChoice(def.Name.." EXP","rbxassetid://"..def.Image,have,chosen,index,def.Value,function(value) weaponExpSelection[def.Key]=value end)
 		end
 		for index,candidate in ipairs(fodderKeys) do
 			local fodderInfo=Assets.GetWeaponInfo(candidate)
 			local have=fodderCount(candidate)
 			local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,math.min(10,have))
 			weaponFodderSelection[candidate]=chosen
-			addChoice(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,5+index,function(value) weaponFodderSelection[candidate]=value end)
+			addChoice(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,5+index,fodderEXP(candidate),function(value) weaponFodderSelection[candidate]=value end)
 		end
-		weaponOverlayText(drawer,"Selected: "..tostring(selectedCount).." / 50     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.07,0,0.88,0),UDim2.new(0.86,0,0,24),12,COLORS.Gold,Enum.Font.GothamBold)
+		weaponOverlayText(drawer,"Selected: "..tostring(selectedCount).." items     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.07,0,0.88,0),UDim2.new(0.86,0,0,24),12,COLORS.Gold,Enum.Font.GothamBold)
 		weaponButton(drawer,"DONE",UDim2.new(0.07,0,0.925,0),UDim2.new(0.86,0,0,42),function()
 			weaponMaterialDrawerOpen=false
 			openWeaponUpgrade(key)
