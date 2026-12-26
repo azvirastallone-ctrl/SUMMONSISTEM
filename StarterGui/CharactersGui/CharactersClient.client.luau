@@ -2542,51 +2542,64 @@ local function openWeaponUpgrade(key)
 			weaponMaterialDrawerOpen=false
 			openWeaponUpgrade(key)
 		end,true)
-		local list=create("ScrollingFrame",{
-			Name="WeaponMaterialChoices",Position=UDim2.new(0.06,0,0.13,0),Size=UDim2.new(0.88,0,0.73,0),
+		local grid=create("ScrollingFrame",{
+			Name="WeaponMaterialCardGrid",Position=UDim2.new(0.045,0,0.13,0),Size=UDim2.new(0.91,0,0.73,0),
 			BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
 			ScrollBarImageColor3=COLORS.Muted,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
 			ZIndex=101,
 		},drawer)
-		create("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder},list)
-		local function addChoice(title,image,have,chosen,order,experienceValue,onChange)
-			local row=create("Frame",{
-				Name="MaterialChoice_"..tostring(order),Size=UDim2.new(1,-8,0,76),
-				BackgroundColor3=Color3.fromRGB(40,56,70),BackgroundTransparency=0.28,
-				BorderSizePixel=0,LayoutOrder=order,ZIndex=102,
-			},list)
-			corner(row,4);stroke(row,Color3.fromRGB(180,198,211),0.86)
-			create("ImageLabel",{
-				Position=UDim2.new(0,8,0.08,0),Size=UDim2.fromOffset(58,58),
-				BackgroundTransparency=1,Image=image,ScaleType=Enum.ScaleType.Fit,ZIndex=103,
-			},row)
-			weaponOverlayText(row,title,UDim2.new(0,76,0.12,0),UDim2.new(0.40,0,0,22),12,COLORS.Text,Enum.Font.GothamSemibold)
-			weaponOverlayText(row,"Owned: "..tostring(have),UDim2.new(0,76,0.48,0),UDim2.new(0.40,0,0,18),10,COLORS.Muted,Enum.Font.GothamMedium)
-			local quantity=weaponOverlayText(row,tostring(chosen).."/10",UDim2.new(0.68,0,0.30,0),UDim2.new(0.17,0,0,22),12,COLORS.Gold,Enum.Font.GothamBold)
-			quantity.TextXAlignment=Enum.TextXAlignment.Center
-			weaponButton(row,"−",UDim2.new(0.62,0,0.62,0),UDim2.new(0.15,0,0,25),function()
+		create("UIGridLayout",{
+			CellSize=UDim2.new(0.305,0,0,142),
+			CellPadding=UDim2.new(0.035,0,0,9),
+			SortOrder=Enum.SortOrder.LayoutOrder,
+		},grid)
+		local function addCard(title,image,owned,chosen,order,expValue,onChange,copyIndex,isWeapon)
+			local card=create("Frame",{
+				Name="MaterialCard_"..tostring(order),BackgroundColor3=Color3.fromRGB(34,49,64),
+				BackgroundTransparency=0.12,BorderSizePixel=0,LayoutOrder=order,ZIndex=102,
+			},grid)
+			corner(card,5);stroke(card,chosen>0 and COLORS.Gold or Color3.fromRGB(155,177,194),chosen>0 and 0.25 or 0.78)
+			local art=create("ImageLabel",{
+				Name="ItemArtwork",Position=UDim2.new(0.08,0,0.04,0),Size=UDim2.new(0.84,0,0.58,0),
+				BackgroundTransparency=1,Image=image or "",ScaleType=Enum.ScaleType.Fit,ZIndex=103,
+			},card)
+			local titleLabel=weaponOverlayText(card,title,UDim2.new(0.04,0,0.63,0),UDim2.new(0.92,0,0,20),10,COLORS.Text,Enum.Font.GothamSemibold)
+			titleLabel.TextXAlignment=Enum.TextXAlignment.Center
+			local ownedLabel=weaponOverlayText(card,isWeapon and ("Copy "..tostring(copyIndex).." / "..tostring(owned)) or ("Owned "..tostring(owned)),UDim2.new(0.04,0,0.77,0),UDim2.new(0.92,0,0,16),9,COLORS.Muted,Enum.Font.GothamMedium)
+			ownedLabel.TextXAlignment=Enum.TextXAlignment.Center
+			local amountLabel=weaponOverlayText(card,tostring(chosen).."/10",UDim2.new(0.30,0,0.88,0),UDim2.new(0.40,0,0,17),10,COLORS.Gold,Enum.Font.GothamBold)
+			amountLabel.TextXAlignment=Enum.TextXAlignment.Center
+			local add=weaponButton(card,"+",UDim2.new(0.73,0,0.86,0),UDim2.new(0.22,0,0,22),function()
+				if chosen<math.min(10,owned) and recalcChosen()+expValue<=remainingWeaponEXP() then
+					onChange(math.min(10,owned,chosen+1))
+				end
+				openWeaponUpgrade(key)
+			end,chosen<math.min(10,owned))
+			add.ZIndex=105
+			local remove=weaponButton(card,"−",UDim2.new(0.05,0,0.86,0),UDim2.new(0.22,0,0,22),function()
 				onChange(math.max(0,chosen-1))
 				openWeaponUpgrade(key)
 			end,chosen>0)
-			weaponButton(row,"+",UDim2.new(0.82,0,0.62,0),UDim2.new(0.15,0,0,25),function()
-				if chosen<math.min(10,have) and recalcChosen()+experienceValue<=remainingWeaponEXP() then
-					onChange(math.min(10,have,chosen+1))
-				end
-				openWeaponUpgrade(key)
-			end,chosen<math.min(10,have))
+			remove.ZIndex=105
+			if isWeapon and copyIndex<=chosen then
+				local selectedMark=weaponOverlayText(card,"✓",UDim2.new(0.72,0,0.03,0),UDim2.new(0.22,0,0,22),15,COLORS.Gold,Enum.Font.GothamBold)
+				selectedMark.TextXAlignment=Enum.TextXAlignment.Center
+			end
 		end
 		for index,def in ipairs(bottleDefs) do
 			local have=tonumber(inventory[def.Key]) or 0
 			local chosen=math.clamp(math.floor(tonumber(weaponExpSelection[def.Key]) or 0),0,math.min(10,have))
 			weaponExpSelection[def.Key]=chosen
-			addChoice(def.Name.." EXP","rbxassetid://"..def.Image,have,chosen,index,def.Value,function(value) weaponExpSelection[def.Key]=value end)
+			addCard(def.Name.." EXP","rbxassetid://"..def.Image,have,chosen,index,def.Value,function(value) weaponExpSelection[def.Key]=value end,nil,false)
 		end
 		for index,candidate in ipairs(fodderKeys) do
 			local fodderInfo=Assets.GetWeaponInfo(candidate)
 			local have=fodderCount(candidate)
 			local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,math.min(10,have))
 			weaponFodderSelection[candidate]=chosen
-			addChoice(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,5+index,fodderEXP(candidate),function(value) weaponFodderSelection[candidate]=value end)
+			for copyIndex=1,math.min(have,10) do
+				addCard(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,5+(index-1)*10+copyIndex,fodderEXP(candidate),function(value) weaponFodderSelection[candidate]=value end,copyIndex,true)
+			end
 		end
 		weaponOverlayText(drawer,"Selected: "..tostring(selectedCount).." items     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.07,0,0.88,0),UDim2.new(0.86,0,0,24),12,COLORS.Gold,Enum.Font.GothamBold)
 		weaponButton(drawer,"DONE",UDim2.new(0.07,0,0.925,0),UDim2.new(0.86,0,0,42),function()
