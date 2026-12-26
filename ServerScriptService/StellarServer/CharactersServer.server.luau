@@ -817,6 +817,13 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 			end
 		end
 		if expGain <= 0 then return {Success = false, Error = "NoWeaponExperienceSelected"} end
+		local remainingEXP = -(tonumber(progress.Experience) or 0)
+		for level = progress.Level, cap - 1 do
+			remainingEXP += GetWeaponExpRequired(level)
+		end
+		if expGain > math.max(0, remainingEXP) then
+			return {Success = false, Error = "SelectedExperienceExceedsWeaponCap"}
+		end
 
 		local oldLevel, oldExp, oldOro = progress.Level, progress.Experience, data.Oro
 		local newLevel = progress.Level
