@@ -2195,6 +2195,7 @@ local savedWeaponStageVisible = stage.Visible
 local savedCharacterViewportVisible = characterViewport.Visible
 local savedStageArtworkVisible = stageArtwork.Visible
 local savedStageBackgroundVisible = stageBackground.Visible
+local savedArchiveCloseVisible = close.Visible
 
 local function clearWeaponWorkspace()
 	for _, child in ipairs(weaponOverlayBody:GetChildren()) do
@@ -2213,6 +2214,7 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayTitle.ZIndex = 82
 	weaponOverlayClose.Visible = true
 	weaponOverlayClose.ZIndex = 83
+	close.Visible = false
 	weaponOverlayBody.Visible = true
 	weaponOverlayBody.ZIndex = 81
 	tabs.Visible = false
@@ -2228,6 +2230,7 @@ local function hideWeaponOverlay()
 	weaponOverlay.Visible = false
 	weaponOverlayMode = nil
 	weaponOverlayTitle.Visible = false
+	close.Visible = savedArchiveCloseVisible
 	tabs.Visible = true
 	grid.Visible = true
 	left.Visible = true
@@ -2473,6 +2476,10 @@ local function openWeaponUpgrade(key)
 	local atk=weaponOverlayText(weaponOverlayBody,formatNumber(progress.BaseATK),UDim2.new(0.31,0,0.22,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);atk.TextXAlignment=Enum.TextXAlignment.Right
 	weaponOverlayText(weaponOverlayBody,"⚔  "..tostring(progress.SecondaryStatName or info.SecondaryStatName or "ATK"),UDim2.new(0.095,0,0.255,0),UDim2.new(0.20,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
 	local secondary=weaponOverlayText(weaponOverlayBody,tostring(progress.SecondaryStatValue or "—"),UDim2.new(0.31,0,0.255,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);secondary.TextXAlignment=Enum.TextXAlignment.Right
+
+	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.025,0,0.13,0),Size=UDim2.new(0.05,0,0.24,0),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
+	weaponButton(upgradeNav,"✦",UDim2.new(0,0,0,0),UDim2.new(1,0,0,52),function() weaponUpgradeTab="Level";openWeaponUpgrade(key) end,weaponUpgradeTab~="Level")
+	weaponButton(upgradeNav,"⚔",UDim2.new(0,0,0,64),UDim2.new(1,0,0,52),function() weaponUpgradeTab="Rank";openWeaponUpgrade(key) end,weaponUpgradeTab~="Rank")
 
 	local art = create("ImageLabel", {
 		Name="WeaponUpgradeArtwork", AnchorPoint=Vector2.new(0.5,0.5),
