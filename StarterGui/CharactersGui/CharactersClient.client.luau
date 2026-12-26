@@ -2569,18 +2569,33 @@ local function openWeaponUpgrade(key)
 			ownedLabel.TextXAlignment=Enum.TextXAlignment.Center
 			local amountLabel=weaponOverlayText(card,tostring(chosen).."/10",UDim2.new(0.30,0,0.88,0),UDim2.new(0.40,0,0,17),10,COLORS.Gold,Enum.Font.GothamBold)
 			amountLabel.TextXAlignment=Enum.TextXAlignment.Center
-			local add=weaponButton(card,"+",UDim2.new(0.73,0,0.86,0),UDim2.new(0.22,0,0,22),function()
-				if chosen<math.min(10,owned) and recalcChosen()+expValue<=remainingWeaponEXP() then
-					onChange(math.min(10,owned,chosen+1))
-				end
-				openWeaponUpgrade(key)
-			end,chosen<math.min(10,owned))
-			add.ZIndex=105
-			local remove=weaponButton(card,"−",UDim2.new(0.05,0,0.86,0),UDim2.new(0.22,0,0,22),function()
-				onChange(math.max(0,chosen-1))
-				openWeaponUpgrade(key)
-			end,chosen>0)
-			remove.ZIndex=105
+			if isWeapon then
+				local selectCopy=create("TextButton",{
+					Name="SelectWeaponCopy",Position=UDim2.fromScale(0,0),Size=UDim2.fromScale(1,1),
+					BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=104,
+				},card)
+				selectCopy.Activated:Connect(function()
+					if copyIndex<=chosen then
+						onChange(math.max(0,chosen-1))
+					elseif chosen<math.min(10,owned) and recalcChosen()+expValue<=remainingWeaponEXP() then
+						onChange(math.min(10,owned,chosen+1))
+					end
+					openWeaponUpgrade(key)
+				end)
+			else
+				local add=weaponButton(card,"+",UDim2.new(0.73,0,0.86,0),UDim2.new(0.22,0,0,22),function()
+					if chosen<math.min(10,owned) and recalcChosen()+expValue<=remainingWeaponEXP() then
+						onChange(math.min(10,owned,chosen+1))
+					end
+					openWeaponUpgrade(key)
+				end,chosen<math.min(10,owned))
+				add.ZIndex=105
+				local remove=weaponButton(card,"−",UDim2.new(0.05,0,0.86,0),UDim2.new(0.22,0,0,22),function()
+					onChange(math.max(0,chosen-1))
+					openWeaponUpgrade(key)
+				end,chosen>0)
+				remove.ZIndex=105
+			end
 			if isWeapon and copyIndex<=chosen then
 				local selectedMark=weaponOverlayText(card,"✓",UDim2.new(0.72,0,0.03,0),UDim2.new(0.22,0,0,22),15,COLORS.Gold,Enum.Font.GothamBold)
 				selectedMark.TextXAlignment=Enum.TextXAlignment.Center
