@@ -215,11 +215,17 @@ Config.WeaponProgression = {
 	LevelCosts = {Base = 120, PerLevel = 95},
 	ExperiencePerLevel = {Base = 500, PerLevel = 100},
 	TotalExperienceToMax = 2692400,
+	-- Weapons use the exact same EXP bottle tiers as characters.
 	ExperienceMaterials = {
-		WeaponExpSmall = 100,
-		WeaponExpMedium = 500,
-		WeaponExpLarge = 2000,
+		CharacterExp500 = 500,
+		CharacterExp1000 = 1000,
+		CharacterExp3000 = 3000,
+		CharacterExp8000 = 8000,
+		CharacterExp20000 = 20000,
 	},
+	-- EXP granted when a non-equipped duplicate weapon is consumed as fodder.
+	WeaponConsumeExperienceByRarity = {[3] = 3000, [4] = 6000},
+	WeaponConsumeMaxRarity = 4,
 	AscensionCosts = {
 		[1] = {Oro = 2500, Iron = 3, WeaponCore = 1},
 		[2] = {Oro = 5000, Iron = 5, WeaponCore = 2},
