@@ -762,51 +762,89 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
     		end
     
     	elseif action == "AddWeaponExperience" then
-    		local weaponKey = payload.Weapon
-    		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
-    			return {Success = false, Error = "WeaponNotOwned"}
-    		end
-    		local progress = EnsureWeaponProgress(data, weaponKey)
-    		local cap = GetWeaponLevelCap(progress.Ascension)
-    		if progress.Level >= cap then return {Success = false, Error = "WeaponLevelCapReached"} end
-    		local allowed = (Config.WeaponProgression or {}).ExperienceMaterials or {}
-    		local materials = type(payload.Materials) == "table" and payload.Materials or {}
-    		local expGain, oldItems = 0, {}
-    		for itemKey, expValue in pairs(allowed) do
-    			local amount = math.floor(tonumber(materials[itemKey]) or 0)
-    			if amount < 0 or amount > 1100 then return {Success = false, Error = "InvalidMaterialAmount"} end
-    			if amount > 0 then
-    				if (tonumber(data.Inventory[itemKey]) or 0) < amount then
-    					return {Success = false, Error = "MissingMaterial:" .. itemKey}
-    				end
-    				oldItems[itemKey] = data.Inventory[itemKey]
-    				expGain += amount * math.floor(tonumber(expValue) or 0)
-    			end
-    		end
-    		if expGain <= 0 then return {Success = false, Error = "NoWeaponExperienceSelected"} end
-    		local oldLevel, oldExp, oldOro = progress.Level, progress.Experience, data.Oro
-    		local newLevel = progress.Level
-    		local newExp = progress.Experience + expGain
-    		while newLevel < cap and newExp >= GetWeaponExpRequired(newLevel) do
-    			newExp -= GetWeaponExpRequired(newLevel)
-    			newLevel += 1
-    		end
-    		if newLevel >= cap then newExp = 0 end
-    		local oroCost = newLevel > oldLevel and GetWeaponLevelCost(oldLevel, newLevel) or 0
-    		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
-    		progress.Level, progress.Experience = newLevel, newExp
-    		data.Oro = (tonumber(data.Oro) or 0) - oroCost
-    		for itemKey in pairs(oldItems) do
-    			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - math.floor(tonumber(materials[itemKey]) or 0)
-    		end
-    		if not PlayerData.Save(player) then
-    			progress.Level, progress.Experience, data.Oro = oldLevel, oldExp, oldOro
-    			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
-    			return {Success = false, Error = "SaveFailed"}
-    		end
-    		return {Success = true, Data = BuildClientData(player)}
-    
-    
+		local weaponKey = payload.Weapon
+		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
+			return {Success = false, Error = "WeaponNotOwned"}
+		end
+		local progress = EnsureWeaponProgress(data, weaponKey)
+		local cap = GetWeaponLevelCap(progress.Ascension)
+		if progress.Level >= cap then return {Success = false, Error = "WeaponLevelCapReached"} end
+
+		local allowed = (Config.Progression or {}).ExperienceMaterials or {}
+		local materials = type(payload.Materials) == "table" and payload.Materials or {}
+		local fodder = type(payload.Weapons) == "table" and payload.Weapons or {}
+		local expGain, oldItems, oldWeapons = 0, {}, {}
+		for itemKey, expValue in pairs(allowed) do
+			local amount = math.floor(tonumber(materials[itemKey]) or 0)
+			if amount < 0 or amount > 1100 then return {Success = false, Error = "InvalidMaterialAmount"} end
+			if amount > 0 then
+				if (tonumber(data.Inventory[itemKey]) or 0) < amount then
+					return {Success = false, Error = "MissingMaterial:" .. itemKey}
+				end
+				oldItems[itemKey] = data.Inventory[itemKey]
+				expGain += amount * math.floor(tonumber(expValue) or 0)
+			end
+		end
+
+		local fodderExp = (Config.WeaponProgression or {}).WeaponConsumeExperienceByRarity or {[3] = 3000, [4] = 6000}
+		local maxFodderRarity = tonumber((Config.WeaponProgression or {}).WeaponConsumeMaxRarity) or 4
+		local equippedCounts = {}
+		for _, equippedKey in pairs(data.EquippedWeapons or {}) do
+			if type(equippedKey) == "string" then
+				equippedCounts[equippedKey] = (equippedCounts[equippedKey] or 0) + 1
+			end
+		end
+		for fodderKey, rawAmount in pairs(fodder) do
+			local amount = math.floor(tonumber(rawAmount) or 0)
+			if amount < 0 or amount > 999 then return {Success = false, Error = "InvalidWeaponFodderAmount"} end
+			if amount > 0 then
+				if fodderKey == weaponKey or not IsValidWeapon(fodderKey) then
+					return {Success = false, Error = "InvalidWeaponFodder"}
+				end
+				local fodderInfo = Assets.GetWeaponInfo(fodderKey)
+				local rarity = tonumber(fodderInfo and fodderInfo.Rarity) or 0
+				local perWeaponExp = math.floor(tonumber(fodderExp[rarity]) or 0)
+				if rarity < 3 or rarity > maxFodderRarity or perWeaponExp <= 0 then
+					return {Success = false, Error = "WeaponFodderRarityNotAllowed"}
+				end
+				local ownedCount = tonumber(data.Weapons[fodderKey]) or 0
+				local protectedCount = equippedCounts[fodderKey] or 0
+				if ownedCount - protectedCount < amount then
+					return {Success = false, Error = "WeaponFodderNotAvailable"}
+				end
+				oldWeapons[fodderKey] = ownedCount
+				expGain += amount * perWeaponExp
+			end
+		end
+		if expGain <= 0 then return {Success = false, Error = "NoWeaponExperienceSelected"} end
+
+		local oldLevel, oldExp, oldOro = progress.Level, progress.Experience, data.Oro
+		local newLevel = progress.Level
+		local newExp = progress.Experience + expGain
+		while newLevel < cap and newExp >= GetWeaponExpRequired(newLevel) do
+			newExp -= GetWeaponExpRequired(newLevel)
+			newLevel += 1
+		end
+		if newLevel >= cap then newExp = 0 end
+		local oroCost = newLevel > oldLevel and GetWeaponLevelCost(oldLevel, newLevel) or 0
+		if (tonumber(data.Oro) or 0) < oroCost then return {Success = false, Error = "InsufficientOro"} end
+
+		progress.Level, progress.Experience = newLevel, newExp
+		data.Oro = (tonumber(data.Oro) or 0) - oroCost
+		for itemKey in pairs(oldItems) do
+			data.Inventory[itemKey] = (tonumber(data.Inventory[itemKey]) or 0) - math.floor(tonumber(materials[itemKey]) or 0)
+		end
+		for fodderKey in pairs(oldWeapons) do
+			data.Weapons[fodderKey] = (tonumber(data.Weapons[fodderKey]) or 0) - math.floor(tonumber(fodder[fodderKey]) or 0)
+		end
+		if not PlayerData.Save(player) then
+			progress.Level, progress.Experience, data.Oro = oldLevel, oldExp, oldOro
+			for itemKey, oldAmount in pairs(oldItems) do data.Inventory[itemKey] = oldAmount end
+			for fodderKey, oldAmount in pairs(oldWeapons) do data.Weapons[fodderKey] = oldAmount end
+			return {Success = false, Error = "SaveFailed"}
+		end
+		return {Success = true, Data = BuildClientData(player)}
+
     	elseif action == "AscendWeapon" then
     		local weaponKey = payload.Weapon
     		if not IsValidWeapon(weaponKey) or (tonumber(data.Weapons[weaponKey]) or 0) < 1 then
