@@ -3080,15 +3080,36 @@ openWeaponUpgrade = function(key)
 		end,true)
 		local grid=create("ScrollingFrame",{
 			Name="WeaponMaterialCardGrid",Position=UDim2.new(0.045,0,0.13,0),Size=UDim2.new(0.91,0,0.73,0),
-			BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,
+			BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=5,
 			ScrollBarImageColor3=COLORS.Muted,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y,
+			ScrollingDirection=Enum.ScrollingDirection.Y,
 			ZIndex=101,
 		},drawer)
 		create("UIGridLayout",{
-			CellSize=UDim2.new(0.305,0,0,142),
-			CellPadding=UDim2.new(0.035,0,0,9),
+			-- Match the Switch inventory: three weapon/material cards per row,
+			-- with as many vertically scrollable rows as the inventory needs.
+			CellSize=UDim2.new(0.305,0,0,174),
+			CellPadding=UDim2.new(0.035,0,0,10),
 			SortOrder=Enum.SortOrder.LayoutOrder,
 		},grid)
+		local materialBottomFade=create("Frame",{
+			Name="WeaponMaterialGridBottomFade",
+			AnchorPoint=Vector2.new(0,1),
+			Position=UDim2.new(0.045,0,0.86,0),
+			Size=UDim2.new(0.91,0,0,38),
+			BackgroundColor3=Color3.fromRGB(9,18,29),
+			BackgroundTransparency=0,
+			BorderSizePixel=0,
+			Active=false,Selectable=false,ZIndex=120,
+		},drawer)
+		create("UIGradient",{
+			Rotation=90,
+			Transparency=NumberSequence.new({
+				NumberSequenceKeypoint.new(0,1),
+				NumberSequenceKeypoint.new(0.45,0.55),
+				NumberSequenceKeypoint.new(1,0),
+			}),
+		},materialBottomFade)
 		local function addCard(title,image,owned,chosen,order,expValue,onChange,copyIndex,isWeapon)
 			local card=create("Frame",{
 				Name="MaterialCard_"..tostring(order),BackgroundColor3=Color3.fromRGB(34,49,64),
@@ -3096,10 +3117,10 @@ openWeaponUpgrade = function(key)
 			},grid)
 			corner(card,5);stroke(card,chosen>0 and COLORS.Gold or Color3.fromRGB(155,177,194),chosen>0 and 0.25 or 0.78)
 			local art=create("ImageLabel",{
-				Name="ItemArtwork",Position=UDim2.new(0.08,0,0.04,0),Size=UDim2.new(0.84,0,0.58,0),
+				Name="ItemArtwork",Position=UDim2.new(0.08,0,0.035,0),Size=UDim2.new(0.84,0,0,96),
 				BackgroundTransparency=1,Image=image or "",ScaleType=Enum.ScaleType.Fit,ZIndex=103,
 			},card)
-			local titleLabel=weaponOverlayText(card,title,UDim2.new(0.04,0,0.63,0),UDim2.new(0.92,0,0,20),10,COLORS.Text,Enum.Font.GothamSemibold)
+			local titleLabel=weaponOverlayText(card,title,UDim2.new(0.04,0,0.59,0),UDim2.new(0.92,0,0,24),10,COLORS.Text,Enum.Font.GothamSemibold)
 			titleLabel.TextXAlignment=Enum.TextXAlignment.Center
 			local ownedLabel=weaponOverlayText(card,isWeapon and ("Copy "..tostring(copyIndex).." / "..tostring(owned)) or ("Owned "..tostring(owned)),UDim2.new(0.04,0,0.77,0),UDim2.new(0.92,0,0,16),9,COLORS.Muted,Enum.Font.GothamMedium)
 			ownedLabel.TextXAlignment=Enum.TextXAlignment.Center
