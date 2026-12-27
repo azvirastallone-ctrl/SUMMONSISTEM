@@ -821,7 +821,11 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		for level = progress.Level, cap - 1 do
 			remainingEXP += GetWeaponExpRequired(level)
 		end
-		if expGain > math.max(0, remainingEXP) then
+		-- The selector adds one complete bottle/copy per click. Permit that final
+		-- indivisible item to pass the exact remaining amount, as Characters does.
+		-- Reject larger payloads so a client cannot submit an arbitrary over-cap stack.
+		local maxSingleItemOverfill = 20000
+		if expGain > math.max(0, remainingEXP) + maxSingleItemOverfill then
 			return {Success = false, Error = "SelectedExperienceExceedsWeaponCap"}
 		end
 
