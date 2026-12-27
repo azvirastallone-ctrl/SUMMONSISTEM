@@ -2264,17 +2264,15 @@ local function prepareWeaponWorkspace(mode, titleText)
 			sectionHeaderSubtitle.Text = "WEAPON PROGRESSION  /  LEVEL & SYNTONIZE"
 		end
 	else
-		weaponOverlayTitle.Visible = true
-		weaponOverlayTitle.Text = "WEAPON SWITCH"
-		weaponOverlayTitle.Position = UDim2.new(0.045, 0, 0.035, 0)
-		weaponOverlayTitle.Size = UDim2.new(0.72, 0, 0, 32)
+		-- The Switch title is placed above the inventory on the right column.
+		weaponOverlayTitle.Visible = false
 	end
-	weaponOverlayTitle.ZIndex = 82
+	weaponOverlayTitle.ZIndex = 112
 	weaponOverlayClose.Visible = true
-	weaponOverlayClose.ZIndex = 83
+	weaponOverlayClose.ZIndex = 113
 	close.Visible = false
 	weaponOverlayBody.Visible = true
-	weaponOverlayBody.ZIndex = 81
+	weaponOverlayBody.ZIndex = 111
 	tabs.Visible = false
 	grid.Visible = false
 	left.Visible = true
@@ -2367,7 +2365,7 @@ local function openWeaponSwitch(key)
 		BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 3, ScrollBarImageColor3 = COLORS.Muted,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ZIndex = 82,
+		ZIndex = 112,
 	}, weaponOverlayBody)
 	create("UIGridLayout", {
 		CellSize = UDim2.new(0.30, 0, 0, 112),
@@ -2436,14 +2434,14 @@ local function openWeaponSwitch(key)
 		local card = create("TextButton", {
 			Name = "WeaponCard_" .. weaponKey, Text = "",
 			BackgroundColor3 = Color3.fromRGB(30, 42, 54), BackgroundTransparency = 0.34,
-			BorderSizePixel = 0, LayoutOrder = index, ZIndex = 83,
+			BorderSizePixel = 0, LayoutOrder = index, ZIndex = 113,
 		}, listPanel)
 		corner(card, 3)
 		stroke(card, weaponRarityColor(rarity), weaponKey == selectedWeaponKey and 0.08 or 0.58)
 		create("ImageLabel", {
 			Position = UDim2.new(0.08, 0, 0.035, 0), Size = UDim2.new(0.84, 0, 0.72, 0),
 			BackgroundTransparency = 1, Image = Assets.GetWeaponArt(weaponKey, "Icon"),
-			ScaleType = Enum.ScaleType.Fit, ZIndex = 84,
+			ScaleType = Enum.ScaleType.Fit, ZIndex = 114,
 		}, card)
 		local progress = weaponProgressFor(weaponKey)
 		local name = label(card, info.Name or weaponKey, 9, COLORS.Text, Enum.Font.GothamMedium)
@@ -2451,12 +2449,12 @@ local function openWeaponSwitch(key)
 		name.Size = UDim2.new(1, -6, 0, 18)
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Center
-		name.ZIndex = 84
+		name.ZIndex = 114
 		local level = label(card, "Lv. " .. tostring(progress.Level), 10, COLORS.Text, Enum.Font.GothamBold)
 		level.Position = UDim2.new(0, 2, 1, -18)
 		level.Size = UDim2.new(1, -4, 0, 16)
 		level.TextXAlignment = Enum.TextXAlignment.Right
-		level.ZIndex = 84
+		level.ZIndex = 114
 		card.Activated:Connect(function() showSelected(weaponKey) end)
 	end
 	if selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey) then
