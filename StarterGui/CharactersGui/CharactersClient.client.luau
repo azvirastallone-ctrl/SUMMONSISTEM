@@ -2387,20 +2387,20 @@ local function openWeaponSwitch(key)
 		local rarity = tonumber(info.Rarity) or 3
 		local rarityColor = weaponRarityColor(rarity)
 
-		weaponOverlayText(detailPanel, info.Name or weaponKey, UDim2.new(0, 0, 0, 4), UDim2.new(1, 0, 0, 42), 19, rarityColor, Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel, rarity .. " STAR WEAPON", UDim2.new(0, 0, 0, 47), UDim2.new(1, 0, 0, 20), 10, COLORS.Muted, Enum.Font.GothamMedium)
-		weaponOverlayText(detailPanel, tostring(progress.Level) .. "/" .. tostring(progress.MaxLevel or weaponLevelCap(progress.Ascension)), UDim2.new(0, 0, 0, 78), UDim2.new(1, 0, 0, 25), 17, COLORS.Text, Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel, "✦  ✦  ✦  ✦  ✦", UDim2.new(0, 0, 0, 104), UDim2.new(1, 0, 0, 22), 13, rarityColor, Enum.Font.Gotham)
-		weaponOverlayText(detailPanel, "ATK", UDim2.new(0, 0, 0, 145), UDim2.new(0.5, 0, 0, 25), 13, COLORS.Text, Enum.Font.GothamSemibold)
-		local atk = weaponOverlayText(detailPanel, formatNumber(progress.BaseATK), UDim2.new(0.5, 0, 0, 145), UDim2.new(0.5, 0, 0, 25), 13, COLORS.Text, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, info.Name or weaponKey, UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 34), 17, rarityColor, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, rarity .. " STAR WEAPON", UDim2.new(0, 0, 0, 35), UDim2.new(1, 0, 0, 18), 9, COLORS.Muted, Enum.Font.GothamMedium)
+		weaponOverlayText(detailPanel, tostring(progress.Level) .. "/" .. tostring(progress.MaxLevel or weaponLevelCap(progress.Ascension)), UDim2.new(0, 0, 0, 57), UDim2.new(1, 0, 0, 22), 16, COLORS.Text, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, "✦  ✦  ✦  ✦  ✦", UDim2.new(0, 0, 0, 82), UDim2.new(1, 0, 0, 18), 12, rarityColor, Enum.Font.Gotham)
+		weaponOverlayText(detailPanel, "ATK", UDim2.new(0, 0, 0, 112), UDim2.new(0.5, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamSemibold)
+		local atk = weaponOverlayText(detailPanel, formatNumber(progress.BaseATK), UDim2.new(0.5, 0, 0, 112), UDim2.new(0.5, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamBold)
 		atk.TextXAlignment = Enum.TextXAlignment.Right
 		local statName = tostring(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY STAT")
-		weaponOverlayText(detailPanel, statName, UDim2.new(0, 0, 0, 176), UDim2.new(0.58, 0, 0, 24), 11, COLORS.Text, Enum.Font.GothamMedium)
-		local statValue = weaponOverlayText(detailPanel, tostring(progress.SecondaryStatValue or "—"), UDim2.new(0.58, 0, 0, 176), UDim2.new(0.42, 0, 0, 24), 11, COLORS.Text, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, statName, UDim2.new(0, 0, 0, 140), UDim2.new(0.58, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamMedium)
+		local statValue = weaponOverlayText(detailPanel, tostring(progress.SecondaryStatValue or "—"), UDim2.new(0.58, 0, 0, 140), UDim2.new(0.42, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamBold)
 		statValue.TextXAlignment = Enum.TextXAlignment.Right
-		weaponOverlayText(detailPanel, "Rank " .. tostring(progress.Rank) .. "  " .. tostring(info.PassiveName or "Weapon Skill"), UDim2.new(0, 0, 0, 221), UDim2.new(1, 0, 0, 25), 12, COLORS.Gold, Enum.Font.GothamBold)
-		local desc = weaponOverlayText(detailPanel, info.Description or "", UDim2.new(0, 0, 0, 253), UDim2.new(1, 0, 0, 0), 11, COLORS.Muted, Enum.Font.Gotham)
-		desc.AutomaticSize = Enum.AutomaticSize.Y
+		weaponOverlayText(detailPanel, "Rank " .. tostring(progress.Rank) .. "  " .. tostring(info.PassiveName or "Weapon Skill"), UDim2.new(0, 0, 0, 168), UDim2.new(1, 0, 0, 24), 11, COLORS.Gold, Enum.Font.GothamBold)
+		local desc = weaponOverlayText(detailPanel, info.Description or "", UDim2.new(0, 0, 0, 198), UDim2.new(1, 0, 0, 76), 10, COLORS.Muted, Enum.Font.Gotham)
+		desc.AutomaticSize = Enum.AutomaticSize.None
 		desc.TextYAlignment = Enum.TextYAlignment.Top
 
 		weaponButton(detailPanel, equipped == weaponKey and "EQUIPPED" or "SWITCH", UDim2.new(0, 0, 1, -52), UDim2.new(0.48, -5, 0, 40), function()
