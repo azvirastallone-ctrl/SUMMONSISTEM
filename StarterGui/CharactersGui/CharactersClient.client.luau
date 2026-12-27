@@ -2431,7 +2431,7 @@ local function openWeaponUpgrade(key)
 	end
 	local weaponKey = selectedWeaponKey
 	local info = weaponKey and Assets.GetWeaponInfo(weaponKey)
-	prepareWeaponWorkspace("Upgrade", weaponUpgradeTab == "Rank" and "Syntonize" or "Upgrade")
+	prepareWeaponWorkspace("Upgrade", weaponUpgradeTab == "Rank" and "WEAPONS SYNTONIZE" or "WEAPONS UPGRADE")
 	stage.Visible = false
 	characterViewport.Visible = false
 	modelUnavailable.Visible = false
