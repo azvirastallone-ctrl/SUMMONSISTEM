@@ -2165,18 +2165,45 @@ local function weaponLevelCost(level)
 end
 
 local function weaponButton(parent, textValue, position, size, callback, enabled)
+	local isEnabled = enabled ~= false
 	local button = create("TextButton", {
 		Position = position, Size = size,
-		BackgroundColor3 = enabled == false and Color3.fromRGB(34, 43, 53) or Color3.fromRGB(225, 232, 239),
-		BackgroundTransparency = enabled == false and 0.25 or 0.02,
+		BackgroundColor3 = isEnabled and Color3.fromRGB(225, 232, 239) or Color3.fromRGB(34, 43, 53),
+		BackgroundTransparency = isEnabled and 0.02 or 0.25,
 		BorderSizePixel = 0, Text = textValue,
-		TextColor3 = enabled == false and COLORS.Muted or Color3.fromRGB(8, 15, 23),
+		TextColor3 = isEnabled and Color3.fromRGB(8, 15, 23) or COLORS.Muted,
 		TextSize = 13, Font = Enum.Font.GothamBold,
-		AutoButtonColor = enabled ~= false, Active = enabled ~= false,
+		AutoButtonColor = false, Active = isEnabled, Selectable = isEnabled,
 		ZIndex = 113,
 	}, parent)
 	corner(button, 3)
-	if enabled ~= false then button.MouseButton1Click:Connect(callback) end
+	if isEnabled then
+		stroke(button, Color3.fromRGB(255, 232, 177), 0.58)
+		local hovering = false
+		button.MouseEnter:Connect(function()
+			hovering = true
+			TweenService:Create(button, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+				BackgroundTransparency = 0.08,
+				BackgroundColor3 = Color3.fromRGB(242, 239, 224),
+			}):Play()
+		end)
+		button.MouseLeave:Connect(function()
+			hovering = false
+			TweenService:Create(button, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+				BackgroundTransparency = 0.02,
+				BackgroundColor3 = Color3.fromRGB(225, 232, 239),
+			}):Play()
+		end)
+		button.Activated:Connect(function()
+			if callback then callback() end
+			if button.Parent then
+				local targetTransparency = hovering and 0.08 or 0.02
+				TweenService:Create(button, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
+					BackgroundTransparency = targetTransparency,
+				}):Play()
+			end
+		end)
+	end
 	return button
 end
 
@@ -2572,11 +2599,15 @@ local function openWeaponUpgrade(key)
 	weaponPreviewStat(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY", tostring(progress.SecondaryStatValue or "—"), nextSecondary, imageHeight + 46)
 
 	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.002,28,0.04,70),Size=UDim2.new(0,92,0.92,-0),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
-	local levelTab=weaponButton(upgradeNav,"✦",UDim2.new(0,0,0.08,0),UDim2.fromOffset(58,58),function() weaponUpgradeTab="Level";openWeaponUpgrade(key) end,weaponUpgradeTab~="Level")
-	local rankTab=weaponButton(upgradeNav,"⚔",UDim2.new(0,0,0.08,82),UDim2.fromOffset(58,58),function() weaponUpgradeTab="Rank";openWeaponUpgrade(key) end,weaponUpgradeTab~="Rank")
+	local levelTab=weaponButton(upgradeNav,"✦",UDim2.new(0,0,0.08,0),UDim2.fromOffset(58,58),function() if weaponUpgradeTab~="Level" then weaponUpgradeTab="Level";openWeaponUpgrade(key) end end,true)
+	local rankTab=weaponButton(upgradeNav,"⚔",UDim2.new(0,0,0.08,82),UDim2.fromOffset(58,58),function() if weaponUpgradeTab~="Rank" then weaponUpgradeTab="Rank";openWeaponUpgrade(key) end end,true)
 	levelTab.Name="WeaponLevelTab";rankTab.Name="WeaponSyntonizeTab"
-	levelTab.BackgroundTransparency=weaponUpgradeTab=="Level" and 1 or 0.48
-	rankTab.BackgroundTransparency=weaponUpgradeTab=="Rank" and 1 or 0.48
+	levelTab.BackgroundTransparency=weaponUpgradeTab=="Level" and 0.10 or 0.48
+	rankTab.BackgroundTransparency=weaponUpgradeTab=="Rank" and 0.10 or 0.48
+	levelTab.BackgroundColor3=weaponUpgradeTab=="Level" and Color3.fromRGB(225,232,239) or Color3.fromRGB(18,29,40)
+	rankTab.BackgroundColor3=weaponUpgradeTab=="Rank" and Color3.fromRGB(225,232,239) or Color3.fromRGB(18,29,40)
+	levelTab.TextColor3=weaponUpgradeTab=="Level" and Color3.fromRGB(8,15,23) or COLORS.Text
+	rankTab.TextColor3=weaponUpgradeTab=="Rank" and Color3.fromRGB(8,15,23) or COLORS.Text
 	local selectorTrace=create("Frame",{Name="WeaponUpgradeContinuousTrace",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0,72,0,-18),Size=UDim2.new(0,1.5,1,36),BackgroundColor3=Color3.fromRGB(245,248,255),BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=81},upgradeNav)
 	create("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.16,0.35),NumberSequenceKeypoint.new(0.5,0),NumberSequenceKeypoint.new(0.84,0.35),NumberSequenceKeypoint.new(1,1)})},selectorTrace)
 	-- Render the selector energy as connected, rotated micro-segments.
@@ -2606,7 +2637,8 @@ local function openWeaponUpgrade(key)
 		if not upgradeNav.Parent then selectorWaveConnection:Disconnect();return end
 		local elapsed=os.clock()-selectorWaveStarted
 		local navHeight=math.max(1,upgradeNav.AbsoluteSize.Y)
-		local centerY=weaponUpgradeTab=="Level" and 29 or 111
+		local activeTab=weaponUpgradeTab=="Level" and levelTab or rankTab
+		local centerY=activeTab.AbsolutePosition.Y-upgradeNav.AbsolutePosition.Y+activeTab.AbsoluteSize.Y*0.5
 		for _,entry in ipairs(selectorWaveParts) do
 			local y1=(entry.Index-1)/selectorWaveSamples*navHeight
 			local y2=entry.Index/selectorWaveSamples*navHeight
