@@ -3064,10 +3064,15 @@ openWeaponUpgrade = function(key)
 	end,true)
 
 	if weaponMaterialDrawerOpen then
+		-- Match the Switch inventory container to the exact dimensions of
+		-- the weapon information panel: same width, same height, mirrored
+		-- horizontal placement, and aligned to the same top edge.
+		local infoPanelOffset = weaponUpgradePanel.AbsolutePosition - weaponOverlayBody.AbsolutePosition
 		local drawer=create("Frame",{
 			Name="WeaponMaterialSelectionDrawer",
-			AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),
-			Size=UDim2.new(0.39,0,1,0),
+			AnchorPoint=Vector2.new(1,0),
+			Position=UDim2.new(1,-infoPanelOffset.X,0,infoPanelOffset.Y),
+			Size=UDim2.fromOffset(weaponUpgradePanel.AbsoluteSize.X,weaponUpgradePanel.AbsoluteSize.Y),
 			BackgroundColor3=Color3.fromRGB(9,18,29),BackgroundTransparency=0.035,
 			BorderSizePixel=0,ZIndex=100,
 		},weaponOverlayBody)
