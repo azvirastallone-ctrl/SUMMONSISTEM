@@ -2368,8 +2368,8 @@ local function openWeaponSwitch(key)
 		ZIndex = 112,
 	}, weaponOverlayBody)
 	create("UIGridLayout", {
-		CellSize = UDim2.new(0.30, 0, 0, 112),
-		CellPadding = UDim2.new(0.025, 0, 0, 6),
+		CellSize = UDim2.new(#weaponKeys <= 2 and 0.48 or 0.30, 0, 0, 224),
+		CellPadding = UDim2.new(0.025, 0, 0, 12),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
 
@@ -2378,7 +2378,7 @@ local function openWeaponSwitch(key)
 		Position = UDim2.fromOffset(leftOffset.X, leftOffset.Y),
 		Size = UDim2.fromOffset(leftSize.X, leftSize.Y),
 		BackgroundColor3 = Color3.fromRGB(8, 15, 24),
-		BackgroundTransparency = 0.02,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0, ZIndex = 112,
 	}, weaponOverlayBody)
 
@@ -2439,20 +2439,20 @@ local function openWeaponSwitch(key)
 		corner(card, 3)
 		stroke(card, weaponRarityColor(rarity), weaponKey == selectedWeaponKey and 0.08 or 0.58)
 		create("ImageLabel", {
-			Position = UDim2.new(0.08, 0, 0.035, 0), Size = UDim2.new(0.84, 0, 0.72, 0),
-			BackgroundTransparency = 1, Image = Assets.GetWeaponArt(weaponKey, "Icon"),
+			Position = UDim2.new(0.06, 0, 0.035, 0), Size = UDim2.new(0.88, 0, 0.76, 0),
+			BackgroundTransparency = 1, Image = weaponArtFor(weaponKey),
 			ScaleType = Enum.ScaleType.Fit, ZIndex = 114,
 		}, card)
 		local progress = weaponProgressFor(weaponKey)
 		local name = label(card, info.Name or weaponKey, 9, COLORS.Text, Enum.Font.GothamMedium)
-		name.Position = UDim2.new(0, 3, 0.75, 0)
-		name.Size = UDim2.new(1, -6, 0, 18)
+		name.Position = UDim2.new(0, 8, 0.79, 0)
+		name.Size = UDim2.new(1, -16, 0, 22)
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.ZIndex = 114
 		local level = label(card, "Lv. " .. tostring(progress.Level), 10, COLORS.Text, Enum.Font.GothamBold)
-		level.Position = UDim2.new(0, 2, 1, -18)
-		level.Size = UDim2.new(1, -4, 0, 16)
+		level.Position = UDim2.new(0, 8, 1, -22)
+		level.Size = UDim2.new(1, -16, 0, 18)
 		level.TextXAlignment = Enum.TextXAlignment.Right
 		level.ZIndex = 114
 		card.Activated:Connect(function() showSelected(weaponKey) end)
