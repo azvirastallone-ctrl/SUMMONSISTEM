@@ -2321,7 +2321,7 @@ local function prepareWeaponWorkspace(mode, titleText)
 		-- The Switch artwork replaces the Weapons section artwork in the same
 		-- identity slot. Hide any stage-level section artwork so the two images
 		-- cannot stack over one another; keep the shared archive backdrop intact.
-		overviewIdentityBackdrop.Image = "rbxassetid://125054155683856"
+		overviewIdentityBackdrop.Image = "rbxassetid://132989386456294"
 		overviewIdentityBackdrop.Visible = true
 		stageArtwork.Image = ""
 		stageArtwork.Visible = false
@@ -2465,7 +2465,7 @@ local function openWeaponSwitch(key)
 		end
 	end
 	-- Switch has exactly one large artwork source: this identity backdrop.
-	overviewIdentityBackdrop.Image = "rbxassetid://125054155683856"
+	overviewIdentityBackdrop.Image = "rbxassetid://132989386456294"
 	overviewIdentityBackdrop.ImageTransparency = 0
 	overviewIdentityBackdrop.Visible = true
 	stageArtwork.Image = ""
