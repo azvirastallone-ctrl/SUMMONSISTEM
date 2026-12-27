@@ -510,12 +510,19 @@ CharacterAction.OnServerInvoke = function(player, action, payload)
 		return {Success = true, Data = BuildClientData(player)}
 	end
     	local characterKey = payload.Character
-    	if not IsValidCharacter(characterKey) then
-    		return {Success = false, Error = "InvalidCharacter"}
-    	end
-    	if (tonumber(data.Characters[characterKey]) or 0) < 1 then
-    		return {Success = false, Error = "CharacterNotOwned"}
-    	end
+	-- Weapon-only progression actions carry payload.Weapon, not payload.Character.
+	-- Validate character ownership only for actions that actually target a character.
+	local weaponOnlyAction = action == "AddWeaponExperience"
+		or action == "AscendWeapon"
+		or action == "RefineWeapon"
+	if not weaponOnlyAction then
+		if not IsValidCharacter(characterKey) then
+			return {Success = false, Error = "InvalidCharacter"}
+		end
+		if (tonumber(data.Characters[characterKey]) or 0) < 1 then
+			return {Success = false, Error = "CharacterNotOwned"}
+		end
+	end
     
     	if action == "ActivateResonance" then
     		local nodeIndex = tonumber(payload.Node)
