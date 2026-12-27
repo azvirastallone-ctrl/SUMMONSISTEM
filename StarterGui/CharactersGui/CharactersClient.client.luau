@@ -2736,7 +2736,7 @@ local function openWeaponUpgrade(key)
 		local oroRequired = math.max(0, math.floor(tonumber(definition.Oro) or 0))
 		local ironOwned = math.max(0, math.floor(tonumber(inventory.Iron) or 0))
 		local coreOwned = math.max(0, math.floor(tonumber(inventory.WeaponCore) or 0))
-		local ascensionTitle = weaponOverlayText(weaponUpgradePanel, "ASCENSION MATERIALS REQUIRED", UDim2.new(0,8,1,-157), UDim2.new(1,-16,0,22), 11, COLORS.Gold, Enum.Font.GothamBold)
+		local ascensionTitle = weaponOverlayText(weaponUpgradePanel, "ASCENSION MATERIALS REQUIRED", UDim2.new(0,8,1,-184), UDim2.new(1,-16,0,22), 11, COLORS.Gold, Enum.Font.GothamBold)
 		ascensionTitle.AnchorPoint = Vector2.new(0,1)
 		local materialRow = create("Frame", {
 			Name = "WeaponAscensionMaterialsRow", AnchorPoint = Vector2.new(0,1),
@@ -2817,7 +2817,6 @@ local function openWeaponUpgrade(key)
 		weaponMaterialDrawerOpen=true
 		openWeaponUpgrade(key)
 	end,true)
-	local autoSelectButtonPlaceholder=nil
 
 	if weaponMaterialDrawerOpen then
 		local drawer=create("Frame",{
@@ -2899,13 +2898,15 @@ local function openWeaponUpgrade(key)
 			weaponExpSelection[def.Key]=chosen
 			addCard(def.Name.." EXP","rbxassetid://"..def.Image,have,chosen,index,def.Value,function(value) weaponExpSelection[def.Key]=value end,nil,false)
 		end
-		for index,candidate in ipairs(fodderKeys) do
+		local fodderCardOrder=5
+		for _,candidate in ipairs(fodderKeys) do
 			local fodderInfo=Assets.GetWeaponInfo(candidate)
 			local have=fodderCount(candidate)
 			local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,have)
 			weaponFodderSelection[candidate]=chosen
 			for copyIndex=1,have do
-				addCard(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,5+(index-1)*10+copyIndex,fodderEXP(candidate),function(value) weaponFodderSelection[candidate]=value end,copyIndex,true)
+				fodderCardOrder+=1
+				addCard(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,fodderCardOrder,fodderEXP(candidate),function(value) weaponFodderSelection[candidate]=value end,copyIndex,true)
 			end
 		end
 		weaponOverlayText(drawer,"Selected: "..tostring(selectedCount).." items     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.07,0,0.88,0),UDim2.new(0.86,0,0,24),12,COLORS.Gold,Enum.Font.GothamBold)
