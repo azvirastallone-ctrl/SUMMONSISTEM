@@ -2231,6 +2231,8 @@ local function clearWeaponWorkspace()
 	end
 end
 
+local sectionHeaderTitle, sectionHeaderSubtitle, sectionHeaderIcon, updateSectionHeader
+
 local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayMode = mode
 	weaponOverlay.Visible = true
