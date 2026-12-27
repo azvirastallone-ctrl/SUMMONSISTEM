@@ -2674,7 +2674,7 @@ openWeaponUpgrade = function(key)
 
 	if not info then
 		weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON FIRST", UDim2.new(0.09, 0, 0.16, 0), UDim2.new(0.36, 0, 0, 34), 16, COLORS.Text, Enum.Font.GothamBold)
-		weaponButton(weaponOverlayBody, "OPEN WEAPON SWITCH", UDim2.new(0.09, 0, 0.23, 0), UDim2.new(0.24, 0, 0, 42), function() openWeaponSwitch(key) end, true)
+		createWeaponNavigation(key, "Upgrade")
 		return
 	end
 
