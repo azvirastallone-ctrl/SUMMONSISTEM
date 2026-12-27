@@ -2967,7 +2967,11 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(weaponOverlayBody,"Could not upgrade: "..tostring(err),UDim2.new(0.095,0,0.86,0),UDim2.new(0.34,0,0,24),10,COLORS.Red)
 		end
 	end,selectedEXP>0 and oro>=oroCost)
+	-- Match the Character Upgrade action button exactly: 42px tall and
+	-- positioned 27px above the bottom edge of the identity panel.
 	weaponUpgradeActionButton.AnchorPoint = Vector2.new(0, 1)
+	weaponUpgradeActionButton.Position = UDim2.new(0, 10, 1, -27)
+	weaponUpgradeActionButton.Size = UDim2.new(1, -20, 0, 42)
 end
 
 weaponOverlayClose.Activated:Connect(function()
