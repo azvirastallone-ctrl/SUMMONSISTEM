@@ -2650,6 +2650,7 @@ local function openWeaponUpgrade(key)
 			local ok,err=requestAction("RefineWeapon",{Character=key,Weapon=weaponKey})
 			if ok then openWeaponUpgrade(key) else weaponOverlayText(weaponOverlayBody,"Could not syntonize: "..tostring(err),UDim2.new(0.095,0,0.83,0),UDim2.new(0.34,0,0,24),10,COLORS.Red) end
 		end,ownedCopies>=2 and (tonumber(progress.Rank) or 1)<maxRank)
+		syntonizeButton.AnchorPoint = Vector2.new(0.5, 1)
 		return
 	end
 
@@ -2857,6 +2858,7 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(weaponOverlayBody,"Could not upgrade: "..tostring(err),UDim2.new(0.095,0,0.86,0),UDim2.new(0.34,0,0,24),10,COLORS.Red)
 		end
 	end,selectedEXP>0 and oro>=oroCost)
+	weaponUpgradeActionButton.AnchorPoint = Vector2.new(0.5, 1)
 end
 
 weaponOverlayClose.Activated:Connect(function()
