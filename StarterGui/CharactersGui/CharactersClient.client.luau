@@ -2275,7 +2275,7 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayBody.ZIndex = 111
 	tabs.Visible = false
 	grid.Visible = false
-	left.Visible = true
+	left.Visible = false
 	sectionContent.Visible = false
 	previousCharacter.Visible = false
 	nextCharacter.Visible = false
@@ -2368,8 +2368,8 @@ local function openWeaponSwitch(key)
 		ZIndex = 112,
 	}, weaponOverlayBody)
 	create("UIGridLayout", {
-		CellSize = UDim2.new(#weaponKeys <= 2 and 0.48 or 0.30, 0, 0, 224),
-		CellPadding = UDim2.new(0.025, 0, 0, 12),
+		CellSize = UDim2.new(#weaponKeys <= 2 and 0.485 or 0.315, 0, 0, 258),
+		CellPadding = UDim2.new(0.025, 0, 0, 16),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
 
@@ -2433,28 +2433,55 @@ local function openWeaponSwitch(key)
 		local rarity = tonumber(info.Rarity) or 3
 		local card = create("TextButton", {
 			Name = "WeaponCard_" .. weaponKey, Text = "",
-			BackgroundColor3 = Color3.fromRGB(30, 42, 54), BackgroundTransparency = 0.34,
+			BackgroundColor3 = Color3.fromRGB(30, 42, 54), BackgroundTransparency = 0.08,
 			BorderSizePixel = 0, LayoutOrder = index, ZIndex = 113,
 		}, listPanel)
 		corner(card, 3)
 		stroke(card, weaponRarityColor(rarity), weaponKey == selectedWeaponKey and 0.08 or 0.58)
-		create("ImageLabel", {
-			Position = UDim2.new(0.06, 0, 0.035, 0), Size = UDim2.new(0.88, 0, 0.76, 0),
-			BackgroundTransparency = 1, Image = weaponArtFor(weaponKey),
-			ScaleType = Enum.ScaleType.Fit, ZIndex = 114,
+		local rarityLine = create("Frame", {
+			Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 4),
+			BackgroundColor3 = weaponRarityColor(rarity), BorderSizePixel = 0, ZIndex = 114,
 		}, card)
+		local artSlot = create("Frame", {
+			Position = UDim2.new(0.06, 0, 0, 16), Size = UDim2.new(0.88, 0, 0, 150),
+			BackgroundColor3 = Color3.fromRGB(12, 22, 34), BackgroundTransparency = 0.12,
+			BorderSizePixel = 0, ZIndex = 114,
+		}, card)
+		corner(artSlot, 4)
+		local art = weaponArtFor(weaponKey)
+		if art ~= "" then
+			create("ImageLabel", {
+				Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+				Image = art, ScaleType = Enum.ScaleType.Fit, ZIndex = 115,
+			}, artSlot)
+		else
+			local emblem = label(artSlot, "✦", 58, weaponRarityColor(rarity), Enum.Font.Gotham)
+			emblem.Size = UDim2.fromScale(1, 1)
+			emblem.TextXAlignment = Enum.TextXAlignment.Center
+			emblem.TextYAlignment = Enum.TextYAlignment.Center
+			emblem.ZIndex = 115
+		end
 		local progress = weaponProgressFor(weaponKey)
-		local name = label(card, info.Name or weaponKey, 9, COLORS.Text, Enum.Font.GothamMedium)
-		name.Position = UDim2.new(0, 8, 0.79, 0)
-		name.Size = UDim2.new(1, -16, 0, 22)
-		name.TextWrapped = true
-		name.TextXAlignment = Enum.TextXAlignment.Center
-		name.ZIndex = 114
-		local level = label(card, "Lv. " .. tostring(progress.Level), 10, COLORS.Text, Enum.Font.GothamBold)
-		level.Position = UDim2.new(0, 8, 1, -22)
-		level.Size = UDim2.new(1, -16, 0, 18)
+		local rarityText = label(card, string.rep("★", math.clamp(rarity, 1, 5)), 11, weaponRarityColor(rarity), Enum.Font.GothamBold)
+		rarityText.Position = UDim2.new(0.06, 0, 0, 171)
+		rarityText.Size = UDim2.new(0.55, 0, 0, 18)
+		rarityText.ZIndex = 115
+		local level = label(card, "Lv. " .. tostring(progress.Level), 11, COLORS.Text, Enum.Font.GothamBold)
+		level.Position = UDim2.new(0.58, 0, 0, 171)
+		level.Size = UDim2.new(0.36, 0, 0, 18)
 		level.TextXAlignment = Enum.TextXAlignment.Right
-		level.ZIndex = 114
+		level.ZIndex = 115
+		local name = label(card, info.Name or weaponKey, 13, COLORS.Text, Enum.Font.GothamBold)
+		name.Position = UDim2.new(0.06, 0, 0, 194)
+		name.Size = UDim2.new(0.88, 0, 0, 38)
+		name.TextWrapped = true
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.ZIndex = 115
+		local footer = label(card, weaponKey == equipped and "CURRENTLY EQUIPPED" or string.upper(tostring(info.Category or "WEAPON")), 9, weaponKey == equipped and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
+		footer.Position = UDim2.new(0.06, 0, 1, -22)
+		footer.Size = UDim2.new(0.88, 0, 0, 16)
+		footer.TextXAlignment = Enum.TextXAlignment.Left
+		footer.ZIndex = 115
 		card.Activated:Connect(function() showSelected(weaponKey) end)
 	end
 	if selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey) then
@@ -2542,7 +2569,7 @@ local function openWeaponUpgrade(key)
 		Size = UDim2.new(0.225, -12.6, 0.91, -83.72),
 		BackgroundTransparency = 1,
 		ClipsDescendants = false,
-		ZIndex = 81,
+		ZIndex = 112,
 	}, weaponOverlayBody)
 	local weaponIdentityBackdrop = create("ImageLabel", {
 		Name = "WeaponUpgradeIdentityBackdrop",
@@ -2552,7 +2579,7 @@ local function openWeaponUpgrade(key)
 		Image = "rbxassetid://137174355477571",
 		ScaleType = Enum.ScaleType.Stretch,
 		BorderSizePixel = 0,
-		ZIndex = 81,
+		ZIndex = 113,
 	}, weaponUpgradePanel)
 	local function fitWeaponIdentityBackdrop()
 		weaponIdentityBackdrop.Size = UDim2.new(1, 0, 0, weaponUpgradePanel.AbsoluteSize.X * 0.6)
