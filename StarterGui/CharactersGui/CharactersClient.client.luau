@@ -2374,6 +2374,113 @@ local function weaponArtFor(key)
 	return art
 end
 
+
+local function createWeaponNavigation(key, activeMode)
+	local upgradeNav = create("Frame", {
+		Name = "WeaponWorkspaceNavigation",
+		Position = UDim2.new(0.002, 28, 0.04, 70),
+		Size = UDim2.new(0, 92, 0.92, 0),
+		BackgroundTransparency = 1,
+		ZIndex = 120,
+	}, weaponOverlayBody)
+	local navHeight = math.max(1, upgradeNav.AbsoluteSize.Y)
+	local startY = math.max(0, (navHeight - 272) * 0.5) + 34
+	local function makeTab(name, glyph, offsetY, callback, selected)
+		local tab = weaponButton(upgradeNav, glyph, UDim2.fromOffset(-8, startY + offsetY), UDim2.fromOffset(72, 72), callback, true)
+		tab.Name = name
+		tab.ZIndex = 123
+		tab.BackgroundTransparency = selected and 0.10 or 0.48
+		tab.BackgroundColor3 = selected and Color3.fromRGB(225, 232, 239) or Color3.fromRGB(18, 29, 40)
+		tab.TextColor3 = selected and Color3.fromRGB(8, 15, 23) or COLORS.Text
+		return tab
+	end
+	local switchTab = makeTab("WeaponSwitchTab", "⇄", 0, function()
+		openWeaponSwitch(key)
+	end, activeMode == "Switch")
+	local levelTab = makeTab("WeaponLevelTab", "✦", 100, function()
+		weaponUpgradeTab = "Level"
+		openWeaponUpgrade(key)
+	end, activeMode == "Upgrade" and weaponUpgradeTab == "Level")
+	local rankTab = makeTab("WeaponSyntonizeTab", "⚔", 200, function()
+		weaponUpgradeTab = "Rank"
+		openWeaponUpgrade(key)
+	end, activeMode == "Upgrade" and weaponUpgradeTab == "Rank")
+	local selectorTrace = create("Frame", {
+		Name = "WeaponWorkspaceContinuousTrace",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0, 81, 0, -22),
+		Size = UDim2.new(0, 1.5, 1, 44),
+		BackgroundColor3 = Color3.fromRGB(245, 248, 255),
+		BackgroundTransparency = 0.18,
+		BorderSizePixel = 0,
+		ZIndex = 121,
+	}, upgradeNav)
+	create("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.16, 0.35),
+			NumberSequenceKeypoint.new(0.5, 0),
+			NumberSequenceKeypoint.new(0.84, 0.35),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, selectorTrace)
+	local waveParts = {}
+	local sampleCount = 300
+	for sample = 1, sampleCount do
+		local strands = {}
+		for strand = 1, 3 do
+			local segment = create("Frame", {
+				Name = "WeaponWorkspaceWave_" .. sample .. "_" .. strand,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(2, strand == 1 and 2.6 or 1.9),
+				BackgroundColor3 = strand == 1 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 231, 174),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				ZIndex = 122,
+			}, upgradeNav)
+			corner(segment, 2)
+			strands[strand] = segment
+		end
+		waveParts[sample] = strands
+	end
+	local started = os.clock()
+	local connection
+	connection = RunService.Heartbeat:Connect(function(deltaTime)
+		if not upgradeNav.Parent then
+			connection:Disconnect()
+			return
+		end
+		local selectedTab = activeMode == "Switch" and switchTab
+			or (weaponUpgradeTab == "Rank" and rankTab or levelTab)
+		local targetY = selectedTab.Position.Y.Offset + selectedTab.Size.Y.Offset * 0.5
+		local height = math.max(1, upgradeNav.AbsoluteSize.Y)
+		local elapsed = os.clock() - started
+		for sample, strands in ipairs(waveParts) do
+			local y1 = ((sample - 1) / sampleCount) * height
+			local y2 = (sample / sampleCount) * height
+			local centerDistance = math.abs((y1 + y2) * 0.5 - targetY)
+			local activation = math.clamp(1 - centerDistance / 82, 0, 1)
+			activation = activation * activation * (3 - 2 * activation)
+			for strand, segment in ipairs(strands) do
+				if segment.Parent then
+					local phase = (y1 + y2) * 0.025 - elapsed * (2.0 + strand * 0.31) + strand * 1.4
+					local x1 = 81 + (4 + math.sin(y1 * 0.052 - elapsed * 2.1 + strand) * (7 + strand) + strand * 1.5) * activation
+					local x2 = 81 + (4 + math.sin(y2 * 0.052 - elapsed * 2.1 + strand) * (7 + strand) + strand * 1.5) * activation
+					local dx, dy = x2 - x1, y2 - y1
+					segment.Position = UDim2.fromOffset((x1 + x2) * 0.5, (y1 + y2) * 0.5)
+					segment.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 4, strand == 1 and 2.6 or 1.9)
+					segment.Rotation = math.deg(math.atan2(dy, dx))
+					segment.BackgroundTransparency = 1 - activation * (strand == 1 and 0.92 or 0.76)
+					local shimmer = (math.sin(phase) + 1) * 0.5
+					segment.BackgroundColor3 = Color3.fromRGB(221, 170, 91):Lerp(Color3.fromRGB(255, 250, 232), shimmer)
+				end
+			end
+		end
+	end)
+	return upgradeNav
+end
+
 local function openWeaponSwitch(key)
 	if not key or not Assets.GetCharacterInfo(key) then return end
 	prepareWeaponWorkspace("Switch", "WEAPON SWITCH")
@@ -2545,6 +2652,7 @@ local function openWeaponSwitch(key)
 	if #weaponKeys == 0 then
 		weaponOverlayText(inventoryPanel, "NO COMPATIBLE WEAPONS", UDim2.new(0, 24, 0, 112), UDim2.new(1, -48, 0, 32), 13, COLORS.Muted, Enum.Font.GothamBold)
 	end
+	createWeaponNavigation(key, "Switch")
 end
 
 local function openWeaponUpgrade(key)
@@ -2746,108 +2854,7 @@ local function openWeaponUpgrade(key)
 	weaponPreviewStat("BASE ATK", formatNumber(progress.BaseATK), formatNumber(nextLevelATK), imageHeight + 8)
 	weaponPreviewStat(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY", tostring(progress.SecondaryStatValue or "—"), nextSecondary, imageHeight + 46)
 
-	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.002,28,0.04,70),Size=UDim2.new(0,92,0.92,0),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
-	-- Match the first two Characters section buttons: 72x72, x=-8, 100px vertical pitch.
-	local weaponTabStartY=math.max(0,(upgradeNav.AbsoluteSize.Y-172)*0.5)+34
-	local levelTab=weaponButton(upgradeNav,"✦",UDim2.fromOffset(-8,weaponTabStartY),UDim2.fromOffset(72,72),function() if weaponUpgradeTab~="Level" then weaponUpgradeTab="Level";openWeaponUpgrade(key) end end,true)
-	local rankTab=weaponButton(upgradeNav,"⚔",UDim2.fromOffset(-8,weaponTabStartY+100),UDim2.fromOffset(72,72),function() if weaponUpgradeTab~="Rank" then weaponUpgradeTab="Rank";openWeaponUpgrade(key) end end,true)
-	levelTab.Name="WeaponLevelTab";rankTab.Name="WeaponSyntonizeTab"
-	levelTab.BackgroundTransparency=weaponUpgradeTab=="Level" and 0.10 or 0.48
-	rankTab.BackgroundTransparency=weaponUpgradeTab=="Rank" and 0.10 or 0.48
-	levelTab.BackgroundColor3=weaponUpgradeTab=="Level" and Color3.fromRGB(225,232,239) or Color3.fromRGB(18,29,40)
-	rankTab.BackgroundColor3=weaponUpgradeTab=="Rank" and Color3.fromRGB(225,232,239) or Color3.fromRGB(18,29,40)
-	levelTab.TextColor3=weaponUpgradeTab=="Level" and Color3.fromRGB(8,15,23) or COLORS.Text
-	rankTab.TextColor3=weaponUpgradeTab=="Rank" and Color3.fromRGB(8,15,23) or COLORS.Text
-	local selectorTrace=create("Frame",{Name="WeaponUpgradeContinuousTrace",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0,81,0,-22),Size=UDim2.new(0,1.5,1,44),BackgroundColor3=Color3.fromRGB(245,248,255),BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=81},upgradeNav)
-	create("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.16,0.35),NumberSequenceKeypoint.new(0.5,0),NumberSequenceKeypoint.new(0.84,0.35),NumberSequenceKeypoint.new(1,1)})},selectorTrace)
-	-- Render the selector energy as connected, rotated micro-segments.
-	-- The previous point sprites left visible gaps and made the wave look dotted.
-	-- Match the Characters selector's smooth, horizontal connected filaments.
-	-- The wave follows the selected tab's real screen-space center, converted into
-	-- upgradeNav coordinates, and eases toward it if the layout changes.
-	local selectorWaveParts={}
-	local selectorWaveSamples=440
-	for sample=1,selectorWaveSamples do
-		local parts={}
-		for filament=1,4 do
-			local part=create("Frame",{
-				Name="WeaponUpgradeWave_"..sample.."_"..filament,
-				AnchorPoint=Vector2.new(0.5,0.5),
-				Position=UDim2.fromOffset(81,0),
-				Size=UDim2.fromOffset(2,filament==1 and 2.6 or 1.9),
-				BackgroundColor3=filament==1 and Color3.fromRGB(255,255,255) or Color3.fromRGB(255,240,190),
-				BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82,
-			},upgradeNav)
-			corner(part,2)
-			parts[filament]=part
-		end
-		table.insert(selectorWaveParts,{Parts=parts,Index=sample})
-	end
-	local selectorWaveStarted=os.clock()
-	local selectorWaveConnection
-	local smoothedCenterY=nil
-	local function selectorWavePoint(y,elapsed,filament,centerY)
-		local distance=math.abs(y-centerY)
-		local mask=math.clamp(1-distance/82,0,1)
-		local activation=mask*mask*(3-2*mask)
-		if activation<=0.001 then return 81,1 end
-		local phaseOffset=filament==2 and 0.72 or (filament==3 and -0.88 or (filament==4 and 1.48 or 0))
-		local strandOffset=filament==2 and -2 or (filament==3 and 2 or (filament==4 and -1 or 0))
-		local amplitude=filament==1 and 7.2 or (filament==2 and 9 or (filament==3 and 8.2 or 6.8))
-		local speed=filament==1 and 2.25 or (filament==2 and 1.72 or (filament==3 and 2.85 or 2.05))
-		local spatialFrequency=filament==1 and 0.052 or (filament==2 and 0.046 or (filament==3 and 0.061 or 0.049))
-		local temporalFrequency=filament==1 and 0.8 or (filament==2 and 0.53 or 1.07)
-		local phase=y*spatialFrequency-elapsed*speed+phaseOffset
-			+math.sin(elapsed*temporalFrequency+y*0.018)*(filament==1 and 0.10 or 0.24)
-		local secondary=math.sin(elapsed*(filament==2 and 1.13 or (filament==4 and 0.91 or 0.67))
-			+y*(filament==3 and 0.031 or (filament==4 and 0.027 or 0.024))+phaseOffset)
-			*(filament==1 and 0.35 or (filament==4 and 0.82 or 1.15))
-		local lean=filament==4 and 1.4 or 4.5
-		local x=81+(lean+math.sin(phase)*amplitude+secondary+strandOffset)*activation
-		return x,1-(1-(filament==1 and 0.08 or (filament==2 and 0.22 or (filament==3 and 0.30 or 0.38))))*activation
-	end
-	selectorWaveConnection=RunService.Heartbeat:Connect(function(deltaTime)
-		if not upgradeNav.Parent then selectorWaveConnection:Disconnect();return end
-		local elapsed=os.clock()-selectorWaveStarted
-		local navHeight=math.max(1,upgradeNav.AbsoluteSize.Y)
-		local activeTab=weaponUpgradeTab=="Level" and levelTab or rankTab
-		local targetCenterY=activeTab.AbsolutePosition.Y-upgradeNav.AbsolutePosition.Y+activeTab.AbsoluteSize.Y*0.5
-		if not smoothedCenterY then smoothedCenterY=targetCenterY end
-		smoothedCenterY+=(targetCenterY-smoothedCenterY)*math.min(1,deltaTime*12)
-		local centerY=smoothedCenterY
-		for _,entry in ipairs(selectorWaveParts) do
-			local y1=((entry.Index-1)/selectorWaveSamples)*navHeight
-			local y2=(entry.Index/selectorWaveSamples)*navHeight
-			for filament,part in ipairs(entry.Parts) do
-				if part.Parent then
-					local x1,t1=selectorWavePoint(y1,elapsed,filament,centerY)
-					local x2,t2=selectorWavePoint(y2,elapsed,filament,centerY)
-					local dx=x2-x1
-					local dy=y2-y1
-					part.Position=UDim2.fromOffset((x1+x2)*0.5,(y1+y2)*0.5)
-					-- Same orientation, thickness, overlap and anti-gap treatment as Characters.
-					part.Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy)+4,filament==1 and 2.6 or 1.9)
-					part.Rotation=math.deg(math.atan2(dy,dx))
-					local activation=1-(t1+t2)*0.5
-					part.BackgroundTransparency=1-(filament==1 and 0.92 or 0.78)*activation
-					local shimmer=(math.sin(((y1+y2)*0.5)*0.018-elapsed*1.05+(filament==2 and 1.15 or (filament==3 and -1.05 or 0)))+1)*0.5
-					local pearl=Color3.fromRGB(255,250,232)
-					local champagne=Color3.fromRGB(255,229,169)
-					local softGold=Color3.fromRGB(235,190,105)
-					local honeyGold=Color3.fromRGB(205,151,66)
-					if filament==1 then
-						part.BackgroundColor3=champagne:Lerp(pearl,math.clamp((shimmer-0.35)*1.35,0,0.78))
-					elseif filament==2 then
-						part.BackgroundColor3=honeyGold:Lerp(champagne,0.28+shimmer*0.58)
-					elseif filament==3 then
-						part.BackgroundColor3=softGold:Lerp(pearl,math.clamp((shimmer-0.2)*1.05,0,0.62))
-					else
-						part.BackgroundColor3=champagne:Lerp(softGold,0.24+shimmer*0.38)
-					end
-				end
-			end
-		end
-	end)
+	createWeaponNavigation(key, "Upgrade")
 
 	local art = create("ImageLabel", {
 		Name="WeaponUpgradeArtwork", AnchorPoint=Vector2.new(0.5,0.5),
@@ -3329,18 +3336,12 @@ renderWeapons = function(key, owned, showActions)
 		description.TextYAlignment = Enum.TextYAlignment.Top
 
 		if reserveActionDock and weaponActionDock then
-			local switchButton = weaponActionButton("SWITCH", "Switch", "⇄", function()
-				openWeaponSwitch(key)
-			end, true, weaponActionDock)
-			switchButton.Position = UDim2.new(0, 0, 0, 0)
-			switchButton.Size = UDim2.new(0.5, -5, 0, 46)
-
 			local upgradeButton = weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
 				weaponUpgradeTab = "Level"
 				openWeaponUpgrade(key)
 			end, true, weaponActionDock)
-			upgradeButton.Position = UDim2.new(0.5, 5, 0, 0)
-			upgradeButton.Size = UDim2.new(0.5, -5, 0, 46)
+			upgradeButton.Position = UDim2.new(0, 0, 0, 0)
+			upgradeButton.Size = UDim2.new(1, 0, 0, 46)
 		end
 	else
 		if weaponActionDock then
