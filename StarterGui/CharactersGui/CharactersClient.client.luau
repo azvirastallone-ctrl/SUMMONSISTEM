@@ -2775,8 +2775,9 @@ local function openWeaponUpgrade(key)
 		ascensionMaterialCard("Iron", ironOwned, ironRequired, 0)
 		ascensionMaterialCard("Weapon Core", coreOwned, coreRequired, 80)
 		local canAfford = (tonumber(oro) or 0) >= oroRequired and ironOwned >= ironRequired and coreOwned >= coreRequired
-		local ascensionCost = weaponOverlayText(weaponUpgradePanel, "COST  ◉  " .. formatNumber(oroRequired) .. " ORO", UDim2.new(0,8,1,-66), UDim2.new(1,-16,0,20), 11, COLORS.Text, Enum.Font.GothamBold)
-		ascensionCost.AnchorPoint = Vector2.new(0,1)
+		-- Match the gold-cost row to the same content position used by Character Ascension.
+		local ascensionCost = weaponOverlayText(weaponUpgradePanel, "COST   ◉  " .. formatNumber(oroRequired) .. " ORO", UDim2.fromOffset(8, imageHeight + 106), UDim2.new(1,-16,0,26), 12, COLORS.Text, Enum.Font.GothamBold)
+		ascensionCost.TextXAlignment = Enum.TextXAlignment.Center
 		local ascendButton = weaponButton(weaponUpgradePanel, "ASCEND WEAPON", UDim2.new(0.5,0,1,-8), UDim2.new(1,-16,0,38), function()
 			local ok, err = requestAction("AscendWeapon", {Weapon = weaponKey})
 			if ok then
