@@ -2435,6 +2435,13 @@ local function openWeaponSwitch(key)
 	-- The left column is the live Weapons archive panel, not a second
 	-- hand-built approximation. Refresh it with the newly selected weapon.
 	if renderWeapons then renderWeapons(key, ownedInfo(key)) end
+	-- Character Upgrade can leave its dedicated ascension artwork attached to
+	-- the shared left panel. Switch must show ONLY its own artwork, never that
+	-- previous Upgrade image layered behind the Weapons identity panel.
+	local staleUpgradeBackground = left:FindFirstChild("UpgradeAscensionBackground")
+	if staleUpgradeBackground then staleUpgradeBackground:Destroy() end
+	overviewIdentityBackdrop.Image = "rbxassetid://120584507259267"
+	overviewIdentityBackdrop.Visible = true
 	left.Visible = true
 	statContent.Visible = true
 
