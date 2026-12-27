@@ -2554,12 +2554,17 @@ openWeaponSwitch = function(key)
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ZIndex = 113,
 	}, inventoryPanel)
-	local columns = #weaponKeys <= 1 and 1 or 2
+	-- Keep two cards per row and size each card so three complete rows
+	-- fit in the visible inventory area without needing an initial scroll.
+	local columns = 2
 	local cardGap = 12
+	local rowGap = 8
 	local cardWidth = math.max(110, math.floor((inventoryWidth - 40 - cardGap * (columns - 1)) / columns))
+	local cardHeight = math.max(110, math.floor((rightHeight - 118 - rowGap * 2) / 3))
+	local artHeight = math.max(46, cardHeight - 72)
 	create("UIGridLayout", {
-		CellSize = UDim2.fromOffset(cardWidth, 300),
-		CellPadding = UDim2.fromOffset(cardGap, 16),
+		CellSize = UDim2.fromOffset(cardWidth, cardHeight),
+		CellPadding = UDim2.fromOffset(cardGap, rowGap),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
 
@@ -2615,7 +2620,7 @@ openWeaponSwitch = function(key)
 			BackgroundColor3 = weaponRarityColor(rarity), BorderSizePixel = 0, ZIndex = 114,
 		}, card)
 		local artSlot = create("Frame", {
-			Position = UDim2.new(0.06, 0, 0, 16), Size = UDim2.new(0.88, 0, 0, 150),
+			Position = UDim2.new(0.06, 0, 0, 10), Size = UDim2.new(0.88, 0, 0, artHeight),
 			BackgroundColor3 = Color3.fromRGB(12, 22, 34), BackgroundTransparency = 0.12,
 			BorderSizePixel = 0, ZIndex = 114,
 		}, card)
@@ -2638,23 +2643,23 @@ openWeaponSwitch = function(key)
 		end
 		local progress = weaponProgressFor(weaponKey)
 		local rarityText = label(card, string.rep("★", math.clamp(rarity, 1, 5)), 11, weaponRarityColor(rarity), Enum.Font.GothamBold)
-		rarityText.Position = UDim2.new(0.06, 0, 0, 171)
+		rarityText.Position = UDim2.new(0.06, 0, 0, artHeight + 13)
 		rarityText.Size = UDim2.new(0.55, 0, 0, 18)
 		rarityText.ZIndex = 115
 		local level = label(card, "Lv. " .. tostring(progress.Level), 11, COLORS.Text, Enum.Font.GothamBold)
-		level.Position = UDim2.new(0.58, 0, 0, 171)
+		level.Position = UDim2.new(0.58, 0, 0, artHeight + 13)
 		level.Size = UDim2.new(0.36, 0, 0, 18)
 		level.TextXAlignment = Enum.TextXAlignment.Right
 		level.ZIndex = 115
 		local name = label(card, info.Name or weaponKey, 13, COLORS.Text, Enum.Font.GothamBold)
-		name.Position = UDim2.new(0.06, 0, 0, 194)
-		name.Size = UDim2.new(0.88, 0, 0, 38)
+		name.Position = UDim2.new(0.06, 0, 0, artHeight + 34)
+		name.Size = UDim2.new(0.88, 0, 0, 34)
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.ZIndex = 115
 		local footer = label(card, weaponKey == equipped and "CURRENTLY EQUIPPED" or string.upper(tostring(info.Category or "WEAPON")), 9, weaponKey == equipped and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
-		footer.Position = UDim2.new(0.06, 0, 1, -22)
-		footer.Size = UDim2.new(0.88, 0, 0, 16)
+		footer.Position = UDim2.new(0.06, 0, 1, -19)
+		footer.Size = UDim2.new(0.88, 0, 0, 14)
 		footer.TextXAlignment = Enum.TextXAlignment.Left
 		footer.ZIndex = 115
 		card.Activated:Connect(function() selectWeapon(weaponKey) end)
