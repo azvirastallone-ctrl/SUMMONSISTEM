@@ -2290,6 +2290,12 @@ local function prepareWeaponWorkspace(mode, titleText)
 	else
 		-- The Switch title is placed above the inventory on the right column.
 		weaponOverlayTitle.Visible = false
+		if mode == "Switch" then
+			-- The regular archive heading belongs to the Weapons page, not Switch.
+			if sectionHeaderIcon then sectionHeaderIcon.Visible = false end
+			if sectionHeaderTitle then sectionHeaderTitle.Visible = false end
+			if sectionHeaderSubtitle then sectionHeaderSubtitle.Visible = false end
+		end
 	end
 	weaponOverlayTitle.ZIndex = 112
 	weaponOverlayClose.Visible = true
@@ -2335,6 +2341,9 @@ local function hideWeaponOverlay()
 	weaponOverlay.Size = UDim2.fromScale(1, 1)
 	weaponOverlay.BackgroundTransparency = 1
 	weaponOverlayTitle.Visible = false
+	if sectionHeaderIcon then sectionHeaderIcon.Visible = true end
+	if sectionHeaderTitle then sectionHeaderTitle.Visible = true end
+	if sectionHeaderSubtitle then sectionHeaderSubtitle.Visible = true end
 	overviewIdentityBackdrop.Image = savedOverviewIdentityImage
 	if updateSectionHeader then updateSectionHeader(activeSection) end
 	close.Visible = savedArchiveCloseVisible
@@ -2501,13 +2510,8 @@ local function openWeaponSwitch(key)
 				Image = art, ScaleType = Enum.ScaleType.Fit, ZIndex = 115,
 			}, artSlot)
 		else
-			local fallbackName = label(artSlot, string.upper(string.gsub(info.Name or weaponKey, " ", "\n")), 15, COLORS.Text, Enum.Font.GothamBold)
-			fallbackName.Size = UDim2.new(0.9, 0, 0.72, 0)
-			fallbackName.Position = UDim2.new(0.05, 0, 0.14, 0)
-			fallbackName.TextWrapped = true
-			fallbackName.TextXAlignment = Enum.TextXAlignment.Center
-			fallbackName.TextYAlignment = Enum.TextYAlignment.Center
-			fallbackName.ZIndex = 115
+			-- Never use a multiline weapon name as fake artwork. The actual name
+			-- is already displayed in the card's title row beneath the art slot.
 			local emblem = label(artSlot, "✦", 46, weaponRarityColor(rarity), Enum.Font.Gotham)
 			emblem.Size = UDim2.fromScale(1, 1)
 			emblem.TextXAlignment = Enum.TextXAlignment.Center
@@ -3140,6 +3144,10 @@ weaponOverlayClose.Activated:Connect(function()
 end)
 
 renderWeapons = function(key, owned, showActions)
+	-- renderWeapons is called both when entering Switch and when changing the
+	-- selected weapon. Remove the previous weapon's rows before rebuilding so
+	-- attributes and passive descriptions can never stack or duplicate.
+	clearContent()
 	if weaponActionDock then
 		weaponActionDock:Destroy()
 		weaponActionDock = nil
