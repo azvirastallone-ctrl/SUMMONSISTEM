@@ -2435,13 +2435,29 @@ local function openWeaponSwitch(key)
 	-- The left column is the live Weapons archive panel, not a second
 	-- hand-built approximation. Refresh it with the newly selected weapon.
 	if renderWeapons then renderWeapons(key, ownedInfo(key)) end
-	-- Character Upgrade can leave its dedicated ascension artwork attached to
-	-- the shared left panel. Switch must show ONLY its own artwork, never that
-	-- previous Upgrade image layered behind the Weapons identity panel.
-	local staleUpgradeBackground = left:FindFirstChild("UpgradeAscensionBackground")
-	if staleUpgradeBackground then staleUpgradeBackground:Destroy() end
+	-- Hard-reset the artwork layer after rendering the shared Weapons panel.
+	-- Upgrade artwork may survive as a nested ImageLabel, so checking only a
+	-- direct child is insufficient. Keep the shared identity image and normal
+	-- weapon/stat icons; remove only leftover background/artwork layers.
+	for _, descendant in ipairs(left:GetDescendants()) do
+		if descendant:IsA("GuiObject") then
+			local descendantName = string.lower(descendant.Name)
+			local isArtworkLayer = descendantName == "upgradeascensionbackground"
+				or string.find(descendantName, "background", 1, true) ~= nil
+				or string.find(descendantName, "artwork", 1, true) ~= nil
+			if descendant ~= overviewIdentityBackdrop and isArtworkLayer then
+				descendant:Destroy()
+			end
+		end
+	end
+	-- Switch has exactly one large artwork source: this identity backdrop.
 	overviewIdentityBackdrop.Image = "rbxassetid://120584507259267"
+	overviewIdentityBackdrop.ImageTransparency = 0
 	overviewIdentityBackdrop.Visible = true
+	stageArtwork.Image = ""
+	stageArtwork.Visible = false
+	stageBackground.Image = ""
+	stageBackground.Visible = false
 	left.Visible = true
 	statContent.Visible = true
 
