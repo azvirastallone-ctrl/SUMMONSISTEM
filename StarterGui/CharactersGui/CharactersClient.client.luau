@@ -2148,9 +2148,28 @@ local weaponOverlayBody = create("Frame", {
 }, weaponOverlay)
 
 local function weaponProgressFor(weaponKey)
-	return (archiveData.WeaponProgress or {})[weaponKey] or {
-		Level = 1, Ascension = 0, Rank = 1, MaxLevel = 15, BaseATK = 0,
-		SecondaryStatName = "—", SecondaryStatValue = "—",
+	local info = Assets.GetWeaponInfo(weaponKey) or {}
+	local stored = (archiveData.WeaponProgress or {})[weaponKey] or {}
+	local level = math.max(1, tonumber(stored.Level) or tonumber(info.StartingLevel) or 1)
+	local ascension = math.max(0, tonumber(stored.Ascension) or 0)
+	local baseATK = tonumber(stored.BaseATK)
+	if not baseATK or baseATK <= 0 then
+		baseATK = math.floor((tonumber(info.BaseATK) or 0) + math.max(0, level - 1) * (tonumber(info.ATKPerLevel) or 0))
+	end
+	local secondary = (tonumber(info.SecondaryStatBase) or 0) + math.max(0, level - 1) * (tonumber(info.SecondaryStatPerLevel) or 0)
+	local secondaryValue = stored.SecondaryStatValue
+	if secondaryValue == nil or secondaryValue == "" or secondaryValue == "—" then
+		secondaryValue = string.format("%.1f%s", secondary * 100, info.SecondaryStatSuffix or "%")
+	end
+	return {
+		Level = level,
+		Ascension = ascension,
+		Rank = math.max(1, tonumber(stored.Rank) or tonumber(info.Rank) or 1),
+		MaxLevel = tonumber(stored.MaxLevel) or weaponLevelCap(ascension),
+		BaseATK = baseATK,
+		SecondaryStatName = stored.SecondaryStatName or info.SecondaryStatName or "—",
+		SecondaryStatValue = secondaryValue,
+		Experience = tonumber(stored.Experience) or 0,
 	}
 end
 
@@ -2352,24 +2371,39 @@ local function openWeaponSwitch(key)
 	end
 
 	local leftOffset = left.AbsolutePosition - root.AbsolutePosition
-	local stageOffset = stage.AbsolutePosition - root.AbsolutePosition
 	local leftSize = left.AbsoluteSize
-	local stageSize = stage.AbsoluteSize
-	local switchTitle = weaponOverlayText(weaponOverlayBody, "WEAPON SWITCH", UDim2.fromOffset(stageOffset.X + 18, stageOffset.Y + 16), UDim2.new(0, math.max(220, stageSize.X - 36), 0, 32), 21, COLORS.Text, Enum.Font.GothamBold)
-	switchTitle.ZIndex = 113
-	weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON", UDim2.fromOffset(stageOffset.X + 18, stageOffset.Y + 58), UDim2.new(0, math.max(220, stageSize.X - 36), 0, 24), 12, COLORS.Gold, Enum.Font.GothamBold)
+	local rightX = leftOffset.X + leftSize.X + 26
+	local rightY = leftOffset.Y
+	local rightWidth = math.max(320, root.AbsoluteSize.X - rightX - 34)
+	local rightHeight = math.max(360, root.AbsoluteSize.Y - rightY - 42)
+	local inventoryPanel = create("Frame", {
+		Name = "WeaponInventoryPanel",
+		Position = UDim2.fromOffset(rightX, rightY),
+		Size = UDim2.fromOffset(rightWidth, rightHeight),
+		BackgroundColor3 = Color3.fromRGB(8, 15, 25),
+		BackgroundTransparency = 0.12,
+		BorderSizePixel = 0, ZIndex = 112,
+	}, weaponOverlayBody)
+	corner(inventoryPanel, 5)
+	stroke(inventoryPanel, Color3.fromRGB(110, 128, 151), 0.72)
+	local switchTitle = weaponOverlayText(inventoryPanel, "WEAPON SWITCH", UDim2.new(0, 24, 0, 20), UDim2.new(1, -48, 0, 34), 22, COLORS.Text, Enum.Font.GothamBold)
+	switchTitle.ZIndex = 114
+	weaponOverlayText(inventoryPanel, "SELECT A WEAPON", UDim2.new(0, 24, 0, 62), UDim2.new(1, -48, 0, 22), 12, COLORS.Gold, Enum.Font.GothamBold)
 	local listPanel = create("ScrollingFrame", {
 		Name = "WeaponInventoryGrid",
-		Position = UDim2.fromOffset(stageOffset.X + 18, stageOffset.Y + 88),
-		Size = UDim2.fromOffset(math.max(220, stageSize.X - 36), math.max(180, stageSize.Y - 108)),
+		Position = UDim2.new(0, 20, 0, 98),
+		Size = UDim2.new(1, -40, 1, -118),
 		BackgroundTransparency = 1, BorderSizePixel = 0,
-		ScrollBarThickness = 3, ScrollBarImageColor3 = COLORS.Muted,
+		ScrollBarThickness = 5, ScrollBarImageColor3 = COLORS.Muted,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ZIndex = 112,
-	}, weaponOverlayBody)
+		ZIndex = 113,
+	}, inventoryPanel)
+	local columns = #weaponKeys <= 2 and 2 or (#weaponKeys <= 6 and 3 or 4)
+	local cardGap = 16
+	local cardWidth = math.max(180, math.floor((rightWidth - 40 - cardGap * (columns - 1)) / columns))
 	create("UIGridLayout", {
-		CellSize = UDim2.new(#weaponKeys <= 2 and 0.485 or 0.315, 0, 0, 258),
-		CellPadding = UDim2.new(0.025, 0, 0, 16),
+		CellSize = UDim2.fromOffset(cardWidth, 300),
+		CellPadding = UDim2.fromOffset(cardGap, 16),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
 
@@ -2377,7 +2411,7 @@ local function openWeaponSwitch(key)
 		Name = "WeaponSelectedDetails",
 		Position = UDim2.fromOffset(leftOffset.X, leftOffset.Y),
 		Size = UDim2.fromOffset(leftSize.X, leftSize.Y),
-		BackgroundColor3 = Color3.fromRGB(8, 15, 24),
+		BackgroundColor3 = Color3.fromRGB(8, 15, 25),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0, ZIndex = 112,
 	}, weaponOverlayBody)
@@ -2395,19 +2429,43 @@ local function openWeaponSwitch(key)
 		local rarity = tonumber(info.Rarity) or 3
 		local rarityColor = weaponRarityColor(rarity)
 
-		weaponOverlayText(detailPanel, info.Name or weaponKey, UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, 34), 17, rarityColor, Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel, rarity .. " STAR WEAPON", UDim2.new(0, 0, 0, 35), UDim2.new(1, 0, 0, 18), 9, COLORS.Muted, Enum.Font.GothamMedium)
-		weaponOverlayText(detailPanel, tostring(progress.Level) .. "/" .. tostring(progress.MaxLevel or weaponLevelCap(progress.Ascension)), UDim2.new(0, 0, 0, 57), UDim2.new(1, 0, 0, 22), 16, COLORS.Text, Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel, "✦  ✦  ✦  ✦  ✦", UDim2.new(0, 0, 0, 82), UDim2.new(1, 0, 0, 18), 12, rarityColor, Enum.Font.Gotham)
-		weaponOverlayText(detailPanel, "ATK", UDim2.new(0, 0, 0, 112), UDim2.new(0.5, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamSemibold)
-		local atk = weaponOverlayText(detailPanel, formatNumber(progress.BaseATK), UDim2.new(0.5, 0, 0, 112), UDim2.new(0.5, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamBold)
+		local art = weaponArtFor(weaponKey)
+		local artFrame = create("Frame", {
+			Name = "SelectedWeaponArtwork",
+			Position = UDim2.new(0.08, 0, 0, 14),
+			Size = UDim2.new(0.84, 0, 0, 174),
+			BackgroundColor3 = Color3.fromRGB(15, 25, 38),
+			BackgroundTransparency = 0.08,
+			BorderSizePixel = 0, ZIndex = 113,
+		}, detailPanel)
+		corner(artFrame, 4)
+		if art ~= "" then
+			create("ImageLabel", {
+				Name = "WeaponArtwork", Size = UDim2.fromScale(1, 1),
+				BackgroundTransparency = 1, Image = art,
+				ScaleType = Enum.ScaleType.Fit, ZIndex = 114,
+			}, artFrame)
+		else
+			local emblem = label(artFrame, "✦", 76, rarityColor, Enum.Font.Gotham)
+			emblem.Size = UDim2.fromScale(1, 1)
+			emblem.TextXAlignment = Enum.TextXAlignment.Center
+			emblem.TextYAlignment = Enum.TextYAlignment.Center
+			emblem.ZIndex = 114
+		end
+		weaponOverlayText(detailPanel, info.Name or weaponKey, UDim2.new(0.06, 0, 0, 198), UDim2.new(0.88, 0, 0, 38), 17, rarityColor, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, rarity .. " STAR WEAPON", UDim2.new(0.06, 0, 0, 238), UDim2.new(0.88, 0, 0, 18), 9, COLORS.Muted, Enum.Font.GothamMedium)
+		weaponOverlayText(detailPanel, tostring(progress.Level) .. "/" .. tostring(progress.MaxLevel or weaponLevelCap(progress.Ascension)), UDim2.new(0.06, 0, 0, 260), UDim2.new(0.88, 0, 0, 22), 16, COLORS.Text, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, string.rep("★ ", math.clamp(rarity, 1, 5)), UDim2.new(0.06, 0, 0, 284), UDim2.new(0.88, 0, 0, 18), 12, rarityColor, Enum.Font.Gotham)
+		weaponOverlayText(detailPanel, "WEAPON ATTRIBUTES", UDim2.new(0.06, 0, 0, 318), UDim2.new(0.88, 0, 0, 20), 10, COLORS.Gold, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, "ATK", UDim2.new(0.06, 0, 0, 346), UDim2.new(0.5, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamSemibold)
+		local atk = weaponOverlayText(detailPanel, formatNumber(progress.BaseATK), UDim2.new(0.56, 0, 0, 346), UDim2.new(0.38, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamBold)
 		atk.TextXAlignment = Enum.TextXAlignment.Right
 		local statName = tostring(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY STAT")
-		weaponOverlayText(detailPanel, statName, UDim2.new(0, 0, 0, 140), UDim2.new(0.58, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamMedium)
-		local statValue = weaponOverlayText(detailPanel, tostring(progress.SecondaryStatValue or "—"), UDim2.new(0.58, 0, 0, 140), UDim2.new(0.42, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamBold)
+		weaponOverlayText(detailPanel, statName, UDim2.new(0.06, 0, 0, 374), UDim2.new(0.58, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamMedium)
+		local statValue = weaponOverlayText(detailPanel, tostring(progress.SecondaryStatValue or "—"), UDim2.new(0.56, 0, 0, 374), UDim2.new(0.38, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamBold)
 		statValue.TextXAlignment = Enum.TextXAlignment.Right
-		weaponOverlayText(detailPanel, "Rank " .. tostring(progress.Rank) .. "  " .. tostring(info.PassiveName or "Weapon Skill"), UDim2.new(0, 0, 0, 168), UDim2.new(1, 0, 0, 24), 11, COLORS.Gold, Enum.Font.GothamBold)
-		local desc = weaponOverlayText(detailPanel, info.Description or "", UDim2.new(0, 0, 0, 198), UDim2.new(1, 0, 0, 76), 10, COLORS.Muted, Enum.Font.Gotham)
+		weaponOverlayText(detailPanel, "RANK " .. tostring(progress.Rank) .. "  " .. tostring(info.PassiveName or "Weapon Skill"), UDim2.new(0.06, 0, 0, 402), UDim2.new(0.88, 0, 0, 24), 11, COLORS.Gold, Enum.Font.GothamBold)
+		local desc = weaponOverlayText(detailPanel, info.Description or "", UDim2.new(0.06, 0, 0, 432), UDim2.new(0.88, 0, 0, 66), 10, COLORS.Muted, Enum.Font.Gotham)
 		desc.AutomaticSize = Enum.AutomaticSize.None
 		desc.TextYAlignment = Enum.TextYAlignment.Top
 
@@ -2455,11 +2513,19 @@ local function openWeaponSwitch(key)
 				Image = art, ScaleType = Enum.ScaleType.Fit, ZIndex = 115,
 			}, artSlot)
 		else
-			local emblem = label(artSlot, "✦", 58, weaponRarityColor(rarity), Enum.Font.Gotham)
+			local fallbackName = label(artSlot, string.upper(string.gsub(info.Name or weaponKey, " ", "\n")), 15, COLORS.Text, Enum.Font.GothamBold)
+			fallbackName.Size = UDim2.new(0.9, 0, 0.72, 0)
+			fallbackName.Position = UDim2.new(0.05, 0, 0.14, 0)
+			fallbackName.TextWrapped = true
+			fallbackName.TextXAlignment = Enum.TextXAlignment.Center
+			fallbackName.TextYAlignment = Enum.TextYAlignment.Center
+			fallbackName.ZIndex = 115
+			local emblem = label(artSlot, "✦", 46, weaponRarityColor(rarity), Enum.Font.Gotham)
 			emblem.Size = UDim2.fromScale(1, 1)
 			emblem.TextXAlignment = Enum.TextXAlignment.Center
 			emblem.TextYAlignment = Enum.TextYAlignment.Center
-			emblem.ZIndex = 115
+			emblem.TextTransparency = 0.55
+			emblem.ZIndex = 116
 		end
 		local progress = weaponProgressFor(weaponKey)
 		local rarityText = label(card, string.rep("★", math.clamp(rarity, 1, 5)), 11, weaponRarityColor(rarity), Enum.Font.GothamBold)
