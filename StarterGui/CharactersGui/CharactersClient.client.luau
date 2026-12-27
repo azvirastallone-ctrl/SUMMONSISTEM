@@ -2627,7 +2627,7 @@ local function openWeaponUpgrade(key)
 		desc.TextYAlignment=Enum.TextYAlignment.Top
 		local ownedCopies=tonumber((archiveData.Weapons or {})[weaponKey]) or 0
 		weaponOverlayText(weaponUpgradePanel,"Consumes weapons of the same name",UDim2.fromOffset(8,imageHeight+168),UDim2.new(1,-16,0,24),13,COLORS.Text,Enum.Font.GothamMedium)
-		local duplicateSlot=create("Frame",{Position=UDim2.new(0.145,0,0.70,0),Size=UDim2.new(0.075,0,0,112),BackgroundColor3=Color3.fromRGB(55,68,79),BackgroundTransparency=0.28,BorderSizePixel=0,ZIndex=83},weaponOverlayBody)
+		local duplicateSlot=create("Frame",{Position=UDim2.fromOffset(8,imageHeight+198),Size=UDim2.fromOffset(76,112),BackgroundColor3=Color3.fromRGB(55,68,79),BackgroundTransparency=0.28,BorderSizePixel=0,ZIndex=83},weaponUpgradePanel)
 		corner(duplicateSlot,3);stroke(duplicateSlot,weaponRarityColor(tonumber(info.Rarity) or 3),0.55)
 		create("ImageLabel",{Position=UDim2.new(0.08,0,0.04,0),Size=UDim2.new(0.84,0,0.70,0),BackgroundTransparency=1,Image=Assets.GetWeaponArt(weaponKey,"Icon"),ScaleType=Enum.ScaleType.Fit,ZIndex=84},duplicateSlot)
 		weaponOverlayText(duplicateSlot,"+"..math.max(0,ownedCopies-1).." available",UDim2.new(0,0,0.76,0),UDim2.new(1,0,0,22),9,COLORS.Text,Enum.Font.GothamMedium)
@@ -2648,12 +2648,17 @@ local function openWeaponUpgrade(key)
 		local coreOwned = math.max(0, math.floor(tonumber(inventory.WeaponCore) or 0))
 		local ascensionTitle = weaponOverlayText(weaponUpgradePanel, "ASCENSION MATERIALS REQUIRED", UDim2.new(0,8,1,-157), UDim2.new(1,-16,0,22), 11, COLORS.Gold, Enum.Font.GothamBold)
 		ascensionTitle.AnchorPoint = Vector2.new(0,1)
+		local materialRow = create("Frame", {
+			Name = "WeaponAscensionMaterialsRow", AnchorPoint = Vector2.new(0,1),
+			Position = UDim2.new(0,6,1,-77), Size = UDim2.new(1,-12,0,76),
+			BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 82,
+		}, weaponUpgradePanel)
 		local function ascensionMaterialCard(name, owned, required, x)
 			local card = create("Frame", {
-				Position = UDim2.new(x, 0, 0.60, 0), Size = UDim2.new(0.095, 0, 0, 76),
+				Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(72, 76),
 				BackgroundColor3 = Color3.fromRGB(10,20,31), BackgroundTransparency = 0.20,
 				BorderSizePixel = 0, ZIndex = 83,
-			}, weaponOverlayBody)
+			}, materialRow)
 			corner(card, 3)
 			local itemName = weaponOverlayText(card, string.upper(name), UDim2.new(0,3,0,6), UDim2.new(1,-6,0,35), 9, COLORS.Text, Enum.Font.GothamBold)
 			itemName.TextWrapped = true
@@ -2661,8 +2666,8 @@ local function openWeaponUpgrade(key)
 			local count = weaponOverlayText(card, tostring(owned) .. " / " .. tostring(required), UDim2.new(0,2,1,-23), UDim2.new(1,-4,0,18), 10, owned >= required and COLORS.Gold or COLORS.Red, Enum.Font.GothamBold)
 			count.TextXAlignment = Enum.TextXAlignment.Center
 		end
-		ascensionMaterialCard("Iron", ironOwned, ironRequired, 0.085)
-		ascensionMaterialCard("Weapon Core", coreOwned, coreRequired, 0.19)
+		ascensionMaterialCard("Iron", ironOwned, ironRequired, 0)
+		ascensionMaterialCard("Weapon Core", coreOwned, coreRequired, 80)
 		local canAfford = (tonumber(oro) or 0) >= oroRequired and ironOwned >= ironRequired and coreOwned >= coreRequired
 		local ascensionCost = weaponOverlayText(weaponUpgradePanel, "COST  ◉  " .. formatNumber(oroRequired) .. " ORO", UDim2.new(0,8,1,-51), UDim2.new(1,-16,0,24), 12, COLORS.Text, Enum.Font.GothamBold)
 		ascensionCost.AnchorPoint = Vector2.new(0,1)
