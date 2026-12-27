@@ -2598,9 +2598,11 @@ local function openWeaponUpgrade(key)
 	weaponPreviewStat("BASE ATK", formatNumber(progress.BaseATK), formatNumber(nextLevelATK), imageHeight + 8)
 	weaponPreviewStat(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY", tostring(progress.SecondaryStatValue or "—"), nextSecondary, imageHeight + 46)
 
-	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.002,28,0.04,70),Size=UDim2.new(0,92,0.92,-0),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
-	local levelTab=weaponButton(upgradeNav,"✦",UDim2.new(0,0,0.08,0),UDim2.fromOffset(58,58),function() if weaponUpgradeTab~="Level" then weaponUpgradeTab="Level";openWeaponUpgrade(key) end end,true)
-	local rankTab=weaponButton(upgradeNav,"⚔",UDim2.new(0,0,0.08,82),UDim2.fromOffset(58,58),function() if weaponUpgradeTab~="Rank" then weaponUpgradeTab="Rank";openWeaponUpgrade(key) end end,true)
+	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.002,28,0.04,70),Size=UDim2.new(0,92,0.92,0),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
+	-- Match the first two Characters section buttons: 72x72, x=-8, 100px vertical pitch.
+	local weaponTabStartY=math.max(0,(upgradeNav.AbsoluteSize.Y-172)*0.5)+34
+	local levelTab=weaponButton(upgradeNav,"✦",UDim2.fromOffset(-8,weaponTabStartY),UDim2.fromOffset(72,72),function() if weaponUpgradeTab~="Level" then weaponUpgradeTab="Level";openWeaponUpgrade(key) end end,true)
+	local rankTab=weaponButton(upgradeNav,"⚔",UDim2.fromOffset(-8,weaponTabStartY+100),UDim2.fromOffset(72,72),function() if weaponUpgradeTab~="Rank" then weaponUpgradeTab="Rank";openWeaponUpgrade(key) end end,true)
 	levelTab.Name="WeaponLevelTab";rankTab.Name="WeaponSyntonizeTab"
 	levelTab.BackgroundTransparency=weaponUpgradeTab=="Level" and 0.10 or 0.48
 	rankTab.BackgroundTransparency=weaponUpgradeTab=="Rank" and 0.10 or 0.48
@@ -2608,7 +2610,7 @@ local function openWeaponUpgrade(key)
 	rankTab.BackgroundColor3=weaponUpgradeTab=="Rank" and Color3.fromRGB(225,232,239) or Color3.fromRGB(18,29,40)
 	levelTab.TextColor3=weaponUpgradeTab=="Level" and Color3.fromRGB(8,15,23) or COLORS.Text
 	rankTab.TextColor3=weaponUpgradeTab=="Rank" and Color3.fromRGB(8,15,23) or COLORS.Text
-	local selectorTrace=create("Frame",{Name="WeaponUpgradeContinuousTrace",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0,72,0,-18),Size=UDim2.new(0,1.5,1,36),BackgroundColor3=Color3.fromRGB(245,248,255),BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=81},upgradeNav)
+	local selectorTrace=create("Frame",{Name="WeaponUpgradeContinuousTrace",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0,81,0,-22),Size=UDim2.new(0,1.5,1,44),BackgroundColor3=Color3.fromRGB(245,248,255),BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=81},upgradeNav)
 	create("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.16,0.35),NumberSequenceKeypoint.new(0.5,0),NumberSequenceKeypoint.new(0.84,0.35),NumberSequenceKeypoint.new(1,1)})},selectorTrace)
 	-- Render the selector energy as connected, rotated micro-segments.
 	-- The previous point sprites left visible gaps and made the wave look dotted.
@@ -2623,7 +2625,7 @@ local function openWeaponUpgrade(key)
 			local part=create("Frame",{
 				Name="WeaponUpgradeWave_"..sample.."_"..filament,
 				AnchorPoint=Vector2.new(0.5,0.5),
-				Position=UDim2.fromOffset(72,0),
+				Position=UDim2.fromOffset(81,0),
 				Size=UDim2.fromOffset(2,filament==1 and 2.6 or 1.9),
 				BackgroundColor3=filament==1 and Color3.fromRGB(255,255,255) or Color3.fromRGB(255,240,190),
 				BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82,
