@@ -2119,6 +2119,32 @@ local weaponOverlay = create("Frame", {
 	Visible = false,
 	ZIndex = 110,
 }, root)
+-- Dedicated cinematic background for the Weapon Switch workspace.
+-- Kept behind the workspace content and only enabled while Switch is open.
+local weaponSwitchBackground = create("ImageLabel", {
+	Name = "WeaponSwitchBackground",
+	Size = UDim2.fromScale(1, 1),
+	Position = UDim2.fromScale(0, 0),
+	BackgroundColor3 = Color3.fromRGB(3, 8, 16),
+	BackgroundTransparency = 0,
+	Image = "rbxassetid://120584507259267",
+	ImageTransparency = 0.06,
+	ScaleType = Enum.ScaleType.Crop,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 110,
+}, weaponOverlay)
+local weaponSwitchAtmosphere = create("Frame", {
+	Name = "WeaponSwitchAtmosphere",
+	Size = UDim2.fromScale(1, 1),
+	Position = UDim2.fromScale(0, 0),
+	BackgroundColor3 = Color3.fromRGB(3, 8, 16),
+	BackgroundTransparency = 0.42,
+	BorderSizePixel = 0,
+	Visible = false,
+	ZIndex = 110,
+}, weaponOverlay)
+
 local weaponOverlayTitle = label(weaponOverlay, "WEAPON", 21, COLORS.Text, Enum.Font.GothamBold)
 weaponOverlayTitle.Position = UDim2.new(0.045, 0, 0.035, 0)
 weaponOverlayTitle.Size = UDim2.new(0.7, 0, 0, 34)
@@ -2237,6 +2263,9 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayMode = mode
 	weaponOverlay.Visible = true
 	weaponOverlay.Active = true
+	local isWeaponSwitch = mode == "Switch"
+	weaponSwitchBackground.Visible = isWeaponSwitch
+	weaponSwitchAtmosphere.Visible = isWeaponSwitch
 	weaponOverlayTitle.Text = titleText
 	-- Weapon Upgrade/Syntonize reuses the existing WEAPONS section heading
 	-- in its original position. The overlay must not draw a second title.
@@ -2271,6 +2300,8 @@ end
 local function hideWeaponOverlay()
 	weaponOverlay.Visible = false
 	weaponOverlayMode = nil
+	weaponSwitchBackground.Visible = false
+	weaponSwitchAtmosphere.Visible = false
 	weaponOverlayTitle.Visible = false
 	if updateSectionHeader then updateSectionHeader(activeSection) end
 	close.Visible = savedArchiveCloseVisible
