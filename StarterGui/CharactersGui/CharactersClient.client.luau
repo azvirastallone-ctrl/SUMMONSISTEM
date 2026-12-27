@@ -2237,14 +2237,16 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayMode = mode
 	local isWeaponSwitch = mode == "Switch"
 	if isWeaponSwitch then
-		-- Weapon Switch lives inside the left statistics column. Keep the
-		-- character stage and its original Character background unobstructed.
-		local offset = left.AbsolutePosition - root.AbsolutePosition
-		weaponOverlay.Position = UDim2.fromOffset(offset.X, offset.Y)
-		weaponOverlay.Size = UDim2.fromOffset(left.AbsoluteSize.X, left.AbsoluteSize.Y)
+		-- Parent Switch directly to the stats panel. This guarantees that it
+		-- covers only the old stats content, never the Character background/stage.
+		weaponOverlay.Parent = left
+		weaponOverlay.Position = UDim2.fromScale(0, 0)
+		weaponOverlay.Size = UDim2.fromScale(1, 1)
 		weaponOverlay.BackgroundColor3 = Color3.fromRGB(8, 15, 24)
-		weaponOverlay.BackgroundTransparency = 0.08
+		weaponOverlay.BackgroundTransparency = 0
 	else
+		-- Upgrade/Syntonize keeps its existing full-screen workspace.
+		weaponOverlay.Parent = root
 		weaponOverlay.Position = UDim2.fromScale(0, 0)
 		weaponOverlay.Size = UDim2.fromScale(1, 1)
 		weaponOverlay.BackgroundTransparency = 1
@@ -2286,6 +2288,7 @@ end
 local function hideWeaponOverlay()
 	weaponOverlay.Visible = false
 	weaponOverlayMode = nil
+	weaponOverlay.Parent = root
 	weaponOverlay.Position = UDim2.fromScale(0, 0)
 	weaponOverlay.Size = UDim2.fromScale(1, 1)
 	weaponOverlay.BackgroundTransparency = 1
