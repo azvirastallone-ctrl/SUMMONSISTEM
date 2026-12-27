@@ -2622,6 +2622,44 @@ local function openWeaponUpgrade(key)
 		return
 	end
 
+	if showingWeaponAscension then
+		local definition = ((Config.WeaponProgression or {}).AscensionCosts or {})[nextAscension] or {}
+		local ironRequired = math.max(0, math.floor(tonumber(definition.Iron) or 0))
+		local coreRequired = math.max(0, math.floor(tonumber(definition.WeaponCore) or 0))
+		local oroRequired = math.max(0, math.floor(tonumber(definition.Oro) or 0))
+		local ironOwned = math.max(0, math.floor(tonumber(inventory.Iron) or 0))
+		local coreOwned = math.max(0, math.floor(tonumber(inventory.WeaponCore) or 0))
+		weaponOverlayText(weaponOverlayBody, "ASCENSION MATERIALS REQUIRED", UDim2.new(0.085, 32, 0.56, 0), UDim2.new(0.205, -13, 0, 22), 11, COLORS.Gold, Enum.Font.GothamBold)
+		local function ascensionMaterialCard(name, owned, required, x)
+			local card = create("Frame", {
+				Position = UDim2.new(x, 0, 0.60, 0), Size = UDim2.new(0.095, 0, 0, 76),
+				BackgroundColor3 = Color3.fromRGB(10,20,31), BackgroundTransparency = 0.20,
+				BorderSizePixel = 0, ZIndex = 83,
+			}, weaponOverlayBody)
+			corner(card, 3)
+			local itemName = weaponOverlayText(card, string.upper(name), UDim2.new(0,3,0,6), UDim2.new(1,-6,0,35), 9, COLORS.Text, Enum.Font.GothamBold)
+			itemName.TextWrapped = true
+			itemName.TextXAlignment = Enum.TextXAlignment.Center
+			local count = weaponOverlayText(card, tostring(owned) .. " / " .. tostring(required), UDim2.new(0,2,1,-23), UDim2.new(1,-4,0,18), 10, owned >= required and COLORS.Gold or COLORS.Red, Enum.Font.GothamBold)
+			count.TextXAlignment = Enum.TextXAlignment.Center
+		end
+		ascensionMaterialCard("Iron", ironOwned, ironRequired, 0.085)
+		ascensionMaterialCard("Weapon Core", coreOwned, coreRequired, 0.19)
+		local canAfford = (tonumber(oro) or 0) >= oroRequired and ironOwned >= ironRequired and coreOwned >= coreRequired
+		weaponOverlayText(weaponOverlayBody, "COST  ◉  " .. formatNumber(oroRequired) .. " ORO", UDim2.new(0.085,32,0.755,0), UDim2.new(0.205,-13,0,24), 12, COLORS.Text, Enum.Font.GothamBold)
+		weaponButton(weaponOverlayBody, "ASCEND WEAPON", UDim2.new(0.085,32,0.805,0), UDim2.new(0.205,-13,0,46), function()
+			local ok, err = requestAction("AscendWeapon", {Weapon = weaponKey})
+			if ok then
+				weaponExpSelection = {CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
+				weaponFodderSelection = {}
+				openWeaponUpgrade(key)
+			else
+				weaponOverlayText(weaponOverlayBody, "ASCENSION FAILED: " .. tostring(err), UDim2.new(0.085,32,0.86,0), UDim2.new(0.205,-13,0,24), 10, COLORS.Red)
+			end
+		end, canAfford)
+		return
+	end
+
 	local consumptionTitle=weaponOverlayText(weaponOverlayBody,"Upgrade Consumption",UDim2.new(0.085,0,0.585,0),UDim2.new(0.205,0,0,24),15,COLORS.Text,Enum.Font.GothamSemibold)
 	local function recalcChosen()
 		local total=0
