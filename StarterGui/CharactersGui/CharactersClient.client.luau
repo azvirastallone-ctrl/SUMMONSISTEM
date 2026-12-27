@@ -2465,22 +2465,71 @@ local function openWeaponUpgrade(key)
 
 	-- Reference composition: compact identity and stats at upper-left, open
 	-- material rail at lower-left, isolated full-height weapon artwork on right.
-	local identity = weaponOverlayText(weaponOverlayBody, info.Name or weaponKey, UDim2.new(0.095,0,0.115,0), UDim2.new(0.30,0,0,34), 21, COLORS.Text, Enum.Font.GothamBold)
-	weaponOverlayText(weaponOverlayBody, "Lv."..progress.Level, UDim2.new(0.095,0,0.157,0), UDim2.new(0.12,0,0,26), 15, COLORS.Text, Enum.Font.GothamMedium)
-	local xpLine = weaponOverlayText(weaponOverlayBody, tostring(progress.Experience or 0).." / "..formatNumber(Config.GetExperienceRequired(progress.Level, (Config.WeaponProgression or {}).LevelCapByAscension[#((Config.WeaponProgression or {}).LevelCapByAscension or {90})] or 90, (Config.WeaponProgression or {}).ExperiencePerLevel or {})), UDim2.new(0.30,0,0.157,0), UDim2.new(0.095,0,0,26), 12, COLORS.Text, Enum.Font.GothamMedium)
+	-- Match the Character Upgrade identity column: same left alignment and 5:3 artwork footprint.
+	local weaponIdentityBackdrop = create("ImageLabel", {
+		Name = "WeaponUpgradeIdentityBackdrop",
+		Position = UDim2.new(0.075,0,0.105,0),
+		Size = UDim2.new(0.225,0,0.135,0),
+		BackgroundTransparency = 1,
+		Image = "rbxassetid://137174355477571",
+		ImageTransparency = 0.08,
+		ScaleType = Enum.ScaleType.Stretch,
+		BorderSizePixel = 0,
+		ZIndex = 81,
+	}, weaponOverlayBody)
+	local identity = weaponOverlayText(weaponOverlayBody, info.Name or weaponKey, UDim2.new(0.085,0,0.115,0), UDim2.new(0.205,0,0,34), 21, COLORS.Text, Enum.Font.GothamBold)
+	weaponOverlayText(weaponOverlayBody, "Lv."..progress.Level, UDim2.new(0.085,0,0.157,0), UDim2.new(0.10,0,0,26), 15, COLORS.Text, Enum.Font.GothamMedium)
+	local xpLine = weaponOverlayText(weaponOverlayBody, tostring(progress.Experience or 0).." / "..formatNumber(Config.GetExperienceRequired(progress.Level, (Config.WeaponProgression or {}).LevelCapByAscension[#((Config.WeaponProgression or {}).LevelCapByAscension or {90})] or 90, (Config.WeaponProgression or {}).ExperiencePerLevel or {})), UDim2.new(0.19,0,0.157,0), UDim2.new(0.10,0,0,26), 11, COLORS.Text, Enum.Font.GothamMedium)
 	xpLine.TextXAlignment = Enum.TextXAlignment.Right
-	local xpTrack = create("Frame",{Position=UDim2.new(0.095,0,0.192,0),Size=UDim2.new(0.30,0,0,5),BackgroundColor3=Color3.fromRGB(90,101,112),BackgroundTransparency=0.35,BorderSizePixel=0,ZIndex=83},weaponOverlayBody)
+	local xpTrack = create("Frame",{Position=UDim2.new(0.085,0,0.192,0),Size=UDim2.new(0.205,0,0,5),BackgroundColor3=Color3.fromRGB(90,101,112),BackgroundTransparency=0.35,BorderSizePixel=0,ZIndex=83},weaponOverlayBody)
 	corner(xpTrack,3)
 	local xpFill = create("Frame",{Size=UDim2.new(math.clamp((tonumber(progress.Experience) or 0)/math.max(1,Config.GetExperienceRequired(progress.Level,(Config.WeaponProgression or {}).LevelCapByAscension[#((Config.WeaponProgression or {}).LevelCapByAscension or {90})] or 90,(Config.WeaponProgression or {}).ExperiencePerLevel or {})),0,1),0,1,0),BackgroundColor3=Color3.fromRGB(235,222,186),BorderSizePixel=0,ZIndex=84},xpTrack)
 	corner(xpFill,3)
-	weaponOverlayText(weaponOverlayBody,"⚔  ATK",UDim2.new(0.095,0,0.22,0),UDim2.new(0.15,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
-	local atk=weaponOverlayText(weaponOverlayBody,formatNumber(progress.BaseATK),UDim2.new(0.31,0,0.22,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);atk.TextXAlignment=Enum.TextXAlignment.Right
-	weaponOverlayText(weaponOverlayBody,"⚔  "..tostring(progress.SecondaryStatName or info.SecondaryStatName or "ATK"),UDim2.new(0.095,0,0.255,0),UDim2.new(0.20,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
-	local secondary=weaponOverlayText(weaponOverlayBody,tostring(progress.SecondaryStatValue or "—"),UDim2.new(0.31,0,0.255,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);secondary.TextXAlignment=Enum.TextXAlignment.Right
+	weaponOverlayText(weaponOverlayBody,"⚔  ATK",UDim2.new(0.085,0,0.22,0),UDim2.new(0.13,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
+	local atk=weaponOverlayText(weaponOverlayBody,formatNumber(progress.BaseATK),UDim2.new(0.205,0,0.22,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);atk.TextXAlignment=Enum.TextXAlignment.Right
+	weaponOverlayText(weaponOverlayBody,"⚔  "..tostring(progress.SecondaryStatName or info.SecondaryStatName or "ATK"),UDim2.new(0.085,0,0.255,0),UDim2.new(0.13,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
+	local secondary=weaponOverlayText(weaponOverlayBody,tostring(progress.SecondaryStatValue or "—"),UDim2.new(0.205,0,0.255,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);secondary.TextXAlignment=Enum.TextXAlignment.Right
 
-	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.025,0,0.13,0),Size=UDim2.new(0.05,0,0.24,0),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
-	weaponButton(upgradeNav,"✦",UDim2.new(0,0,0,0),UDim2.new(1,0,0,52),function() weaponUpgradeTab="Level";openWeaponUpgrade(key) end,weaponUpgradeTab~="Level")
-	weaponButton(upgradeNav,"⚔",UDim2.new(0,0,0,64),UDim2.new(1,0,0,52),function() weaponUpgradeTab="Rank";openWeaponUpgrade(key) end,weaponUpgradeTab~="Rank")
+	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.002,0,0.20,0),Size=UDim2.new(0,76,0,170),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
+	local levelTab=weaponButton(upgradeNav,"✦",UDim2.new(0,4,0,0),UDim2.fromOffset(58,58),function() weaponUpgradeTab="Level";openWeaponUpgrade(key) end,weaponUpgradeTab~="Level")
+	local rankTab=weaponButton(upgradeNav,"⚔",UDim2.new(0,4,0,82),UDim2.fromOffset(58,58),function() weaponUpgradeTab="Rank";openWeaponUpgrade(key) end,weaponUpgradeTab~="Rank")
+	levelTab.Name="WeaponLevelTab";rankTab.Name="WeaponSyntonizeTab"
+	levelTab.BackgroundTransparency=weaponUpgradeTab=="Level" and 1 or 0.48
+	rankTab.BackgroundTransparency=weaponUpgradeTab=="Rank" and 1 or 0.48
+	local selectorTrace=create("Frame",{Name="WeaponUpgradeContinuousTrace",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0,72,0,-18),Size=UDim2.new(0,1.5,1,36),BackgroundColor3=Color3.fromRGB(245,248,255),BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=81},upgradeNav)
+	create("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.16,0.35),NumberSequenceKeypoint.new(0.5,0),NumberSequenceKeypoint.new(0.84,0.35),NumberSequenceKeypoint.new(1,1)})},selectorTrace)
+	local selectorWaveParts={}
+	for sample=1,180 do
+		local parts={}
+		for filament=1,4 do
+			local part=create("Frame",{Name="WeaponUpgradeWave_"..sample.."_"..filament,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(72,0),Size=UDim2.fromOffset(2,filament==1 and 3 or 2.3),BackgroundColor3=filament==1 and Color3.fromRGB(255,255,255) or Color3.fromRGB(255,240,190),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82},upgradeNav)
+			corner(part,2);parts[filament]=part
+		end
+		table.insert(selectorWaveParts,{Parts=parts,Index=sample})
+	end
+	local selectorWaveStarted=os.clock()
+	local selectorWaveConnection
+	selectorWaveConnection=RunService.Heartbeat:Connect(function()
+		if not upgradeNav.Parent then selectorWaveConnection:Disconnect();return end
+		local elapsed=os.clock()-selectorWaveStarted
+		local centerY=weaponUpgradeTab=="Level" and 29 or 111
+		for _,entry in ipairs(selectorWaveParts) do
+			local y=(entry.Index-0.5)/#selectorWaveParts*upgradeNav.AbsoluteSize.Y
+			local distance=math.abs(y-centerY)
+			local mask=math.clamp(1-distance/76,0,1)
+			local activation=mask*mask*(3-2*mask)
+			for filament,part in ipairs(entry.Parts) do
+				local phase=y*(filament==2 and 0.046 or 0.052)-elapsed*(filament==2 and 1.72 or 2.25)+(filament-1)*0.72
+				local amplitude=filament==1 and 7.2 or 8.5
+				local offset=filament==2 and -2 or (filament==3 and 2 or 0)
+				local x=72+(4.5+math.sin(phase)*amplitude+offset)*activation
+				part.Position=UDim2.fromOffset(x,y)
+				part.BackgroundTransparency=1-(1-(filament==1 and 0.08 or 0.26))*activation
+				part.BackgroundColor3=filament==1 and Color3.fromRGB(255,250,232) or Color3.fromRGB(244,207,139)
+				part.Size=UDim2.fromOffset(2.5,filament==1 and 3 or 2.4)
+			end
+		end
+	end)
 
 	local art = create("ImageLabel", {
 		Name="WeaponUpgradeArtwork", AnchorPoint=Vector2.new(0.5,0.5),
