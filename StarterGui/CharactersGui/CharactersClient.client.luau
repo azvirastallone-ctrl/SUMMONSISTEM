@@ -2582,6 +2582,18 @@ local function openWeaponUpgrade(key)
 		}, weaponStars)
 	end
 
+	-- Same thin blue divider used by the other character sections, directly
+	-- below the identity artwork and ascension markers.
+	local weaponUpgradeDivider = create("Frame", {
+		Name = "WeaponUpgradeSectionDivider",
+		Position = UDim2.fromOffset(8, imageHeight - 1),
+		Size = UDim2.new(1, -16, 0, 1),
+		BackgroundColor3 = COLORS.Line,
+		BackgroundTransparency = 0.42,
+		BorderSizePixel = 0,
+		ZIndex = 82,
+	}, weaponUpgradePanel)
+
 	local function weaponPreviewStat(labelText, currentValue, nextValue, y)
 		local row = create("Frame", {
 			Position = UDim2.fromOffset(6, y), Size = UDim2.new(1, -12, 0, 32),
@@ -2956,7 +2968,17 @@ local function openWeaponUpgrade(key)
 	end
 	local oroCost=0
 	for level=progress.Level+1,projectedLevel do oroCost+=weaponLevelCost(level-1) end
-	weaponOverlayText(weaponUpgradePanel,"COST  ◉ "..formatNumber(oroCost).." ORO     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.5,0,1,-74),UDim2.new(1,-16,0,18),10,COLORS.Text,Enum.Font.GothamBold)
+	-- Keep EXP and Oro feedback beside the stat preview, matching Characters Upgrade;
+	-- do not pin these values beside the bottom action button.
+	local currentRequired = Config.GetExperienceRequired(progress.Level, absoluteMax, (Config.WeaponProgression or {}).ExperiencePerLevel or {})
+	local expSummary = weaponOverlayText(weaponUpgradePanel,
+		"EXP  " .. formatNumber(progress.Experience or 0) .. " / " .. formatNumber(currentRequired) .. "   +" .. formatNumber(selectedEXP),
+		UDim2.fromOffset(8, imageHeight + 82), UDim2.new(1, -16, 0, 22), 10, COLORS.Muted, Enum.Font.GothamMedium)
+	expSummary.TextXAlignment = Enum.TextXAlignment.Center
+	local levelPreview = weaponOverlayText(weaponUpgradePanel,
+		"Lv. " .. tostring(progress.Level) .. "  »  Lv. " .. tostring(projectedLevel) .. "      ORO  " .. formatNumber(oroCost),
+		UDim2.fromOffset(8, imageHeight + 106), UDim2.new(1, -16, 0, 24), 11, COLORS.Gold, Enum.Font.GothamBold)
+	levelPreview.TextXAlignment = Enum.TextXAlignment.Center
 	local selectedMaterials={}
 	for _,def in ipairs(bottleDefs) do if (weaponExpSelection[def.Key] or 0)>0 then selectedMaterials[def.Key]=weaponExpSelection[def.Key] end end
 	local selectedFodder={}
