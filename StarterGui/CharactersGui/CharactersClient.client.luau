@@ -2463,13 +2463,12 @@ local function openWeaponUpgrade(key)
 		return (tonumber(ia.Rarity) or 0) > (tonumber(ib.Rarity) or 0)
 	end)
 
-	-- Reference composition: compact identity and stats at upper-left, open
-	-- material rail at lower-left, isolated full-height weapon artwork on right.
-	-- Match the Character Upgrade identity column: same left alignment and 5:3 artwork footprint.
+	-- Match Character Upgrade's identity column exactly: same body-relative
+	-- left/top anchors, same width, and the same 5:3 background artwork ratio.
 	local weaponIdentityBackdrop = create("ImageLabel", {
 		Name = "WeaponUpgradeIdentityBackdrop",
-		Position = UDim2.new(0.075,0,0.105,0),
-		Size = UDim2.new(0.225,0,0.135,0),
+		Position = UDim2.new(0.075, 24, 0.025, 68),
+		Size = UDim2.new(0.225, -13, 0, 0),
 		BackgroundTransparency = 1,
 		Image = "rbxassetid://137174355477571",
 		ImageTransparency = 0.08,
@@ -2477,18 +2476,83 @@ local function openWeaponUpgrade(key)
 		BorderSizePixel = 0,
 		ZIndex = 81,
 	}, weaponOverlayBody)
-	local identity = weaponOverlayText(weaponOverlayBody, info.Name or weaponKey, UDim2.new(0.085,0,0.115,0), UDim2.new(0.205,0,0,34), 21, COLORS.Text, Enum.Font.GothamBold)
-	weaponOverlayText(weaponOverlayBody, "Lv."..progress.Level, UDim2.new(0.085,0,0.157,0), UDim2.new(0.10,0,0,26), 15, COLORS.Text, Enum.Font.GothamMedium)
-	local xpLine = weaponOverlayText(weaponOverlayBody, tostring(progress.Experience or 0).." / "..formatNumber(Config.GetExperienceRequired(progress.Level, (Config.WeaponProgression or {}).LevelCapByAscension[#((Config.WeaponProgression or {}).LevelCapByAscension or {90})] or 90, (Config.WeaponProgression or {}).ExperiencePerLevel or {})), UDim2.new(0.19,0,0.157,0), UDim2.new(0.10,0,0,26), 11, COLORS.Text, Enum.Font.GothamMedium)
+	local function fitWeaponIdentityBackdrop()
+		weaponIdentityBackdrop.Size = UDim2.new(0.225, -13, 0, weaponIdentityBackdrop.AbsoluteSize.X * 0.6)
+	end
+	fitWeaponIdentityBackdrop()
+	weaponIdentityBackdrop:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWeaponIdentityBackdrop)
+
+	local ascension = math.clamp(math.floor(tonumber(progress.Ascension) or 0), 0, 6)
+	local weaponCaps = (Config.WeaponProgression or {}).LevelCapByAscension or {15,30,45,60,75,90}
+	local absoluteWeaponMax = tonumber(weaponCaps[#weaponCaps]) or 90
+	local weaponLevelCap = tonumber(progress.MaxLevel) or weaponLevelCap(ascension)
+	local nextAscension = ascension + 1
+	local canAscendWeapon = nextAscension <= #weaponCaps
+	local showingWeaponAscension = weaponUpgradeTab == "Level" and progress.Level >= weaponLevelCap and canAscendWeapon
+	local nextLevelATK = (tonumber(progress.BaseATK) or 0) + (tonumber(info.ATKPerLevel) or 0)
+	local secondaryBase = tonumber(info.SecondaryStatBase) or 0
+	local secondaryPerLevel = tonumber(info.SecondaryStatPerLevel) or 0
+	local secondarySuffix = tostring(info.SecondaryStatSuffix or "%")
+	local nextSecondary = string.format("%.1f%s", (secondaryBase + math.max(0, progress.Level) * secondaryPerLevel) * 100, secondarySuffix)
+
+	local identity = weaponOverlayText(weaponOverlayBody, string.upper(info.Name or weaponKey), UDim2.new(0.085, 32, 0.105, 78), UDim2.new(0.205, -13, 0, 48), 30, COLORS.Text, Enum.Font.Oswald)
+	identity.TextTruncate = Enum.TextTruncate.AtEnd
+	local rankLabel = weaponOverlayText(weaponOverlayBody, "ASCENSION RANK  " .. tostring(ascension), UDim2.new(0.205, 12, 0.145, 80), UDim2.new(0.095, -8, 0, 24), 11, COLORS.Gold, Enum.Font.GothamBold)
+	rankLabel.TextXAlignment = Enum.TextXAlignment.Right
+	local levelLabel = weaponOverlayText(weaponOverlayBody,
+		string.format("%d / %d  →  %d / %d", progress.Level, weaponLevelCap,
+			showingWeaponAscension and (tonumber(weaponCaps[ascension + 2]) or absoluteWeaponMax) or math.min(progress.Level + 1, weaponLevelCap),
+			showingWeaponAscension and (tonumber(weaponCaps[ascension + 2]) or absoluteWeaponMax) or weaponLevelCap),
+		UDim2.new(0.085, 32, 0.165, 80), UDim2.new(0.205, -13, 0, 25), 15, COLORS.Text, Enum.Font.GothamMedium)
+	local expRequired = Config.GetExperienceRequired(progress.Level, absoluteWeaponMax, (Config.WeaponProgression or {}).ExperiencePerLevel or {})
+	local xpLine = weaponOverlayText(weaponOverlayBody,
+		formatNumber(progress.Experience or 0) .. " / " .. formatNumber(expRequired),
+		UDim2.new(0.085, 32, 0.198, 80), UDim2.new(0.205, -13, 0, 18), 10, COLORS.Muted, Enum.Font.GothamMedium)
 	xpLine.TextXAlignment = Enum.TextXAlignment.Right
-	local xpTrack = create("Frame",{Position=UDim2.new(0.085,0,0.192,0),Size=UDim2.new(0.205,0,0,5),BackgroundColor3=Color3.fromRGB(90,101,112),BackgroundTransparency=0.35,BorderSizePixel=0,ZIndex=83},weaponOverlayBody)
-	corner(xpTrack,3)
-	local xpFill = create("Frame",{Size=UDim2.new(math.clamp((tonumber(progress.Experience) or 0)/math.max(1,Config.GetExperienceRequired(progress.Level,(Config.WeaponProgression or {}).LevelCapByAscension[#((Config.WeaponProgression or {}).LevelCapByAscension or {90})] or 90,(Config.WeaponProgression or {}).ExperiencePerLevel or {})),0,1),0,1,0),BackgroundColor3=Color3.fromRGB(235,222,186),BorderSizePixel=0,ZIndex=84},xpTrack)
-	corner(xpFill,3)
-	weaponOverlayText(weaponOverlayBody,"⚔  ATK",UDim2.new(0.085,0,0.22,0),UDim2.new(0.13,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
-	local atk=weaponOverlayText(weaponOverlayBody,formatNumber(progress.BaseATK),UDim2.new(0.205,0,0.22,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);atk.TextXAlignment=Enum.TextXAlignment.Right
-	weaponOverlayText(weaponOverlayBody,"⚔  "..tostring(progress.SecondaryStatName or info.SecondaryStatName or "ATK"),UDim2.new(0.085,0,0.255,0),UDim2.new(0.13,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium)
-	local secondary=weaponOverlayText(weaponOverlayBody,tostring(progress.SecondaryStatValue or "—"),UDim2.new(0.205,0,0.255,0),UDim2.new(0.085,0,0,25),14,COLORS.Text,Enum.Font.GothamMedium);secondary.TextXAlignment=Enum.TextXAlignment.Right
+	local xpTrack = create("Frame", {
+		Position = UDim2.new(0.085, 32, 0.222, 80), Size = UDim2.new(0.205, -13, 0, 7),
+		BackgroundColor3 = Color3.fromRGB(48,55,65), BackgroundTransparency = 0.04,
+		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 83,
+	}, weaponOverlayBody)
+	corner(xpTrack, 4)
+	stroke(xpTrack, COLORS.Gold, 0.72)
+	local xpFill = create("Frame", {
+		Size = UDim2.new(math.clamp((tonumber(progress.Experience) or 0) / math.max(1, expRequired), 0, 1), 0, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(255,248,226), BorderSizePixel = 0, ZIndex = 84,
+	}, xpTrack)
+	corner(xpFill, 4)
+
+	local weaponStars = create("Frame", {
+		Name = "WeaponAscensionStars", Position = UDim2.new(0.085, 32, 0.238, 80),
+		Size = UDim2.new(0.205, -13, 0, 30), BackgroundTransparency = 1, ZIndex = 83,
+	}, weaponOverlayBody)
+	for starIndex = 1, 6 do
+		create("ImageLabel", {
+			Name = "AscensionStar" .. starIndex,
+			Position = UDim2.fromOffset((starIndex - 1) * 28, 0),
+			Size = UDim2.fromOffset(26, 26), BackgroundTransparency = 1,
+			Image = starIndex <= ascension and "rbxassetid://83079228713200" or "rbxassetid://135488461111112",
+			ScaleType = Enum.ScaleType.Fit, ZIndex = 84,
+		}, weaponStars)
+	end
+
+	local function weaponPreviewStat(labelText, currentValue, nextValue, y)
+		local row = create("Frame", {
+			Position = UDim2.new(0.085, 32, y, 80), Size = UDim2.new(0.205, -13, 0, 32),
+			BackgroundColor3 = Color3.fromRGB(18,30,43), BackgroundTransparency = 0.58,
+			BorderSizePixel = 0, ZIndex = 83,
+		}, weaponOverlayBody)
+		local statName = weaponOverlayText(row, labelText, UDim2.new(0, 8, 0, 0), UDim2.new(0.30, -8, 1, 0), 10, Color3.fromRGB(222,230,238), Enum.Font.GothamMedium)
+		statName.TextTruncate = Enum.TextTruncate.AtEnd
+		local current = weaponOverlayText(row, tostring(currentValue), UDim2.new(0.30, 0, 0, 0), UDim2.new(0.28, -4, 1, 0), 11, COLORS.Text, Enum.Font.GothamBold)
+		current.TextXAlignment = Enum.TextXAlignment.Right
+		local arrow = weaponOverlayText(row, "»", UDim2.new(0.59, 0, 0, 0), UDim2.new(0.08, 0, 1, 0), 14, COLORS.Muted, Enum.Font.GothamBold)
+		arrow.TextXAlignment = Enum.TextXAlignment.Center
+		local preview = weaponOverlayText(row, tostring(nextValue), UDim2.new(0.68, 0, 0, 0), UDim2.new(0.30, -7, 1, 0), 11, COLORS.Gold, Enum.Font.GothamBold)
+		preview.TextXAlignment = Enum.TextXAlignment.Right
+	end
+	weaponPreviewStat("BASE ATK", formatNumber(progress.BaseATK), formatNumber(nextLevelATK), 0.285)
+	weaponPreviewStat(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY", tostring(progress.SecondaryStatValue or "—"), nextSecondary, 0.325)
 
 	local upgradeNav = create("Frame",{Name="WeaponUpgradeNavigation",Position=UDim2.new(0.002,0,0.20,0),Size=UDim2.new(0,76,0,170),BackgroundTransparency=1,ZIndex=82},weaponOverlayBody)
 	local levelTab=weaponButton(upgradeNav,"✦",UDim2.new(0,4,0,0),UDim2.fromOffset(58,58),function() weaponUpgradeTab="Level";openWeaponUpgrade(key) end,weaponUpgradeTab~="Level")
