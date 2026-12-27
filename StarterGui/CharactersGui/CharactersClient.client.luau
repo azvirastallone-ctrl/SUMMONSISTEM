@@ -2541,13 +2541,21 @@ local function openWeaponUpgrade(key)
 	identity.TextTruncate = Enum.TextTruncate.AtEnd
 	identity.TextWrapped = false
 	local rankLabel = weaponOverlayText(weaponUpgradePanel, "ASCENSION RANK  " .. tostring(ascension),
-		UDim2.fromOffset(8, imageHeight * 0.045 + contentDrop + identityDrop), UDim2.new(1, -16, 0, 24), 12, COLORS.Gold, Enum.Font.GothamBold)
+		UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop + identityDrop), UDim2.new(1, -16, 0, 24), 12, COLORS.Gold, Enum.Font.GothamBold)
 	rankLabel.TextXAlignment = Enum.TextXAlignment.Left
-	local levelLabel = weaponOverlayText(weaponUpgradePanel,
-		string.format("%d / %d  →  %d / %d", progress.Level, weaponLevelCap,
-			showingWeaponAscension and (tonumber(weaponCaps[ascension + 2]) or absoluteWeaponMax) or math.min(progress.Level + 1, weaponLevelCap),
-			showingWeaponAscension and (tonumber(weaponCaps[ascension + 2]) or absoluteWeaponMax) or weaponLevelCap),
-		UDim2.fromOffset(8, imageHeight * 0.51 + contentDrop + levelDrop), UDim2.new(1, -16, 0, 22), 15, COLORS.Text, Enum.Font.GothamMedium)
+	local nextWeaponLevel = showingWeaponAscension
+		and (tonumber(weaponCaps[ascension + 2]) or absoluteWeaponMax)
+		or math.min(progress.Level + 1, weaponLevelCap)
+	local nextWeaponCap = showingWeaponAscension
+		and (tonumber(weaponCaps[ascension + 2]) or absoluteWeaponMax)
+		or weaponLevelCap
+	local levelLabel = weaponOverlayText(weaponUpgradePanel, "",
+		UDim2.fromOffset(8, imageHeight * 0.51 + contentDrop + levelDrop), UDim2.new(1, -16, 0, 28), 17, COLORS.Text, Enum.Font.GothamMedium)
+	levelLabel.RichText = true
+	levelLabel.Text = string.format(
+		'<font color="#FFFFFF"><b>%d / %d</b></font> <font color="#AAB5C1">→</font> <font color="#F1D373"><b>%d / %d</b></font>',
+		progress.Level, weaponLevelCap, nextWeaponLevel, nextWeaponCap
+	)
 	local expRequired = Config.GetExperienceRequired(progress.Level, absoluteWeaponMax, (Config.WeaponProgression or {}).ExperiencePerLevel or {})
 	local xpLine = weaponOverlayText(weaponUpgradePanel,
 		formatNumber(progress.Experience or 0) .. " / " .. formatNumber(expRequired),
