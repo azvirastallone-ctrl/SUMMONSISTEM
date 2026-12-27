@@ -2375,6 +2375,8 @@ local function weaponArtFor(key)
 end
 
 
+local openWeaponSwitch, openWeaponUpgrade
+
 local function createWeaponNavigation(key, activeMode)
 	local upgradeNav = create("Frame", {
 		Name = "WeaponWorkspaceNavigation",
@@ -2481,7 +2483,7 @@ local function createWeaponNavigation(key, activeMode)
 	return upgradeNav
 end
 
-local function openWeaponSwitch(key)
+openWeaponSwitch = function(key)
 	if not key or not Assets.GetCharacterInfo(key) then return end
 	prepareWeaponWorkspace("Switch", "WEAPON SWITCH")
 	-- Switch owns only its left weapon-identity panel and right inventory.
@@ -2655,7 +2657,7 @@ local function openWeaponSwitch(key)
 	createWeaponNavigation(key, "Switch")
 end
 
-local function openWeaponUpgrade(key)
+openWeaponUpgrade = function(key)
 	if not key or not Assets.GetCharacterInfo(key) then return end
 	if not selectedWeaponKey or not Assets.GetWeaponInfo(selectedWeaponKey) then
 		local owned = ownedInfo(key)
