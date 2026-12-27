@@ -2495,8 +2495,10 @@ local function openWeaponUpgrade(key)
 	-- parent-relative rectangle inside the full-screen weapon workspace.
 	local weaponUpgradePanel = create("Frame", {
 		Name = "WeaponUpgradeCharacterLayout",
-		Position = UDim2.new(0.075, 28, 0.025, 70),
-		Size = UDim2.new(0.225, 0, 0.91, 0),
+		-- Match the actual Body-relative left panel bounds. This workspace is
+		-- full-screen, so compensate for Body's 28x70 inset and 56x92 size loss.
+		Position = UDim2.new(0.075, 23.8, 0.025, 67.7),
+		Size = UDim2.new(0.225, -12.6, 0.91, -83.72),
 		BackgroundTransparency = 1,
 		ClipsDescendants = false,
 		ZIndex = 81,
@@ -2726,6 +2728,8 @@ local function openWeaponUpgrade(key)
 			if ok then openWeaponUpgrade(key) else weaponOverlayText(weaponOverlayBody,"Could not syntonize: "..tostring(err),UDim2.new(0.095,0,0.83,0),UDim2.new(0.34,0,0,24),10,COLORS.Red) end
 		end,ownedCopies>=2 and (tonumber(progress.Rank) or 1)<maxRank)
 		syntonizeButton.AnchorPoint = Vector2.new(0.5, 1)
+		syntonizeButton.Position = UDim2.new(0.5, 0, 1, -27)
+		syntonizeButton.Size = UDim2.new(1, -20, 0, 42)
 		return
 	end
 
@@ -2969,8 +2973,8 @@ local function openWeaponUpgrade(key)
 	end,selectedEXP>0 and oro>=oroCost)
 	-- Match the Character Upgrade action button exactly: 42px tall and
 	-- positioned 27px above the bottom edge of the identity panel.
-	weaponUpgradeActionButton.AnchorPoint = Vector2.new(0, 1)
-	weaponUpgradeActionButton.Position = UDim2.new(0, 10, 1, -27)
+	weaponUpgradeActionButton.AnchorPoint = Vector2.new(0.5, 1)
+	weaponUpgradeActionButton.Position = UDim2.new(0.5, 0, 1, -27)
 	weaponUpgradeActionButton.Size = UDim2.new(1, -20, 0, 42)
 end
 
