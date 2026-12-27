@@ -2523,11 +2523,14 @@ openWeaponSwitch = function(key)
 	local rightX = leftOffset.X + leftSize.X + 26
 	local rightY = leftOffset.Y
 	local rightWidth = math.max(320, root.AbsoluteSize.X - rightX - 34)
+	-- The Switch inventory should occupy only 30% of the horizontal space it
+	-- used previously, while retaining its original left-side alignment.
+	local inventoryWidth = math.max(260, math.floor(rightWidth * 0.30))
 	local rightHeight = math.max(360, root.AbsoluteSize.Y - rightY - 42)
 	local inventoryPanel = create("Frame", {
 		Name = "WeaponInventoryPanel",
 		Position = UDim2.fromOffset(rightX, rightY),
-		Size = UDim2.fromOffset(rightWidth, rightHeight),
+		Size = UDim2.fromOffset(inventoryWidth, rightHeight),
 		BackgroundColor3 = Color3.fromRGB(8, 15, 25),
 		BackgroundTransparency = 0.12,
 		BorderSizePixel = 0, ZIndex = 112,
@@ -2546,9 +2549,9 @@ openWeaponSwitch = function(key)
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ZIndex = 113,
 	}, inventoryPanel)
-	local columns = #weaponKeys <= 2 and 2 or (#weaponKeys <= 6 and 3 or 4)
-	local cardGap = 16
-	local cardWidth = math.max(180, math.floor((rightWidth - 40 - cardGap * (columns - 1)) / columns))
+	local columns = #weaponKeys <= 1 and 1 or 2
+	local cardGap = 12
+	local cardWidth = math.max(110, math.floor((inventoryWidth - 40 - cardGap * (columns - 1)) / columns))
 	create("UIGridLayout", {
 		CellSize = UDim2.fromOffset(cardWidth, 300),
 		CellPadding = UDim2.fromOffset(cardGap, 16),
