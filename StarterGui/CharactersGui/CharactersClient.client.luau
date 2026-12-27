@@ -2161,11 +2161,13 @@ local function weaponProgressFor(weaponKey)
 	if secondaryValue == nil or secondaryValue == "" or secondaryValue == "—" then
 		secondaryValue = string.format("%.1f%s", secondary * 100, info.SecondaryStatSuffix or "%")
 	end
+	local caps = ((Config.WeaponProgression or {}).LevelCapByAscension) or {15, 30, 45, 60, 75, 90}
+	local maxLevel = tonumber(stored.MaxLevel) or tonumber(caps[math.clamp(ascension, 0, #caps - 1) + 1]) or 15
 	return {
 		Level = level,
 		Ascension = ascension,
 		Rank = math.max(1, tonumber(stored.Rank) or tonumber(info.Rank) or 1),
-		MaxLevel = tonumber(stored.MaxLevel) or weaponLevelCap(ascension),
+		MaxLevel = maxLevel,
 		BaseATK = baseATK,
 		SecondaryStatName = stored.SecondaryStatName or info.SecondaryStatName or "—",
 		SecondaryStatValue = secondaryValue,
