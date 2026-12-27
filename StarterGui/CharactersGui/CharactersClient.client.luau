@@ -3123,9 +3123,14 @@ local function renderWeapons(key, owned)
 
 		local level = math.max(1, tonumber(progress.Level) or 1)
 		local maxLevel = math.max(level, tonumber(progress.MaxLevel) or weaponLevelCap(progress.Ascension))
-		local experience = math.max(0, tonumber(progress.Experience) or 0)
-		local nextExperience = math.max(1, tonumber(progress.NextExperience) or 1)
-		local levelProgress = level >= maxLevel and 1 or math.clamp(experience / nextExperience, 0, 1)
+		-- Weapons archive bar mirrors Characters Overview: show total level
+		-- progression toward the absolute weapon level ceiling, not current EXP.
+		-- The dedicated Weapon Upgrade screen keeps its separate per-level EXP bar.
+		local weaponCaps = (Config.WeaponProgression or {}).LevelCapByAscension or {15,30,45,60,75,90}
+		local absoluteWeaponMax = tonumber(weaponCaps[#weaponCaps]) or 90
+		local levelProgress = absoluteWeaponMax > 1
+			and math.clamp((level - 1) / (absoluteWeaponMax - 1), 0, 1)
+			or 1
 		levelText.RichText = true
 		levelText.Text = string.format('<font color="#FFFFFF"><b>Lv. %d</b></font> <font color="#AAB5C1">/ %d</font>', level, maxLevel)
 		levelBar.Size = UDim2.new(levelProgress, 0, 1, 0)
