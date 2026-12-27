@@ -2797,17 +2797,18 @@ openWeaponUpgrade = function(key)
 		formatNumber(progress.Experience or 0) .. " / " .. formatNumber(expRequired),
 		UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop - 19), UDim2.new(1, -16, 0, 18), 10, COLORS.Muted, Enum.Font.GothamMedium)
 	xpLine.TextXAlignment = Enum.TextXAlignment.Right
+	xpLine.ZIndex = 114
 	local xpTrack = create("Frame", {
 		Position = UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop),
 		Size = UDim2.new(1, -16, 0, 7),
 		BackgroundColor3 = Color3.fromRGB(48,55,65), BackgroundTransparency = 0.04,
-		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 83,
+		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 114,
 	}, weaponUpgradePanel)
 	corner(xpTrack, 4)
 	stroke(xpTrack, COLORS.Gold, 0.72)
 	local xpFill = create("Frame", {
 		Size = UDim2.new(math.clamp((tonumber(progress.Experience) or 0) / math.max(1, expRequired), 0, 1), 0, 1, 0),
-		BackgroundColor3 = Color3.fromRGB(255,248,226), BorderSizePixel = 0, ZIndex = 84,
+		BackgroundColor3 = Color3.fromRGB(255,248,226), BorderSizePixel = 0, ZIndex = 115,
 	}, xpTrack)
 	corner(xpFill, 4)
 
