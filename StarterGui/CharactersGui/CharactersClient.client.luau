@@ -2091,6 +2091,7 @@ local function renderOverview(key, info, owned)
 end
 
 local selectedWeaponKey = nil
+local renderWeapons
 local selectedSkillKey = nil
 local selectedSubskillIndex = nil
 local forteInfoTab = "Info"
@@ -2245,6 +2246,7 @@ local savedCharacterViewportVisible = characterViewport.Visible
 local savedStageArtworkVisible = stageArtwork.Visible
 local savedStageBackgroundVisible = stageBackground.Visible
 local savedArchiveCloseVisible = close.Visible
+local savedOverviewIdentityImage = overviewIdentityBackdrop.Image
 
 local function clearWeaponWorkspace()
 	for _, child in ipairs(weaponOverlayBody:GetChildren()) do
@@ -2296,8 +2298,17 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayBody.ZIndex = 111
 	tabs.Visible = false
 	grid.Visible = false
-	left.Visible = false
+	left.Visible = isWeaponSwitch
 	sectionContent.Visible = false
+	if isWeaponSwitch then
+		statContent.Visible = true
+		statContent.ScrollingEnabled = false
+		statContent.CanvasPosition = Vector2.new(0, 0)
+		-- Switch reuses the exact Weapons archive identity/stat layout; only its
+		-- identity artwork changes to the dedicated Switch image.
+		overviewIdentityBackdrop.Image = "rbxassetid://120584507259267"
+		overviewIdentityBackdrop.Visible = true
+	end
 	previousCharacter.Visible = false
 	nextCharacter.Visible = false
 	clearWeaponWorkspace()
@@ -2311,6 +2322,7 @@ local function hideWeaponOverlay()
 	weaponOverlay.Size = UDim2.fromScale(1, 1)
 	weaponOverlay.BackgroundTransparency = 1
 	weaponOverlayTitle.Visible = false
+	overviewIdentityBackdrop.Image = savedOverviewIdentityImage
 	if updateSectionHeader then updateSectionHeader(activeSection) end
 	close.Visible = savedArchiveCloseVisible
 	tabs.Visible = true
@@ -2409,83 +2421,18 @@ local function openWeaponSwitch(key)
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
 
-	local detailPanel = create("Frame", {
-		Name = "WeaponSelectedDetails",
-		Position = UDim2.fromOffset(leftOffset.X, leftOffset.Y),
-		Size = UDim2.fromOffset(leftSize.X, leftSize.Y),
-		BackgroundColor3 = Color3.fromRGB(8, 15, 25),
-		BackgroundTransparency = 0,
-		BorderSizePixel = 0, ZIndex = 112,
-	}, weaponOverlayBody)
+	-- The left column is the live Weapons archive panel, not a second
+	-- hand-built approximation. Refresh it with the newly selected weapon.
+	if renderWeapons then renderWeapons(key, ownedInfo(key)) end
+	left.Visible = true
+	statContent.Visible = true
 
-	local function showSelected(weaponKey)
-		if selectedWeaponKey ~= weaponKey then
-			weaponExpSelection = {CharacterExp500=0, CharacterExp1000=0, CharacterExp3000=0, CharacterExp8000=0, CharacterExp20000=0}
-			weaponFodderSelection = {}
-		end
+	local function selectWeapon(weaponKey)
 		selectedWeaponKey = weaponKey
-		for _, child in ipairs(detailPanel:GetChildren()) do child:Destroy() end
-		local info = Assets.GetWeaponInfo(weaponKey)
-		if not info then return end
-		local progress = weaponProgressFor(weaponKey)
-		local rarity = tonumber(info.Rarity) or 3
-		local rarityColor = weaponRarityColor(rarity)
-
-		local art = weaponArtFor(weaponKey)
-		local artFrame = create("Frame", {
-			Name = "SelectedWeaponArtwork",
-			Position = UDim2.new(0.08, 0, 0, 14),
-			Size = UDim2.new(0.84, 0, 0, 174),
-			BackgroundColor3 = Color3.fromRGB(15, 25, 38),
-			BackgroundTransparency = 0.08,
-			BorderSizePixel = 0, ZIndex = 113,
-		}, detailPanel)
-		corner(artFrame, 4)
-		if art ~= "" then
-			create("ImageLabel", {
-				Name = "WeaponArtwork", Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1, Image = art,
-				ScaleType = Enum.ScaleType.Fit, ZIndex = 114,
-			}, artFrame)
-		else
-			local emblem = label(artFrame, "✦", 76, rarityColor, Enum.Font.Gotham)
-			emblem.Size = UDim2.fromScale(1, 1)
-			emblem.TextXAlignment = Enum.TextXAlignment.Center
-			emblem.TextYAlignment = Enum.TextYAlignment.Center
-			emblem.ZIndex = 114
-		end
-		weaponOverlayText(detailPanel, info.Name or weaponKey, UDim2.new(0.06, 0, 0, 198), UDim2.new(0.88, 0, 0, 38), 17, rarityColor, Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel, rarity .. " STAR WEAPON", UDim2.new(0.06, 0, 0, 238), UDim2.new(0.88, 0, 0, 18), 9, COLORS.Muted, Enum.Font.GothamMedium)
-		weaponOverlayText(detailPanel, tostring(progress.Level) .. "/" .. tostring(progress.MaxLevel or weaponLevelCap(progress.Ascension)), UDim2.new(0.06, 0, 0, 260), UDim2.new(0.88, 0, 0, 22), 16, COLORS.Text, Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel, string.rep("★ ", math.clamp(rarity, 1, 5)), UDim2.new(0.06, 0, 0, 284), UDim2.new(0.88, 0, 0, 18), 12, rarityColor, Enum.Font.Gotham)
-		weaponOverlayText(detailPanel, "WEAPON ATTRIBUTES", UDim2.new(0.06, 0, 0, 318), UDim2.new(0.88, 0, 0, 20), 10, COLORS.Gold, Enum.Font.GothamBold)
-		weaponOverlayText(detailPanel, "ATK", UDim2.new(0.06, 0, 0, 346), UDim2.new(0.5, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamSemibold)
-		local atk = weaponOverlayText(detailPanel, formatNumber(progress.BaseATK), UDim2.new(0.56, 0, 0, 346), UDim2.new(0.38, 0, 0, 22), 12, COLORS.Text, Enum.Font.GothamBold)
-		atk.TextXAlignment = Enum.TextXAlignment.Right
-		local statName = tostring(progress.SecondaryStatName or info.SecondaryStatName or "SECONDARY STAT")
-		weaponOverlayText(detailPanel, statName, UDim2.new(0.06, 0, 0, 374), UDim2.new(0.58, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamMedium)
-		local statValue = weaponOverlayText(detailPanel, tostring(progress.SecondaryStatValue or "—"), UDim2.new(0.56, 0, 0, 374), UDim2.new(0.38, 0, 0, 22), 10, COLORS.Text, Enum.Font.GothamBold)
-		statValue.TextXAlignment = Enum.TextXAlignment.Right
-		weaponOverlayText(detailPanel, "RANK " .. tostring(progress.Rank) .. "  " .. tostring(info.PassiveName or "Weapon Skill"), UDim2.new(0.06, 0, 0, 402), UDim2.new(0.88, 0, 0, 24), 11, COLORS.Gold, Enum.Font.GothamBold)
-		local desc = weaponOverlayText(detailPanel, info.Description or "", UDim2.new(0.06, 0, 0, 432), UDim2.new(0.88, 0, 0, 66), 10, COLORS.Muted, Enum.Font.Gotham)
-		desc.AutomaticSize = Enum.AutomaticSize.None
-		desc.TextYAlignment = Enum.TextYAlignment.Top
-
-		weaponButton(detailPanel, equipped == weaponKey and "EQUIPPED" or "SWITCH", UDim2.new(0, 0, 1, -52), UDim2.new(0.48, -5, 0, 40), function()
-			local ok, err = requestAction("EquipWeapon", {Character=key, Weapon=weaponKey})
-			if ok then
-				selectedWeaponKey = weaponKey
-				refreshGrid()
-				hideWeaponOverlay()
-				renderSection(key)
-			else
-				weaponOverlayText(detailPanel, err == "WeaponPathMismatch" and "This weapon belongs to a different Path." or ("Could not switch: " .. tostring(err)), UDim2.new(0, 0, 1, -82), UDim2.new(1, 0, 0, 25), 10, COLORS.Red)
-			end
-		end, equipped ~= weaponKey)
-		weaponButton(detailPanel, "UPGRADE", UDim2.new(0.52, 5, 1, -52), UDim2.new(0.48, -5, 0, 40), function()
-			weaponUpgradeTab = "Level"
-			openWeaponUpgrade(key)
-		end, true)
+		weaponExpSelection = {CharacterExp500=0, CharacterExp1000=0, CharacterExp3000=0, CharacterExp8000=0, CharacterExp20000=0}
+		weaponFodderSelection = {}
+		if renderWeapons then renderWeapons(key, ownedInfo(key)) end
+		openWeaponSwitch(key)
 	end
 
 	for index, weaponKey in ipairs(weaponKeys) do
@@ -2550,12 +2497,10 @@ local function openWeaponSwitch(key)
 		footer.Size = UDim2.new(0.88, 0, 0, 16)
 		footer.TextXAlignment = Enum.TextXAlignment.Left
 		footer.ZIndex = 115
-		card.Activated:Connect(function() showSelected(weaponKey) end)
+		card.Activated:Connect(function() selectWeapon(weaponKey) end)
 	end
-	if selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey) then
-		showSelected(selectedWeaponKey)
-	else
-		weaponOverlayText(detailPanel, "NO COMPATIBLE WEAPONS", UDim2.new(0, 0, 0.42, 0), UDim2.new(1, 0, 0, 32), 13, COLORS.Muted, Enum.Font.GothamBold)
+	if #weaponKeys == 0 then
+		weaponOverlayText(inventoryPanel, "NO COMPATIBLE WEAPONS", UDim2.new(0, 24, 0, 112), UDim2.new(1, -48, 0, 32), 13, COLORS.Muted, Enum.Font.GothamBold)
 	end
 end
 
@@ -3157,7 +3102,7 @@ end)
 
 local weaponActionDock = nil
 
-local function renderWeapons(key, owned)
+renderWeapons = function(key, owned)
 	if weaponActionDock then
 		weaponActionDock:Destroy()
 		weaponActionDock = nil
