@@ -2801,13 +2801,18 @@ openWeaponUpgrade = function(key)
 	-- Match the Switch/Weapons archive progression bar: recessed dark track,
 	-- pale ivory gradient fill, and the same soft animated shimmer.
 	local xpTrack = create("Frame", {
+		Name = "WeaponUpgradeXPBarBack",
 		Position = UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop),
-		Size = UDim2.new(1, -16, 0, 9),
-		BackgroundColor3 = Color3.fromRGB(34, 42, 52),
+		Size = UDim2.new(1, -16, 0, 7),
+		BackgroundColor3 = Color3.fromRGB(48, 55, 65),
+		BackgroundTransparency = 0.04,
 		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 114,
 	}, weaponUpgradePanel)
 	corner(xpTrack, 4)
+	stroke(xpTrack, Color3.fromRGB(225, 196, 139), 0.72)
+	-- This is the second, recessed inner bar used by Switch's LevelBarBack.
 	local xpTrackInset = create("Frame", {
+		Name = "WeaponUpgradeXPBarTrack",
 		Position = UDim2.fromOffset(2, 1),
 		Size = UDim2.new(1, -4, 1, -2),
 		BackgroundColor3 = Color3.fromRGB(25, 31, 39),
