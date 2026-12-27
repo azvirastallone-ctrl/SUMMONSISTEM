@@ -2791,7 +2791,7 @@ local function openWeaponUpgrade(key)
 		return
 	end
 
-	local consumptionTitle=weaponOverlayText(weaponUpgradePanel,"SELECT MATERIAL",UDim2.new(0.5,0,1,-300),UDim2.new(1,-16,0,20),12,COLORS.Gold,Enum.Font.GothamBold)
+	local consumptionTitle=weaponOverlayText(weaponUpgradePanel,"SELECT MATERIAL",UDim2.new(0.5,0,1,-198),UDim2.new(1,-16,0,20),12,COLORS.Gold,Enum.Font.GothamBold)
 	consumptionTitle.AnchorPoint=Vector2.new(0.5,1)
 	consumptionTitle.TextXAlignment=Enum.TextXAlignment.Center
 	local function recalcChosen()
@@ -2806,10 +2806,10 @@ local function openWeaponUpgrade(key)
 	-- A bottle stack counts as one selected item regardless of its quantity.
 	for _,def in ipairs(bottleDefs) do if (tonumber(weaponExpSelection[def.Key]) or 0)>0 then selectedCount+=1 end end
 	for _,amount in pairs(weaponFodderSelection) do selectedCount+=tonumber(amount) or 0 end
-	local selectedSummary=create("ScrollingFrame",{Name="WeaponSelectedMaterialCards",AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-215),Size=UDim2.new(1,-16,0,72),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=COLORS.Muted,ScrollingDirection=Enum.ScrollingDirection.X,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.X,ZIndex=84},weaponUpgradePanel)
+	local selectedSummary=create("ScrollingFrame",{Name="WeaponSelectedMaterialCards",AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-75),Size=UDim2.new(1,-16,0,68),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=COLORS.Muted,ScrollingDirection=Enum.ScrollingDirection.X,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.X,ZIndex=84},weaponUpgradePanel)
 	local selectedSummaryLayout=create("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},selectedSummary)
 	local function addSelectedSummaryCard(title,image,amount,order)
-		local card=create("Frame",{Name="SelectedMaterial_"..tostring(order),Size=UDim2.fromOffset(58,66),BackgroundColor3=Color3.fromRGB(17,25,38),BackgroundTransparency=0.08,BorderSizePixel=0,LayoutOrder=order,ZIndex=85},selectedSummary)
+		local card=create("Frame",{Name="SelectedMaterial_"..tostring(order),Size=UDim2.fromOffset(58,62),BackgroundColor3=Color3.fromRGB(17,25,38),BackgroundTransparency=0.08,BorderSizePixel=0,LayoutOrder=order,ZIndex=85},selectedSummary)
 		corner(card,4);stroke(card,COLORS.Gold,0.35)
 		create("ImageLabel",{Position=UDim2.new(0.08,0,0.03,0),Size=UDim2.new(0.84,0,0.70,0),BackgroundTransparency=1,Image=image or "",ScaleType=Enum.ScaleType.Fit,ZIndex=86},card)
 		local countLabel=weaponOverlayText(card,"×"..tostring(amount),UDim2.new(0,1,1,-19),UDim2.new(1,-2,0,17),10,COLORS.Gold,Enum.Font.GothamBold)
@@ -2831,7 +2831,7 @@ local function openWeaponUpgrade(key)
 		local empty=weaponOverlayText(selectedSummary,"No materials selected",UDim2.new(0,6,0,0),UDim2.new(1,-12,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
 		empty.TextXAlignment=Enum.TextXAlignment.Center
 	end
-	local selectMaterialsButton=weaponButton(weaponUpgradePanel,"SELECT MATERIALS",UDim2.new(0.02,0,1,-358),UDim2.new(0.47,-6,0,34),function()
+	local selectMaterialsButton=weaponButton(weaponUpgradePanel,"SELECT MATERIALS",UDim2.new(0.02,0,1,-190),UDim2.new(0.47,-6,0,30),function()
 		weaponMaterialDrawerOpen=true
 		openWeaponUpgrade(key)
 	end,true)
@@ -2934,7 +2934,7 @@ local function openWeaponUpgrade(key)
 			openWeaponUpgrade(key)
 		end,true)
 	end
-	local auto=weaponButton(weaponUpgradePanel,"4-Star and Below",UDim2.new(0.98,0,1,-358),UDim2.new(0.47,-6,0,34),function()
+	local auto=weaponButton(weaponUpgradePanel,"4-Star and Below",UDim2.new(0.98,0,1,-190),UDim2.new(0.47,-6,0,30),function()
 		weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
 		weaponFodderSelection={}
 		local remaining=remainingWeaponEXP()
@@ -2973,11 +2973,13 @@ local function openWeaponUpgrade(key)
 	local currentRequired = Config.GetExperienceRequired(progress.Level, absoluteMax, (Config.WeaponProgression or {}).ExperiencePerLevel or {})
 	local expSummary = weaponOverlayText(weaponUpgradePanel,
 		"EXP  " .. formatNumber(progress.Experience or 0) .. " / " .. formatNumber(currentRequired) .. "   +" .. formatNumber(selectedEXP),
-		UDim2.fromOffset(8, imageHeight + 82), UDim2.new(1, -16, 0, 22), 10, COLORS.Muted, Enum.Font.GothamMedium)
+		UDim2.new(0.5, 0, 1, -248), UDim2.new(1, -16, 0, 18), 10, COLORS.Muted, Enum.Font.GothamMedium)
+	expSummary.AnchorPoint = Vector2.new(0.5, 1)
 	expSummary.TextXAlignment = Enum.TextXAlignment.Center
 	local levelPreview = weaponOverlayText(weaponUpgradePanel,
 		"Lv. " .. tostring(progress.Level) .. "  »  Lv. " .. tostring(projectedLevel) .. "      ORO  " .. formatNumber(oroCost),
-		UDim2.fromOffset(8, imageHeight + 106), UDim2.new(1, -16, 0, 24), 11, COLORS.Gold, Enum.Font.GothamBold)
+		UDim2.new(0.5, 0, 1, -224), UDim2.new(1, -16, 0, 20), 11, COLORS.Gold, Enum.Font.GothamBold)
+	levelPreview.AnchorPoint = Vector2.new(0.5, 1)
 	levelPreview.TextXAlignment = Enum.TextXAlignment.Center
 	local selectedMaterials={}
 	for _,def in ipairs(bottleDefs) do if (weaponExpSelection[def.Key] or 0)>0 then selectedMaterials[def.Key]=weaponExpSelection[def.Key] end end
