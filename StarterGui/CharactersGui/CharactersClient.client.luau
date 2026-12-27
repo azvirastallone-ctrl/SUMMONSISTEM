@@ -2579,35 +2579,49 @@ local function openWeaponUpgrade(key)
 	rankTab.BackgroundTransparency=weaponUpgradeTab=="Rank" and 1 or 0.48
 	local selectorTrace=create("Frame",{Name="WeaponUpgradeContinuousTrace",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0,72,0,-18),Size=UDim2.new(0,1.5,1,36),BackgroundColor3=Color3.fromRGB(245,248,255),BackgroundTransparency=0.18,BorderSizePixel=0,ZIndex=81},upgradeNav)
 	create("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.16,0.35),NumberSequenceKeypoint.new(0.5,0),NumberSequenceKeypoint.new(0.84,0.35),NumberSequenceKeypoint.new(1,1)})},selectorTrace)
+	-- Render the selector energy as connected, rotated micro-segments.
+	-- The previous point sprites left visible gaps and made the wave look dotted.
 	local selectorWaveParts={}
-	for sample=1,180 do
+	local selectorWaveSamples=320
+	for sample=1,selectorWaveSamples do
 		local parts={}
 		for filament=1,4 do
-			local part=create("Frame",{Name="WeaponUpgradeWave_"..sample.."_"..filament,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(72,0),Size=UDim2.fromOffset(2,filament==1 and 3 or 2.3),BackgroundColor3=filament==1 and Color3.fromRGB(255,255,255) or Color3.fromRGB(255,240,190),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82},upgradeNav)
+			local part=create("Frame",{Name="WeaponUpgradeWave_"..sample.."_"..filament,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(72,0),Size=UDim2.fromOffset(filament==1 and 2.2 or 1.65,3),BackgroundColor3=filament==1 and Color3.fromRGB(255,255,255) or Color3.fromRGB(255,240,190),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82},upgradeNav)
 			corner(part,2);parts[filament]=part
 		end
 		table.insert(selectorWaveParts,{Parts=parts,Index=sample})
 	end
 	local selectorWaveStarted=os.clock()
 	local selectorWaveConnection
+	local function selectorWavePoint(y,elapsed,filament,centerY)
+		local distance=math.abs(y-centerY)
+		local mask=math.clamp(1-distance/88,0,1)
+		local activation=mask*mask*(3-2*mask)
+		local phase=y*(filament==2 and 0.038 or 0.043)-elapsed*(filament==2 and 1.48 or 1.92)+(filament-1)*0.58
+		local amplitude=filament==1 and 6.6 or 7.8
+		local offset=filament==2 and -1.7 or (filament==3 and 1.7 or 0)
+		return 72+(4.2+math.sin(phase)*amplitude+offset)*activation,activation
+	end
 	selectorWaveConnection=RunService.Heartbeat:Connect(function()
 		if not upgradeNav.Parent then selectorWaveConnection:Disconnect();return end
 		local elapsed=os.clock()-selectorWaveStarted
+		local navHeight=math.max(1,upgradeNav.AbsoluteSize.Y)
 		local centerY=weaponUpgradeTab=="Level" and 29 or 111
 		for _,entry in ipairs(selectorWaveParts) do
-			local y=(entry.Index-0.5)/#selectorWaveParts*upgradeNav.AbsoluteSize.Y
-			local distance=math.abs(y-centerY)
-			local mask=math.clamp(1-distance/76,0,1)
-			local activation=mask*mask*(3-2*mask)
+			local y1=(entry.Index-1)/selectorWaveSamples*navHeight
+			local y2=entry.Index/selectorWaveSamples*navHeight
+			local midY=(y1+y2)*0.5
 			for filament,part in ipairs(entry.Parts) do
-				local phase=y*(filament==2 and 0.046 or 0.052)-elapsed*(filament==2 and 1.72 or 2.25)+(filament-1)*0.72
-				local amplitude=filament==1 and 7.2 or 8.5
-				local offset=filament==2 and -2 or (filament==3 and 2 or 0)
-				local x=72+(4.5+math.sin(phase)*amplitude+offset)*activation
-				part.Position=UDim2.fromOffset(x,y)
-				part.BackgroundTransparency=1-(1-(filament==1 and 0.08 or 0.26))*activation
-				part.BackgroundColor3=filament==1 and Color3.fromRGB(255,250,232) or Color3.fromRGB(244,207,139)
-				part.Size=UDim2.fromOffset(2.5,filament==1 and 3 or 2.4)
+				local x1,activation1=selectorWavePoint(y1,elapsed,filament,centerY)
+				local x2,activation2=selectorWavePoint(y2,elapsed,filament,centerY)
+				local dx=x2-x1
+				local dy=y2-y1
+				part.Position=UDim2.fromOffset((x1+x2)*0.5,midY)
+				part.Size=UDim2.fromOffset(filament==1 and 2.2 or 1.65,math.sqrt(dx*dx+dy*dy)+0.8)
+				part.Rotation=math.deg(math.atan2(dx,dy))
+				local activation=(activation1+activation2)*0.5
+				part.BackgroundTransparency=1-(1-(filament==1 and 0.055 or 0.22))*activation
+				part.BackgroundColor3=filament==1 and Color3.fromRGB(255,252,239) or Color3.fromRGB(244,207,139)
 			end
 		end
 	end)
@@ -2632,7 +2646,7 @@ local function openWeaponUpgrade(key)
 		create("ImageLabel",{Position=UDim2.new(0.08,0,0.04,0),Size=UDim2.new(0.84,0,0.70,0),BackgroundTransparency=1,Image=Assets.GetWeaponArt(weaponKey,"Icon"),ScaleType=Enum.ScaleType.Fit,ZIndex=84},duplicateSlot)
 		weaponOverlayText(duplicateSlot,"+"..math.max(0,ownedCopies-1).." available",UDim2.new(0,0,0.76,0),UDim2.new(1,0,0,22),9,COLORS.Text,Enum.Font.GothamMedium)
 		local maxRank=(Config.WeaponProgression or {}).MaxRank or 5
-		weaponButton(weaponUpgradePanel,"SYNTONIZE",UDim2.new(0,8,1,-73),UDim2.new(1,-16,0,46),function()
+		local syntonizeButton = weaponButton(weaponUpgradePanel,"SYNTONIZE",UDim2.new(0.5,0,1,-27),UDim2.new(1,-20,0,42),function()
 			local ok,err=requestAction("RefineWeapon",{Character=key,Weapon=weaponKey})
 			if ok then openWeaponUpgrade(key) else weaponOverlayText(weaponOverlayBody,"Could not syntonize: "..tostring(err),UDim2.new(0.095,0,0.83,0),UDim2.new(0.34,0,0,24),10,COLORS.Red) end
 		end,ownedCopies>=2 and (tonumber(progress.Rank) or 1)<maxRank)
@@ -2832,7 +2846,7 @@ local function openWeaponUpgrade(key)
 	for _,def in ipairs(bottleDefs) do if (weaponExpSelection[def.Key] or 0)>0 then selectedMaterials[def.Key]=weaponExpSelection[def.Key] end end
 	local selectedFodder={}
 	for candidate,amount in pairs(weaponFodderSelection) do if amount>0 then selectedFodder[candidate]=amount end end
-	weaponButton(weaponUpgradePanel,"UPGRADE",UDim2.new(0,8,1,-27),UDim2.new(1,-16,0,42),function()
+	local weaponUpgradeActionButton = weaponButton(weaponUpgradePanel,"UPGRADE",UDim2.new(0.5,0,1,-27),UDim2.new(1,-20,0,42),function()
 		local ok,err=requestAction("AddWeaponExperience",{Character=key,Weapon=weaponKey,Materials=selectedMaterials,Weapons=selectedFodder})
 		if ok then
 			weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
