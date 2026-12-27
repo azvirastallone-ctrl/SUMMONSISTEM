@@ -2612,48 +2612,89 @@ local function openWeaponUpgrade(key)
 	create("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(0.16,0.35),NumberSequenceKeypoint.new(0.5,0),NumberSequenceKeypoint.new(0.84,0.35),NumberSequenceKeypoint.new(1,1)})},selectorTrace)
 	-- Render the selector energy as connected, rotated micro-segments.
 	-- The previous point sprites left visible gaps and made the wave look dotted.
+	-- Match the Characters selector's smooth, horizontal connected filaments.
+	-- The wave follows the selected tab's real screen-space center, converted into
+	-- upgradeNav coordinates, and eases toward it if the layout changes.
 	local selectorWaveParts={}
-	local selectorWaveSamples=320
+	local selectorWaveSamples=440
 	for sample=1,selectorWaveSamples do
 		local parts={}
 		for filament=1,4 do
-			local part=create("Frame",{Name="WeaponUpgradeWave_"..sample.."_"..filament,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromOffset(72,0),Size=UDim2.fromOffset(filament==1 and 2.2 or 1.65,3),BackgroundColor3=filament==1 and Color3.fromRGB(255,255,255) or Color3.fromRGB(255,240,190),BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82},upgradeNav)
-			corner(part,2);parts[filament]=part
+			local part=create("Frame",{
+				Name="WeaponUpgradeWave_"..sample.."_"..filament,
+				AnchorPoint=Vector2.new(0.5,0.5),
+				Position=UDim2.fromOffset(72,0),
+				Size=UDim2.fromOffset(2,filament==1 and 2.6 or 1.9),
+				BackgroundColor3=filament==1 and Color3.fromRGB(255,255,255) or Color3.fromRGB(255,240,190),
+				BackgroundTransparency=1,BorderSizePixel=0,ZIndex=82,
+			},upgradeNav)
+			corner(part,2)
+			parts[filament]=part
 		end
 		table.insert(selectorWaveParts,{Parts=parts,Index=sample})
 	end
 	local selectorWaveStarted=os.clock()
 	local selectorWaveConnection
+	local smoothedCenterY=nil
 	local function selectorWavePoint(y,elapsed,filament,centerY)
 		local distance=math.abs(y-centerY)
-		local mask=math.clamp(1-distance/88,0,1)
+		local mask=math.clamp(1-distance/82,0,1)
 		local activation=mask*mask*(3-2*mask)
-		local phase=y*(filament==2 and 0.038 or 0.043)-elapsed*(filament==2 and 1.48 or 1.92)+(filament-1)*0.58
-		local amplitude=filament==1 and 6.6 or 7.8
-		local offset=filament==2 and -1.7 or (filament==3 and 1.7 or 0)
-		return 72+(4.2+math.sin(phase)*amplitude+offset)*activation,activation
+		if activation<=0.001 then return 81,1 end
+		local phaseOffset=filament==2 and 0.72 or (filament==3 and -0.88 or (filament==4 and 1.48 or 0))
+		local strandOffset=filament==2 and -2 or (filament==3 and 2 or (filament==4 and -1 or 0))
+		local amplitude=filament==1 and 7.2 or (filament==2 and 9 or (filament==3 and 8.2 or 6.8))
+		local speed=filament==1 and 2.25 or (filament==2 and 1.72 or (filament==3 and 2.85 or 2.05))
+		local spatialFrequency=filament==1 and 0.052 or (filament==2 and 0.046 or (filament==3 and 0.061 or 0.049))
+		local temporalFrequency=filament==1 and 0.8 or (filament==2 and 0.53 or 1.07)
+		local phase=y*spatialFrequency-elapsed*speed+phaseOffset
+			+math.sin(elapsed*temporalFrequency+y*0.018)*(filament==1 and 0.10 or 0.24)
+		local secondary=math.sin(elapsed*(filament==2 and 1.13 or (filament==4 and 0.91 or 0.67))
+			+y*(filament==3 and 0.031 or (filament==4 and 0.027 or 0.024))+phaseOffset)
+			*(filament==1 and 0.35 or (filament==4 and 0.82 or 1.15))
+		local lean=filament==4 and 1.4 or 4.5
+		local x=81+(lean+math.sin(phase)*amplitude+secondary+strandOffset)*activation
+		return x,1-(1-(filament==1 and 0.08 or (filament==2 and 0.22 or (filament==3 and 0.30 or 0.38))))*activation
 	end
-	selectorWaveConnection=RunService.Heartbeat:Connect(function()
+	selectorWaveConnection=RunService.Heartbeat:Connect(function(deltaTime)
 		if not upgradeNav.Parent then selectorWaveConnection:Disconnect();return end
 		local elapsed=os.clock()-selectorWaveStarted
 		local navHeight=math.max(1,upgradeNav.AbsoluteSize.Y)
 		local activeTab=weaponUpgradeTab=="Level" and levelTab or rankTab
-		local centerY=activeTab.AbsolutePosition.Y-upgradeNav.AbsolutePosition.Y+activeTab.AbsoluteSize.Y*0.5
+		local targetCenterY=activeTab.AbsolutePosition.Y-upgradeNav.AbsolutePosition.Y+activeTab.AbsoluteSize.Y*0.5
+		if not smoothedCenterY then smoothedCenterY=targetCenterY end
+		smoothedCenterY+=(targetCenterY-smoothedCenterY)*math.min(1,deltaTime*12)
+		local centerY=smoothedCenterY
 		for _,entry in ipairs(selectorWaveParts) do
-			local y1=(entry.Index-1)/selectorWaveSamples*navHeight
-			local y2=entry.Index/selectorWaveSamples*navHeight
-			local midY=(y1+y2)*0.5
+			local y1=((entry.Index-1)/selectorWaveSamples)*navHeight
+			local y2=(entry.Index/selectorWaveSamples)*navHeight
 			for filament,part in ipairs(entry.Parts) do
-				local x1,activation1=selectorWavePoint(y1,elapsed,filament,centerY)
-				local x2,activation2=selectorWavePoint(y2,elapsed,filament,centerY)
-				local dx=x2-x1
-				local dy=y2-y1
-				part.Position=UDim2.fromOffset((x1+x2)*0.5,midY)
-				part.Size=UDim2.fromOffset(filament==1 and 2.2 or 1.65,math.sqrt(dx*dx+dy*dy)+0.8)
-				part.Rotation=math.deg(math.atan2(dx,dy))
-				local activation=(activation1+activation2)*0.5
-				part.BackgroundTransparency=1-(1-(filament==1 and 0.055 or 0.22))*activation
-				part.BackgroundColor3=filament==1 and Color3.fromRGB(255,252,239) or Color3.fromRGB(244,207,139)
+				if part.Parent then
+					local x1,t1=selectorWavePoint(y1,elapsed,filament,centerY)
+					local x2,t2=selectorWavePoint(y2,elapsed,filament,centerY)
+					local dx=x2-x1
+					local dy=y2-y1
+					part.Position=UDim2.fromOffset((x1+x2)*0.5,(y1+y2)*0.5)
+					-- Same orientation, thickness, overlap and anti-gap treatment as Characters.
+					part.Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy)+4,filament==1 and 2.6 or 1.9)
+					part.Rotation=math.deg(math.atan2(dy,dx))
+					local activation=1-(t1+t2)*0.5
+					part.BackgroundTransparency=1-(filament==1 and 0.92 or 0.78)*activation
+					local shimmer=(math.sin(((y1+y2)*0.5)*0.018-elapsed*1.05+(filament==2 and 1.15 or (filament==3 and -1.05 or 0)))+1)*0.5
+					local pearl=Color3.fromRGB(255,250,232)
+					local champagne=Color3.fromRGB(255,229,169)
+					local softGold=Color3.fromRGB(235,190,105)
+					local honeyGold=Color3.fromRGB(205,151,66)
+					if filament==1 then
+						part.BackgroundColor3=champagne:Lerp(pearl,math.clamp((shimmer-0.35)*1.35,0,0.78))
+					elseif filament==2 then
+						part.BackgroundColor3=honeyGold:Lerp(champagne,0.28+shimmer*0.58)
+					elseif filament==3 then
+						part.BackgroundColor3=softGold:Lerp(pearl,math.clamp((shimmer-0.2)*1.05,0,0.62))
+					else
+						part.BackgroundColor3=champagne:Lerp(softGold,0.24+shimmer*0.38)
+					end
+				end
 			end
 		end
 	end)
