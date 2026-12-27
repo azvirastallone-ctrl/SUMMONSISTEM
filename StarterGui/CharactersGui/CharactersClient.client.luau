@@ -3385,12 +3385,19 @@ renderWeapons = function(key, owned, showActions)
 		description.TextYAlignment = Enum.TextYAlignment.Top
 
 		if reserveActionDock and weaponActionDock then
+			-- Keep Switch beside Upgrade in the Weapons archive action dock.
+			-- Both actions share the same row and equal button sizing.
+			local switchButton = weaponActionButton("SWITCH", "Switch", "⇄", function()
+				openWeaponSwitch(key)
+			end, true, weaponActionDock)
+			switchButton.Position = UDim2.new(0, 0, 0, 0)
+			switchButton.Size = UDim2.new(0.5, -4, 0, 46)
 			local upgradeButton = weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
 				weaponUpgradeTab = "Level"
 				openWeaponUpgrade(key)
 			end, true, weaponActionDock)
-			upgradeButton.Position = UDim2.new(0, 0, 0, 0)
-			upgradeButton.Size = UDim2.new(1, 0, 0, 46)
+			upgradeButton.Position = UDim2.new(0.5, 4, 0, 0)
+			upgradeButton.Size = UDim2.new(0.5, -4, 0, 46)
 		end
 	else
 		if weaponActionDock then
