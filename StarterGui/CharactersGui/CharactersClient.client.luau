@@ -2798,19 +2798,60 @@ openWeaponUpgrade = function(key)
 		UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop - 19), UDim2.new(1, -16, 0, 18), 10, COLORS.Muted, Enum.Font.GothamMedium)
 	xpLine.TextXAlignment = Enum.TextXAlignment.Right
 	xpLine.ZIndex = 114
+	-- Match the Switch/Weapons archive progression bar: recessed dark track,
+	-- pale ivory gradient fill, and the same soft animated shimmer.
 	local xpTrack = create("Frame", {
 		Position = UDim2.fromOffset(8, imageHeight * 0.46 + contentDrop + levelDrop),
-		Size = UDim2.new(1, -16, 0, 7),
-		BackgroundColor3 = Color3.fromRGB(48,55,65), BackgroundTransparency = 0.04,
+		Size = UDim2.new(1, -16, 0, 9),
+		BackgroundColor3 = Color3.fromRGB(34, 42, 52),
 		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 114,
 	}, weaponUpgradePanel)
 	corner(xpTrack, 4)
-	stroke(xpTrack, COLORS.Gold, 0.72)
+	local xpTrackInset = create("Frame", {
+		Position = UDim2.fromOffset(2, 1),
+		Size = UDim2.new(1, -4, 1, -2),
+		BackgroundColor3 = Color3.fromRGB(25, 31, 39),
+		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 114,
+	}, xpTrack)
+	corner(xpTrackInset, 3)
 	local xpFill = create("Frame", {
 		Size = UDim2.new(math.clamp((tonumber(progress.Experience) or 0) / math.max(1, expRequired), 0, 1), 0, 1, 0),
-		BackgroundColor3 = Color3.fromRGB(255,248,226), BorderSizePixel = 0, ZIndex = 115,
-	}, xpTrack)
-	corner(xpFill, 4)
+		BackgroundColor3 = Color3.fromRGB(255, 248, 226),
+		BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 115,
+	}, xpTrackInset)
+	corner(xpFill, 3)
+	create("UIGradient", {
+		Rotation = 0,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 247, 222)),
+			ColorSequenceKeypoint.new(0.38, Color3.fromRGB(255, 251, 238)),
+			ColorSequenceKeypoint.new(0.72, Color3.fromRGB(255, 255, 250)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+		}),
+	}, xpFill)
+	local xpShimmer = create("Frame", {
+		Name = "WeaponUpgradeXPShimmer",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(-0.35, 0, 0.5, 0),
+		Size = UDim2.new(0.22, 0, 2.2, 0),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 239),
+		BackgroundTransparency = 0.48,
+		BorderSizePixel = 0,
+		Rotation = 16,
+		ZIndex = 116,
+	}, xpFill)
+	create("UIGradient", {
+		Rotation = 0,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.5, 0.12),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+	}, xpShimmer)
+	local xpShimmerTween = TweenService:Create(xpShimmer, TweenInfo.new(2.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, false, 0.4), {
+		Position = UDim2.new(1.35, 0, 0.5, 0),
+	})
+	if (tonumber(progress.Experience) or 0) > 0 then xpShimmerTween:Play() else xpShimmer.Visible = false end
 
 	local weaponStars = create("Frame", {
 		Name = "WeaponAscensionStars",
