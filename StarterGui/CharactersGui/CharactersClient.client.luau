@@ -2308,10 +2308,10 @@ local function prepareWeaponWorkspace(mode, titleText)
 	left.Visible = isWeaponSwitch
 	sectionContent.Visible = false
 	if isWeaponSwitch then
-		-- Switch is a two-column weapon selector only. Do not leave the central
-		-- character/upgrade stage visible behind its inventory workspace.
-		stage.Visible = false
-		characterViewport.Visible = false
+		-- Switch uses a three-part composition: weapon info on the left,
+		-- the 3D character preview in the center, and inventory on the right.
+		stage.Visible = savedWeaponStageVisible
+		characterViewport.Visible = savedCharacterViewportVisible
 		modelUnavailable.Visible = false
 		statContent.Visible = true
 		statContent.ScrollingEnabled = false
@@ -2486,10 +2486,10 @@ end
 openWeaponSwitch = function(key)
 	if not key or not Assets.GetCharacterInfo(key) then return end
 	prepareWeaponWorkspace("Switch", "WEAPON SWITCH")
-	-- Switch owns only its left weapon-identity panel and right inventory.
-	-- It must not render the character stage or inherit Upgrade presentation.
-	stage.Visible = false
-	characterViewport.Visible = false
+	-- Switch keeps the 3D character preview between the weapon identity
+	-- panel and the inventory panel. Only decorative stage artwork is hidden.
+	stage.Visible = savedWeaponStageVisible
+	characterViewport.Visible = savedCharacterViewportVisible
 	modelUnavailable.Visible = false
 	stageArtwork.Image = ""
 	stageArtwork.Visible = false
@@ -2520,13 +2520,18 @@ openWeaponSwitch = function(key)
 
 	local leftOffset = left.AbsolutePosition - root.AbsolutePosition
 	local leftSize = left.AbsoluteSize
-	local rightX = leftOffset.X + leftSize.X + 26
 	local rightY = leftOffset.Y
-	local rightWidth = math.max(320, root.AbsoluteSize.X - rightX - 34)
-	-- The Switch inventory should occupy only 30% of the horizontal space it
-	-- used previously, while retaining its original left-side alignment.
-	local inventoryWidth = math.max(260, math.floor(rightWidth * 0.30))
-	local rightHeight = math.max(360, root.AbsoluteSize.Y - rightY - 42)
+	-- Match the inventory panel's width to the weapon-information panel and
+	-- anchor it to the far right, leaving the center lane for the 3D preview.
+	local inventoryWidth = leftSize.X
+	local rightX = root.AbsoluteSize.X - inventoryWidth - math.max(24, leftOffset.X)
+	local rightHeight = leftSize.Y
+	local previewX = leftOffset.X + leftSize.X + 12
+	local previewWidth = math.max(180, rightX - previewX - 12)
+	stage.Position = UDim2.fromOffset(previewX, rightY)
+	stage.Size = UDim2.fromOffset(previewWidth, rightHeight)
+	stage.Visible = savedWeaponStageVisible
+	characterViewport.Visible = savedCharacterViewportVisible
 	local inventoryPanel = create("Frame", {
 		Name = "WeaponInventoryPanel",
 		Position = UDim2.fromOffset(rightX, rightY),
