@@ -2236,9 +2236,21 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlay.Visible = true
 	weaponOverlay.Active = true
 	weaponOverlayTitle.Text = titleText
-	weaponOverlayTitle.Visible = true
-	weaponOverlayTitle.Position = UDim2.new(0.045, 0, 0.035, 0)
-	weaponOverlayTitle.Size = UDim2.new(0.55, 0, 0, 36)
+	-- Weapon Upgrade/Syntonize reuses the existing WEAPONS section heading
+	-- in its original position. The overlay must not draw a second title.
+	if mode == "Upgrade" then
+		weaponOverlayTitle.Visible = false
+		if sectionHeaderTitle then
+			sectionHeaderTitle.Text = titleText
+		end
+		if sectionHeaderSubtitle then
+			sectionHeaderSubtitle.Text = "WEAPON PROGRESSION  /  LEVEL & SYNTONIZE"
+		end
+	else
+		weaponOverlayTitle.Visible = true
+		weaponOverlayTitle.Position = UDim2.new(0.045, 0, 0.035, 0)
+		weaponOverlayTitle.Size = UDim2.new(0.55, 0, 0, 36)
+	end
 	weaponOverlayTitle.ZIndex = 82
 	weaponOverlayClose.Visible = true
 	weaponOverlayClose.ZIndex = 83
@@ -2258,6 +2270,7 @@ local function hideWeaponOverlay()
 	weaponOverlay.Visible = false
 	weaponOverlayMode = nil
 	weaponOverlayTitle.Visible = false
+	if updateSectionHeader then updateSectionHeader(activeSection) end
 	close.Visible = savedArchiveCloseVisible
 	tabs.Visible = true
 	grid.Visible = true
