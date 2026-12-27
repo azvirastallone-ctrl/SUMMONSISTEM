@@ -2541,7 +2541,9 @@ local function openWeaponUpgrade(key)
 	identity.TextTruncate = Enum.TextTruncate.AtEnd
 	identity.TextWrapped = false
 	local rankLabel = weaponOverlayText(weaponUpgradePanel, "ASCENSION RANK  " .. tostring(ascension),
-		UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop + identityDrop), UDim2.new(1, -16, 0, 24), 12, COLORS.Gold, Enum.Font.GothamBold)
+		-- Match the exact identity-row height used by the weapon archive's
+		-- rarity/equipped label, placing Ascension Rank above the weapon name.
+		UDim2.fromOffset(8, imageHeight * 0.29 + contentDrop), UDim2.new(1, -16, 0, 16), 12, COLORS.Gold, Enum.Font.GothamBold)
 	rankLabel.TextXAlignment = Enum.TextXAlignment.Left
 	local nextWeaponLevel = showingWeaponAscension
 		and (tonumber(weaponCaps[ascension + 2]) or absoluteWeaponMax)
