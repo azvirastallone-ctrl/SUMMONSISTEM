@@ -2554,19 +2554,42 @@ openWeaponSwitch = function(key)
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ZIndex = 113,
 	}, inventoryPanel)
-	-- Keep two cards per row and size each card so three complete rows
-	-- fit in the visible inventory area without needing an initial scroll.
-	local columns = 2
-	local cardGap = 12
-	local rowGap = 8
-	local cardWidth = math.max(110, math.floor((inventoryWidth - 40 - cardGap * (columns - 1)) / columns))
-	local cardHeight = math.max(110, math.floor((rightHeight - 118 - rowGap * 2) / 3))
-	local artHeight = math.max(46, cardHeight - 72)
+	-- Three weapons per row. The inventory remains vertically scrollable,
+	-- so additional rows continue below the visible area.
+	local columns = 3
+	local cardGap = 8
+	local rowGap = 10
+	local cardWidth = math.max(64, math.floor((inventoryWidth - 40 - cardGap * (columns - 1)) / columns))
+	local cardHeight = 174
+	local artHeight = 96
 	create("UIGridLayout", {
 		CellSize = UDim2.fromOffset(cardWidth, cardHeight),
 		CellPadding = UDim2.fromOffset(cardGap, rowGap),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
+
+	-- A soft bottom fade masks the edge of the scrolling list: cards gently
+	-- disappear into the panel and reveal themselves as the player scrolls.
+	local inventoryBottomFade = create("Frame", {
+		Name = "WeaponInventoryBottomFade",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, 38),
+		BackgroundColor3 = Color3.fromRGB(8, 15, 25),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		Active = false,
+		Selectable = false,
+		ZIndex = 120,
+	}, inventoryPanel)
+	create("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.45, 0.55),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+	}, inventoryBottomFade)
 
 	-- The left column is the live Weapons archive panel, not a second
 	-- hand-built approximation. Refresh it with the newly selected weapon.
@@ -2643,23 +2666,23 @@ openWeaponSwitch = function(key)
 		end
 		local progress = weaponProgressFor(weaponKey)
 		local rarityText = label(card, string.rep("★", math.clamp(rarity, 1, 5)), 11, weaponRarityColor(rarity), Enum.Font.GothamBold)
-		rarityText.Position = UDim2.new(0.06, 0, 0, artHeight + 13)
-		rarityText.Size = UDim2.new(0.55, 0, 0, 18)
+		rarityText.Position = UDim2.new(0.06, 0, 0, artHeight + 8)
+		rarityText.Size = UDim2.new(0.55, 0, 0, 14)
 		rarityText.ZIndex = 115
 		local level = label(card, "Lv. " .. tostring(progress.Level), 11, COLORS.Text, Enum.Font.GothamBold)
-		level.Position = UDim2.new(0.58, 0, 0, artHeight + 13)
-		level.Size = UDim2.new(0.36, 0, 0, 18)
+		level.Position = UDim2.new(0.58, 0, 0, artHeight + 8)
+		level.Size = UDim2.new(0.36, 0, 0, 14)
 		level.TextXAlignment = Enum.TextXAlignment.Right
 		level.ZIndex = 115
-		local name = label(card, info.Name or weaponKey, 13, COLORS.Text, Enum.Font.GothamBold)
-		name.Position = UDim2.new(0.06, 0, 0, artHeight + 34)
-		name.Size = UDim2.new(0.88, 0, 0, 34)
+		local name = label(card, info.Name or weaponKey, 10, COLORS.Text, Enum.Font.GothamBold)
+		name.Position = UDim2.new(0.06, 0, 0, artHeight + 24)
+		name.Size = UDim2.new(0.88, 0, 0, 28)
 		name.TextWrapped = true
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.ZIndex = 115
-		local footer = label(card, weaponKey == equipped and "CURRENTLY EQUIPPED" or string.upper(tostring(info.Category or "WEAPON")), 9, weaponKey == equipped and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
-		footer.Position = UDim2.new(0.06, 0, 1, -19)
-		footer.Size = UDim2.new(0.88, 0, 0, 14)
+		local footer = label(card, weaponKey == equipped and "EQUIPPED" or string.upper(tostring(info.Category or "WEAPON")), 8, weaponKey == equipped and COLORS.Gold or COLORS.Muted, Enum.Font.GothamBold)
+		footer.Position = UDim2.new(0.06, 0, 1, -17)
+		footer.Size = UDim2.new(0.88, 0, 0, 12)
 		footer.TextXAlignment = Enum.TextXAlignment.Left
 		footer.ZIndex = 115
 		card.Activated:Connect(function() selectWeapon(weaponKey) end)
