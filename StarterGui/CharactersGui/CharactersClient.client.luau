@@ -3021,18 +3021,27 @@ openWeaponUpgrade = function(key)
 	local consumptionTitle=weaponOverlayText(weaponUpgradePanel,"SELECT MATERIAL",UDim2.new(0.5,0,1,-198),UDim2.new(1,-16,0,20),12,COLORS.Gold,Enum.Font.GothamBold)
 	consumptionTitle.AnchorPoint=Vector2.new(0.5,1)
 	consumptionTitle.TextXAlignment=Enum.TextXAlignment.Center
+	local function selectedFodderCount(candidate)
+		local copies=weaponFodderSelection[candidate]
+		local count=0
+		if type(copies)=="table" then
+			for _,selected in pairs(copies) do if selected==true then count+=1 end end
+		elseif type(copies)=="number" then
+			count=math.max(0,math.floor(copies))
+		end
+		return count
+	end
 	local function recalcChosen()
 		local total=0
 		for _,def in ipairs(bottleDefs) do total+=(tonumber(weaponExpSelection[def.Key]) or 0)*def.Value end
-		for candidate,amount in pairs(weaponFodderSelection) do total+=(tonumber(amount) or 0)*fodderEXP(candidate) end
+		for candidate in pairs(weaponFodderSelection) do total+=selectedFodderCount(candidate)*fodderEXP(candidate) end
 		return total
 	end
 	local selectedEXP=recalcChosen()
 	local selectedCount=0
-	-- The ten-item selector limit counts distinct bottle types and individual weapon copies.
-	-- A bottle stack counts as one selected item regardless of its quantity.
+	-- Bottles count as one selector item per stack; every weapon copy is independent.
 	for _,def in ipairs(bottleDefs) do if (tonumber(weaponExpSelection[def.Key]) or 0)>0 then selectedCount+=1 end end
-	for _,amount in pairs(weaponFodderSelection) do selectedCount+=tonumber(amount) or 0 end
+	for candidate in pairs(weaponFodderSelection) do selectedCount+=selectedFodderCount(candidate) end
 	local selectedSummary=create("ScrollingFrame",{Name="WeaponSelectedMaterialCards",AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-75),Size=UDim2.new(1,-16,0,68),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=COLORS.Muted,ScrollingDirection=Enum.ScrollingDirection.X,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.X,ZIndex=84},weaponUpgradePanel)
 	local selectedSummaryLayout=create("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},selectedSummary)
 	local function addSelectedSummaryCard(title,image,amount,order)
@@ -3048,10 +3057,15 @@ openWeaponUpgrade = function(key)
 		if amount>0 then summaryOrder+=1;addSelectedSummaryCard(def.Name.." EXP","rbxassetid://"..def.Image,amount,summaryOrder) end
 	end
 	for _,candidate in ipairs(fodderKeys) do
-		local amount=tonumber(weaponFodderSelection[candidate]) or 0
-		if amount>0 then
+		local selectedCopies=weaponFodderSelection[candidate]
+		if type(selectedCopies)=="table" then
 			local weaponInfo=Assets.GetWeaponInfo(candidate)
-			for copy=1,amount do summaryOrder+=1;addSelectedSummaryCard(weaponInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),1,summaryOrder) end
+			for copyIndex=1,fodderCount(candidate) do
+				if selectedCopies[copyIndex]==true then
+					summaryOrder+=1
+					addSelectedSummaryCard(weaponInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),1,summaryOrder)
+				end
+			end
 		end
 	end
 	if summaryOrder==0 then
@@ -3120,7 +3134,8 @@ openWeaponUpgrade = function(key)
 				Name="MaterialCard_"..tostring(order),BackgroundColor3=Color3.fromRGB(34,49,64),
 				BackgroundTransparency=0.12,BorderSizePixel=0,LayoutOrder=order,ZIndex=102,
 			},grid)
-			corner(card,5);stroke(card,chosen>0 and COLORS.Gold or Color3.fromRGB(155,177,194),chosen>0 and 0.25 or 0.78)
+			local isSelected=isWeapon and chosen==true or (not isWeapon and chosen>0)
+			corner(card,5);stroke(card,isSelected and COLORS.Gold or Color3.fromRGB(155,177,194),isSelected and 0.25 or 0.78)
 			local art=create("ImageLabel",{
 				Name="ItemArtwork",Position=UDim2.new(0.08,0,0.035,0),Size=UDim2.new(0.84,0,0,96),
 				BackgroundTransparency=1,Image=image or "",ScaleType=Enum.ScaleType.Fit,ZIndex=103,
@@ -3129,7 +3144,7 @@ openWeaponUpgrade = function(key)
 			titleLabel.TextXAlignment=Enum.TextXAlignment.Center
 			local ownedLabel=weaponOverlayText(card,isWeapon and ("Copy "..tostring(copyIndex).." / "..tostring(owned)) or ("Owned "..tostring(owned)),UDim2.new(0.04,0,0.77,0),UDim2.new(0.92,0,0,16),9,COLORS.Muted,Enum.Font.GothamMedium)
 			ownedLabel.TextXAlignment=Enum.TextXAlignment.Center
-			local amountLabel=weaponOverlayText(card,isWeapon and (copyIndex<=chosen and "SELECTED" or "SELECT") or ("×"..tostring(chosen)),UDim2.new(0.04,0,0.88,0),UDim2.new(0.92,0,0,17),10,COLORS.Gold,Enum.Font.GothamBold)
+			local amountLabel=weaponOverlayText(card,isWeapon and (chosen==true and "SELECTED" or "SELECT") or ("×"..tostring(chosen)),UDim2.new(0.04,0,0.88,0),UDim2.new(0.92,0,0,17),10,COLORS.Gold,Enum.Font.GothamBold)
 			amountLabel.TextXAlignment=Enum.TextXAlignment.Center
 			if isWeapon then
 				local selectCopy=create("TextButton",{
@@ -3137,10 +3152,10 @@ openWeaponUpgrade = function(key)
 					BackgroundTransparency=1,Text="",AutoButtonColor=false,ZIndex=104,
 				},card)
 				selectCopy.Activated:Connect(function()
-					if copyIndex<=chosen then
-						onChange(math.max(0,chosen-1))
-					elseif chosen<owned and selectedCount<10 and recalcChosen()<remainingWeaponEXP() then
-						onChange(math.min(owned,chosen+1))
+					if chosen==true then
+						onChange(false)
+					elseif selectedCount<10 and recalcChosen()+expValue<=remainingWeaponEXP() then
+						onChange(true)
 					end
 					openWeaponUpgrade(key)
 				end)
@@ -3159,7 +3174,7 @@ openWeaponUpgrade = function(key)
 				end,chosen>0)
 				remove.ZIndex=105
 			end
-			if isWeapon and copyIndex<=chosen then
+			if isWeapon and chosen==true then
 				local selectedMark=weaponOverlayText(card,"✓",UDim2.new(0.72,0,0.03,0),UDim2.new(0.22,0,0,22),15,COLORS.Gold,Enum.Font.GothamBold)
 				selectedMark.TextXAlignment=Enum.TextXAlignment.Center
 			end
@@ -3174,11 +3189,18 @@ openWeaponUpgrade = function(key)
 		for _,candidate in ipairs(fodderKeys) do
 			local fodderInfo=Assets.GetWeaponInfo(candidate)
 			local have=fodderCount(candidate)
-			local chosen=math.clamp(math.floor(tonumber(weaponFodderSelection[candidate]) or 0),0,have)
-			weaponFodderSelection[candidate]=chosen
+			local selectedCopies=weaponFodderSelection[candidate]
+			if type(selectedCopies)~="table" then
+				selectedCopies={}
+				weaponFodderSelection[candidate]=selectedCopies
+			end
 			for copyIndex=1,have do
 				fodderCardOrder+=1
-				addCard(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,chosen,fodderCardOrder,fodderEXP(candidate),function(value) weaponFodderSelection[candidate]=value end,copyIndex,true)
+				local isCopySelected=selectedCopies[copyIndex]==true
+				addCard(fodderInfo.Name or candidate,Assets.GetWeaponArt(candidate,"Icon"),have,isCopySelected,fodderCardOrder,fodderEXP(candidate),function(value)
+					selectedCopies[copyIndex]=value and true or nil
+					if next(selectedCopies)==nil then weaponFodderSelection[candidate]=nil end
+				end,copyIndex,true)
 			end
 		end
 		weaponOverlayText(drawer,"Selected: "..tostring(selectedCount).." items     +"..formatNumber(selectedEXP).." EXP",UDim2.new(0.07,0,0.88,0),UDim2.new(0.86,0,0,24),12,COLORS.Gold,Enum.Font.GothamBold)
@@ -3203,7 +3225,9 @@ openWeaponUpgrade = function(key)
 		for _,candidate in ipairs(fodderKeys) do
 			local exp=fodderEXP(candidate)
 			local amount=math.min(fodderCount(candidate),availableItemSlots,math.floor(remaining/exp))
-			weaponFodderSelection[candidate]=amount
+			local selectedCopies={}
+			for copyIndex=1,amount do selectedCopies[copyIndex]=true end
+			if amount>0 then weaponFodderSelection[candidate]=selectedCopies end
 			availableItemSlots-=amount
 			remaining-=amount*exp
 		end
