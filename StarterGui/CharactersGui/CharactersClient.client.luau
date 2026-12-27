@@ -2874,18 +2874,20 @@ local function openWeaponUpgrade(key)
 				selectCopy.Activated:Connect(function()
 					if copyIndex<=chosen then
 						onChange(math.max(0,chosen-1))
-					elseif chosen<owned and selectedCount<10 and recalcChosen()+expValue<=remainingWeaponEXP() then
+					elseif chosen<owned and selectedCount<10 and expValue<=math.max(0,remainingWeaponEXP()-recalcChosen()) then
 						onChange(math.min(owned,chosen+1))
 					end
 					openWeaponUpgrade(key)
 				end)
 			else
 				local add=weaponButton(card,"+",UDim2.new(0.73,0,0.86,0),UDim2.new(0.22,0,0,22),function()
-					if chosen<owned and (chosen>0 or selectedCount<10) and recalcChosen()+expValue<=remainingWeaponEXP() then
-						onChange(math.min(owned,chosen+1))
+					local remainingCapacity=math.max(0,remainingWeaponEXP()-recalcChosen())
+					local maxAdditional=math.floor(remainingCapacity/expValue)
+					if chosen<owned and maxAdditional>0 and (chosen>0 or selectedCount<10) then
+						onChange(math.min(owned,chosen+maxAdditional))
 					end
 					openWeaponUpgrade(key)
-				end,chosen<owned and (chosen>0 or selectedCount<10))
+				end,chosen<owned and expValue<=math.max(0,remainingWeaponEXP()-recalcChosen()) and (chosen>0 or selectedCount<10))
 				add.ZIndex=105
 				local remove=weaponButton(card,"−",UDim2.new(0.05,0,0.86,0),UDim2.new(0.22,0,0,22),function()
 					onChange(math.max(0,chosen-1))
