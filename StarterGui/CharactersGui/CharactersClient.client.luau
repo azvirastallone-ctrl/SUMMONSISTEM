@@ -4683,7 +4683,6 @@ local function renderResonance(key, owned)
 	footer.TextWrapped = true
 	footer.LayoutOrder = 18
 end
-local sectionHeaderTitle, sectionHeaderSubtitle, sectionHeaderIcon, updateSectionHeader
 
 function renderSection(key)
 	if weaponOverlay.Visible then hideWeaponOverlay() end
