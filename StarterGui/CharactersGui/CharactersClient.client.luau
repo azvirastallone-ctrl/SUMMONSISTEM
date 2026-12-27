@@ -2255,7 +2255,6 @@ local function clearWeaponWorkspace()
 end
 
 local sectionHeaderTitle, sectionHeaderSubtitle, sectionHeaderIcon, updateSectionHeader
-local sectionHeader
 local weaponActionDock = nil
 
 local function prepareWeaponWorkspace(mode, titleText)
@@ -2292,8 +2291,10 @@ local function prepareWeaponWorkspace(mode, titleText)
 		-- The Switch title is placed above the inventory on the right column.
 		weaponOverlayTitle.Visible = false
 		if mode == "Switch" then
-			-- Switch is a standalone workspace; hide the entire archive heading.
-			if sectionHeader then sectionHeader.Visible = false end
+			-- The regular archive heading belongs to the Weapons page, not Switch.
+			if sectionHeaderIcon then sectionHeaderIcon.Visible = false end
+			if sectionHeaderTitle then sectionHeaderTitle.Visible = false end
+			if sectionHeaderSubtitle then sectionHeaderSubtitle.Visible = false end
 		end
 	end
 	weaponOverlayTitle.ZIndex = 112
@@ -2304,7 +2305,7 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayBody.ZIndex = 111
 	tabs.Visible = false
 	grid.Visible = false
-	left.Visible = false
+	left.Visible = isWeaponSwitch
 	sectionContent.Visible = false
 	if isWeaponSwitch then
 		-- Switch is a two-column weapon selector only. Do not leave the central
@@ -2312,16 +2313,15 @@ local function prepareWeaponWorkspace(mode, titleText)
 		stage.Visible = false
 		characterViewport.Visible = false
 		modelUnavailable.Visible = false
-		statContent.Visible = false
+		statContent.Visible = true
 		statContent.ScrollingEnabled = false
 		statContent.CanvasPosition = Vector2.new(0, 0)
-		overviewIdentityBackdrop.Visible = false
 		-- Switch reuses the exact Weapons archive identity/stat layout; only its
 		-- identity artwork changes to the dedicated Switch image.
 		-- The Switch artwork replaces the Weapons section artwork in the same
 		-- identity slot. Hide any stage-level section artwork so the two images
 		-- cannot stack over one another; keep the shared archive backdrop intact.
-		overviewIdentityBackdrop.Image = "rbxassetid://120584507259267"
+		overviewIdentityBackdrop.Image = "rbxassetid://125054155683856"
 		overviewIdentityBackdrop.Visible = true
 		stageArtwork.Image = ""
 		stageArtwork.Visible = false
@@ -2341,7 +2341,6 @@ local function hideWeaponOverlay()
 	weaponOverlay.Size = UDim2.fromScale(1, 1)
 	weaponOverlay.BackgroundTransparency = 1
 	weaponOverlayTitle.Visible = false
-	if sectionHeader then sectionHeader.Visible = true end
 	if sectionHeaderIcon then sectionHeaderIcon.Visible = true end
 	if sectionHeaderTitle then sectionHeaderTitle.Visible = true end
 	if sectionHeaderSubtitle then sectionHeaderSubtitle.Visible = true end
@@ -2447,90 +2446,40 @@ local function openWeaponSwitch(key)
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
 
-	-- Switch owns an independent detail panel. It deliberately does not call
-	-- renderWeapons or reuse the archive's shared left-column controls: those
-	-- controls belong only to the Weapons page and caused cross-screen leakage.
-	local detailPanel = create("Frame", {
-		Name = "WeaponSwitchDetails",
-		Position = UDim2.fromOffset(leftOffset.X, leftOffset.Y),
-		Size = UDim2.fromOffset(leftSize.X, leftSize.Y),
-		BackgroundColor3 = Color3.fromRGB(8, 15, 25),
-		BackgroundTransparency = 0.16,
-		BorderSizePixel = 0,
-		ZIndex = 112,
-	}, weaponOverlayBody)
-	corner(detailPanel, 4)
-	local detailBackdrop = create("ImageLabel", {
-		Name = "WeaponSwitchBackdrop",
-		Position = UDim2.fromOffset(0, 0),
-		Size = UDim2.new(1, 0, 0, leftSize.X * 0.6),
-		BackgroundTransparency = 1,
-		Image = "rbxassetid://120584507259267",
-		ScaleType = Enum.ScaleType.Crop,
-		ZIndex = 113,
-	}, detailPanel)
-	local detailsScroll = create("ScrollingFrame", {
-		Name = "WeaponSwitchInformation",
-		Position = UDim2.new(0, 0, 0, leftSize.X * 0.6 + 12),
-		Size = UDim2.new(1, 0, 1, -(leftSize.X * 0.6 + 12)),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 3,
-		CanvasSize = UDim2.new(),
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ZIndex = 114,
-	}, detailPanel)
-	local detailsPadding = create("UIPadding", {
-		PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 8),
-		PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 10),
-	}, detailsScroll)
-	create("UIListLayout", {
-		Padding = UDim.new(0, 5),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, detailsScroll)
-	local function detailLabel(textValue, size, color, font, height)
-		local item = label(detailsScroll, textValue, size, color, font)
-		item.Size = UDim2.new(1, -8, 0, height or 24)
-		item.TextXAlignment = Enum.TextXAlignment.Left
-		item.TextWrapped = true
-		return item
-	end
-	local function renderSwitchDetails()
-		for _, child in ipairs(detailsScroll:GetChildren()) do
-			if child:IsA("GuiObject") and not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
-				child:Destroy()
+	-- The left column is the live Weapons archive panel, not a second
+	-- hand-built approximation. Refresh it with the newly selected weapon.
+	if renderWeapons then renderWeapons(key, ownedInfo(key), false) end
+	-- Hard-reset the artwork layer after rendering the shared Weapons panel.
+	-- Upgrade artwork may survive as a nested ImageLabel, so checking only a
+	-- direct child is insufficient. Keep the shared identity image and normal
+	-- weapon/stat icons; remove only leftover background/artwork layers.
+	for _, descendant in ipairs(left:GetDescendants()) do
+		if descendant:IsA("GuiObject") then
+			local descendantName = string.lower(descendant.Name)
+			local isArtworkLayer = descendantName == "upgradeascensionbackground"
+				or string.find(descendantName, "background", 1, true) ~= nil
+				or string.find(descendantName, "artwork", 1, true) ~= nil
+			if descendant ~= overviewIdentityBackdrop and isArtworkLayer then
+				descendant:Destroy()
 			end
 		end
-		local weaponInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
-		local progress = selectedWeaponKey and weaponProgressFor(selectedWeaponKey)
-		if not weaponInfo or not progress then
-			detailLabel("NO WEAPON SELECTED", 14, COLORS.Muted, Enum.Font.GothamBold, 30)
-			return
-		end
-		local rarity = tonumber(weaponInfo.Rarity) or 3
-		local level = math.max(1, tonumber(progress.Level) or 1)
-		detailLabel(string.upper(weaponInfo.Name or selectedWeaponKey), 27, COLORS.Text, Enum.Font.GothamBold, 48)
-		detailLabel(string.format("%d★  •  %s", rarity, (ownedInfo(key) or {}).EquippedWeapon == selectedWeaponKey and "EQUIPPED" or "NOT EQUIPPED"), 11, weaponRarityColor(rarity), Enum.Font.GothamBold, 20)
-		detailLabel(string.format("Lv. %d / %d", level, tonumber(progress.MaxLevel) or weaponLevelCap(progress.Ascension)), 15, COLORS.Text, Enum.Font.GothamBold, 24)
-		detailLabel("WEAPON ATTRIBUTES", 14, COLORS.Text, Enum.Font.GothamBold, 26)
-		detailLabel("BASE ATK                                      " .. formatNumber(progress.BaseATK), 12, COLORS.Text, Enum.Font.GothamMedium, 26)
-		detailLabel(tostring(progress.SecondaryStatName or weaponInfo.SecondaryStatName or "SECONDARY STAT") .. "     " .. tostring(progress.SecondaryStatValue or "—"), 12, COLORS.Text, Enum.Font.GothamMedium, 26)
-		detailLabel("WEAPON SKILL", 14, COLORS.Gold, Enum.Font.GothamBold, 26)
-		detailLabel("Rank " .. tostring(progress.Rank) .. "  " .. tostring(weaponInfo.PassiveName or "Weapon Passive"), 13, COLORS.Text, Enum.Font.GothamBold, 28)
-		detailLabel(weaponInfo.Description or "", 12, COLORS.Muted, Enum.Font.Gotham, 0).AutomaticSize = Enum.AutomaticSize.Y
 	end
-	renderSwitchDetails()
+	-- Switch has exactly one large artwork source: this identity backdrop.
+	overviewIdentityBackdrop.Image = "rbxassetid://125054155683856"
+	overviewIdentityBackdrop.ImageTransparency = 0
+	overviewIdentityBackdrop.Visible = true
 	stageArtwork.Image = ""
 	stageArtwork.Visible = false
 	stageBackground.Image = ""
 	stageBackground.Visible = false
-	left.Visible = false
-	statContent.Visible = false
+	left.Visible = true
+	statContent.Visible = true
 
 	local function selectWeapon(weaponKey)
 		selectedWeaponKey = weaponKey
 		weaponExpSelection = {CharacterExp500=0, CharacterExp1000=0, CharacterExp3000=0, CharacterExp8000=0, CharacterExp20000=0}
 		weaponFodderSelection = {}
+		if renderWeapons then renderWeapons(key, ownedInfo(key), false) end
 		openWeaponSwitch(key)
 	end
 
@@ -5647,7 +5596,7 @@ local SECTION_ORDER = {"Overview", "Weapon", "Forte", "ResonanceChain", "Echoes"
 -- Shared section title, positioned like the reference's upper-left heading.
 title.Visible = false
 
-sectionHeader = create("Frame", {
+local sectionHeader = create("Frame", {
 	Name = "SectionHeader",
 	Position = UDim2.new(0.075, 8, 0, -38),
 	Size = UDim2.new(0.5, 0, 0, 38),
