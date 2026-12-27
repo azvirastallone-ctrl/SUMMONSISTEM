@@ -2815,7 +2815,7 @@ local function openWeaponUpgrade(key)
 		local empty=weaponOverlayText(selectedSummary,"No materials selected",UDim2.new(0,6,0,0),UDim2.new(1,-12,1,0),10,COLORS.Muted,Enum.Font.GothamMedium)
 		empty.TextXAlignment=Enum.TextXAlignment.Center
 	end
-	local selectMaterialsButton=weaponButton(weaponUpgradePanel,"SELECT MATERIALS",UDim2.new(0.02,0,1,-164),UDim2.new(0.47,-6,0,34),function()
+	local selectMaterialsButton=weaponButton(weaponUpgradePanel,"SELECT MATERIALS",UDim2.new(0.02,0,1,-358),UDim2.new(0.47,-6,0,34),function()
 		weaponMaterialDrawerOpen=true
 		openWeaponUpgrade(key)
 	end,true)
@@ -2917,7 +2917,7 @@ local function openWeaponUpgrade(key)
 			openWeaponUpgrade(key)
 		end,true)
 	end
-	local auto=weaponButton(weaponUpgradePanel,"4-Star and Below",UDim2.new(0.98,0,1,-164),UDim2.new(0.47,-6,0,34),function()
+	local auto=weaponButton(weaponUpgradePanel,"4-Star and Below",UDim2.new(0.98,0,1,-358),UDim2.new(0.47,-6,0,34),function()
 		weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
 		weaponFodderSelection={}
 		local remaining=remainingWeaponEXP()
@@ -2956,7 +2956,7 @@ local function openWeaponUpgrade(key)
 	for _,def in ipairs(bottleDefs) do if (weaponExpSelection[def.Key] or 0)>0 then selectedMaterials[def.Key]=weaponExpSelection[def.Key] end end
 	local selectedFodder={}
 	for candidate,amount in pairs(weaponFodderSelection) do if amount>0 then selectedFodder[candidate]=amount end end
-	local weaponUpgradeActionButton = weaponButton(weaponUpgradePanel,"UPGRADE",UDim2.new(0.5,0,1,-8),UDim2.new(1,-20,0,40),function()
+	local weaponUpgradeActionButton = weaponButton(weaponUpgradePanel,"UPGRADE",UDim2.new(0,10,1,-8),UDim2.new(1,-20,0,46),function()
 		local ok,err=requestAction("AddWeaponExperience",{Character=key,Weapon=weaponKey,Materials=selectedMaterials,Weapons=selectedFodder})
 		if ok then
 			weaponExpSelection={CharacterExp500=0,CharacterExp1000=0,CharacterExp3000=0,CharacterExp8000=0,CharacterExp20000=0}
@@ -2967,7 +2967,7 @@ local function openWeaponUpgrade(key)
 			weaponOverlayText(weaponOverlayBody,"Could not upgrade: "..tostring(err),UDim2.new(0.095,0,0.86,0),UDim2.new(0.34,0,0,24),10,COLORS.Red)
 		end
 	end,selectedEXP>0 and oro>=oroCost)
-	weaponUpgradeActionButton.AnchorPoint = Vector2.new(0.5, 1)
+	weaponUpgradeActionButton.AnchorPoint = Vector2.new(0, 1)
 end
 
 weaponOverlayClose.Activated:Connect(function()
