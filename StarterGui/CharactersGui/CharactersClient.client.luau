@@ -2306,8 +2306,15 @@ local function prepareWeaponWorkspace(mode, titleText)
 		statContent.CanvasPosition = Vector2.new(0, 0)
 		-- Switch reuses the exact Weapons archive identity/stat layout; only its
 		-- identity artwork changes to the dedicated Switch image.
+		-- The Switch artwork replaces the Weapons section artwork in the same
+		-- identity slot. Hide any stage-level section artwork so the two images
+		-- cannot stack over one another; keep the shared archive backdrop intact.
 		overviewIdentityBackdrop.Image = "rbxassetid://120584507259267"
 		overviewIdentityBackdrop.Visible = true
+		stageArtwork.Image = ""
+		stageArtwork.Visible = false
+		stageBackground.Image = ""
+		stageBackground.Visible = false
 	end
 	previousCharacter.Visible = false
 	nextCharacter.Visible = false
@@ -2358,8 +2365,12 @@ local function openWeaponSwitch(key)
 	stage.Visible = true
 	stage.Position = savedWeaponStagePosition
 	stage.Size = savedWeaponStageSize
-	stageArtwork.Visible = savedStageArtworkVisible
-	stageBackground.Visible = savedStageBackgroundVisible
+	-- Weapon Switch has its own identity artwork; do not restore the Weapons
+	-- section artwork on top of it while the selector is open.
+	stageArtwork.Image = ""
+	stageArtwork.Visible = false
+	stageBackground.Image = ""
+	stageBackground.Visible = false
 	renderViewport(key)
 
 	local characterInfo = Assets.GetCharacterInfo(key)
