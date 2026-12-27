@@ -2255,6 +2255,7 @@ local function clearWeaponWorkspace()
 end
 
 local sectionHeaderTitle, sectionHeaderSubtitle, sectionHeaderIcon, updateSectionHeader
+local weaponActionDock = nil
 
 local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayMode = mode
@@ -2301,6 +2302,11 @@ local function prepareWeaponWorkspace(mode, titleText)
 	left.Visible = isWeaponSwitch
 	sectionContent.Visible = false
 	if isWeaponSwitch then
+		-- Switch is a two-column weapon selector only. Do not leave the central
+		-- character/upgrade stage visible behind its inventory workspace.
+		stage.Visible = false
+		characterViewport.Visible = false
+		modelUnavailable.Visible = false
 		statContent.Visible = true
 		statContent.ScrollingEnabled = false
 		statContent.CanvasPosition = Vector2.new(0, 0)
@@ -2362,16 +2368,15 @@ end
 local function openWeaponSwitch(key)
 	if not key or not Assets.GetCharacterInfo(key) then return end
 	prepareWeaponWorkspace("Switch", "WEAPON SWITCH")
-	stage.Visible = true
-	stage.Position = savedWeaponStagePosition
-	stage.Size = savedWeaponStageSize
-	-- Weapon Switch has its own identity artwork; do not restore the Weapons
-	-- section artwork on top of it while the selector is open.
+	-- Switch owns only its left weapon-identity panel and right inventory.
+	-- It must not render the character stage or inherit Upgrade presentation.
+	stage.Visible = false
+	characterViewport.Visible = false
+	modelUnavailable.Visible = false
 	stageArtwork.Image = ""
 	stageArtwork.Visible = false
 	stageBackground.Image = ""
 	stageBackground.Visible = false
-	renderViewport(key)
 
 	local characterInfo = Assets.GetCharacterInfo(key)
 	local characterClass = characterInfo and characterInfo.Class
@@ -2434,7 +2439,7 @@ local function openWeaponSwitch(key)
 
 	-- The left column is the live Weapons archive panel, not a second
 	-- hand-built approximation. Refresh it with the newly selected weapon.
-	if renderWeapons then renderWeapons(key, ownedInfo(key)) end
+	if renderWeapons then renderWeapons(key, ownedInfo(key), false) end
 	-- Hard-reset the artwork layer after rendering the shared Weapons panel.
 	-- Upgrade artwork may survive as a nested ImageLabel, so checking only a
 	-- direct child is insufficient. Keep the shared identity image and normal
@@ -2465,7 +2470,7 @@ local function openWeaponSwitch(key)
 		selectedWeaponKey = weaponKey
 		weaponExpSelection = {CharacterExp500=0, CharacterExp1000=0, CharacterExp3000=0, CharacterExp8000=0, CharacterExp20000=0}
 		weaponFodderSelection = {}
-		if renderWeapons then renderWeapons(key, ownedInfo(key)) end
+		if renderWeapons then renderWeapons(key, ownedInfo(key), false) end
 		openWeaponSwitch(key)
 	end
 
@@ -3134,9 +3139,7 @@ weaponOverlayClose.Activated:Connect(function()
 	if selectedKey then renderSection(selectedKey) end
 end)
 
-local weaponActionDock = nil
-
-renderWeapons = function(key, owned)
+renderWeapons = function(key, owned, showActions)
 	if weaponActionDock then
 		weaponActionDock:Destroy()
 		weaponActionDock = nil
@@ -3210,17 +3213,20 @@ renderWeapons = function(key, owned)
 	local actionDockHeight = 46
 	local actionDockBottom = 10
 	statContent.Position = UDim2.fromOffset(0, imageHeight + 16)
-	statContent.Size = UDim2.new(1, 0, 1, -(imageHeight + 16 + actionDockHeight + actionDockBottom))
-	weaponActionDock = create("Frame", {
-		Name = "WeaponActionDock",
-		AnchorPoint = Vector2.new(0, 1),
-		-- Match the exact bottom inset and bounds of Overview's Upgrade button.
-		Position = UDim2.new(0, 10, 1, -8),
-		Size = UDim2.new(1, -20, 0, actionDockHeight),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 8,
-	}, left)
+	local reserveActionDock = showActions ~= false
+	statContent.Size = UDim2.new(1, 0, 1, -(imageHeight + 16 + (reserveActionDock and actionDockHeight + actionDockBottom or 10)))
+	if reserveActionDock then
+		weaponActionDock = create("Frame", {
+			Name = "WeaponActionDock",
+			AnchorPoint = Vector2.new(0, 1),
+			-- Match the exact bottom inset and bounds of Overview's Upgrade button.
+			Position = UDim2.new(0, 10, 1, -8),
+			Size = UDim2.new(1, -20, 0, actionDockHeight),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = 8,
+		}, left)
+	end
 
 	local selectedInfo = selectedWeaponKey and Assets.GetWeaponInfo(selectedWeaponKey)
 	local progress = selectedWeaponKey and weaponProgressFor(selectedWeaponKey)
@@ -3314,18 +3320,20 @@ renderWeapons = function(key, owned)
 		description.TextWrapped = true
 		description.TextYAlignment = Enum.TextYAlignment.Top
 
-		local switchButton = weaponActionButton("SWITCH", "Switch", "⇄", function()
-			openWeaponSwitch(key)
-		end, true, weaponActionDock)
-		switchButton.Position = UDim2.new(0, 0, 0, 0)
-		switchButton.Size = UDim2.new(0.5, -5, 0, 46)
+		if reserveActionDock and weaponActionDock then
+			local switchButton = weaponActionButton("SWITCH", "Switch", "⇄", function()
+				openWeaponSwitch(key)
+			end, true, weaponActionDock)
+			switchButton.Position = UDim2.new(0, 0, 0, 0)
+			switchButton.Size = UDim2.new(0.5, -5, 0, 46)
 
-		local upgradeButton = weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
-			weaponUpgradeTab = "Level"
-			openWeaponUpgrade(key)
-		end, true, weaponActionDock)
-		upgradeButton.Position = UDim2.new(0.5, 5, 0, 0)
-		upgradeButton.Size = UDim2.new(0.5, -5, 0, 46)
+			local upgradeButton = weaponActionButton("UPGRADE", "Upgrade", "⚒", function()
+				weaponUpgradeTab = "Level"
+				openWeaponUpgrade(key)
+			end, true, weaponActionDock)
+			upgradeButton.Position = UDim2.new(0.5, 5, 0, 0)
+			upgradeButton.Size = UDim2.new(0.5, -5, 0, 46)
+		end
 	else
 		if weaponActionDock then
 			weaponActionDock.Visible = false
