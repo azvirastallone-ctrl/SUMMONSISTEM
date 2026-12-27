@@ -2786,7 +2786,9 @@ local function openWeaponUpgrade(key)
 	end
 	local selectedEXP=recalcChosen()
 	local selectedCount=0
-	for _,def in ipairs(bottleDefs) do selectedCount+=tonumber(weaponExpSelection[def.Key]) or 0 end
+	-- The ten-item selector limit counts distinct bottle types and individual weapon copies.
+	-- A bottle stack counts as one selected item regardless of its quantity.
+	for _,def in ipairs(bottleDefs) do if (tonumber(weaponExpSelection[def.Key]) or 0)>0 then selectedCount+=1 end end
 	for _,amount in pairs(weaponFodderSelection) do selectedCount+=tonumber(amount) or 0 end
 	local selectedSummary=create("ScrollingFrame",{Name="WeaponSelectedMaterialCards",AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,1,-215),Size=UDim2.new(1,-16,0,72),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,ScrollBarImageColor3=COLORS.Muted,ScrollingDirection=Enum.ScrollingDirection.X,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.X,ZIndex=84},weaponUpgradePanel)
 	local selectedSummaryLayout=create("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Left,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder},selectedSummary)
@@ -2828,7 +2830,7 @@ local function openWeaponUpgrade(key)
 		},weaponOverlayBody)
 		stroke(drawer,Color3.fromRGB(190,205,218),0.72)
 		weaponOverlayText(drawer,"SELECT MATERIALS",UDim2.new(0.07,0,0.035,0),UDim2.new(0.72,0,0,30),18,COLORS.Text,Enum.Font.GothamBold)
-		weaponOverlayText(drawer,"XP bottles stack; weapons are selected individually.",UDim2.new(0.07,0,0.075,0),UDim2.new(0.78,0,0,22),11,COLORS.Muted,Enum.Font.GothamMedium)
+		weaponOverlayText(drawer,"Up to 10 different items; bottle stacks can exceed 10.",UDim2.new(0.07,0,0.075,0),UDim2.new(0.78,0,0,22),11,COLORS.Muted,Enum.Font.GothamMedium)
 		weaponButton(drawer,"×",UDim2.new(0.86,0,0.025,0),UDim2.new(0.10,0,0,34),function()
 			weaponMaterialDrawerOpen=false
 			openWeaponUpgrade(key)
@@ -2868,18 +2870,18 @@ local function openWeaponUpgrade(key)
 				selectCopy.Activated:Connect(function()
 					if copyIndex<=chosen then
 						onChange(math.max(0,chosen-1))
-					elseif chosen<owned and recalcChosen()+expValue<=remainingWeaponEXP() then
+					elseif chosen<owned and selectedCount<10 and recalcChosen()+expValue<=remainingWeaponEXP() then
 						onChange(math.min(owned,chosen+1))
 					end
 					openWeaponUpgrade(key)
 				end)
 			else
 				local add=weaponButton(card,"+",UDim2.new(0.73,0,0.86,0),UDim2.new(0.22,0,0,22),function()
-					if chosen<owned and recalcChosen()+expValue<=remainingWeaponEXP() then
+					if chosen<owned and (chosen>0 or selectedCount<10) and recalcChosen()+expValue<=remainingWeaponEXP() then
 						onChange(math.min(owned,chosen+1))
 					end
 					openWeaponUpgrade(key)
-				end,chosen<owned)
+				end,chosen<owned and (chosen>0 or selectedCount<10))
 				add.ZIndex=105
 				local remove=weaponButton(card,"−",UDim2.new(0.05,0,0.86,0),UDim2.new(0.22,0,0,22),function()
 					onChange(math.max(0,chosen-1))
@@ -2924,10 +2926,15 @@ local function openWeaponUpgrade(key)
 			weaponExpSelection[def.Key]=amount
 			remaining-=amount*def.Value
 		end
+		local availableItemSlots=10
+		for _,def in ipairs(bottleDefs) do
+			if (weaponExpSelection[def.Key] or 0)>0 then availableItemSlots-=1 end
+		end
 		for _,candidate in ipairs(fodderKeys) do
 			local exp=fodderEXP(candidate)
-			local amount=math.min(fodderCount(candidate),math.floor(remaining/exp))
+			local amount=math.min(fodderCount(candidate),availableItemSlots,math.floor(remaining/exp))
 			weaponFodderSelection[candidate]=amount
+			availableItemSlots-=amount
 			remaining-=amount*exp
 		end
 		openWeaponUpgrade(key)
