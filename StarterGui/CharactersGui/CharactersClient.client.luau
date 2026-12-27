@@ -2119,32 +2119,6 @@ local weaponOverlay = create("Frame", {
 	Visible = false,
 	ZIndex = 110,
 }, root)
--- Dedicated cinematic background for the Weapon Switch workspace.
--- Kept behind the workspace content and only enabled while Switch is open.
-local weaponSwitchBackground = create("ImageLabel", {
-	Name = "WeaponSwitchBackground",
-	Size = UDim2.fromScale(1, 1),
-	Position = UDim2.fromScale(0, 0),
-	BackgroundColor3 = Color3.fromRGB(3, 8, 16),
-	BackgroundTransparency = 0,
-	Image = "rbxassetid://120584507259267",
-	ImageTransparency = 0.06,
-	ScaleType = Enum.ScaleType.Crop,
-	BorderSizePixel = 0,
-	Visible = false,
-	ZIndex = 110,
-}, weaponOverlay)
-local weaponSwitchAtmosphere = create("Frame", {
-	Name = "WeaponSwitchAtmosphere",
-	Size = UDim2.fromScale(1, 1),
-	Position = UDim2.fromScale(0, 0),
-	BackgroundColor3 = Color3.fromRGB(3, 8, 16),
-	BackgroundTransparency = 0.42,
-	BorderSizePixel = 0,
-	Visible = false,
-	ZIndex = 110,
-}, weaponOverlay)
-
 local weaponOverlayTitle = label(weaponOverlay, "WEAPON", 21, COLORS.Text, Enum.Font.GothamBold)
 weaponOverlayTitle.Position = UDim2.new(0.045, 0, 0.035, 0)
 weaponOverlayTitle.Size = UDim2.new(0.7, 0, 0, 34)
@@ -2261,11 +2235,22 @@ local sectionHeaderTitle, sectionHeaderSubtitle, sectionHeaderIcon, updateSectio
 
 local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayMode = mode
+	local isWeaponSwitch = mode == "Switch"
+	if isWeaponSwitch then
+		-- Weapon Switch lives inside the left statistics column. Keep the
+		-- character stage and its original Character background unobstructed.
+		local offset = left.AbsolutePosition - root.AbsolutePosition
+		weaponOverlay.Position = UDim2.fromOffset(offset.X, offset.Y)
+		weaponOverlay.Size = UDim2.fromOffset(left.AbsoluteSize.X, left.AbsoluteSize.Y)
+		weaponOverlay.BackgroundColor3 = Color3.fromRGB(8, 15, 24)
+		weaponOverlay.BackgroundTransparency = 0.08
+	else
+		weaponOverlay.Position = UDim2.fromScale(0, 0)
+		weaponOverlay.Size = UDim2.fromScale(1, 1)
+		weaponOverlay.BackgroundTransparency = 1
+	end
 	weaponOverlay.Visible = true
 	weaponOverlay.Active = true
-	local isWeaponSwitch = mode == "Switch"
-	weaponSwitchBackground.Visible = isWeaponSwitch
-	weaponSwitchAtmosphere.Visible = isWeaponSwitch
 	weaponOverlayTitle.Text = titleText
 	-- Weapon Upgrade/Syntonize reuses the existing WEAPONS section heading
 	-- in its original position. The overlay must not draw a second title.
@@ -2279,8 +2264,9 @@ local function prepareWeaponWorkspace(mode, titleText)
 		end
 	else
 		weaponOverlayTitle.Visible = true
+		weaponOverlayTitle.Text = "WEAPON SWITCH"
 		weaponOverlayTitle.Position = UDim2.new(0.045, 0, 0.035, 0)
-		weaponOverlayTitle.Size = UDim2.new(0.55, 0, 0, 36)
+		weaponOverlayTitle.Size = UDim2.new(0.72, 0, 0, 32)
 	end
 	weaponOverlayTitle.ZIndex = 82
 	weaponOverlayClose.Visible = true
@@ -2290,7 +2276,7 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayBody.ZIndex = 81
 	tabs.Visible = false
 	grid.Visible = false
-	left.Visible = false
+	left.Visible = isWeaponSwitch
 	sectionContent.Visible = false
 	previousCharacter.Visible = false
 	nextCharacter.Visible = false
@@ -2300,8 +2286,9 @@ end
 local function hideWeaponOverlay()
 	weaponOverlay.Visible = false
 	weaponOverlayMode = nil
-	weaponSwitchBackground.Visible = false
-	weaponSwitchAtmosphere.Visible = false
+	weaponOverlay.Position = UDim2.fromScale(0, 0)
+	weaponOverlay.Size = UDim2.fromScale(1, 1)
+	weaponOverlay.BackgroundTransparency = 1
 	weaponOverlayTitle.Visible = false
 	if updateSectionHeader then updateSectionHeader(activeSection) end
 	close.Visible = savedArchiveCloseVisible
@@ -2334,12 +2321,12 @@ end
 
 local function openWeaponSwitch(key)
 	if not key or not Assets.GetCharacterInfo(key) then return end
-	prepareWeaponWorkspace("Switch", "Weapon Switch")
+	prepareWeaponWorkspace("Switch", "WEAPON SWITCH")
 	stage.Visible = true
-	stage.Position = UDim2.new(0.255, 0, 0.02, 0)
-	stage.Size = UDim2.new(0.49, 0, 0.96, 0)
-	stageArtwork.Visible = false
-	stageBackground.Visible = true
+	stage.Position = savedWeaponStagePosition
+	stage.Size = savedWeaponStageSize
+	stageArtwork.Visible = savedStageArtworkVisible
+	stageBackground.Visible = savedStageBackgroundVisible
 	renderViewport(key)
 
 	local characterInfo = Assets.GetCharacterInfo(key)
@@ -2364,26 +2351,26 @@ local function openWeaponSwitch(key)
 		selectedWeaponKey = equipped or weaponKeys[1]
 	end
 
-	weaponOverlayText(weaponOverlayBody, "Select a Weapon:", UDim2.new(0.038, 0, 0.115, 0), UDim2.new(0.19, 0, 0, 28), 14, COLORS.Text, Enum.Font.GothamBold)
+	weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON", UDim2.new(0.045, 0, 0.105, 0), UDim2.new(0.91, 0, 0, 24), 12, COLORS.Gold, Enum.Font.GothamBold)
 	local listPanel = create("ScrollingFrame", {
 		Name = "WeaponInventoryGrid",
-		Position = UDim2.new(0.038, 0, 0.155, 0),
-		Size = UDim2.new(0.205, 0, 0.72, 0),
+		Position = UDim2.new(0.045, 0, 0.15, 0),
+		Size = UDim2.new(0.91, 0, 0.255, 0),
 		BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 3, ScrollBarImageColor3 = COLORS.Muted,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ZIndex = 82,
 	}, weaponOverlayBody)
 	create("UIGridLayout", {
-		CellSize = UDim2.new(0.305, 0, 0, 122),
-		CellPadding = UDim2.new(0.035, 0, 0, 9),
+		CellSize = UDim2.new(0.30, 0, 0, 112),
+		CellPadding = UDim2.new(0.025, 0, 0, 6),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, listPanel)
 
 	local detailPanel = create("Frame", {
 		Name = "WeaponSelectedDetails",
-		Position = UDim2.new(0.765, 0, 0.14, 0),
-		Size = UDim2.new(0.205, 0, 0.73, 0),
+		Position = UDim2.new(0.045, 0, 0.435, 0),
+		Size = UDim2.new(0.91, 0, 0.53, 0),
 		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 82,
 	}, weaponOverlayBody)
 
