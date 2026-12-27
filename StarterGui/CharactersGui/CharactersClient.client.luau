@@ -2237,13 +2237,12 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayMode = mode
 	local isWeaponSwitch = mode == "Switch"
 	if isWeaponSwitch then
-		-- Parent Switch directly to the stats panel. This guarantees that it
-		-- covers only the old stats content, never the Character background/stage.
-		weaponOverlay.Parent = left
+		-- Switch is a transparent two-column workspace: weapon details on the
+		-- left stats column, inventory on the right character-stage column.
+		weaponOverlay.Parent = root
 		weaponOverlay.Position = UDim2.fromScale(0, 0)
 		weaponOverlay.Size = UDim2.fromScale(1, 1)
-		weaponOverlay.BackgroundColor3 = Color3.fromRGB(8, 15, 24)
-		weaponOverlay.BackgroundTransparency = 0
+		weaponOverlay.BackgroundTransparency = 1
 	else
 		-- Upgrade/Syntonize keeps its existing full-screen workspace.
 		weaponOverlay.Parent = root
@@ -2278,7 +2277,7 @@ local function prepareWeaponWorkspace(mode, titleText)
 	weaponOverlayBody.ZIndex = 81
 	tabs.Visible = false
 	grid.Visible = false
-	left.Visible = isWeaponSwitch
+	left.Visible = true
 	sectionContent.Visible = false
 	previousCharacter.Visible = false
 	nextCharacter.Visible = false
@@ -2354,11 +2353,17 @@ local function openWeaponSwitch(key)
 		selectedWeaponKey = equipped or weaponKeys[1]
 	end
 
-	weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON", UDim2.new(0.045, 0, 0.105, 0), UDim2.new(0.91, 0, 0, 24), 12, COLORS.Gold, Enum.Font.GothamBold)
+	local leftOffset = left.AbsolutePosition - root.AbsolutePosition
+	local stageOffset = stage.AbsolutePosition - root.AbsolutePosition
+	local leftSize = left.AbsoluteSize
+	local stageSize = stage.AbsoluteSize
+	local switchTitle = weaponOverlayText(weaponOverlayBody, "WEAPON SWITCH", UDim2.fromOffset(stageOffset.X + 18, stageOffset.Y + 16), UDim2.new(0, math.max(220, stageSize.X - 36), 0, 32), 21, COLORS.Text, Enum.Font.GothamBold)
+	switchTitle.ZIndex = 113
+	weaponOverlayText(weaponOverlayBody, "SELECT A WEAPON", UDim2.fromOffset(stageOffset.X + 18, stageOffset.Y + 58), UDim2.new(0, math.max(220, stageSize.X - 36), 0, 24), 12, COLORS.Gold, Enum.Font.GothamBold)
 	local listPanel = create("ScrollingFrame", {
 		Name = "WeaponInventoryGrid",
-		Position = UDim2.new(0.045, 0, 0.15, 0),
-		Size = UDim2.new(0.91, 0, 0.255, 0),
+		Position = UDim2.fromOffset(stageOffset.X + 18, stageOffset.Y + 88),
+		Size = UDim2.fromOffset(math.max(220, stageSize.X - 36), math.max(180, stageSize.Y - 108)),
 		BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 3, ScrollBarImageColor3 = COLORS.Muted,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -2372,9 +2377,11 @@ local function openWeaponSwitch(key)
 
 	local detailPanel = create("Frame", {
 		Name = "WeaponSelectedDetails",
-		Position = UDim2.new(0.045, 0, 0.435, 0),
-		Size = UDim2.new(0.91, 0, 0.53, 0),
-		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 82,
+		Position = UDim2.fromOffset(leftOffset.X, leftOffset.Y),
+		Size = UDim2.fromOffset(leftSize.X, leftSize.Y),
+		BackgroundColor3 = Color3.fromRGB(8, 15, 24),
+		BackgroundTransparency = 0.02,
+		BorderSizePixel = 0, ZIndex = 112,
 	}, weaponOverlayBody)
 
 	local function showSelected(weaponKey)
