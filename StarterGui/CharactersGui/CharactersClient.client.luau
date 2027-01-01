@@ -746,7 +746,7 @@ local grid = create("ScrollingFrame", {
 	Name = "CharacterRoster", Visible = true,
 	AnchorPoint = Vector2.new(1, 0),
 	Position = UDim2.new(1, -28, 0.065, 0),
-	Size = UDim2.fromOffset(82, 0),
+	Size = UDim2.new(0, 82, 0.88, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
