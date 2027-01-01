@@ -5637,27 +5637,33 @@ local function makeCard(key)
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, cardY - (selected and 3 or 0)),
 		Size = UDim2.fromOffset(frameSize, frameSize),
-		BackgroundColor3 = rarityColor,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 11,
 	}, grid)
 	corner(profileFrame, 999)
 
-	local rarityGradient = create("UIGradient", {
-		Rotation = -38,
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, rarityColor:Lerp(Color3.fromRGB(13, 20, 30), 0.48)),
-			ColorSequenceKeypoint.new(0.28, rarityColor:Lerp(Color3.fromRGB(255, 255, 255), 0.48)),
-			ColorSequenceKeypoint.new(0.58, rarityColor),
-			ColorSequenceKeypoint.new(0.82, rarityColor:Lerp(Color3.fromRGB(255, 255, 255), 0.3)),
-			ColorSequenceKeypoint.new(1, rarityColor:Lerp(Color3.fromRGB(13, 20, 30), 0.5)),
-		}),
-	}, profileFrame)
-
+	-- Only a thin circular rim is drawn. Its rarity tint fades toward one side;
+	-- the center remains fully transparent so the portrait/background stay visible.
 	local frameStroke = stroke(profileFrame,
-		selected and Color3.fromRGB(255, 247, 220) or rarityColor,
-		selected and 0.04 or 0.18)
-	frameStroke.Thickness = selected and 1.5 or 1
+		rarityColor,
+		selected and 0.02 or 0.12)
+	frameStroke.Thickness = selected and 2.4 or 1.8
+	local rarityGradient = create("UIGradient", {
+		Rotation = -32,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, rarityColor:Lerp(Color3.fromRGB(255, 255, 255), 0.52)),
+			ColorSequenceKeypoint.new(0.34, rarityColor),
+			ColorSequenceKeypoint.new(0.72, rarityColor:Lerp(Color3.fromRGB(12, 19, 29), 0.24)),
+			ColorSequenceKeypoint.new(1, rarityColor:Lerp(Color3.fromRGB(12, 19, 29), 0.7)),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.02),
+			NumberSequenceKeypoint.new(0.48, 0.08),
+			NumberSequenceKeypoint.new(0.78, 0.38),
+			NumberSequenceKeypoint.new(1, 0.96),
+		}),
+	}, frameStroke)
 
 	local portrait = create("ImageButton", {
 		Name = key,
