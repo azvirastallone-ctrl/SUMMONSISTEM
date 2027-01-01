@@ -743,8 +743,8 @@ create("UIListLayout", {
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.925, 0, 0.10, 0),
-	Size = UDim2.new(0.065, 0, 0.82, 0),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.905, 0, 0.085, 0),
+	Size = UDim2.new(0.085, 0, 0.84, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -905,9 +905,14 @@ local currentModel = nil
 local stageCameraTween = nil
 local refreshGrid
 
-local function getImage(_key, _presentation)
-	-- Character portraits are intentionally disabled until the 3D rigs
-	-- and their animations are added to the CharacterModels library.
+local function getImage(key, presentation)
+	-- Resolve portrait art defensively so a missing catalog entry cannot stop the archive.
+	local ok, art = pcall(function()
+		return Assets.GetCharacterArt(key, presentation or "Portrait")
+	end)
+	if ok and type(art) == "string" then
+		return art
+	end
 	return ""
 end
 
@@ -5583,63 +5588,137 @@ local function makeCard(key)
 	local owned = ownedInfo(key)
 	local selected = selectedKey == key
 	local rarityColor = getRarityColor(info.Rarity)
+	local rosterIndex = table.find(characterKeys, key) or 1
+	local cardY = 12 + (rosterIndex - 1) * 96
+
+	-- Rarity halo behind the portrait.
+	local halo = create("Frame", {
+		Name = "RosterHalo_" .. key,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, cardY - 5),
+		Size = UDim2.fromOffset(selected and 86 or 78, selected and 86 or 78),
+		BackgroundColor3 = rarityColor,
+		BackgroundTransparency = selected and 0.78 or 0.91,
+		BorderSizePixel = 0,
+		ZIndex = 10,
+	}, grid)
+	corner(halo, 50)
+
+	-- Two fine rings create a layered medallion without covering the portrait.
+	local outerRing = create("Frame", {
+		Name = "RosterOuterRing",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, -2, 1, -2),
+		BackgroundTransparency = 1,
+		Rotation = rosterIndex % 2 == 0 and 14 or -14,
+		ZIndex = 11,
+	}, halo)
+	corner(outerRing, 50)
+	local outerStroke = stroke(outerRing, selected and Color3.fromRGB(255, 231, 174) or rarityColor, selected and 0.04 or 0.42)
+	outerStroke.Thickness = selected and 2 or 1
+
 	local card = create("ImageButton", {
 		Name = key,
-		AnchorPoint = Vector2.new(0, 0),
-		Size = UDim2.fromOffset(68, 68),
-		BackgroundColor3 = Color3.fromRGB(17, 23, 31),
-		BackgroundTransparency = 0.04,
-		Image = getImage(key),
-		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(130, 134, 142),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, cardY),
+		Size = UDim2.fromOffset(selected and 72 or 66, selected and 72 or 66),
+		BackgroundColor3 = Color3.fromRGB(14, 22, 32),
+		BackgroundTransparency = 0.02,
+		Image = getImage(key, "Portrait"),
+		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(170, 179, 190),
 		ScaleType = Enum.ScaleType.Crop,
-		AutoButtonColor = true,
+		AutoButtonColor = false,
 		ClipsDescendants = true,
-		LayoutOrder = table.find(characterKeys, key) or 1,
+		LayoutOrder = rosterIndex,
+		ZIndex = 15,
 	}, grid)
-	local rosterIndex = table.find(characterKeys, key) or 1
-	-- Straight vertical portrait rail; keep every portrait aligned.
-	card.AnchorPoint = Vector2.new(0.5, 0)
-	card.Position = UDim2.new(0.5, 0, 0, 10 + (rosterIndex - 1) * 82)
-	corner(card, 35)
-	create("UIAspectRatioConstraint", {AspectRatio = 1}, card)
-	if selected then
-		create("UIStroke", {Color = rarityColor, Thickness = 3.5, Transparency = 0}, card)
-	else
-		create("UIStroke", {Color = Color3.fromRGB(110, 125, 140), Thickness = 1, Transparency = 0.55}, card)
-	end
+	corner(card, 50)
+	local portraitStroke = stroke(card, selected and Color3.fromRGB(255, 246, 220) or rarityColor, selected and 0.02 or 0.35)
+	portraitStroke.Thickness = selected and 2.5 or 1.25
 
-	local rarityBar = create("Frame", {
-		Name = "RarityAccent", AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -2), Size = UDim2.new(0.5, 0, 0, 3),
-		BackgroundColor3 = rarityColor, BorderSizePixel = 0,
+	local innerRim = create("Frame", {
+		Name = "RosterInnerRim",
+		Position = UDim2.fromOffset(3, 3),
+		Size = UDim2.new(1, -6, 1, -6),
+		BackgroundTransparency = 1,
+		ZIndex = 16,
 	}, card)
-	corner(rarityBar, 2)
+	corner(innerRim, 50)
+	local innerStroke = stroke(innerRim, Color3.fromRGB(246, 248, 255), selected and 0.28 or 0.72)
+	innerStroke.Thickness = 1
+
+	-- Rarity crystal on the upper-right edge.
+	local crystal = create("Frame", {
+		Name = "RarityCrystal",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(1, -2, 0, 8),
+		Size = UDim2.fromOffset(selected and 12 or 9, selected and 12 or 9),
+		Rotation = 45,
+		BackgroundColor3 = rarityColor,
+		BorderSizePixel = 0,
+		ZIndex = 19,
+	}, card)
+	stroke(crystal, Color3.fromRGB(255, 247, 224), 0.18)
+
+	-- Character rank marker and level strip.
+	local indexText = label(grid, string.format("%02d", rosterIndex), 9, selected and Color3.fromRGB(255, 231, 174) or Color3.fromRGB(145, 162, 180), Enum.Font.GothamBold)
+	indexText.Name = "RosterIndex_" .. key
+	indexText.AnchorPoint = Vector2.new(0.5, 0)
+	indexText.Position = UDim2.new(0.5, 0, 0, cardY + (selected and 74 or 68))
+	indexText.Size = UDim2.fromOffset(30, 12)
+	indexText.TextXAlignment = Enum.TextXAlignment.Center
+	indexText.ZIndex = 18
 
 	local level = owned and tonumber(owned.Level) or 1
-	local levelBack = create("Frame", {
-		Name = "LevelBack", AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -5),
-		Size = UDim2.fromOffset(48, 15),
-		BackgroundColor3 = Color3.fromRGB(5, 9, 14),
-		BackgroundTransparency = 0.12,
-	}, card)
-	corner(levelBack, 7)
-	local levelText = label(levelBack, "Lv." .. tostring(level), 9, COLORS.Text, Enum.Font.GothamMedium)
-	levelText.Size = UDim2.fromScale(1, 1)
+	local levelText = label(grid, owned and ("LV. " .. tostring(level)) or "LOCKED", 8, owned and COLORS.Text or COLORS.Muted, Enum.Font.GothamMedium)
+	levelText.Name = "RosterLevel_" .. key
+	levelText.AnchorPoint = Vector2.new(0.5, 0)
+	levelText.Position = UDim2.new(0.5, 0, 0, cardY + (selected and 86 or 80))
+	levelText.Size = UDim2.fromOffset(78, 12)
 	levelText.TextXAlignment = Enum.TextXAlignment.Center
+	levelText.ZIndex = 18
 
 	if selected then
-		local selectedMark = label(card, "◆", 10, rarityColor, Enum.Font.GothamBold)
-		selectedMark.Position = UDim2.fromOffset(4, 2)
-		selectedMark.Size = UDim2.fromOffset(14, 14)
+		local selectedLine = create("Frame", {
+			Name = "SelectedRailMarker",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, cardY + 99),
+			Size = UDim2.fromOffset(34, 2),
+			BackgroundColor3 = rarityColor,
+			BorderSizePixel = 0,
+			ZIndex = 18,
+		}, grid)
+		corner(selectedLine, 2)
+		local lineGlow = stroke(selectedLine, rarityColor, 0.55)
+		lineGlow.Thickness = 3
 	end
 
-	card.MouseButton1Click:Connect(function()
+	card.MouseEnter:Connect(function()
+		if not selected then
+			TweenService:Create(card, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.fromOffset(70, 70),
+			}):Play()
+			TweenService:Create(halo, TweenInfo.new(0.14), {
+				BackgroundTransparency = 0.82,
+			}):Play()
+		end
+	end)
+	card.MouseLeave:Connect(function()
+		if not selected then
+			TweenService:Create(card, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.fromOffset(66, 66),
+			}):Play()
+			TweenService:Create(halo, TweenInfo.new(0.14), {
+				BackgroundTransparency = 0.91,
+			}):Play()
+		end
+	end)
+	card.Activated:Connect(function()
 		showCharacter(key)
 		refreshGrid()
 	end)
 end
-
 
 rosterDrawerRefresh = function()
 	for _, child in ipairs(rosterDrawerGrid:GetChildren()) do
@@ -5692,7 +5771,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 82 + 24))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 108 + 24))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
