@@ -743,14 +743,36 @@ create("UIListLayout", {
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.895, 0, 0.065, 0),
-	Size = UDim2.new(0.095, 0, 0.88, 0),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.89, 0, 0.065, 0),
+	Size = UDim2.new(0.105, 0, 0.88, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
 	ScrollingEnabled = true, AutomaticCanvasSize = Enum.AutomaticSize.None,
 	CanvasSize = UDim2.new(0, 0, 0, 0), ClipsDescendants = true,
 }, body)
+-- A clean, stationary divider separates the character roster from the 3D stage.
+-- It deliberately has no selection animation or ornamental wave.
+local rosterRailDivider = create("Frame", {
+	Name = "CharacterRosterDivider",
+	Position = UDim2.new(0.882, 0, 0.045, 0),
+	Size = UDim2.new(0, 1.5, 0.91, 0),
+	BackgroundColor3 = Color3.fromRGB(235, 241, 247),
+	BackgroundTransparency = 0.34,
+	BorderSizePixel = 0,
+	ZIndex = 8,
+}, body)
+create("UIGradient", {
+	Rotation = 90,
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.12, 0.28),
+		NumberSequenceKeypoint.new(0.5, 0.08),
+		NumberSequenceKeypoint.new(0.88, 0.28),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+}, rosterRailDivider)
+
 -- Portrait rail without a container panel, as in the reference.
 local rosterLayout = nil -- Portraits are positioned manually on an arc.
 create("UIPadding", {
@@ -5601,40 +5623,54 @@ local function makeCard(key)
 	local selected = selectedKey == key
 	local rarityColor = getRarityColor(info.Rarity)
 	local rosterIndex = table.find(characterKeys, key) or 1
-	local cardY = 10 + (rosterIndex - 1) * 126
+	local cardY = 8 + (rosterIndex - 1) * 142
+	local cardWidth = 112
+	local cardHeight = 132
+	local portraitSize = selected and 86 or 76
 
-	-- Rarity halo behind the portrait.
-	local halo = create("Frame", {
-		Name = "RosterHalo_" .. key,
+	-- A complete glass roster tile replaces the old floating portrait-only bubbles.
+	local tile = create("Frame", {
+		Name = "RosterTile_" .. key,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, cardY - 5),
-		Size = UDim2.fromOffset(selected and 108 or 88, selected and 108 or 88),
-		BackgroundColor3 = rarityColor,
-		BackgroundTransparency = selected and 0.78 or 0.91,
+		Position = UDim2.new(0.5, 0, 0, cardY),
+		Size = UDim2.fromOffset(cardWidth, cardHeight),
+		BackgroundColor3 = selected and Color3.fromRGB(28, 37, 47) or Color3.fromRGB(8, 17, 27),
+		BackgroundTransparency = selected and 0.12 or 0.42,
 		BorderSizePixel = 0,
 		ZIndex = 10,
 	}, grid)
-	corner(halo, 50)
+	corner(tile, 8)
+	local tileStroke = stroke(tile, selected and Color3.fromRGB(255, 231, 174) or rarityColor, selected and 0.08 or 0.72)
+	tileStroke.Thickness = selected and 1.6 or 1
 
-	-- Two fine rings create a layered medallion without covering the portrait.
-	local outerRing = create("Frame", {
-		Name = "RosterOuterRing",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, -2, 1, -2),
-		BackgroundTransparency = 1,
-		Rotation = rosterIndex % 2 == 0 and 14 or -14,
+	local tileAccent = create("Frame", {
+		Name = "RarityAccent",
+		Position = UDim2.fromOffset(9, 5),
+		Size = UDim2.new(1, -18, 0, 2),
+		BackgroundColor3 = rarityColor,
+		BackgroundTransparency = selected and 0.05 or 0.42,
+		BorderSizePixel = 0,
 		ZIndex = 11,
-	}, halo)
-	corner(outerRing, 50)
-	local outerStroke = stroke(outerRing, selected and Color3.fromRGB(255, 231, 174) or rarityColor, selected and 0.04 or 0.42)
-	outerStroke.Thickness = selected and 2 or 1
+	}, tile)
+	corner(tileAccent, 2)
 
-	local card = create("ImageButton", {
+	local halo = create("Frame", {
+		Name = "RosterHalo",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.fromOffset(portraitSize + 12, portraitSize + 12),
+		BackgroundColor3 = rarityColor,
+		BackgroundTransparency = selected and 0.78 or 0.91,
+		BorderSizePixel = 0,
+		ZIndex = 11,
+	}, tile)
+	corner(halo, 999)
+
+	local portrait = create("ImageButton", {
 		Name = key,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, cardY),
-		Size = UDim2.fromOffset(selected and 92 or 76, selected and 92 or 76),
+		Position = UDim2.new(0.5, 0, 0, 16),
+		Size = UDim2.fromOffset(portraitSize, portraitSize),
 		BackgroundColor3 = Color3.fromRGB(14, 22, 32),
 		BackgroundTransparency = 0.02,
 		Image = getImage(key, "Portrait"),
@@ -5643,90 +5679,85 @@ local function makeCard(key)
 		AutoButtonColor = false,
 		ClipsDescendants = true,
 		LayoutOrder = rosterIndex,
-		ZIndex = 15,
-	}, grid)
-	corner(card, 50)
-	local portraitStroke = stroke(card, selected and Color3.fromRGB(255, 246, 220) or rarityColor, selected and 0.02 or 0.35)
-	portraitStroke.Thickness = selected and 2.5 or 1.25
+		ZIndex = 13,
+	}, tile)
+	corner(portrait, 999)
+	local portraitStroke = stroke(portrait, selected and Color3.fromRGB(255, 246, 220) or rarityColor, selected and 0.02 or 0.35)
+	portraitStroke.Thickness = selected and 2.4 or 1.25
 
 	local innerRim = create("Frame", {
 		Name = "RosterInnerRim",
 		Position = UDim2.fromOffset(3, 3),
 		Size = UDim2.new(1, -6, 1, -6),
 		BackgroundTransparency = 1,
-		ZIndex = 16,
-	}, card)
-	corner(innerRim, 50)
-	local innerStroke = stroke(innerRim, Color3.fromRGB(246, 248, 255), selected and 0.28 or 0.72)
+		ZIndex = 14,
+	}, portrait)
+	corner(innerRim, 999)
+	local innerStroke = stroke(innerRim, Color3.fromRGB(246, 248, 255), selected and 0.28 or 0.78)
 	innerStroke.Thickness = 1
 
-	-- Rarity crystal on the upper-right edge.
 	local crystal = create("Frame", {
 		Name = "RarityCrystal",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -2, 0, 8),
-		Size = UDim2.fromOffset(selected and 12 or 9, selected and 12 or 9),
+		Position = UDim2.new(1, -3, 0, 9),
+		Size = UDim2.fromOffset(selected and 11 or 9, selected and 11 or 9),
 		Rotation = 45,
 		BackgroundColor3 = rarityColor,
 		BorderSizePixel = 0,
-		ZIndex = 19,
-	}, card)
+		ZIndex = 16,
+	}, portrait)
 	stroke(crystal, Color3.fromRGB(255, 247, 224), 0.18)
 
-	-- Character rank marker and level strip.
-	local indexText = label(grid, string.format("%02d", rosterIndex), 9, selected and Color3.fromRGB(255, 231, 174) or Color3.fromRGB(145, 162, 180), Enum.Font.GothamBold)
-	indexText.Name = "RosterIndex_" .. key
-	indexText.AnchorPoint = Vector2.new(0.5, 0)
-	indexText.Position = UDim2.new(0.5, 0, 0, cardY + (selected and 94 or 78))
-	indexText.Size = UDim2.fromOffset(30, 12)
-	indexText.TextXAlignment = Enum.TextXAlignment.Center
-	indexText.ZIndex = 18
+	local name = label(tile, string.upper(info.Name or key), selected and 10 or 9,
+		selected and Color3.fromRGB(255, 244, 216) or COLORS.Text, Enum.Font.GothamBold)
+	name.Name = "RosterName"
+	name.AnchorPoint = Vector2.new(0.5, 0)
+	name.Position = UDim2.new(0.5, 0, 0, 106)
+	name.Size = UDim2.new(1, -10, 0, 13)
+	name.TextXAlignment = Enum.TextXAlignment.Center
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	name.ZIndex = 15
 
-	local level = owned and tonumber(owned.Level) or 1
-	local levelText = label(grid, owned and ("LV. " .. tostring(level)) or "LOCKED", 8, owned and COLORS.Text or COLORS.Muted, Enum.Font.GothamMedium)
-	levelText.Name = "RosterLevel_" .. key
-	levelText.AnchorPoint = Vector2.new(0.5, 0)
-	levelText.Position = UDim2.new(0.5, 0, 0, cardY + (selected and 110 or 94))
-	levelText.Size = UDim2.fromOffset(104, 12)
-	levelText.TextXAlignment = Enum.TextXAlignment.Center
-	levelText.ZIndex = 18
+	local level = label(tile, owned and ("LV. " .. tostring(owned.Level or 1)) or "NOT OWNED",
+		8, owned and Color3.fromRGB(177, 194, 207) or Color3.fromRGB(139, 151, 164), Enum.Font.GothamMedium)
+	level.Name = "RosterLevel"
+	level.AnchorPoint = Vector2.new(0.5, 0)
+	level.Position = UDim2.new(0.5, 0, 0, 119)
+	level.Size = UDim2.new(1, -10, 0, 10)
+	level.TextXAlignment = Enum.TextXAlignment.Center
+	level.ZIndex = 15
 
 	if selected then
-		local selectedLine = create("Frame", {
-			Name = "SelectedRailMarker",
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, cardY + 124),
-			Size = UDim2.fromOffset(46, 2),
-			BackgroundColor3 = rarityColor,
+		local selectedMark = create("Frame", {
+			Name = "SelectedMark",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(1, -12, 0, 13),
+			Size = UDim2.fromOffset(8, 8),
+			Rotation = 45,
+			BackgroundColor3 = Color3.fromRGB(255, 238, 190),
 			BorderSizePixel = 0,
-			ZIndex = 18,
-		}, grid)
-		corner(selectedLine, 2)
-		local lineGlow = stroke(selectedLine, rarityColor, 0.55)
-		lineGlow.Thickness = 3
+			ZIndex = 17,
+		}, tile)
+		stroke(selectedMark, Color3.fromRGB(255, 255, 240), 0.1)
 	end
 
-	card.MouseEnter:Connect(function()
+	portrait.MouseEnter:Connect(function()
 		if not selected then
-			TweenService:Create(card, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Size = UDim2.fromOffset(80, 80),
+			TweenService:Create(tile, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				BackgroundTransparency = 0.18,
 			}):Play()
-			TweenService:Create(halo, TweenInfo.new(0.14), {
-				BackgroundTransparency = 0.82,
-			}):Play()
+			TweenService:Create(halo, TweenInfo.new(0.14), {BackgroundTransparency = 0.82}):Play()
 		end
 	end)
-	card.MouseLeave:Connect(function()
+	portrait.MouseLeave:Connect(function()
 		if not selected then
-			TweenService:Create(card, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Size = UDim2.fromOffset(76, 76),
+			TweenService:Create(tile, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				BackgroundTransparency = 0.42,
 			}):Play()
-			TweenService:Create(halo, TweenInfo.new(0.14), {
-				BackgroundTransparency = 0.91,
-			}):Play()
+			TweenService:Create(halo, TweenInfo.new(0.14), {BackgroundTransparency = 0.91}):Play()
 		end
 	end)
-	card.Activated:Connect(function()
+	portrait.Activated:Connect(function()
 		showCharacter(key)
 		refreshGrid()
 	end)
@@ -5783,7 +5814,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 126 + 20))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 142 + 16))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
