@@ -745,8 +745,8 @@ create("UIListLayout", {
 local grid = create("ScrollingFrame", {
 	Name = "CharacterRoster", Visible = true,
 	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -28, 0.065, 0),
-	Size = UDim2.new(0, 82, 0.88, 0),
+	Position = UDim2.new(1, -13, 0.065, 0),
+	Size = UDim2.new(0, 112, 0.88, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -4675,7 +4675,7 @@ local function renderResonance(key, owned)
 			Name = "ResonanceCoreSymbol",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(center.X, center.Y),
-			Size = UDim2.fromOffset(72, 72),
+			Size = UDim2.fromOffset(94, 94),
 			BackgroundTransparency = 1,
 			Image = characterSymbolId,
 			ImageColor3 = Color3.fromRGB(226, 232, 238),
@@ -5626,9 +5626,9 @@ local function makeCard(key)
 	local selected = selectedKey == key
 	local rarityColor = getRarityColor(info.Rarity)
 	local rosterIndex = table.find(characterKeys, key) or 1
-	local cardY = 8 + (rosterIndex - 1) * 84
-	local frameSize = selected and 74 or 68
-	local portraitInset = selected and 4 or 3
+	local cardY = 8 + (rosterIndex - 1) * 110
+	local frameSize = selected and 96 or 88
+	local portraitInset = selected and 5 or 4
 
 	-- WuWa-inspired rarity frame: circular, with a directional rarity gradient.
 	-- The portrait stays clean; the colored gradient belongs to the surrounding frame.
@@ -5650,7 +5650,7 @@ local function makeCard(key)
 		selected and 0.02 or 0.12)
 	frameStroke.Thickness = selected and 2.4 or 1.8
 	local rarityGradient = create("UIGradient", {
-		Rotation = -32,
+		Rotation = 45,
 		Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, rarityColor:Lerp(Color3.fromRGB(255, 255, 255), 0.52)),
 			ColorSequenceKeypoint.new(0.34, rarityColor),
@@ -5659,9 +5659,9 @@ local function makeCard(key)
 		}),
 		Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.02),
-			NumberSequenceKeypoint.new(0.48, 0.08),
-			NumberSequenceKeypoint.new(0.78, 0.38),
-			NumberSequenceKeypoint.new(1, 0.96),
+			NumberSequenceKeypoint.new(0.58, 0.04),
+			NumberSequenceKeypoint.new(0.86, 0.26),
+			NumberSequenceKeypoint.new(1, 0.88),
 		}),
 	}, frameStroke)
 
@@ -5756,7 +5756,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 84 + 16))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 110 + 16))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
