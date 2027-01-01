@@ -5589,7 +5589,7 @@ local function makeCard(key)
 	local selected = selectedKey == key
 	local rarityColor = getRarityColor(info.Rarity)
 	local rosterIndex = table.find(characterKeys, key) or 1
-	local cardY = 12 + (rosterIndex - 1) * 96
+	local cardY = 12 + (rosterIndex - 1) * 108
 
 	-- Rarity halo behind the portrait.
 	local halo = create("Frame", {
