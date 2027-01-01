@@ -5686,7 +5686,7 @@ local function makeCard(key)
 	portrait.MouseEnter:Connect(function()
 		if not selected then
 			TweenService:Create(profileFrame, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Size = UDim2.fromOffset(72, 72),
+				Size = UDim2.fromOffset(58, 58),
 			}):Play()
 			frameStroke.Transparency = 0.02
 		end
