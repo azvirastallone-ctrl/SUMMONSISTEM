@@ -5626,9 +5626,9 @@ local function makeCard(key)
 	local selected = selectedKey == key
 	local rarityColor = getRarityColor(info.Rarity)
 	local rosterIndex = table.find(characterKeys, key) or 1
-	local cardY = 8 + (rosterIndex - 1) * 110
-	local frameSize = selected and 96 or 88
-	local portraitInset = selected and 5 or 4
+	local cardY = 8 + (rosterIndex - 1) * 86
+	local frameSize = selected and 72 or 64
+	local portraitInset = selected and 4 or 3
 
 	-- WuWa-inspired rarity frame: circular, with a directional rarity gradient.
 	-- The portrait stays clean; the colored gradient belongs to the surrounding frame.
@@ -5686,7 +5686,7 @@ local function makeCard(key)
 	portrait.MouseEnter:Connect(function()
 		if not selected then
 			TweenService:Create(profileFrame, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Size = UDim2.fromOffset(58, 58),
+				Size = UDim2.fromOffset(70, 70),
 			}):Play()
 			frameStroke.Transparency = 0.02
 		end
@@ -5696,7 +5696,7 @@ local function makeCard(key)
 			TweenService:Create(profileFrame, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 				Size = UDim2.fromOffset(frameSize, frameSize),
 			}):Play()
-			frameStroke.Transparency = 0.18
+			frameStroke.Transparency = 0.12
 		end
 	end)
 	portrait.Activated:Connect(function()
@@ -5756,7 +5756,7 @@ refreshGrid = function()
 		local card = grid:FindFirstChild(key)
 		if card then card.LayoutOrder = index end
 	end
-	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 110 + 16))
+	grid.CanvasSize = UDim2.fromOffset(0, math.max(grid.AbsoluteSize.Y, #characterKeys * 86 + 16))
 	grid.CanvasPosition = Vector2.new(0, 0)
 end
 
