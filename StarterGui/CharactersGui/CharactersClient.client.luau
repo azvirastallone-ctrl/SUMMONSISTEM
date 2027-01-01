@@ -743,8 +743,10 @@ create("UIListLayout", {
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.89, 0, 0.065, 0),
-	Size = UDim2.new(0.105, 0, 0.88, 0),
+	Name = "CharacterRoster", Visible = true,
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -28, 0.065, 0),
+	Size = UDim2.fromOffset(82, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -755,8 +757,9 @@ local grid = create("ScrollingFrame", {
 -- It deliberately has no selection animation or ornamental wave.
 local rosterRailDivider = create("Frame", {
 	Name = "CharacterRosterDivider",
-	Position = UDim2.new(0.882, 0, 0.045, 0),
-	Size = UDim2.new(0, 1.5, 0.91, 0),
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -124, 0.04, 0),
+	Size = UDim2.new(0, 1.5, 0.92, 0),
 	BackgroundColor3 = Color3.fromRGB(235, 241, 247),
 	BackgroundTransparency = 0.34,
 	BorderSizePixel = 0,
@@ -5626,22 +5629,21 @@ local function makeCard(key)
 	local cardY = 8 + (rosterIndex - 1) * 84
 	local portraitSize = 68
 
-	-- WuWa-inspired portrait rail: no cards, labels, tiles or decorative badges.
-	-- The character portrait itself is the only selectable element.
+	-- Minimal WuWa-style portrait selector: circular portrait only, no profile card.
 	if selected then
-		local softGlow = create("Frame", {
-			Name = "SelectedPortraitGlow",
+		local halo = create("Frame", {
+			Name = "SelectedPortraitHalo",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0.5, 0, 0, cardY + portraitSize * 0.5),
-			Size = UDim2.fromOffset(88, 88),
-			BackgroundColor3 = Color3.fromRGB(255, 225, 143),
-			BackgroundTransparency = 0.79,
+			Size = UDim2.fromOffset(86, 86),
+			BackgroundColor3 = Color3.fromRGB(255, 229, 157),
+			BackgroundTransparency = 0.88,
 			BorderSizePixel = 0,
 			ZIndex = 10,
 		}, grid)
-		corner(softGlow, 999)
-		local glowStroke = stroke(softGlow, Color3.fromRGB(255, 229, 157), 0.18)
-		glowStroke.Thickness = 2
+		corner(halo, 999)
+		local haloStroke = stroke(halo, Color3.fromRGB(255, 235, 181), 0.12)
+		haloStroke.Thickness = 1.5
 	end
 
 	local portrait = create("ImageButton", {
@@ -5650,7 +5652,7 @@ local function makeCard(key)
 		Position = UDim2.new(0.5, 0, 0, cardY),
 		Size = UDim2.fromOffset(portraitSize, portraitSize),
 		BackgroundColor3 = Color3.fromRGB(12, 20, 29),
-		BackgroundTransparency = 0.02,
+		BackgroundTransparency = 1,
 		Image = getImage(key, "Portrait"),
 		ImageColor3 = owned and Color3.new(1, 1, 1) or Color3.fromRGB(145, 153, 165),
 		ImageTransparency = owned and 0 or 0.28,
@@ -5661,22 +5663,10 @@ local function makeCard(key)
 		ZIndex = 12,
 	}, grid)
 	corner(portrait, 999)
-
 	local portraitStroke = stroke(portrait,
 		selected and Color3.fromRGB(255, 242, 190) or rarityColor,
-		selected and 0.02 or 0.28)
-	portraitStroke.Thickness = selected and 2.2 or 1.35
-
-	local innerRim = create("Frame", {
-		Name = "PortraitInnerRim",
-		Position = UDim2.fromOffset(3, 3),
-		Size = UDim2.new(1, -6, 1, -6),
-		BackgroundTransparency = 1,
-		ZIndex = 13,
-	}, portrait)
-	corner(innerRim, 999)
-	local innerStroke = stroke(innerRim, Color3.fromRGB(245, 248, 255), selected and 0.25 or 0.72)
-	innerStroke.Thickness = 1
+		selected and 0.02 or 0.38)
+	portraitStroke.Thickness = selected and 2 or 1.2
 
 	portrait.MouseEnter:Connect(function()
 		if not selected then
@@ -5691,7 +5681,7 @@ local function makeCard(key)
 			TweenService:Create(portrait, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 				Size = UDim2.fromOffset(portraitSize, portraitSize),
 			}):Play()
-			portraitStroke.Transparency = 0.28
+			portraitStroke.Transparency = 0.38
 		end
 	end)
 	portrait.Activated:Connect(function()
