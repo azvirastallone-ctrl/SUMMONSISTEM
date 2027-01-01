@@ -5659,9 +5659,10 @@ local function makeCard(key)
 		}),
 		Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.02),
-			NumberSequenceKeypoint.new(0.58, 0.04),
-			NumberSequenceKeypoint.new(0.86, 0.26),
-			NumberSequenceKeypoint.new(1, 0.88),
+			NumberSequenceKeypoint.new(0.28, 0.03),
+			NumberSequenceKeypoint.new(0.55, 0.12),
+			NumberSequenceKeypoint.new(0.78, 0.42),
+			NumberSequenceKeypoint.new(1, 0.94),
 		}),
 	}, frameStroke)
 
