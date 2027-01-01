@@ -1295,10 +1295,22 @@ local function renderMoreStats(key, owned)
 				BorderSizePixel = 0,
 			}, content)
 			local values = {entry[1], display(entry[2]), display(entry[3]), entry[4]}
+			local statIcons = (Assets.CharacterUI or {}).StatIcons or {}
+			local statImage = statIcons[entry[1]] or statIcons[entry[1]:upper()] or statIcons[entry[1]:gsub("%s+", " ")] or statIcons[entry[1]]
+			if statImage and statImage ~= "" then
+				create("ImageLabel", {
+					Name = "StatIcon",
+					Position = UDim2.new(columns[1][2], 5, 0.5, -10),
+					Size = UDim2.fromOffset(20, 20),
+					BackgroundTransparency = 1,
+					Image = Assets.Image(statImage),
+					ScaleType = Enum.ScaleType.Fit,
+				}, row)
+			end
 			for index, col in ipairs(columns) do
 				local cell = label(row, values[index], index == 4 and 13 or 11, index == 4 and COLORS.Text or Color3.fromRGB(205, 215, 224), index == 4 and Enum.Font.GothamBold or Enum.Font.GothamMedium)
-				cell.Position = UDim2.new(col[2], 0, 0, 0)
-				cell.Size = UDim2.new(col[3], 0, 1, 0)
+				cell.Position = UDim2.new(col[2], index == 1 and 30 or 0, 0, 0)
+				cell.Size = UDim2.new(col[3], index == 1 and -30 or 0, 1, 0)
 				cell.TextXAlignment = index == 1 and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
 				cell.TextTruncate = Enum.TextTruncate.AtEnd
 			end
