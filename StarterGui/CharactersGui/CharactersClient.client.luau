@@ -58,7 +58,7 @@ local function corner(parent, radius)
 end
 
 local function stroke(parent, color, transparency)
-	create("UIStroke", {
+	return create("UIStroke", {
 		Color = color or COLORS.Line,
 		Transparency = transparency or 0.25,
 		Thickness = 1,
