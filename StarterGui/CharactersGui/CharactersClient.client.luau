@@ -5627,30 +5627,43 @@ local function makeCard(key)
 	local rarityColor = getRarityColor(info.Rarity)
 	local rosterIndex = table.find(characterKeys, key) or 1
 	local cardY = 8 + (rosterIndex - 1) * 84
-	local portraitSize = 68
+	local frameSize = selected and 74 or 68
+	local portraitInset = selected and 4 or 3
 
-	-- Minimal WuWa-style portrait selector: circular portrait only, no profile card.
-	if selected then
-		local halo = create("Frame", {
-			Name = "SelectedPortraitHalo",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0, cardY + portraitSize * 0.5),
-			Size = UDim2.fromOffset(86, 86),
-			BackgroundColor3 = Color3.fromRGB(255, 229, 157),
-			BackgroundTransparency = 0.88,
-			BorderSizePixel = 0,
-			ZIndex = 10,
-		}, grid)
-		corner(halo, 999)
-		local haloStroke = stroke(halo, Color3.fromRGB(255, 235, 181), 0.12)
-		haloStroke.Thickness = 1.5
-	end
+	-- WuWa-inspired rarity frame: circular, with a directional rarity gradient.
+	-- The portrait stays clean; the colored gradient belongs to the surrounding frame.
+	local profileFrame = create("Frame", {
+		Name = "RarityProfileFrame",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, cardY - (selected and 3 or 0)),
+		Size = UDim2.fromOffset(frameSize, frameSize),
+		BackgroundColor3 = rarityColor,
+		BorderSizePixel = 0,
+		ZIndex = 11,
+	}, grid)
+	corner(profileFrame, 999)
+
+	local rarityGradient = create("UIGradient", {
+		Rotation = -38,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, rarityColor:Lerp(Color3.fromRGB(13, 20, 30), 0.48)),
+			ColorSequenceKeypoint.new(0.28, rarityColor:Lerp(Color3.fromRGB(255, 255, 255), 0.48)),
+			ColorSequenceKeypoint.new(0.58, rarityColor),
+			ColorSequenceKeypoint.new(0.82, rarityColor:Lerp(Color3.fromRGB(255, 255, 255), 0.3)),
+			ColorSequenceKeypoint.new(1, rarityColor:Lerp(Color3.fromRGB(13, 20, 30), 0.5)),
+		}),
+	}, profileFrame)
+
+	local frameStroke = stroke(profileFrame,
+		selected and Color3.fromRGB(255, 247, 220) or rarityColor,
+		selected and 0.04 or 0.18)
+	frameStroke.Thickness = selected and 1.5 or 1
 
 	local portrait = create("ImageButton", {
 		Name = key,
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, cardY),
-		Size = UDim2.fromOffset(portraitSize, portraitSize),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, -portraitInset * 2, 1, -portraitInset * 2),
 		BackgroundColor3 = Color3.fromRGB(12, 20, 29),
 		BackgroundTransparency = 1,
 		Image = getImage(key, "Portrait"),
@@ -5661,27 +5674,23 @@ local function makeCard(key)
 		ClipsDescendants = true,
 		LayoutOrder = rosterIndex,
 		ZIndex = 12,
-	}, grid)
+	}, profileFrame)
 	corner(portrait, 999)
-	local portraitStroke = stroke(portrait,
-		selected and Color3.fromRGB(255, 242, 190) or rarityColor,
-		selected and 0.02 or 0.38)
-	portraitStroke.Thickness = selected and 2 or 1.2
 
 	portrait.MouseEnter:Connect(function()
 		if not selected then
-			TweenService:Create(portrait, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			TweenService:Create(profileFrame, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 				Size = UDim2.fromOffset(72, 72),
 			}):Play()
-			portraitStroke.Transparency = 0.04
+			frameStroke.Transparency = 0.02
 		end
 	end)
 	portrait.MouseLeave:Connect(function()
 		if not selected then
-			TweenService:Create(portrait, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Size = UDim2.fromOffset(portraitSize, portraitSize),
+			TweenService:Create(profileFrame, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = UDim2.fromOffset(frameSize, frameSize),
 			}):Play()
-			portraitStroke.Transparency = 0.38
+			frameStroke.Transparency = 0.18
 		end
 	end)
 	portrait.Activated:Connect(function()
