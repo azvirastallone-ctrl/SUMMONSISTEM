@@ -743,8 +743,8 @@ create("UIListLayout", {
 
 -- Right-side vertical Resonator carousel.
 local grid = create("ScrollingFrame", {
-	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.925, 0, 0.10, 0),
-	Size = UDim2.new(0.065, 0, 0.82, 0),
+	Name = "CharacterRoster", Visible = true, Position = UDim2.new(0.915, 0, 0.10, 0),
+	Size = UDim2.new(0.085, 0, 0.82, 0),
 	BackgroundColor3 = Color3.fromRGB(8, 14, 21),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(190, 204, 215),
@@ -5685,7 +5685,7 @@ local function makeCard(key)
 			Size = UDim2.fromOffset(118, 42),
 			BackgroundColor3 = Color3.fromRGB(7, 15, 25),
 			BackgroundTransparency = 0.12,
-			BorderSizePixel = 0, ZIndex = 18,
+			BorderSizePixel = 0, ZIndex = 21,
 		}, card)
 		corner(plaque, 5)
 		local plaqueStroke = stroke(plaque, rarityColor, 0.42)
@@ -5695,12 +5695,12 @@ local function makeCard(key)
 		name.Size = UDim2.new(1, -16, 0, 17)
 		name.TextXAlignment = Enum.TextXAlignment.Right
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		name.ZIndex = 19
+		name.ZIndex = 22
 		local sub = label(plaque, string.upper(tostring(info.Element or "RESONATOR")) .. "  /  " .. string.format("%02d", rosterIndex), 8, rarityColor, Enum.Font.GothamMedium)
 		sub.Position = UDim2.fromOffset(8, 22)
 		sub.Size = UDim2.new(1, -16, 0, 13)
 		sub.TextXAlignment = Enum.TextXAlignment.Right
-		sub.ZIndex = 19
+		sub.ZIndex = 22
 	end
 
 	card.MouseEnter:Connect(function()
